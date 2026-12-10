@@ -1,0 +1,86 @@
+name: rust-idp の台帳の食い違い
+
+# rust-idp の台帳（rust-idp の repo の .vicara/ledger/、2026-12-10 から）が、rust-idp の main と食い違っていないかを drift.ts で照らす（変異は当てない）。
+# 台帳にまだ結ばれていないもの（新しい試験・約束からたどれない経路・synced の後のコードの変更）は job の summary とログに出し、
+# 週 1 の run と手で起こした run では、この repo の issue に書く（題は固定、本文を差し替え）。
+# 照らしの設定（drift.json・links.json）はこの repo の systems/rust-idp/ に在る。
+on:
+  schedule:
+    - cron: "0 0 * * 1" # 毎週月曜 09:00 JST
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - systems/rust-idp/**
+      - drift.ts
+      - .github/workflows/rust-idp-drift.yml
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write # 結ばれていないものの issue を作る・本文を差し替える・閉じる
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          repository: son-risa/rust-idp
+          ref: main
+          path: rust-idp
+          fetch-depth: 0 # synced の後の commit を並べるため
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable の枝の commit（2026-03-27）
+        with:
+          toolchain: 1.100.0 # rust-idp の rust-toolchain.toml と同じ版
+      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # v2.9.1 の 1 つ後の commit（tag なし）
+        with:
+          workspaces: rust-idp
+      - name: 照らした rust-idp の commit
+        run: git -C rust-idp log -1 --format='%H %s'
+      - name: 台帳と main を照らす
+        run: >-
+          node drift.ts --config systems/rust-idp/drift.json --ledger rust-idp/.vicara/ledger --root rust-idp
+          --new-out "$RUNNER_TEMP/unbound.md"
+      # 食い違い（赤）があっても、一覧が書けていれば summary に出す。照らす前に落ちた回（一覧が無い）は飛ばす。
+      - name: 結ばれていないものを summary とログに出す
+        if: ${{ !cancelled() }}
+        run: |
+          [ -f "$RUNNER_TEMP/unbound.md" ] || exit 0
+          tee -a "$GITHUB_STEP_SUMMARY" < "$RUNNER_TEMP/unbound.md"
+      - name: 結ばれていないものの issue を作るか差し替える
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: rust-idp の台帳にまだ結ばれていないもの（req-tools）
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          md="$RUNNER_TEMP/unbound.md"
+          [ -f "$md" ] || { echo "一覧が無い（照らす前に落ちた）ので issue に触らない"; exit 0; }
+          n=$(sed -n '1s/^<!-- unbound: \([0-9]*\) -->$/\1/p' "$md")
+          [ -n "$n" ] || { echo "一覧の 1 行目が読めない" >&2; exit 1; }
+          num=$(gh issue list --state open --limit 200 --json number,title --jq '.[] | select(.title == env.TITLE) | .number' | head -1)
+          if [ "$n" = 0 ]; then
+            [ -z "$num" ] || gh issue close "$num" --comment "結ばれていないものが 0 件になった（$RUN_URL）"
+            exit 0
+          fi
+          body="$RUNNER_TEMP/body.md"
+          { cat "$md"; printf '\n---\n照らした run: %s\n' "$RUN_URL"; } > "$body"
+          # issue の本文は 65536 字まで。超えたら件数の表だけにして、全体は run の summary を見てもらう
+          if [ "$(python3 -c 'import sys; print(len(open(sys.argv[1], encoding="utf-8").read()))' "$body")" -gt 65000 ]; then
+            { sed -n '1,/^## (1)/p' "$md" | sed '$d'; printf '一覧が長いので、全体は run の summary にある: %s\n' "$RUN_URL"; } > "$body"
+          fi
+          if [ -n "$num" ]; then
+            gh issue edit "$num" --body-file "$body"
+          else
+            gh issue create --title "$TITLE" --body-file "$body"
+          fi

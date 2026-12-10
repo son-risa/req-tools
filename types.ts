@@ -1,0 +1,324 @@
+// 要件 7 覧の頁に入れるデータと設定の形。頁の雛形 page.html はこの形だけを読む。
+// 鍵の名（ROWS・ST など）は雛形の差し込み口 __ROWS__ などの名と同じ。
+
+/** 物×処理×権限の権限のマスの値（決まりの表 13）。 */
+export type Cell = "可" | "断" | "条件つき" | "該当しない" | "口無し" | "未確認" | "入口で違う";
+
+/** 子の行（入口 1 つ）。cells の長さは設定の actors から決まる数（関係で割る誰は relations の数、割らない誰は 1）。 */
+export type Entry = {
+  kind: string;
+  name: string;
+  cells?: string[];
+  deny?: string;
+  /** 親と値が違うマスの位置。頁はこの位置のマスだけ子の行に出す */
+  show?: number[];
+  showDeny?: boolean;
+  at?: string[];
+  why?: string;
+  cond?: string;
+  doubt?: string;
+  from?: string;
+  fromVerb?: string;
+  movedFrom?: string;
+  /** 設定の labels.added の札を付ける */
+  added?: boolean;
+  [field: string]: unknown;
+};
+
+/** 親の行（操作 1 つ）。id は A- で始める（設定・外部の欄から表へ結ぶとき、A- で始まる id だけを結びにする）。 */
+export type Operation = {
+  id: string;
+  obj: string;
+  type: string;
+  verb: string;
+  orig: string;
+  via: string;
+  mid: string;
+  label?: string;
+  status: string;
+  note?: string;
+  at?: string[];
+  cells?: string[];
+  deny?: string;
+  children: Entry[];
+};
+
+export type Screen = {
+  id: string;
+  kind: string;
+  surface: string;
+  name: string;
+  parent: string | null;
+  reach?: string | null;
+  root?: string | null;
+  file?: string | null;
+  direct?: string | null;
+  show_when?: string[];
+  opens?: string[];
+  ops?: string[];
+  dest?: { t: string; what: string; at?: string } | null;
+};
+
+export type Setting = {
+  id: string;
+  name: string;
+  place: string;
+  scope: string;
+  who: string;
+  entry: string;
+  kind: string;
+  default?: string;
+  effect?: string;
+  reader?: string;
+  parent?: string | null;
+};
+
+/** 設定の効き先（決まりの設定 15）。c は「①入口」「②結果」「③つなぎ先」「④土台」のどれか、s は「確か」か「見込み」。 */
+export type SettingClass = { c: string; s: string; n?: number; w?: string };
+
+export type ExternalSystem = {
+  id: string;
+  name: string;
+  kind: string;
+  dir: string;
+  uses: string[];
+  auth: string[];
+  who: string[];
+  settings: string[];
+  parents: string[];
+  links?: Array<{ id: string; 段: string; 親?: string }>;
+  word_only?: string[];
+  fail?: { look: string; what: string } | null;
+  exits?: Array<{ entry: string; at: string }>;
+  outside?: Array<{ entry: string; why: string; at: string }>;
+  note?: string;
+};
+
+export type ExternalOp = {
+  id: string;
+  system: string;
+  system_name: string;
+  object: string;
+  verb: string;
+  tool: string;
+  /** 自分の側の関門（頁の見出しは「<system> の関門」） */
+  gate: string;
+  external_gate: string;
+  destination: string;
+  a_ops: string[];
+  certainty: string;
+  note?: string;
+};
+
+export type Relation = {
+  sym: string;
+  to: string;
+  via: string;
+  cf?: "decl" | "code";
+  jn?: string;
+  why?: string;
+  at?: string;
+};
+
+export type Table = {
+  /** 表の名 */
+  id: string;
+  /** D-001 の形の番号 */
+  did: string;
+  kind: string;
+  ncol: number;
+  pk: string[];
+  ms: string[];
+  rels: Relation[];
+  skip: string[];
+  src: string[];
+  pg: string[];
+  gap: string[];
+  [field: string]: unknown;
+};
+
+export type TableUse = { o: string[]; m: string[]; c: number; e: number; x: boolean; u: string };
+
+export type StepRefs = Record<"ops" | "screens" | "settings" | "ext" | "xops" | "dm", string[]>;
+export type Step = {
+  id: string;
+  stage: string;
+  who: string;
+  rel?: string;
+  provider?: string;
+  does?: string;
+  proof: string;
+} & StepRefs;
+export type Goal = {
+  id: string;
+  goal?: string;
+  checked?: string;
+  source?: string;
+  needs?: string[];
+  steps: Step[];
+  example?: { question: string; answer: string[] };
+};
+
+/** 約束の印。PA は操作、PV は画面・設定・外部システム、XPV は外部の物×処理に付ける。 */
+export type Mark = { t: string; p: string[] };
+export type OpMark = { t: string; s: string[]; w: string[] };
+
+export type Summary = {
+  parents: number;
+  labels: Record<string, number>;
+  entries: number;
+  kinds: Record<string, number>;
+  cells: Record<string, number>;
+  diff_parents: number;
+};
+
+export type SevenLists = {
+  // 7 覧の本体。どのシステムでも要る
+  ROWS: Operation[];
+  SCREENS: Screen[];
+  ST: Setting[];
+  SCL: Record<string, SettingClass>;
+  XS: ExternalSystem[];
+  XOR: ExternalOp[];
+  DMR: Table[];
+  TJ?: Goal[];
+  outside?: Array<{ at: string; [field: string]: unknown }>;
+  notes_at?: Array<{ note: number; at: string[] }>;
+  // 約束の印。台帳が無いシステムでは省いてよい
+  PA?: Record<string, OpMark>;
+  PV?: Record<string, Mark>;
+  XPV?: Record<string, Mark>;
+  // 結びと突き合わせ。省くと空として扱う
+  /** 子の行（"A-001#1" の形）→ 効く設定の id */
+  GATE?: Record<string, string[]>;
+  /** 効く設定の id → 札の中身 */
+  GN?: Record<string, { n: string; w?: string; b?: string; s?: string; e?: string }>;
+  /** ①入口の設定の id → 絞る子の行 */
+  GPID?: Record<string, string[]>;
+  /** 操作 → 呼ぶ外部システムの id */
+  OPEXT?: Record<string, string[]>;
+  /** 操作 → 記録する表 [D の id, 表の名, 確か=1・見込み=0] */
+  OPDM?: Record<string, Array<[string, string, number]>>;
+  /** 表の名 → 使う操作 */
+  DMOP?: Record<string, TableUse>;
+  /** 画面一覧の「表との突き合わせ」 */
+  CHECK?: Record<string, Array<Record<string, unknown>>>;
+  /** 設定の重なり・同じ置き場の 2 つの口・読めなかったもの */
+  OV?: Array<{ names: string[]; order?: string; how?: string }>;
+  SP?: Array<{ names: string[]; how?: string }>;
+  UR?: Array<{ name: string; why: string }>;
+  /** 外部システムの一覧に載らない出口 */
+  XO?: { not_listed?: unknown[]; dynamic?: unknown[]; unlinked_parents?: string[] };
+  // 省くと台本が上の覧から作る
+  SUM?: Summary;
+  OPSCR?: Record<string, string[]>;
+  SCN?: Record<string, string>;
+  XN?: Record<string, string>;
+  OPN?: Record<string, string>;
+};
+
+/** 権限の列の「誰」。relations が true なら関係（作・持など）の数だけ列を割り、false なら 1 列。 */
+export type Actor = { key: string; label: string; legend: string; relations: boolean };
+
+export type Label = { tone?: string; closed?: string };
+
+export type SettingClassDef = { name: string; note: string; style: string };
+
+export type Config = {
+  /** 製品の名。凡例の文の {{system}} と、外部の物×処理の「<system> の関門」に入る */
+  system: string;
+  /** 頁の title */
+  title: string;
+  actors: Actor[];
+  peopleActor?: string;
+  /** 物との関係の列。name は凡例、title は列の見出しに指を置いたときの文（無ければ name） */
+  relations: Array<{ k: string; name: string; title?: string }>;
+  /** 約束の台帳を使うとき置く。無ければ頁に約束の列も絞り込みも出さない */
+  promises?: {
+    idPattern: string;
+    notes?: Record<string, string>;
+    /** 約束の凡例の HTML。source は権限の表、settings・external・externalOps は設定・外部・外部の物×処理、screens は画面の木の印の出所 */
+    text: { source: string; settings: string; external: string; externalOps: string; screens: string };
+  };
+  marks?: Record<string, Label>;
+  settingClasses?: SettingClassDef[];
+  /** 子の行を押したときに開く欄。from は「from（fromVerb）」、yesNo は真偽を語にする */
+  detail: Array<{ k: string; label: string; code?: boolean; yesNo?: [string, string] }>;
+  labels: {
+    /** 頁の頭の「可のマス」などの後ろに付ける、数えた入口の説明 */
+    cells: string;
+    closedInternal?: string;
+    closedMissing?: string;
+    added: string;
+    dmColumn: string;
+    dmCross: string;
+    tenant?: string;
+  };
+  screens: { gloss: Record<string, string> };
+  dmKinds: string[];
+  steps: {
+    stages: string[];
+    /** 確かめの語 → [札の class, 札の文] */
+    proofs: Record<string, [string, string]>;
+    /** 段の「誰が」→ 権限の列の actors の key。null は権限の列を持たない誰（運用者など） */
+    who: Record<string, string | null>;
+  };
+  /** 凡例と頭の文（HTML）。雛形の {{text.<鍵>}} に入る */
+  text: Record<string, string>;
+};
+
+/** 約束の台帳。鍵が _ で始まるものは読まない。 */
+export type Promises = Record<
+  string,
+  { name: string; ja?: string; state: string; operations?: string[]; settings?: string[]; [field: string]: unknown }
+>;
+
+export type OpsSource = { field: string } | { map: string; field?: string } | { inverse: string };
+
+export type LinkList = {
+  name: string;
+  items: string;
+  ops: OpsSource[];
+  places: string[];
+  alias?: string;
+};
+
+export type LinksConfig = {
+  words: { promise: string; nonfunctional: string };
+  data: { lists: string[]; steps?: string };
+  promises: { file: string; key: string; from: string; outside: string[] };
+  nonfunctional: { file: string; key: string; manual: string };
+  // 約束を付けないと決めた行（7 覧の行か非機能の id）と理由。載せた行は穴に数えない
+  settled?: { file: string; key: string; reason: string };
+  lists: LinkList[];
+  routes: { file: string; line: string; list: string; field: string; parts: string[] };
+  places: { extensions: string[]; names: string[] };
+};
+
+/** 試験の一覧の取り方。命令はシステムの木の根で、shell を通さずに走らせる。 */
+export type DriftRunner = {
+  list: string[];
+  /** 回らない（skip・ignore の）試験の一覧を出す命令 */
+  ignored: string[];
+  /** 一覧の行から試験の名前を取る正規表現。1 つ目の組が名前 */
+  line: string;
+};
+
+export type DriftConfig = {
+  /** 出力に出すシステムの名前 */
+  name: string;
+  /** links.ts の設定（この file からの道）。7 覧の file・要件詳細・経路をそこから読む */
+  links: string;
+  /** ledger の runners.json の名前ごとの一覧の取り方 */
+  runners: Record<string, DriftRunner>;
+  /** 回らない試験の呼び名（食い違いの文に出る） */
+  skipped: string;
+  /** 台帳の from にだけ在り、要件詳細の from には書かない由来の頭 */
+  ledgerOnly: string[];
+  /** synced の後の commit を並べる道。1 つなら file の名前はこの道を除いて出し、配列なら木の根からの道で出す */
+  code: string | string[];
+  /** --new-out の Markdown に出す、結ばれていないものの直し方の在りか */
+  howto: string;
+  /** 約束からたどれない経路の出し方。count は件数だけ出し、結ばれていないものの合計に入れない。既定は all */
+  newRoutes?: { show: "all" | "count" };
+};

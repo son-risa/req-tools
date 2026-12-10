@@ -1,0 +1,86 @@
+# req-tools
+
+要件 7 覧と非機能要件リストの、決まりと道具。どのシステムにも使える汎用の部分と、公開のシステムの照らしの設定を置く。
+
+システムごとの要件・要件詳細・台帳は、各システムの repo に置く（台帳は `.vicara/ledger/`）。この repo は、それらをシステムの木から読んで照らす。置き場の決まりは `placement.md`。
+
+公開しない値・表・写しは、別の非公開の repo（req-tools-private）に置く。この repo の CI はそれを読まない。
+
+| 道 | 中身 |
+|---|---|
+| `rules/rules.md` | 要件 7 覧の定義と決まり（例は EC-CUBE 4.3.1） |
+| `rules/nonfunctional.md` | 非機能要件リストの定義と決まり、規格の項目の振り分け |
+| `placement.md` | 要件・約束・文書をどの repo に置くかの決まり |
+| `rules/build.ts` | 決まりの Markdown から読む頁の HTML を作る |
+| `build.ts`・`page.html`・`types.ts` | 7 覧の頁を、雛形とデータから作る |
+| `links.ts` | 要件・約束・非機能の結びを数え、穴を出す。設定の `settled` に挙げた file の行（約束を付けないと決めた行。`rules/rules.md` の共通の決まり 2）は穴に数えず、別の表に理由とともに出す。`node links.ts --config <links.json> --root <システムの木> [--json] [--places]` |
+| `drift.ts` | 台帳（ratchet の形）とシステムの木の食い違いを照らし、台帳にまだ結ばれていないものを並べる。下の「drift.ts の使い方」 |
+| `nf-sort.ts` | 規格（IPA 非機能要求グレード 2018）の項目の振り分けの表を照らし、読む表を作る。表の結びと NF の項番の両向きの一致も見る。`node nf-sort.ts <システムの木> --name <名> --table <表> [--data <道>] [--out <md>]` |
+| `systems/<名>/links.json` | links.ts のシステムごとの設定（いまは rust-idp と amate-apple） |
+| `systems/<名>/drift.json` | drift.ts のシステムごとの設定。7 覧の file・要件詳細・経路は、`links` で指す links.json から読む |
+| `systems/<名>/run.sh` | システムの木の `.vicara/ledger/` を木の外の一時の dir に写し、要件詳細の文を入れて `--ledger` で渡し、vicara の run-mutation で変異を当てる |
+| `.github/workflows/systems.yml` | 毎日、公開のシステムの main を取り出し、links.ts（amate-apple は drift.ts も）で照らす |
+| `.github/workflows/rust-idp-drift.yml` | 毎週月曜に、rust-idp の `.vicara/ledger/` と rust-idp の main を drift.ts で照らし、結ばれていないものを job の summary とログに出す。週 1 と手で起こした run では、issue「rust-idp の台帳にまだ結ばれていないもの（req-tools）」に書く |
+| `test/` | `npm test`（node 24） |
+
+## drift.ts の使い方
+
+```
+node drift.ts --config systems/rust-idp/drift.json --root <rust-idp の作業木> --ledger <rust-idp の作業木>/.vicara/ledger [--new-out <file>]
+```
+
+木は全部の履歴で取る（synced の後の commit を並べるため）。
+
+- 標準出力に、食い違いを `種類\t場所\t文` の行で出し、末尾に `# 約束 N・試験 N・的 N を照らした。食い違い N 件` を出す。
+- 台帳にまだ結ばれていないもの（新しい試験・約束からたどれない経路・synced の後に `code` を変えた commit）を Markdown で、`--new-out` の file か、無ければ標準出力の末尾へ出す。
+- 終わりの値は、食い違い無しで 0、有りで 1。使い方の誤り・`drift.json` の欄の欠けや形の違い・一覧の命令が落ちた・一覧が空・file が読めない・7 覧の id や経路が 1 つも読めないときは 2。
+
+照らすものは (a) 的の find が file にちょうど 1 回在る (b) 試験の名前が runner の一覧に在り、回らない試験でない (c) 台帳の中の番号の指し先が在り、引退した約束を指さない (d) 約束の from が 7 覧の行に在る (e) unbound.json で外したものが在り、synced が木の履歴に在る (f) 約束と要件詳細が 1 対 1 で、from が同じ。
+
+`drift.json` の欄（`newRoutes` のほかはどれも要る。走り始めに型を確かめ、欠けや形の違いは欄の名前を出して 2 で終わる）:
+
+| 欄 | 中身 |
+|---|---|
+| `name` | 出力に出すシステムの名前 |
+| `links` | links.ts の設定の道（この file から）。`data.lists`・`data.steps` を 7 覧、`promises` を要件詳細、`routes` を経路として読む |
+| `runners` | 台帳の runners.json の名前ごとに、試験の一覧を出す命令 `list`、回らない試験の一覧を出す命令 `ignored`、行から名前を取る正規表現 `line`（1 つ目の組）。命令は木の根で、shell を通さずに走らせる |
+| `skipped` | 回らない試験の呼び名（文に出る） |
+| `ledgerOnly` | 台帳の from にだけ書き、要件詳細の from には書かない由来の頭（rust-idp は Kani の harness の `kani:`） |
+| `code` | synced の後の commit を並べる道。空でない文字列か、その配列（道ごとに木に在ること。無ければ 2）。1 つなら file の名前からその道を除いて出し、配列なら木の根からの道で出す |
+| `howto` | Markdown に出す、結ばれていないものの直し方の在りか |
+| `newRoutes`（無くてよい） | 約束からたどれない経路の出し方。`{"show": "all"}`（既定）は 1 行ずつ並べる。`{"show": "count"}` は件数だけ出し、結ばれていないものの合計（issue を閉じる目安）に入れない。経路のほとんどが約束を持たないシステム（外部の物×処理の道ごとの行など）に使う |
+
+## 結ばれていないものの直し方
+
+要件が変わってコードや試験が足されても、食い違いの検めは赤になりません（台帳が指すものは壊れていないため）。そこで `drift.ts` は、台帳にまだ結ばれていないものを 3 種類並べます。赤にはしません。
+
+- (1) 新しい試験: runner の一覧に在り、`tests.json` の `name` に無い試験（回らない試験は除く）
+- (2) 約束からたどれない経路: 経路の一覧のうち、それを持つ 7 覧の行が、引退していないどの約束の `from` にも無いもの。画面や外部の行を通した間接のたどりは見ない
+- (3) synced の後に変わったコード: `target.json` の `synced.commit` の後に、`code` の道を変えた commit（merge を除く）
+
+一覧に出たら、1 件ずつ次のどれかにします。書く順は、システムの repo の要件詳細の PR が先、台帳が後（台帳は要件詳細を番号で引くので、先に台帳を変えると (f) が食い違いを出す）。
+
+1. 約束を足す: 新しいコードが、まだ台帳に無い約束を持つなら、`promises.json` にカードを足し（`from` に 7 覧の行の id）、守る試験を `tests.json` に結び、壊す的を `mutations.json` に足して `run.sh --baseline` で赤を確かめる。経路の行が約束の `from` に入れば、(2) から消える
+2. 既存の約束に試験を結ぶ: 新しい試験が既存の約束を守るなら、`tests.json` に `TST-<次の数>` を足して `promises` にその約束を書く。(1) から消える。経路の行が既存の約束に当たるなら、その約束の `from` に行の id を足す
+3. 「約束にしない」と理由を付けて外す: 約束を言い表さない試験（文言・表示・道具の試験など）や、約束を持たない経路（トップ頁など）は、`unbound.json` に書く。次の照らしから一覧に出ない
+
+   ```json
+   "tests": {
+     "<試験の全体の名>": { "why": "<約束にしない理由>", "date": "<決めた日>" }
+   },
+   "routes": {
+     "<経路の鍵>": { "why": "<約束にしない理由>", "date": "<決めた日>" }
+   }
+   ```
+
+   試験の鍵は全体の名。`::` で終わる鍵は、その名で始まる試験をまとめて外す。経路の鍵は一覧の表の書き方のまま（rust-idp は `置き場 method path`、amate-apple は道）。外したものが木から消えたら食い違い（赤）になるので、鍵を直すか消す
+4. synced を進める: (3) の commit を読み、1〜3 を済ませたら（または台帳に足すものが無いと決めたら）、`target.json` の `synced` を、読んだ範囲の最後の main の commit にする（`commit` は全体の sha、`date`・`subject` も書く）
+
+## 変異を当てる
+
+```
+systems/rust-idp/run.sh <rust-idp の作業木> [run-mutation の引数 …]
+systems/amate-apple/run.sh <amate-apple の木> [run-mutation の引数 …]
+```
+
+vicara の道は `VICARA_DIR`（無ければ `~/.claude/plugins/local/vicara`）。台帳を木の外の一時の dir に写し、写しにだけ要件詳細の文（`text`）を入れて、run-mutation に `--ledger` で渡す。追跡下の台帳は書き換えない。runners.json の `cmd` は、各システムの repo の `.vicara/` の script を指す。

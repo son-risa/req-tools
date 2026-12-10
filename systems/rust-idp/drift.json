@@ -1,0 +1,25 @@
+{
+  "name": "rust-idp",
+  "links": "links.json",
+  "runners": {
+    "cargo": {
+      "list": ["cargo", "test", "--locked", "--features", "gcp", "--lib", "--", "--list", "--format", "terse"],
+      "ignored": ["cargo", "test", "--locked", "--features", "gcp", "--lib", "--", "--list", "--format", "terse", "--ignored"],
+      "line": "^(.*): test$"
+    },
+    "cargo-it": {
+      "list": ["cargo", "test", "--locked", "--features", "gcp", "--test", "fido_conformance_gate", "--", "--list", "--format", "terse"],
+      "ignored": ["cargo", "test", "--locked", "--features", "gcp", "--test", "fido_conformance_gate", "--", "--list", "--format", "terse", "--ignored"],
+      "line": "^(.*): test$"
+    },
+    "cargo-bin": {
+      "list": ["cargo", "test", "--locked", "--features", "sqlite", "--bin", "rust-idp", "--", "--list", "--format", "terse"],
+      "ignored": ["cargo", "test", "--locked", "--features", "sqlite", "--bin", "rust-idp", "--", "--list", "--format", "terse", "--ignored"],
+      "line": "^(.*): test$"
+    }
+  },
+  "skipped": "#[ignore]",
+  "ledgerOnly": ["kani:"],
+  "code": "src/",
+  "howto": "req-tools の `README.md` の「結ばれていないものの直し方」"
+}

@@ -1,0 +1,58 @@
+{
+  "words": { "promise": "要件詳細", "nonfunctional": "非機能要件" },
+  "data": {
+    "lists": [
+      "site/requirements/data/rows.json",
+      "site/requirements/data/screens.json",
+      "site/requirements/data/settings.json",
+      "site/requirements/data/external.json",
+      "site/requirements/data/dmodel.json",
+      "site/requirements/data/lists.json"
+    ],
+    "steps": "site/requirements/data/steps.json"
+  },
+  "promises": { "file": "site/requirements/data/details.json", "key": "RD", "from": "from", "outside": ["P-"] },
+  "nonfunctional": { "file": "site/requirements/data/nonfunctional.json", "key": "NF", "manual": "manual" },
+  "settled": { "file": "site/requirements/data/no_detail.json", "key": "ND", "reason": "ja" },
+  "lists": [
+    { "name": "物×処理×権限", "items": "ROWS[]", "ops": [], "places": ["ROWS[].at", "ROWS[].children[].at"] },
+    {
+      "name": "画面",
+      "items": "SCREENS[]",
+      "ops": [{ "field": "ops" }],
+      "places": ["SCREENS[].file", "SCREENS[].dest.at"]
+    },
+    {
+      "name": "設定項目",
+      "items": "ST[]",
+      "ops": [{ "inverse": "GATE" }],
+      "places": ["ST[].reader", "GN.*.e"]
+    },
+    {
+      "name": "外部システム",
+      "items": "XS[]",
+      "ops": [{ "inverse": "OPEXT" }],
+      "places": ["XS[].exits[].at", "XS[].outside[].at", "XO.not_listed[].at", "XO.dynamic[].at"]
+    },
+    { "name": "外部の物×処理", "items": "XOR[]", "ops": [{ "field": "a_ops" }], "places": ["XOR[].tool"] },
+    {
+      "name": "データモデル",
+      "items": "DMR[]",
+      "ops": [{ "map": "DMOP", "field": "o" }],
+      "places": ["DMR[].at", "DMR[].rels[].at", "outside[].at", "notes_at[].at"],
+      "alias": "did"
+    },
+    { "name": "手順", "items": "TJ[].steps[]", "ops": [{ "field": "ops" }], "places": [] }
+  ],
+  "routes": {
+    "file": "docs/routes.md",
+    "line": "^\\| (base|top|fido) \\| ([A-Z]+) \\| `([^`]+)` \\|",
+    "list": "物×処理×権限",
+    "field": "children[].route",
+    "parts": ["place", "method", "path"]
+  },
+  "places": {
+    "extensions": ["rs", "toml", "yml", "yaml", "json", "ts", "mjs", "sh", "md", "html", "py"],
+    "names": ["Dockerfile"]
+  }
+}

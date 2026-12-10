@@ -1,0 +1,50 @@
+{
+  "name": "amate-apple",
+  "links": "links.json",
+  "runners": {
+    "xctest": {
+      "list": [
+        "sh",
+        "-c",
+        "awk 'FNR==1{cls=\"\"} /^(final )?class [A-Za-z0-9_]+/{for(i=1;i<=NF;i++) if($i==\"class\"){c=$(i+1); sub(/[:{].*/,\"\",c); cls=c}} /func test[A-Za-z0-9_]*\\(/{match($0,/func test[A-Za-z0-9_]*/); f=substr($0,RSTART+5,RLENGTH-5); n=split(FILENAME,p,\"/\"); print p[1]\"/\"cls\"/\"f}' AmateTests/*.swift"
+      ],
+      "ignored": [
+        "true"
+      ],
+      "line": "^(AmateTests/[A-Za-z0-9_]+/test[A-Za-z0-9_]+)$"
+    },
+    "xcuitest": {
+      "list": [
+        "sh",
+        "-c",
+        "awk 'FNR==1{cls=\"\"} /^(final )?class [A-Za-z0-9_]+/{for(i=1;i<=NF;i++) if($i==\"class\"){c=$(i+1); sub(/[:{].*/,\"\",c); cls=c}} /func test[A-Za-z0-9_]*\\(/{match($0,/func test[A-Za-z0-9_]*/); f=substr($0,RSTART+5,RLENGTH-5); n=split(FILENAME,p,\"/\"); print p[1]\"/\"cls\"/\"f}' AmateUITests/*.swift"
+      ],
+      "ignored": [
+        "true"
+      ],
+      "line": "^(AmateUITests/[A-Za-z0-9_]+/test[A-Za-z0-9_]+)$"
+    },
+    "xctest-mac": {
+      "list": [
+        "sh",
+        "-c",
+        "awk 'FNR==1{cls=\"\"} /^(final )?class [A-Za-z0-9_]+/{for(i=1;i<=NF;i++) if($i==\"class\"){c=$(i+1); sub(/[:{].*/,\"\",c); cls=c}} /func test[A-Za-z0-9_]*\\(/{match($0,/func test[A-Za-z0-9_]*/); f=substr($0,RSTART+5,RLENGTH-5); n=split(FILENAME,p,\"/\"); print p[1]\"/\"cls\"/\"f}' AmateMacTests/*.swift"
+      ],
+      "ignored": [
+        "true"
+      ],
+      "line": "^(AmateMacTests/[A-Za-z0-9_]+/test[A-Za-z0-9_]+)$"
+    }
+  },
+  "skipped": "回らない印（まだ拾っていない）",
+  "ledgerOnly": [],
+  "code": [
+    "Amate/",
+    "patches/",
+    "upstream/qm-ios/QM/"
+  ],
+  "newRoutes": {
+    "show": "count"
+  },
+  "howto": "req-tools の `README.md` の「結ばれていないものの直し方」"
+}

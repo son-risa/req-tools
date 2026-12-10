@@ -1,0 +1,456 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { main } from "../drift.ts";
+import type { DriftConfig } from "../types.ts";
+
+// 試験の一覧は、木の中の file を cat で出す（cargo などは呼ばない）
+const runner = (name: string) => ({
+  list: ["cat", `lists/${name}.txt`],
+  ignored: ["cat", `lists/${name}-ignored.txt`],
+  line: "^(.*): test$",
+});
+
+const drift: DriftConfig = {
+  name: "sys",
+  links: "links.json",
+  runners: { r1: runner("r1") },
+  skipped: "#[ignore]",
+  ledgerOnly: ["kani:"],
+  code: "src/",
+  howto: "README",
+};
+
+const links = {
+  words: { promise: "要件詳細", nonfunctional: "非機能" },
+  data: { lists: ["data/rows.json", "data/screens.json"], steps: "data/steps.json" },
+  promises: { file: "data/details.json", key: "RD", from: "from", outside: ["P-"] },
+  nonfunctional: { file: "data/nf.json", key: "NF", manual: "manual" },
+  lists: [{ name: "操作", items: "ROWS[]", ops: [], places: [] }],
+  routes: {
+    file: "docs/routes.md",
+    line: "^\\| (base) \\| ([A-Z]+) \\| `([^`]+)` \\|",
+    list: "操作",
+    field: "children[].route",
+    parts: ["place", "method", "path"],
+  },
+  places: { extensions: ["rs"], names: [] },
+};
+
+type Files = Record<string, unknown>;
+
+const system = (): Files => ({
+  "data/rows.json": {
+    ROWS: [
+      { id: "A-1", children: [{ route: { place: "base", method: "GET", path: "/a" } }] },
+      { id: "A-2", children: [{ route: { place: "base", method: "GET", path: "/c" } }] },
+    ],
+  },
+  "data/screens.json": { SCREENS: [{ id: "S-1" }] },
+  "data/steps.json": [{ id: "T-1", steps: [{ id: "T-1-1" }] }],
+  "data/details.json": { RD: [{ id: "RD-1", from: ["A-1", "P-1"], ja: "文" }, { id: "RD-3", from: ["S-1"], ja: "文" }] },
+  "docs/routes.md": "| base | GET | `/a` |\n| base | GET | `/b` |\n| base | GET | `/c` |\n",
+  "src/a.rs": "fn f(x: u8) -> u8 { x + 1 }\n",
+  "lists/r1.txt": "m::one: test\nm::two: test\nskip::x: test\nm::off: test\nm::new: test\n2 tests, 0 benchmarks\n",
+  "lists/r1-ignored.txt": "m::off: test\n",
+});
+
+const ledger = (): Files => ({
+  "promises.json": {
+    _why: ["読まない"],
+    "PRM-1": { detail: "RD-1", from: ["A-1", "P-1", "kani:h"], check: "m::one" },
+    "PRM-2": { state: "retired", text: "引退した文", from: ["A-2"], retirement: { successors: ["PRM-1"] } },
+    "PRM-3": { detail: "RD-3", from: ["S-1"] },
+  },
+  "tests.json": {
+    "TST-1": { name: "m::one", runner: "r1", promises: ["PRM-1"] },
+    "TST-2": { name: "m::two", runner: "r1", promises: ["PRM-3"] },
+  },
+  "mutations.json": [{ promise: "PRM-1", file: "src/a.rs", find: "x + 1", replace: "x", expect_red: ["TST-1"] }],
+  "runners.json": { _why: [], r1: { cmd: ["true"] } },
+  "unbound.json": { tests: { "skip::": "外す" }, routes: { "base GET /b": "外す" } },
+});
+
+const write = (root: string, files: Files) => {
+  for (const [f, body] of Object.entries(files)) {
+    if (body === undefined) continue;
+    mkdirSync(dirname(join(root, f)), { recursive: true });
+    writeFileSync(join(root, f), typeof body === "string" ? body : JSON.stringify(body));
+  }
+};
+
+const sh = (cwd: string, ...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+
+type Run = { code: number; out: string; err: string; md: string };
+
+// 木を git に入れて synced の commit を作り、その後に src/ を変える commit を 1 つ積む
+function check(
+  change: { system?: Files; ledger?: Files; synced?: string; config?: Record<string, unknown>; merge?: boolean } = {},
+): Run {
+  const dir = mkdtempSync(join(tmpdir(), "drift-"));
+  try {
+    const root = join(dir, "sys");
+    write(root, { ...system(), ...change.system });
+    sh(root, "init", "-q");
+    const commit = (m: string) =>
+      sh(root, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", m);
+    sh(root, "add", ".");
+    commit("first");
+    const synced = sh(root, "rev-parse", "HEAD");
+    write(root, { "src/b.rs": "fn g() {}\n" });
+    sh(root, "add", ".");
+    commit("add | g");
+    if (change.merge) {
+      // 両方の側で src/ を変えた merge は、どちらの親とも木が違うので、--no-merges が無ければ log に出る
+      sh(root, "checkout", "-q", "-b", "side", synced);
+      write(root, { "src/c.rs": "fn h() {}\n" });
+      sh(root, "add", ".");
+      commit("side");
+      sh(root, "checkout", "-q", "-");
+      sh(root, "-c", "user.name=t", "-c", "user.email=t@example.com", "merge", "-q", "--no-ff", "-m", "merge side", "side");
+    }
+    write(join(dir, "ledger"), {
+      ...ledger(),
+      "target.json": { synced: { commit: change.synced ?? synced } },
+      ...change.ledger,
+    });
+    write(dir, { "drift.json": { ...drift, ...change.config }, "links.json": links });
+    let out = "";
+    let err = "";
+    const stdout = process.stdout.write;
+    const stderr = process.stderr.write;
+    process.stdout.write = ((s: string) => ((out += s), true)) as typeof stdout;
+    process.stderr.write = ((s: string) => ((err += s), true)) as typeof stderr;
+    let code: number;
+    try {
+      code = main(["--config", join(dir, "drift.json"), "--root", root, "--ledger", join(dir, "ledger"), "--new-out", join(dir, "new.md")]);
+    } finally {
+      process.stdout.write = stdout;
+      process.stderr.write = stderr;
+    }
+    let md = "";
+    try {
+      md = readFileSync(join(dir, "new.md"), "utf8");
+    } catch {}
+    return { code, out, err, md };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+const driftLines = (r: Run) => r.out.split("\n").filter((l) => l.includes("\t"));
+
+test("a clean tree has no drift, exits 0, and lists the new test, the untraced route and the commit after synced", () => {
+  const r = check();
+  assert.equal(r.err, "");
+  assert.deepEqual(driftLines(r), []);
+  assert.equal(r.out, "# 約束 3・試験 2・的 1 を照らした。食い違い 0 件\n");
+  assert.equal(r.code, 0);
+  assert.match(r.md, /^<!-- unbound: 3 -->\n# sys の台帳にまだ結ばれていないもの\n/);
+  assert.match(r.md, /\| `m` \| 1 \| `new` \|/);
+  assert.match(r.md, /\| `base GET \/c` \| A-2 \|/);
+  assert.doesNotMatch(r.md, /\/b`/);
+  assert.match(r.md, /\| add ｜ g \| `b\.rs` \|/);
+  assert.match(r.md, /7 覧の行（`rows\.json`）/);
+});
+
+const one = (r: Run, kind: string, where: string, msg: string) => {
+  assert.deepEqual(driftLines(r), [`${kind}\t${where}\t${msg}`]);
+  assert.match(r.out, /食い違い 1 件\n$/);
+  assert.equal(r.code, 1);
+};
+
+test("(a) a find that is not exactly once in its file", () => {
+  one(check({ system: { "src/a.rs": "fn f(x: u8) -> u8 { x + 2 }\n" } }), "的", "的 0（PRM-1）", "find が src/a.rs に 0 回（1 回でない）: x + 1");
+});
+
+test("(b) a test name missing from its runner's list, or ignored there", () => {
+  one(
+    check({ system: { "lists/r1.txt": "m::one: test\nskip::x: test\n" } }),
+    "試験",
+    "TST-2",
+    "runner r1 の一覧に無い: m::two",
+  );
+  one(check({ system: { "lists/r1-ignored.txt": "m::two: test\n" } }), "試験", "TST-2", "#[ignore] で回っていない: m::two");
+});
+
+test("(c) a test that points at a retired promise", () => {
+  const tests = { ...(ledger()["tests.json"] as object), "TST-2": { name: "m::two", runner: "r1", promises: ["PRM-2"] } };
+  one(check({ ledger: { "tests.json": tests } }), "指し先", "TST-2", "引退した約束を指す: PRM-2");
+});
+
+test("(d) a promise from that is not a row of the seven lists", () => {
+  const promises = { ...(ledger()["promises.json"] as object), "PRM-3": { detail: "RD-3", from: ["S-9"] } };
+  const details = { RD: [{ id: "RD-1", from: ["A-1", "P-1"] }, { id: "RD-3", from: ["S-9"] }] };
+  one(check({ ledger: { "promises.json": promises }, system: { "data/details.json": details } }), "7 覧", "PRM-3", "from の行が 7 覧に無い: S-9");
+});
+
+test("(e) an unbound test that no runner lists, and a synced commit outside the history", () => {
+  one(
+    check({ ledger: { "unbound.json": { tests: { "gone::": "外す" }, routes: {} } } }),
+    "外した",
+    "unbound.json",
+    "外した試験が runner の一覧に無い: gone::",
+  );
+  const bogus = "0".repeat(40);
+  const r = check({ synced: bogus });
+  one(r, "synced", "target.json", `synced の commit が sys の HEAD の履歴に無い（浅い clone なら全部の履歴を取る）: ${bogus}`);
+  assert.match(r.md, /\?（synced を読めない）/);
+});
+
+test("(f) a promise whose from differs from its detail", () => {
+  const details = { RD: [{ id: "RD-1", from: ["A-1"] }, { id: "RD-3", from: ["S-1"] }] };
+  one(
+    check({ system: { "data/details.json": details } }),
+    "要件詳細",
+    "PRM-1",
+    "from が RD-1 と違う: 台帳 ['A-1', 'P-1']・sys ['A-1']",
+  );
+});
+
+test("a failing or empty list command exits 2", () => {
+  const failing = check({ config: { runners: { r1: { ...runner("r1"), list: ["cat", "lists/none.txt"] } } } });
+  assert.equal(failing.code, 2);
+  assert.match(failing.err, /試験の一覧の命令（runner r1）が落ちた/);
+  const empty = check({ system: { "lists/r1.txt": "" } });
+  assert.equal(empty.code, 2);
+  assert.match(empty.err, /runner r1 の一覧が空だった/);
+});
+
+test("missing arguments exit 2", () => {
+  const stderr = process.stderr.write;
+  process.stderr.write = (() => true) as typeof stderr;
+  try {
+    assert.equal(main(["--root", "."]), 2);
+  } finally {
+    process.stderr.write = stderr;
+  }
+});
+
+const promisesOf = (over: Record<string, unknown>) => ({ ...(ledger()["promises.json"] as object), ...over });
+const testsOf = (over: Record<string, unknown>) => ({ ...(ledger()["tests.json"] as object), ...over });
+const mutation = (over: Record<string, unknown>) => [{ ...(ledger()["mutations.json"] as object[])[0], ...over }];
+const details = (...rd: Array<Record<string, unknown>>) => ({ RD: rd });
+const rd1 = { id: "RD-1", from: ["A-1", "P-1"] };
+const rd3 = { id: "RD-3", from: ["S-1"] };
+
+test("(a) a target whose file does not exist", () => {
+  one(check({ ledger: { "mutations.json": mutation({ file: "src/none.rs" }) } }), "的", "的 0（PRM-1）", "file が無い: src/none.rs");
+});
+
+test("(b) a test whose runner has no list", () => {
+  one(
+    check({ ledger: { "tests.json": testsOf({ "TST-2": { name: "m::two", runner: "r9", promises: ["PRM-3"] } }) } }),
+    "試験",
+    "TST-2",
+    "知らない runner: r9",
+  );
+});
+
+test("(c) every pointer inside the ledger is checked", () => {
+  one(
+    check({ ledger: { "tests.json": testsOf({ "TST-2": { name: "m::two", runner: "r1", promises: ["PRM-9"] } }) } }),
+    "指し先",
+    "TST-2",
+    "在らない約束を指す: PRM-9",
+  );
+  one(check({ ledger: { "mutations.json": mutation({ promise: "PRM-9" }) } }), "指し先", "的 0（PRM-9）", "在らない約束を指す: PRM-9");
+  one(check({ ledger: { "mutations.json": mutation({ promise: "PRM-2" }) } }), "指し先", "的 0（PRM-2）", "引退した約束を指す: PRM-2");
+  one(
+    check({ ledger: { "mutations.json": mutation({ expect_red: ["TST-1", "TST-9"] }) } }),
+    "指し先",
+    "的 0（PRM-1）",
+    "在らない試験を待つ: TST-9",
+  );
+  one(
+    check({ ledger: { "promises.json": promisesOf({ "PRM-3": { detail: "RD-3", from: ["S-1"], check: "m::gone" } }) } }),
+    "指し先",
+    "PRM-3",
+    "check の試験が tests.json に無い: m::gone",
+  );
+  const retired = { state: "retired", text: "引退した文", from: ["A-2"], retirement: { successors: ["PRM-9"] } };
+  one(check({ ledger: { "promises.json": promisesOf({ "PRM-2": retired }) } }), "指し先", "PRM-2", "在らない後継を指す: PRM-9");
+});
+
+test("a key that only the object prototype has is not a promise or a test", () => {
+  const r = check({
+    ledger: {
+      "tests.json": testsOf({ "TST-2": { name: "m::two", runner: "r1", promises: ["PRM-3", "constructor"] } }),
+      "mutations.json": mutation({ promise: "constructor", expect_red: ["TST-1", "toString"] }),
+      "promises.json": promisesOf({
+        "PRM-2": { state: "retired", text: "引退した文", from: ["A-2"], retirement: { successors: ["hasOwnProperty"] } },
+      }),
+    },
+  });
+  assert.deepEqual(driftLines(r), [
+    "指し先\tTST-2\t在らない約束を指す: constructor",
+    "指し先\t的 0（constructor）\t在らない約束を指す: constructor",
+    "指し先\t的 0（constructor）\t在らない試験を待つ: toString",
+    "指し先\tPRM-2\t在らない後継を指す: hasOwnProperty",
+  ]);
+  assert.equal(r.code, 1);
+});
+
+test("(d) rows of the steps file count as rows of the seven lists", () => {
+  const ok = check({
+    ledger: { "promises.json": promisesOf({ "PRM-3": { detail: "RD-3", from: ["S-1", "T-1-1"] } }) },
+    system: { "data/details.json": details(rd1, { id: "RD-3", from: ["S-1", "T-1-1"] }) },
+  });
+  assert.deepEqual(driftLines(ok), []);
+  assert.equal(ok.code, 0);
+  one(
+    check({
+      ledger: { "promises.json": promisesOf({ "PRM-3": { detail: "RD-3", from: ["S-1", "T-1-9"] } }) },
+      system: { "data/details.json": details(rd1, { id: "RD-3", from: ["S-1", "T-1-9"] }) },
+    }),
+    "7 覧",
+    "PRM-3",
+    "from の行が 7 覧に無い: T-1-9",
+  );
+});
+
+test("(d) the D-xxx number of a data model table counts as a row of the seven lists", () => {
+  const screens = { SCREENS: [{ id: "S-1" }], DMR: [{ id: "drafts", did: "D-2" }] };
+  const ok = check({
+    ledger: { "promises.json": promisesOf({ "PRM-3": { detail: "RD-3", from: ["S-1", "D-2"] } }) },
+    system: { "data/screens.json": screens, "data/details.json": details(rd1, { id: "RD-3", from: ["S-1", "D-2"] }) },
+  });
+  assert.deepEqual(driftLines(ok), []);
+  assert.equal(ok.code, 0);
+  one(
+    check({
+      ledger: { "promises.json": promisesOf({ "PRM-3": { detail: "RD-3", from: ["S-1", "D-9"] } }) },
+      system: { "data/screens.json": screens, "data/details.json": details(rd1, { id: "RD-3", from: ["S-1", "D-9"] }) },
+    }),
+    "7 覧",
+    "PRM-3",
+    "from の行が 7 覧に無い: D-9",
+  );
+});
+
+test("(d) seven lists without any id, and a routes file without any route, exit 2", () => {
+  const noIds = check({
+    system: { "data/rows.json": { ROWS: [] }, "data/screens.json": { SCREENS: [] }, "data/steps.json": [] },
+  });
+  assert.equal(noIds.code, 2);
+  assert.match(noIds.err, /7 覧（data\/rows\.json・data\/screens\.json・data\/steps\.json）の id が 1 つも読めない/);
+  const noRoutes = check({ system: { "docs/routes.md": "# 経路\n" } });
+  assert.equal(noRoutes.code, 2);
+  assert.match(noRoutes.err, /docs\/routes\.md から経路が 1 つも読めない/);
+});
+
+test("(e) an unbound test that is also in the ledger, an unbound route that is not in the routes file, and a missing synced", () => {
+  one(
+    check({ ledger: { "unbound.json": { tests: { "skip::": "外す", "m::one": "外す" }, routes: { "base GET /b": "外す" } } } }),
+    "外した",
+    "unbound.json",
+    "外した試験が tests.json にも在る: m::one",
+  );
+  one(
+    check({ ledger: { "unbound.json": { tests: { "skip::": "外す" }, routes: { "base GET /b": "外す", "base GET /z": "外す" } } } }),
+    "外した",
+    "unbound.json",
+    "外した経路が docs/routes.md に無い: base GET /z",
+  );
+  const r = check({ ledger: { "target.json": {} } });
+  one(r, "synced", "target.json", "synced.commit が無い");
+  assert.match(r.md, /synced は `\?`/);
+});
+
+test("(3) merge commits are not listed among the commits after synced", () => {
+  const r = check({ merge: true });
+  assert.deepEqual(driftLines(r), []);
+  assert.match(r.md, /\| \(3\) synced の後に src\/ を変えた commit \| 2 \|/);
+  assert.match(r.md, /\| side \| `c\.rs` \|/);
+  assert.doesNotMatch(r.md, /merge side/);
+});
+
+test("(f) every side of the one-to-one between promises and details is checked", () => {
+  one(check({ system: { "data/details.json": undefined } }), "要件詳細", "data/details.json", "sys に要件詳細が無い");
+  one(
+    check({ system: { "data/details.json": details(rd1, { id: "RD-2", from: ["A-2"] }, rd3) } }),
+    "要件詳細",
+    "PRM-2",
+    "引退した約束の番号が sys に出ている: RD-2",
+  );
+  one(check({ ledger: { "promises.json": promisesOf({ "PRM-3": { from: ["S-1"] } }) } }), "要件詳細", "PRM-3", "detail が RD-3 でない: None");
+  one(
+    check({ ledger: { "promises.json": promisesOf({ "PRM-3": { detail: "RD-3", from: ["S-1"], text: "文" } }) } }),
+    "要件詳細",
+    "PRM-3",
+    "有効な約束が text を持つ（文の原本は sys の要件詳細）",
+  );
+  one(check({ system: { "data/details.json": details(rd1) } }), "要件詳細", "PRM-3", "sys に RD-3 が無い");
+  one(
+    check({ system: { "data/details.json": details(rd1, rd3, { id: "RD-4", from: [] }) } }),
+    "要件詳細",
+    "RD-4",
+    "sys の RD-4 に当たる約束が台帳に無い",
+  );
+});
+
+test("a failing ignored-list command exits 2", () => {
+  const r = check({ config: { runners: { r1: { ...runner("r1"), ignored: ["cat", "lists/none.txt"] } } } });
+  assert.equal(r.code, 2);
+  assert.match(r.err, /回らない試験の一覧の命令（runner r1）が落ちた/);
+});
+
+test("a drift.json with a missing or malformed field exits 2 and names the field", () => {
+  const bad = (config: Record<string, unknown>, field: RegExp) => {
+    const r = check({ config });
+    assert.equal(r.code, 2);
+    assert.match(r.err, /drift\.json の欄が欠けているか形が違う: /);
+    assert.match(r.err, field);
+    assert.equal(r.out, "");
+  };
+  bad({ name: undefined }, /name（文字列）/);
+  bad({ ledgerOnly: "kani:" }, /ledgerOnly（文字列の配列）/);
+  bad({ runners: {} }, /runners（1 つ以上の runner の object）/);
+  bad({ runners: { r1: { ...runner("r1"), list: "cat lists/r1.txt" } } }, /runners\.r1\.list（空でない文字列の配列）/);
+  bad({ runners: { r1: { ...runner("r1"), ignored: [] } } }, /runners\.r1\.ignored（空でない文字列の配列）/);
+  bad({ runners: { r1: { ...runner("r1"), line: "(" } } }, /runners\.r1\.line（正規表現）/);
+  bad({ code: "" }, /code（空でない文字列か、その空でない配列）/);
+  bad({ code: [] }, /code（空でない文字列か、その空でない配列）/);
+  bad({ code: ["src/", ""] }, /code（空でない文字列か、その空でない配列）/);
+  bad({ newRoutes: { show: "none" } }, /newRoutes（show が all か count の object）/);
+});
+
+test("a code path that is not in the tree, or that git log refuses, exits 2 instead of listing no commits", () => {
+  const typo = check({ config: { code: "scr/" } });
+  assert.equal(typo.code, 2);
+  assert.match(typo.err, /drift\.json の code の道が sys の木に無い: scr\//);
+  assert.equal(typo.out, "");
+  // 木の外を指す道は在るが、git log が断る
+  const outside = check({ config: { code: "../" } });
+  assert.equal(outside.code, 2);
+  assert.match(outside.err, /git log が落ちた/);
+  assert.equal(outside.out, "");
+});
+
+test("a code list lists commits that change any of its paths, with paths from the root, and checks every path is in the tree", () => {
+  const r = check({ config: { code: ["src/", "lists/"] }, merge: true });
+  assert.deepEqual(driftLines(r), []);
+  assert.match(r.md, /\| \(3\) synced の後に src\/・lists\/ を変えた commit \| 2 \|/);
+  assert.match(r.md, /\| 題 \| 変えた src\/・lists\/ \|/);
+  assert.match(r.md, /\| add ｜ g \| `src\/b\.rs` \|/);
+  assert.match(r.md, /\| side \| `src\/c\.rs` \|/);
+  const typo = check({ config: { code: ["src/", "scr/"] } });
+  assert.equal(typo.code, 2);
+  assert.match(typo.err, /drift\.json の code の道が sys の木に無い: scr\//);
+});
+
+test("newRoutes.show count gives only the number of untraced routes and leaves them out of the total", () => {
+  const r = check({ config: { newRoutes: { show: "count" } } });
+  assert.deepEqual(driftLines(r), []);
+  assert.equal(r.code, 0);
+  assert.match(r.md, /^<!-- unbound: 2 -->\n/);
+  assert.match(r.md, /\| \(2\) 約束からたどれない経路 \| 1（合計に入れない） \|/);
+  assert.match(r.md, /1 件。drift\.json の `newRoutes\.show` が `count` なので並べない。/);
+  assert.doesNotMatch(r.md, /base GET \/c/);
+  const all = check({ config: { newRoutes: { show: "all" } } });
+  assert.match(all.md, /^<!-- unbound: 3 -->\n/);
+  assert.match(all.md, /\| `base GET \/c` \| A-2 \|/);
+});

@@ -1,0 +1,3730 @@
+<title>{{title}}</title>
+<meta name="claude:viewport-fit-sides" content="cover" />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+/>
+<style>
+  :root {
+    --bg: #f3f5f4;
+    --panel: #ffffff;
+    --ink: #1d2623;
+    --muted: #5d6b66;
+    --line: #d5ddd9;
+    --accent: #1f6f78;
+    --ok: #2f7d4f;
+    --ok-bg: #dcefe2;
+    --ng: #a8402f;
+    --ng-bg: #f6dfd9;
+    --cond: #8a6410;
+    --cond-bg: #f6ebcc;
+    --na: #a3aeaa;
+    --unk: #6b3fa0;
+    --unk-bg: #eadff6;
+    --hover: #e8eeec;
+    --body: "BIZ UDPGothic", "Hiragino Sans", "Yu Gothic", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121816;
+      --panel: #1a2220;
+      --ink: #e3ebe8;
+      --muted: #93a39d;
+      --line: #2d3a36;
+      --accent: #5fb7c0;
+      --ok: #7fcf9c;
+      --ok-bg: #1d3a28;
+      --ng: #f0947f;
+      --ng-bg: #43231c;
+      --cond: #e5c46e;
+      --cond-bg: #3d3216;
+      --na: #55625e;
+      --unk: #c6a3f0;
+      --unk-bg: #33244a;
+      --hover: #222d2a;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121816;
+    --panel: #1a2220;
+    --ink: #e3ebe8;
+    --muted: #93a39d;
+    --line: #2d3a36;
+    --accent: #5fb7c0;
+    --ok: #7fcf9c;
+    --ok-bg: #1d3a28;
+    --ng: #f0947f;
+    --ng-bg: #43231c;
+    --cond: #e5c46e;
+    --cond-bg: #3d3216;
+    --na: #55625e;
+    --unk: #c6a3f0;
+    --unk-bg: #33244a;
+    --hover: #222d2a;
+    color-scheme: dark;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .wrap {
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 20px 40px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  h1 {
+    font-size: 20px;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .lead {
+    color: var(--muted);
+    margin: 4px 0 0;
+    max-width: 72ch;
+  }
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .stat {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 6px 10px;
+    display: flex;
+    gap: 6px;
+    align-items: baseline;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat b {
+    font-size: 15px;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    color: var(--muted);
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 10px;
+  }
+  .bar input[type="search"],
+  .bar select {
+    font: inherit;
+    padding: 5px 8px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--bg);
+    color: var(--ink);
+    min-width: 0;
+  }
+  .bar input[type="search"] {
+    flex: 1 1 220px;
+  }
+  .bar label {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    color: var(--muted);
+  }
+  .count {
+    margin-left: auto;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .scroll {
+    overflow: auto;
+    max-height: 78vh;
+    overscroll-behavior: contain;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+  th,
+  td {
+    border-bottom: 1px solid var(--line);
+    padding: 4px 6px;
+    text-align: left;
+    vertical-align: top;
+  }
+  thead th {
+    position: sticky;
+    top: 0;
+    background: var(--panel);
+    font-weight: 700;
+    z-index: 2;
+    white-space: nowrap;
+  }
+  thead tr#hrow th {
+    top: var(--h1, 26px);
+    box-shadow: inset 0 -1px 0 var(--line);
+  }
+  thead tr.g th {
+    text-align: center;
+    border-left: 1px solid var(--line);
+    color: var(--accent);
+  }
+  th.c,
+  td.c {
+    width: 17px;
+    text-align: center;
+    padding: 3px 0;
+    font-family: var(--mono);
+  }
+  td.c.first,
+  th.c.first {
+    border-left: 1px solid var(--line);
+  }
+  tbody tr.r {
+    cursor: pointer;
+  }
+  tbody tr.r:hover {
+    background: var(--hover);
+  }
+  tbody tr.r:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .id {
+    font-family: var(--mono);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .obj {
+    max-width: 22ch;
+  }
+  .mid,
+  .verb {
+    max-width: 14ch;
+    overflow-wrap: anywhere;
+  }
+  .scr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 6px;
+    margin-top: 3px;
+    max-width: 30ch;
+  }
+  .scr-l {
+    color: var(--muted);
+  }
+  .scr a,
+  a[data-to] {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  @keyframes navflash {
+    from {
+      background: var(--cond-bg);
+    }
+    to {
+      background: transparent;
+    }
+  }
+  .nav-flash,
+  .nav-flash > td {
+    animation: navflash 2.2s ease-out;
+  }
+  tbody tr.p {
+    scroll-margin-top: 70px;
+  }
+  .verb .orig {
+    display: block;
+    color: var(--muted, #6b7280);
+    font-size: 0.92em;
+  }
+  .route {
+    font-family: var(--mono);
+    font-size: 12px;
+    max-width: 34ch;
+    word-break: break-all;
+  }
+  .tag {
+    display: inline-block;
+    padding: 0 5px;
+    border-radius: 3px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  .v-可 {
+    color: var(--ok);
+    background: var(--ok-bg);
+  }
+  .v-断 {
+    color: var(--ng);
+    background: var(--ng-bg);
+  }
+  .v-条件つき {
+    color: var(--cond);
+    background: var(--cond-bg);
+  }
+  .v-該当しない {
+    color: var(--na);
+  }
+  .v-口無し {
+    color: var(--ng);
+    font-weight: 700;
+  }
+  .v-未確認 {
+    color: var(--unk);
+    background: var(--unk-bg);
+    font-weight: 700;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 17px;
+    border-radius: 3px;
+    font-family: var(--mono);
+  }
+  .v-入口で違う {
+    color: var(--accent);
+    border: 1px dashed var(--accent);
+  }
+  tr.p td {
+    border-top: 1px solid var(--line);
+  }
+  tr.p.closed td {
+    color: var(--muted);
+  }
+  .closedcell {
+    font-style: italic;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .closedcell > div {
+    width: 0;
+    min-width: 100%;
+  }
+  tr.k td {
+    border-bottom: 1px dashed var(--line);
+  }
+  tr.k td.ent {
+    padding-left: 2.2em;
+    font-size: 12px;
+    max-width: 80ch;
+    overflow-wrap: anywhere;
+  }
+  .ent .kind {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .ent .nm {
+    font-family: var(--mono);
+  }
+  .ent .from {
+    color: var(--muted);
+    margin-left: 6px;
+  }
+  .st,
+  .said {
+    display: -webkit-inline-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    overflow: hidden;
+    max-width: 100%;
+    font-size: 12px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .st {
+    box-sizing: border-box;
+    padding: 0 5px;
+    border-radius: 3px;
+    border: 1px solid var(--line);
+  }
+  tr.d td {
+    background: var(--bg);
+    padding: 8px 12px 12px;
+  }
+  .det {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 4px 12px;
+    max-width: 110ch;
+  }
+  .det dt {
+    color: var(--muted);
+  }
+  .det dd {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .det code {
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .note {
+    color: var(--muted);
+    max-width: 80ch;
+  }
+  .callout {
+    background: var(--cond-bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 10px 14px;
+    max-width: 110ch;
+  }
+  .callout p {
+    margin: 4px 0 0;
+    overflow-wrap: anywhere;
+  }
+  .flag {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 0 4px;
+    border-radius: 3px;
+    font-size: 11px;
+    color: var(--cond);
+    background: var(--cond-bg);
+    border: 1px solid var(--cond);
+    text-decoration: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+    }
+  }
+
+  .pr {
+    font-size: 11px;
+    padding: 0 5px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  .pr-あり,
+  .pr-あり（直）,
+  .pr-あり（親を通して） {
+    background: var(--ok-bg, #e6f4ea);
+    color: var(--ok, #1e6b34);
+  }
+  .pr-語だけ {
+    background: var(--cond-bg);
+    color: var(--cond);
+  }
+  .pr-なし {
+    background: var(--deny-bg, #fdecea);
+    color: var(--deny, #a3261a);
+  }
+  .pr-未確認 {
+    background: var(--unk-bg);
+    color: var(--unk);
+  }
+  .pr-要らない {
+    background: var(--hover);
+    color: var(--muted);
+  }
+  td.prm {
+    white-space: nowrap;
+  }
+
+  .gbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    background: var(--cond-bg);
+    color: var(--cond);
+    border: 1px solid var(--cond);
+    border-radius: 6px;
+    padding: 6px 10px;
+  }
+  .gbar b {
+    font-family: var(--mono);
+  }
+  .gbar .gbn {
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .gbar button {
+    font: inherit;
+    font-size: 12px;
+    padding: 2px 10px;
+    border: 1px solid var(--cond);
+    border-radius: 4px;
+    background: var(--panel);
+    color: var(--cond);
+    cursor: pointer;
+  }
+  td.from {
+    max-width: 11ch;
+  }
+  td.gates {
+    max-width: 16ch;
+  }
+  td.verb {
+    min-width: 5em;
+  }
+  td.typ {
+    white-space: nowrap;
+  }
+  #stv table.lt td.sid.sid,
+  #xv table.lt td.sid.sid {
+    white-space: nowrap;
+  }
+  td.from .scr {
+    margin-top: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 6px;
+    font-size: 11px;
+  }
+  .gates .gl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  .gchip,
+  .gmore {
+    font: inherit;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.4;
+    padding: 0 4px;
+    border-radius: 3px;
+    border: 1px solid var(--accent);
+    background: var(--panel);
+    color: var(--accent);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .gchip.maybe {
+    border-style: dashed;
+    opacity: 0.75;
+  }
+  .gmore {
+    border-color: var(--line);
+    color: var(--muted);
+  }
+  .dmc {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 0 4px;
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .dmc.maybe {
+    border-style: dashed;
+    opacity: 0.8;
+  }
+  td.dmt {
+    max-width: 12ch;
+  }
+  .gchip:focus-visible,
+  .gmore:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  #gtip {
+    position: fixed;
+    z-index: 20;
+    max-width: min(380px, calc(100vw - 32px));
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--panel);
+    color: var(--ink);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  #gtip b {
+    display: block;
+    margin-bottom: 2px;
+    overflow-wrap: anywhere;
+  }
+  #gtip dl {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 2px 8px;
+    margin: 4px 0 0;
+  }
+  #gtip dt {
+    color: var(--muted);
+  }
+  #gtip dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  #gtip code {
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  #sv .dest {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    align-items: baseline;
+  }
+  #sv .dest a {
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  #sv .k.din {
+    background: var(--hover);
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+  #sv .k.dmiss {
+    background: var(--ng-bg);
+    color: var(--ng);
+    border: 1px solid var(--ng);
+  }
+  #sv .dest .dw {
+    color: var(--ink);
+  }
+  .cl,
+  .pf {
+    display: inline-block;
+    font-size: 11px;
+    padding: 0 5px;
+    border-radius: 3px;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .cl.maybe {
+    opacity: 0.7;
+    border: 1px dashed currentColor;
+  }
+  #stv table.lt td.cls {
+    white-space: nowrap;
+  }
+  #stv table.lt td.wh {
+    min-width: 14ch;
+    max-width: 30ch;
+    font-size: 12px;
+  }
+  #stv .gol {
+    font: inherit;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  #stv .wh .gw {
+    display: block;
+    color: var(--muted);
+  }
+</style>
+<style>
+  {{label_styles}} {{class_styles}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>物×処理×権限</h1>
+  </header>
+  <div class="stats" id="stats" hidden></div>
+  <div class="bar">
+    <input type="search" id="q" placeholder="物・道・動詞・条件で探す" aria-label="探す" />
+    <select id="via" aria-label="辿り元">
+      <option value="">辿り元: すべて</option>
+    </select>
+    <select id="type" aria-label="型">
+      <option value="">型: すべて</option>
+    </select>
+    <select id="verb" aria-label="処理">
+      <option value="">処理: すべて</option>
+    </select>
+    <select id="val" aria-label="値">
+      <option value="">値: すべて</option>
+      <option value="条件つき">条件つきを含む行</option>
+      <option value="未確認">未確認を含む行</option>
+      <option value="可人">{{people_actor}}が「可」の行</option>
+      <option value="入口で違う">入口で権限が違う操作</option>
+    </select>
+    <select id="kind" aria-label="入口の種類">
+      <option value="">入口: すべて</option>
+    </select>
+    <select id="status" aria-label="札">
+      <option value="">札: すべて</option>
+      {{label_options}}
+    </select>
+    <!--prm--><select id="prmf" aria-label="約束">
+      <option value="">約束: すべて</option>
+      {{promise_options}}
+    </select><!--/prm-->
+    <span class="count" id="count"></span>
+  </div>
+  <div class="gbar" id="gbar" hidden>
+    絞り込み中: <b id="gbid"></b><span class="gbn" id="gbn"></span><button type="button" id="gbx">解除</button>
+  </div>
+  <div id="gtip" role="tooltip" hidden></div>
+  <dialog id="lgdlg" aria-labelledby="lgtitle">
+    <div class="lgh">
+      <h2 id="lgtitle">凡例</h2>
+      <button type="button" class="lgx" aria-label="閉じる">×</button>
+    </div>
+    <div class="lgb-body">
+      {{actor_legends}}
+      <p class="lgk" data-k="perm">
+        値は親の行（操作）に書いています。入口ごとに値が違うマスだけ親に「≠」を書き、その値は入口の行に出しています。入口の行を押すと、条件・関係の決まり方・根拠の
+        file:行 が開きます。
+      </p>
+      <div class="lgk" data-k="rel">
+        <h4>下の列（物との関係）</h4>
+        <ul>
+          {{rel_items}}
+        </ul>
+      </div>
+      <div class="lgk" data-k="sym">
+        <h4>記号</h4>
+        <ul class="lgc">
+          <li><span class="chip v-可">○</span> 可</li>
+          <li><span class="chip v-断">×</span> 断</li>
+          <li><span class="chip v-条件つき">△</span> 条件つき（条件は入口の行を押すと出る）</li>
+          <li><span class="chip v-該当しない">－</span> 該当しない</li>
+          {{no_path_legend}}
+          <li><span class="chip v-未確認">？</span> 未確認</li>
+          <li><span class="chip v-入口で違う">≠</span> 入口で違う（値は入口の行に）</li>
+        </ul>
+      </div>
+<!--prm-->      <div class="lgk" data-k="prm">
+        <ul class="lgc">
+          <li><span class="pr pr-あり">あり</span> その操作の入口の道・道具・関数を、試験が呼ぶ約束がある</li>
+          <li><span class="pr pr-なし">なし</span> その約束が無い（約束の文の語が当たっただけの結びは数えない）</li>
+          <li><span class="pr pr-未確認">未確認</span> 約束との結びをまだ確かめていない 6 覧の行</li>
+        </ul>
+        <p>印の横の数字は結んだ約束の本数です。印に指を置くと約束の名が出て、行を押すと約束の id と名が開きます。</p>
+        <p class="lgsrc">{{promises.source}}</p>
+      </div><!--/prm-->
+      <div class="lgk" data-k="deny">
+        <p>権限の無い人や AI がその操作をしたとき、頼んだ側にどう見えるかです。仕組みの列とは別の列です。</p>
+        <ul>
+          <li><b>断る</b>: 「許されていません」とはっきり断られる（403・401）。物が在ることは相手に分かる</li>
+          <li>
+            <b>見えない</b>: 初めから無いもののように扱われる（404・一覧に出ない・空を返す）。在ること自体を知らせない
+          </li>
+          <li><b>入口で違う</b>: 入口ごとに見え方が違う。値は入口の行に</li>
+          <li>
+            <b>空欄</b>: 見え方を書いていない。多くは断る場面の無い操作だが、×
+            があるのに見え方を調べていない行も残っている
+          </li>
+        </ul>
+      </div>
+      <div class="lgk" data-k="from">
+        <p>
+          この操作を呼ぶ画面・メニューの id
+          です。押すと画面一覧のその行へ移ります。どの画面からも呼ばれない操作は空です。
+        </p>
+      </div>
+      <div class="lgk" data-k="gate">
+        <p>
+          この入口の道を通すか断るかを決める設定（設定項目で効き先が ①入口 のもの）の id
+          です。マスの値は既定の設定のときの値です。札に指を置くか押すと、設定の名・効くとき・前→後・確か／見込み・根拠が出ます。点線の札は見込みです。4
+          つ以上は 3 つまで出し、「+k」で残りを開きます。操作の行には出しません。
+        </p>
+      </div>
+<!--?ent_legend-->      <div class="lgk" data-k="ent">{{text.ent_legend}}</div><!--/?ent_legend-->
+      <div class="lgk" data-k="obj">{{text.obj_legend}}</div>
+    </div>
+  </dialog>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr class="g">
+          <th colspan="{{lead_cols}}"></th>
+          {{actor_heads}}
+          <th colspan="4"></th>
+        </tr>
+        <tr id="hrow">
+          <th>id</th>
+          <!--prm--><th>
+            約束
+            <button
+              type="button"
+              class="lgb"
+              data-lg="prm"
+              data-title="約束の列"
+              aria-label="約束の列の凡例を開く"
+              title="凡例"
+            >
+              ?
+            </button>
+          </th><!--/prm-->
+          <th>
+            物
+            <button
+              type="button"
+              class="lgb"
+              data-lg="obj"
+              data-title="物の列"
+              aria-label="物の列の凡例を開く"
+              title="凡例"
+            >
+              ?
+            </button>
+          </th>
+          <th>型</th>
+          <th>処理</th>
+          <th>辿り元</th>
+          <th>中間の物</th>
+          {{ent_head}}
+          {{perm_columns}}
+          <th>
+            見え方
+            <button
+              type="button"
+              class="lgb"
+              data-lg="deny"
+              data-title="見え方の列"
+              aria-label="見え方の列の凡例を開く"
+              title="凡例"
+            >
+              ?
+            </button>
+          </th>
+          <th>
+            画面から
+            <button
+              type="button"
+              class="lgb"
+              data-lg="from"
+              data-title="画面からの列"
+              aria-label="画面からの列の凡例を開く"
+              title="凡例"
+            >
+              ?
+            </button>
+          </th>
+          <th>
+            効く設定
+            <button
+              type="button"
+              class="lgb"
+              data-lg="gate"
+              data-title="効く設定の列"
+              aria-label="効く設定の列の凡例を開く"
+              title="凡例"
+            >
+              ?
+            </button>
+          </th>
+          <th title="{{dm_column}}">記録する表</th>
+        </tr>
+      </thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </div>
+  <p class="note">{{text.table_note}}</p>
+</div>
+
+<script>
+  (function () {
+    const views = {};
+    let cur = null;
+
+    function flash(el) {
+      el.classList.remove("nav-flash");
+      void el.offsetWidth;
+      el.classList.add("nav-flash");
+    }
+
+    function show(name) {
+      if (!views[name]) return;
+      cur = name;
+      Object.entries(views).forEach(([k, v]) => {
+        v.el.hidden = k !== name;
+      });
+      document
+        .querySelectorAll("[data-view-btn]")
+        .forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewBtn === name)));
+    }
+
+    function go(name, id) {
+      const changed = cur !== name;
+      show(name);
+      const v = views[name];
+      if (v.prep) v.prep(id);
+      const el = document.getElementById(id);
+      if (!el) {
+        if (changed) window.scrollTo(0, 0);
+        return;
+      }
+      el.scrollIntoView({ block: "center" });
+      flash(el);
+    }
+
+    function viewOf(id) {
+      return Object.keys(views).find((k) => views[k].prefix && id.startsWith(views[k].prefix));
+    }
+
+    function register(name, el, prefix, prep) {
+      views[name] = { el, prefix, prep };
+    }
+
+    function start(def) {
+      const h = decodeURIComponent(location.hash.slice(1));
+      const hv = h && (views[h] ? h : viewOf(h));
+      show(hv || def);
+      if (hv && h !== hv) setTimeout(() => go(hv, h), 50);
+      document.addEventListener(
+        "click",
+        (e) => {
+          const b = e.target.closest("[data-view-btn]");
+          if (b) {
+            show(b.dataset.viewBtn);
+            window.scrollTo(0, 0);
+            return;
+          }
+          const a = e.target.closest("a[data-to]");
+          if (!a) return;
+          e.preventDefault();
+          e.stopPropagation();
+          go(a.dataset.to, a.dataset.id);
+        },
+        true,
+      );
+    }
+
+    window.NAV = { register, start, go, show };
+  })();
+</script>
+<script>
+  const CFG = __CFG__;
+  const PA = __PA__;
+  const PN = __PN__;
+  const PV = __PV__;
+  const prChip = (t) => {
+    const s = document.createElement("span");
+    s.className = "pr pr-" + t;
+    s.textContent = t;
+    return s;
+  };
+  const prTitle = (ids) => ids.map((p) => `${p} ${PN[p] || ""}`).join("\n");
+  const HELD = "あり";
+  const prOf = (id) => {
+    const t = (PV[id] || { t: "なし" }).t;
+    return t.startsWith(HELD) ? HELD : t;
+  };
+  const ROWS = __ROWS__;
+  const GATE = __GATE__;
+  const GN = __GN__;
+  const SUM = __SUM__;
+  const OPSCR = __OPSCR__;
+  const SCN = __SCN__;
+  const OPEXT = __OPEXT__;
+  const XN = __XN__;
+  const SYM = { 可: "○", 断: "×", 条件つき: "△", 該当しない: "－", 口無し: "⊘", 未確認: "？", 入口で違う: "≠" };
+  const $ = (id) => document.getElementById(id);
+
+  const hrow = $("hrow");
+  const PERM = __PERM__;
+  const LABELS = __LABELS__;
+  const HEADS = [...hrow.children].map((th) => th.classList.contains("c"));
+  const LEAD = HEADS.indexOf(true);
+  const PERMS = HEADS.filter(Boolean).length;
+  const COLS = HEADS.length;
+  const GROUP_FIRSTS = new Set(PERM.firsts);
+  const HUMAN_CELLS = PERM.human;
+  const OPDM = __OPDM__;
+  function dmCell(op) {
+    const c = document.createElement("td");
+    c.className = "dmt";
+    const ids = OPDM[op] || [];
+    if (!ids.length) return c;
+    const box = document.createElement("div");
+    box.className = "scr";
+    const mk = ([d, n, s]) => {
+      const a = document.createElement("a");
+      a.className = "dmc" + (s ? "" : " maybe");
+      a.href = "#dm-" + d;
+      a.dataset.to = "dmodel";
+      a.dataset.id = "dm-" + d;
+      a.textContent = d;
+      a.title = n + (s ? "" : "（名前が合うだけ）");
+      return a;
+    };
+    ids.slice(0, 3).forEach((x) => box.appendChild(mk(x)));
+    if (ids.length > 3) {
+      const m = document.createElement("button");
+      m.type = "button";
+      m.className = "gmore";
+      m.textContent = "+" + (ids.length - 3);
+      m.setAttribute("aria-label", "残り " + (ids.length - 3) + " 表を開く");
+      m.addEventListener("click", (e) => {
+        e.stopPropagation();
+        m.replaceWith(...ids.slice(3).map(mk));
+      });
+      box.appendChild(m);
+    }
+    c.appendChild(box);
+    return c;
+  }
+
+  {
+    const dlg = $("lgdlg");
+    document.querySelectorAll(".lgb").forEach((b) =>
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const keys = b.dataset.lg.split(" ");
+        dlg.querySelectorAll(".lgk").forEach((k) => {
+          k.hidden = !keys.includes(k.dataset.k);
+        });
+        $("lgtitle").textContent = `凡例: ${b.dataset.title}`;
+        dlg.showModal();
+        dlg.scrollTop = 0;
+      }),
+    );
+    dlg.querySelector(".lgx").addEventListener("click", () => dlg.close());
+    dlg.addEventListener("click", (e) => {
+      if (e.target === dlg) dlg.close();
+    });
+  }
+  const st = $("stats");
+  const stat = (label, n) => {
+    const d = document.createElement("div");
+    d.className = "stat";
+    d.innerHTML = `<b></b><span></span>`;
+    d.querySelector("b").textContent = typeof n === "number" ? n.toLocaleString() : n;
+    d.querySelector("span").textContent = label;
+    st.appendChild(d);
+  };
+  stat(
+    Object.entries(SUM.labels)
+      .map(([k, v]) => `${k} ${v}`)
+      .join("・"),
+    `親の操作 ${SUM.parents}`,
+  );
+  stat(
+    Object.entries(SUM.kinds)
+      .map(([k, v]) => `${k} ${v}`)
+      .join("・"),
+    `入口 ${SUM.entries}`,
+  );
+  stat("入口で権限が違う操作", SUM.diff_parents);
+  const paCount = (t) => Object.values(PA).filter((v) => v.t === t).length;
+<!--prm-->  if (CFG.badge) stat(`なし ${paCount("なし")}・未確認 ${paCount("未確認")}`, `約束あり ${paCount(HELD)}`);<!--/prm-->
+  ["可", "条件つき", "断", "該当しない", "未確認"].forEach((k) => stat(k + "のマス" + CFG.labels.cells, SUM.cells[k] || 0));
+  if (SUM.cells["口無し"]) stat("口無しのマス" + CFG.labels.cells, SUM.cells["口無し"]);
+
+  const fill = (sel, vals) =>
+    [...new Set(vals)]
+      .filter(Boolean)
+      .sort()
+      .forEach((v) => {
+        const o = document.createElement("option");
+        o.value = v;
+        o.textContent = v;
+        sel.appendChild(o);
+      });
+  fill(
+    $("via"),
+    ROWS.map((r) => r.via),
+  );
+  fill(
+    $("type"),
+    ROWS.map((r) => r.type),
+  );
+  fill(
+    $("verb"),
+    ROWS.flatMap((r) => r.verb.split("・")),
+  );
+  fill(
+    $("kind"),
+    ROWS.flatMap((r) => r.children.map((c) => c.kind)),
+  );
+
+  const td = (cls, text) => {
+    const c = document.createElement("td");
+    if (cls) c.className = cls;
+    c.textContent = text ?? "";
+    return c;
+  };
+  const permTd = (i) => td("c" + (GROUP_FIRSTS.has(i) ? " first" : ""));
+  const closedCell = (text) => {
+    const c = td("closedcell");
+    const box = document.createElement("div");
+    box.textContent = text;
+    c.appendChild(box);
+    c.colSpan = PERMS + 1;
+    return c;
+  };
+  const chip = (v) => {
+    const s = document.createElement("span");
+    s.className = "chip v-" + v;
+    s.textContent = SYM[v] || "？";
+    s.title = v;
+    return s;
+  };
+
+  function detail(r) {
+    const tr = document.createElement("tr");
+    tr.className = "d";
+    tr.hidden = true;
+    const c = document.createElement("td");
+    c.colSpan = COLS;
+    const dl = document.createElement("dl");
+    dl.className = "det";
+    const add = (k, v, code) => {
+      if (!v || (Array.isArray(v) && !v.length)) return;
+      const dt = document.createElement("dt");
+      dt.textContent = k;
+      const dd = document.createElement("dd");
+      if (code) {
+        (Array.isArray(v) ? v : [v]).forEach((x, i) => {
+          if (i) dd.append("、");
+          const e = document.createElement("code");
+          e.textContent = x;
+          dd.appendChild(e);
+        });
+      } else dd.textContent = v;
+      dl.append(dt, dd);
+    };
+    CFG.detail.forEach((f) => {
+      const v = r[f.k];
+      if (f.k === "from") add(f.label, v ? (r.fromVerb ? `${v}（${r.fromVerb}）` : v) : "");
+      else if (f.yesNo) add(f.label, v === true ? f.yesNo[0] : v === false ? f.yesNo[1] : "");
+      else add(f.label, v, f.code);
+    });
+<!--prm-->    if (r.prm && r.prm.length)
+      add(
+        "約束",
+        r.prm.map((p) => `${p} ${PN[p] || ""}`),
+        true,
+      );<!--/prm-->
+    c.appendChild(dl);
+    tr.appendChild(c);
+    return tr;
+  }
+
+  function clickable(tr, det) {
+    tr.classList.add("r");
+    tr.tabIndex = 0;
+    const toggle = () => {
+      det.hidden = !det.hidden;
+    };
+    tr.addEventListener("click", toggle);
+    tr.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggle();
+      }
+    });
+  }
+
+  const gtip = $("gtip");
+  let gcur = null;
+  function gateCell(ids) {
+    const c = td("gates");
+    if (!ids.length) return c;
+    const box = document.createElement("div");
+    box.className = "gl";
+    const mk = (s) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "gchip" + (GN[s] && GN[s].s === "見込み" ? " maybe" : "");
+      b.textContent = s;
+      b.dataset.gs = s;
+      b.setAttribute("aria-label", `${s} ${(GN[s] || {}).n || ""}`);
+      return b;
+    };
+    ids.slice(0, 3).forEach((s) => box.appendChild(mk(s)));
+    if (ids.length > 3) {
+      const m = document.createElement("button");
+      m.type = "button";
+      m.className = "gmore";
+      m.textContent = `+${ids.length - 3}`;
+      m.setAttribute("aria-label", `残り ${ids.length - 3} 個を開く`);
+      m.addEventListener("click", (e) => {
+        e.stopPropagation();
+        m.replaceWith(...ids.slice(3).map(mk));
+      });
+      box.appendChild(m);
+    }
+    c.appendChild(box);
+    return c;
+  }
+  function gshow(b) {
+    const g = GN[b.dataset.gs];
+    if (!g) return;
+    gcur = b;
+    const head = document.createElement("b");
+    head.textContent = `${b.dataset.gs} ${g.n}`;
+    const dl = document.createElement("dl");
+    [
+      ["効くとき", g.w],
+      ["前→後", g.b],
+      ["確か／見込み", g.s],
+      ["根拠", g.e],
+    ].forEach(([k, v]) => {
+      if (!v) return;
+      const dt = document.createElement("dt");
+      dt.textContent = k;
+      const dd = document.createElement("dd");
+      if (k === "根拠") {
+        const cd = document.createElement("code");
+        cd.textContent = v;
+        dd.appendChild(cd);
+      } else dd.textContent = v;
+      dl.append(dt, dd);
+    });
+    gtip.replaceChildren(head, dl);
+    gtip.hidden = false;
+    const r = b.getBoundingClientRect(),
+      w = gtip.offsetWidth,
+      ht = gtip.offsetHeight;
+    gtip.style.left = Math.max(16, Math.min(r.left, innerWidth - w - 16)) + "px";
+    gtip.style.top = (r.bottom + 6 + ht > innerHeight ? Math.max(8, r.top - ht - 6) : r.bottom + 6) + "px";
+  }
+  function ghide() {
+    gtip.hidden = true;
+    gcur = null;
+  }
+  {
+    const tgt = (ev) => ev.target.closest && ev.target.closest(".gchip");
+    const t0 = $("tb");
+    t0.addEventListener("mouseover", (ev) => {
+      const b = tgt(ev);
+      if (b && b !== gcur) gshow(b);
+    });
+    t0.addEventListener("mouseout", (ev) => {
+      const b = tgt(ev);
+      if (b && !b.contains(ev.relatedTarget) && document.activeElement !== b) ghide();
+    });
+    t0.addEventListener("focusin", (ev) => {
+      const b = tgt(ev);
+      if (b) gshow(b);
+    });
+    t0.addEventListener("focusout", (ev) => {
+      if (tgt(ev)) ghide();
+    });
+    t0.addEventListener(
+      "click",
+      (ev) => {
+        const b = tgt(ev);
+        if (b) {
+          ev.stopPropagation();
+          gcur === b && !gtip.hidden ? ghide() : gshow(b);
+        }
+      },
+      true,
+    );
+    t0.addEventListener(
+      "keydown",
+      (ev) => {
+        if (ev.target.closest && ev.target.closest(".gchip, .gmore") && (ev.key === "Enter" || ev.key === " "))
+          ev.stopPropagation();
+      },
+      true,
+    );
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") ghide();
+    });
+    addEventListener("scroll", ghide, { passive: true });
+    document.querySelector(".wrap .scroll").addEventListener("scroll", ghide, { passive: true });
+  }
+  let gsel = null;
+  function gateOn(sid, pidList, name) {
+    gsel = new Set(pidList);
+    $("gbid").textContent = sid;
+    $("gbn").textContent = `${name}（道 ${pidList.length} 本）`;
+    $("gbar").hidden = false;
+    FILTERS.forEach((k) => {
+      $(k).value = "";
+    });
+    apply();
+    NAV.show("table");
+    window.scrollTo(0, 0);
+    document.querySelector(".wrap .scroll").scrollTop = 0;
+  }
+  function gateOff() {
+    gsel = null;
+    $("gbar").hidden = true;
+    apply();
+  }
+  $("gbx").addEventListener("click", gateOff);
+  window.gateOn = gateOn;
+  const tb = $("tb");
+  const FILTERS = ["q", "via", "type", "verb", "val", "kind", "status", "prmf"].filter((k) => $(k));
+  const items = ROWS.map((r) => {
+    const rows = [];
+    const tr = document.createElement("tr");
+    tr.id = "op-" + r.id;
+    tr.className = "p" + (r.cells ? "" : " closed");
+    const nEnt = r.children.length;
+    const entc = td("route");
+    if (r.label) {
+      const s = document.createElement("span");
+      s.className = "st st-" + r.label;
+      s.textContent = r.label;
+      const said = document.createElement("span");
+      said.className = "said";
+      said.textContent = said.title = r.status;
+      entc.append(s, said);
+    } else entc.textContent = `入口 ${nEnt}`;
+    const xs = OPEXT[r.id] || [];
+    if (xs.length) {
+      const box = document.createElement("div");
+      box.className = "scr";
+      const lab = document.createElement("span");
+      lab.className = "scr-l";
+      lab.textContent = `外部 ${xs.length}:`;
+      box.appendChild(lab);
+      xs.forEach((x) => {
+        const a = document.createElement("a");
+        a.href = "#x-" + x;
+        a.dataset.to = "external";
+        a.dataset.id = "x-" + x;
+        a.textContent = XN[x] || x;
+        a.title = x;
+        box.appendChild(a);
+      });
+      entc.appendChild(box);
+    }
+    const vc = td("verb", r.verb);
+    if (r.orig) {
+      const o = document.createElement("span");
+      o.className = "orig";
+      o.textContent = r.verb ? `（${r.orig}）` : r.orig;
+      vc.appendChild(o);
+    }
+    const pa = PA[r.id] || { t: "なし", s: [], w: [] };
+    const pc = td("prm");
+    pc.appendChild(prChip(pa.t));
+    if (pa.s.length || pa.w.length) {
+      pc.append(` ${pa.s.length || pa.w.length}`);
+      pc.title = prTitle([...pa.s, ...pa.w]);
+    }
+    tr.append(td("id", r.id));
+    if (CFG.badge) tr.append(pc);
+    tr.append(td("obj", r.obj), td("typ", r.type), vc, td("", r.via), td("mid", r.mid), entc);
+    if (r.cells) {
+      r.cells.forEach((v, i) => {
+        const c = permTd(i);
+        c.appendChild(chip(v));
+        tr.appendChild(c);
+      });
+      tr.appendChild(td("", r.deny));
+    } else {
+      tr.appendChild(closedCell(`${r.label ? LABELS[r.label].closed : CFG.labels.closedMissing}${r.note || ""}`));
+    }
+    const fc = td("from");
+    const scs = OPSCR[r.id] || [];
+    if (scs.length) {
+      const box = document.createElement("div");
+      box.className = "scr";
+      scs.forEach((s) => {
+        const a = document.createElement("a");
+        a.href = "#sc-" + s;
+        a.dataset.to = "screens";
+        a.dataset.id = "sc-" + s;
+        a.textContent = s;
+        a.title = SCN[s] || s;
+        box.appendChild(a);
+      });
+      fc.appendChild(box);
+    }
+    tr.append(fc, td("gates"), dmCell(r.id));
+    rows.push(tr);
+    const pids = [];
+    if (!r.cells && r.at && !r.children.length) {
+      const det = detail({ why: r.note, at: r.at });
+      clickable(tr, det);
+      rows.push(det);
+    }
+    r.children.forEach((k, ki) => {
+      const ctr = document.createElement("tr");
+      ctr.className = "k";
+      const pid = `${r.id}#${ki + 1}`;
+      ctr.dataset.pid = pid;
+      pids.push(pid);
+      const ent = td("ent");
+      ent.colSpan = LEAD;
+      const kind = document.createElement("span");
+      kind.className = "kind";
+      kind.textContent = `└ ${k.kind}: `;
+      const nm = document.createElement("span");
+      nm.className = "nm";
+      nm.textContent = k.note ? `${k.name}（${k.note}）` : k.name;
+      ent.append(kind, nm);
+      if (k.from || k.movedFrom) {
+        const f = document.createElement("span");
+        f.className = "from";
+        f.textContent = k.from ? `（元 ${k.from}）` : `（${k.movedFrom} から移した）`;
+        ent.appendChild(f);
+      }
+      if (k.tenant) {
+        const f = document.createElement("span");
+        f.className = "from";
+        f.textContent = `（${CFG.labels.tenant}: ${k.tenant}）`;
+        ent.appendChild(f);
+      }
+      if (k.added) {
+        const f = document.createElement("span");
+        f.className = "from";
+        f.textContent = CFG.labels.added;
+        ent.appendChild(f);
+      }
+      ctr.appendChild(ent);
+      if (k.cells) {
+        k.cells.forEach((v, i) => {
+          const c = permTd(i);
+          if (k.show.includes(i)) c.appendChild(chip(v));
+          ctr.appendChild(c);
+        });
+        ctr.appendChild(td("", k.showDeny ? k.deny : ""));
+      } else {
+        ctr.appendChild(
+          closedCell(k.kind === "部品の画面" ? "権限は親の操作の行のとおり（画面は本体の道を呼ぶだけ）" : ""),
+        );
+      }
+      ctr.append(td(""), gateCell(GATE[pid] || []), td(""));
+      rows.push(ctr);
+      if (k.cells || (k.at && k.at.length) || k.why) {
+        const det = detail(k);
+        det.dataset.pid = pid;
+        clickable(ctr, det);
+        rows.push(det);
+      }
+    });
+    rows.forEach((x) => tb.appendChild(x));
+    const hay = [
+      r.id,
+      r.obj,
+      r.verb,
+      r.orig,
+      r.mid,
+      r.label,
+      r.status,
+      r.note,
+      ...r.children.flatMap((c) => [c.name, c.note, c.cond, c.doubt, c.from, c.tenant]),
+    ]
+      .join(" ")
+      .toLowerCase();
+    const vals = new Set([...(r.cells || []), ...r.children.flatMap((c) => c.cells || [])]);
+    if (CFG.badge && (pa.s.length || pa.w.length) && !tr.classList.contains("r")) {
+      const det = detail({ prm: [...pa.s, ...pa.w] });
+      clickable(tr, det);
+      rows.splice(1, 0, det);
+      tr.after(det);
+    }
+    return { r, rows, hay, vals, pt: pa.t, pids };
+  });
+
+  function apply() {
+    const q = $("q").value.trim().toLowerCase(),
+      via = $("via").value,
+      type = $("type").value,
+      verb = $("verb").value,
+      val = $("val").value,
+      kind = $("kind").value,
+      status = $("status").value;
+    let n = 0;
+    for (const it of items) {
+      const r = it.r;
+      let ok =
+        (!q || it.hay.includes(q)) &&
+        (!via || r.via === via) &&
+        (!type || r.type === type) &&
+        (!verb || r.verb.split("・").includes(verb)) &&
+        (!kind || r.children.some((c) => c.kind === kind)) &&
+        (!status || r.label === status) &&
+        (!$("prmf") || !$("prmf").value || it.pt === $("prmf").value) &&
+        (!gsel || it.pids.some((p) => gsel.has(p)));
+      if (ok && val) {
+        if (!r.cells) ok = false;
+        else if (val === "可人") ok = r.children.some((c) => c.cells && c.cells.slice(...HUMAN_CELLS).includes("可"));
+        else if (val === "入口で違う") ok = r.cells.includes(val) || r.deny === val;
+        else ok = it.vals.has(val);
+      }
+      it.rows.forEach((x) => {
+        const v = ok && (!gsel || !x.dataset.pid || gsel.has(x.dataset.pid));
+        if (x.className === "d") {
+          if (!v) x.hidden = true;
+        } else x.hidden = !v;
+      });
+      if (ok) n++;
+    }
+    $("count").textContent = `${n.toLocaleString()} / ${items.length.toLocaleString()} 操作`;
+  }
+  const setH1 = () =>
+    document.documentElement.style.setProperty(
+      "--h1",
+      document.querySelector("thead tr.g").getBoundingClientRect().height + "px",
+    );
+  setH1();
+  window.addEventListener("resize", setH1);
+  FILTERS.forEach((id) => $(id).addEventListener("input", apply));
+  apply();
+  NAV.register("table", document.querySelector(".wrap"), "op-", (id) => {
+    if (!document.getElementById(id) || document.getElementById(id).hidden) {
+      FILTERS.forEach((k) => {
+        $(k).value = "";
+      });
+      gsel = null;
+      $("gbar").hidden = true;
+      apply();
+    }
+  });
+</script>
+<style>
+  .vsw {
+    position: fixed;
+    bottom: max(12px, env(safe-area-inset-bottom, 0px));
+    right: max(16px, env(safe-area-inset-right, 0px));
+    z-index: 10;
+    display: flex;
+    box-sizing: border-box;
+    max-width: calc(100% - max(16px, env(safe-area-inset-left, 0px)) - max(16px, env(safe-area-inset-right, 0px)));
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow-x: auto;
+    background: var(--panel);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  }
+  .vsw button {
+    font: inherit;
+    font-size: 12.5px;
+    padding: 5px 12px;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .vsw button + button {
+    border-left: 1px solid var(--line);
+  }
+  .vsw button[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--panel);
+  }
+  #sv {
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 20px 40px;
+    display: grid;
+    gap: 16px;
+    max-width: 1200px;
+  }
+  #sv h1 {
+    font-size: 20px;
+    margin: 0;
+  }
+  #sv h2 {
+    font-size: 15px;
+    margin: 18px 0 6px;
+  }
+  #sv .lead {
+    color: var(--muted);
+    margin: 4px 0 0;
+    max-width: 72ch;
+  }
+  #sv a {
+    color: var(--accent);
+  }
+  #sv a[data-to] {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  #sv .sbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    padding: 6px 0;
+    z-index: 2;
+  }
+  #sv .sbar input,
+  #sv .sbar select {
+    font: inherit;
+    padding: 4px 6px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--ink);
+    border-radius: 4px;
+  }
+  #sv .sbar input {
+    min-width: 0;
+    flex: 1 1 200px;
+  }
+  #sv .scount {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  #sv .surf {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 8px 12px;
+  }
+  #sv .n {
+    border-top: 1px solid var(--line);
+    padding: 6px 0;
+    scroll-margin-top: 60px;
+    display: grid;
+    gap: 2px;
+  }
+  #sv .n:first-of-type {
+    border-top: 0;
+  }
+  #sv .hd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    align-items: baseline;
+  }
+  #sv .sid {
+    font-family: var(--mono);
+    color: var(--muted);
+    font-size: 12px;
+  }
+  #sv .k {
+    font-size: 11px;
+    padding: 0 5px;
+    border-radius: 3px;
+    background: var(--hover);
+    color: var(--muted);
+  }
+  #sv .k.menu {
+    background: var(--cond-bg);
+    color: var(--cond);
+  }
+  #sv .tag {
+    font-size: 11px;
+    padding: 0 5px;
+    border-radius: 3px;
+    background: var(--unk-bg);
+    color: var(--unk);
+  }
+  #sv .nm {
+    font-weight: 700;
+  }
+  #sv .f {
+    font-family: var(--mono);
+    color: var(--muted);
+    font-size: 11.5px;
+    overflow-wrap: anywhere;
+  }
+  #sv .row {
+    color: var(--muted);
+  }
+  #sv .row b {
+    color: var(--ink);
+    font-weight: 400;
+  }
+  #sv .ops {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+  }
+  #sv .chk li {
+    margin: 3px 0;
+    overflow-wrap: anywhere;
+  }
+
+  #xv table.lt {
+    min-width: 0;
+  }
+  #xv table.lt th {
+    white-space: normal;
+  }
+  #xv table.lt td,
+  #xv table.lt td.nw,
+  #xv table.lt td.sid {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #xv table.lt td.nm {
+    min-width: 10ch;
+  }
+  #xv table.lt td.f {
+    min-width: 10ch;
+    max-width: none;
+  }
+  #xv table.lt td.eff {
+    min-width: 16ch;
+    max-width: none;
+  }
+  #xv table.lt td.w {
+    min-width: 8ch;
+  }
+  #xv table.lt .pr {
+    white-space: nowrap;
+  }
+
+  #sv {
+    max-width: none;
+  }
+  #stv table.lt {
+    min-width: 0;
+  }
+  #stv table.lt th {
+    white-space: normal;
+  }
+  #stv table.lt td,
+  #stv table.lt td.nw,
+  #stv table.lt td.sid {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #stv table.lt td.nm {
+    min-width: 12ch;
+  }
+  #stv table.lt td.f {
+    min-width: 10ch;
+    max-width: none;
+  }
+  #stv table.lt td.eff {
+    min-width: 16ch;
+    max-width: none;
+  }
+  #stv table.lt td.w {
+    min-width: 8ch;
+  }
+  #stv table.lt .pr {
+    white-space: nowrap;
+  }
+
+  .lgdlg {
+    overflow: auto;
+    max-width: min(640px, calc(100vw - 32px));
+    max-height: calc(100vh - 64px);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel);
+    color: var(--ink);
+    padding: 0;
+  }
+  .lgdlg::backdrop {
+    background: rgb(0 0 0 / 0.35);
+  }
+  .lgdlg .lgh {
+    position: sticky;
+    top: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+  }
+  .lgdlg h2 {
+    font-size: 15px;
+    margin: 0;
+  }
+  .lgdlg .lgb-body {
+    padding: 4px 16px 14px;
+  }
+  .lgdlg p,
+  .lgdlg li {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .lgdlg ul {
+    margin: 2px 0;
+    padding-left: 1.2em;
+  }
+
+  #sv .k,
+  #sv .pr,
+  #sv .tag {
+    cursor: help;
+  }
+  #sv .k:focus-visible,
+  #sv .pr:focus-visible,
+  #sv .tag:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  #sgtip {
+    position: fixed;
+    z-index: 20;
+    max-width: min(360px, calc(100vw - 32px));
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--panel);
+    color: var(--ink);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  #sgtip b {
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .pr {
+    font-size: 11px;
+    padding: 0 5px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  .pr-あり,
+  .pr-あり（直）,
+  .pr-あり（親を通して） {
+    background: var(--ok-bg, #e6f4ea);
+    color: var(--ok, #1e6b34);
+  }
+  .pr-語だけ {
+    background: var(--cond-bg);
+    color: var(--cond);
+  }
+  .pr-なし {
+    background: var(--deny-bg, #fdecea);
+    color: var(--deny, #a3261a);
+  }
+  .pr-未確認 {
+    background: var(--unk-bg);
+    color: var(--unk);
+  }
+  .pr-要らない {
+    background: var(--hover);
+    color: var(--muted);
+  }
+  td.prm {
+    white-space: nowrap;
+  }
+
+  .lgb {
+    font: inherit;
+    font-size: 11px;
+    line-height: 1;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    margin-left: 4px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--panel);
+    color: var(--accent);
+    cursor: pointer;
+    vertical-align: middle;
+  }
+  .lgb:hover {
+    background: var(--accent);
+    color: var(--panel);
+  }
+  #lgdlg {
+    overflow: auto;
+    max-width: min(640px, calc(100vw - 32px));
+    max-height: calc(100vh - 64px);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel);
+    color: var(--ink);
+    padding: 0;
+  }
+  #lgdlg::backdrop {
+    background: rgb(0 0 0 / 0.35);
+  }
+  #lgdlg .lgh {
+    position: sticky;
+    top: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+  }
+  #lgdlg h2 {
+    font-size: 15px;
+    margin: 0;
+  }
+  #lgdlg .lgb-body {
+    padding: 4px 16px 14px;
+  }
+  #lgdlg .lgsrc {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  #lgdlg h3 {
+    font-size: 14px;
+    margin: 12px 0 4px;
+  }
+  #lgdlg h4 {
+    font-size: 13px;
+    margin: 10px 0 2px;
+    color: var(--muted);
+  }
+  #lgdlg p,
+  #lgdlg li {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  #lgdlg ul {
+    margin: 2px 0;
+    padding-left: 1.2em;
+  }
+  #lgdlg ul.lgc {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 4px;
+  }
+  .lgx {
+    font: inherit;
+    font-size: 18px;
+    line-height: 1;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 2px 6px;
+  }
+</style>
+<nav class="vsw" aria-label="表示の切り替え">
+  <button type="button" data-view-btn="table">物×処理×権限</button
+  ><button type="button" data-view-btn="screens">画面一覧</button
+  ><button type="button" data-view-btn="settings">設定項目</button
+  ><button type="button" data-view-btn="external">外部システム</button
+  ><button type="button" data-view-btn="xops">外部の物×処理</button
+  ><button type="button" data-view-btn="dmodel">データモデル</button
+  ><button type="button" data-view-btn="steps">手順</button>
+</nav>
+<section id="sv" hidden>
+  <header>
+    <h1>画面一覧</h1>
+  </header>
+  <div id="sgtip" role="tooltip" hidden></div>
+  <div class="sbar">
+    <input id="sq" type="search" placeholder="名・file・操作の id で絞る" aria-label="画面の絞り込み" />
+    <select id="ssurf" aria-label="面">
+      <option value="">すべての面</option>
+    </select>
+    <!--prm--><select id="spr" aria-label="約束">
+      <option value="">約束: すべて</option>
+      {{promise_options}}
+    </select><!--/prm-->
+    <span class="scount" id="scount"></span>
+  </div>
+  <div id="stree"></div>
+  <div id="schecks"></div>
+</section>
+<script>
+  (() => {
+    const CFG = __CFG__;
+    const PV = __PV__;
+    const PN = __PN__;
+    const prChip = (t) => {
+      const s = document.createElement("span");
+      s.className = "pr pr-" + t;
+      s.textContent = t;
+      return s;
+    };
+    const prBadge = (id) => {
+      const v = PV[id] || { t: "なし", p: [] };
+      const s = prChip(v.t);
+      if (v.p.length) {
+        s.textContent += ` ${v.p.length}`;
+        s.title = v.p.map((p) => `${p} ${PN[p] || ""}`).join("\n");
+      }
+      return s;
+    };
+    const ROWS = __SCREENS__;
+    const CHECK = __CHECK__;
+    const OPN = __OPN__;
+    const $ = (id) => document.getElementById(id);
+    const by = Object.fromEntries(ROWS.map((r) => [r.id, r]));
+    const kids = {};
+    ROWS.forEach((r) => {
+      (kids[r.parent || ""] ||= []).push(r);
+    });
+    const SURF = [...new Set(ROWS.map((r) => r.surface))];
+    SURF.forEach((s) => {
+      const o = document.createElement("option");
+      o.value = s;
+      o.textContent = s;
+      $("ssurf").appendChild(o);
+    });
+    const el = (t, c, txt) => {
+      const e = document.createElement(t);
+      if (c) e.className = c;
+      if (txt != null) e.textContent = txt;
+      return e;
+    };
+    const opLink = (o) => {
+      const a = el("a", "", o);
+      a.href = "#op-" + o;
+      a.dataset.to = "table";
+      a.dataset.id = "op-" + o;
+      a.title = OPN[o] || o;
+      return a;
+    };
+    const scLink = (s) => {
+      const a = el("a", "", (by[s] && by[s].name) || s);
+      a.href = "#sc-" + s;
+      a.dataset.to = "screens";
+      a.dataset.id = "sc-" + s;
+      return a;
+    };
+    function depth(r) {
+      let d = 0,
+        p = r.parent;
+      while (p && by[p] && d < 12) {
+        d++;
+        p = by[p].parent;
+      }
+      return d;
+    }
+    function node(r) {
+      const n = el("div", "n");
+      n.id = "sc-" + r.id;
+      n.style.paddingLeft = depth(r) * 18 + "px";
+      n.dataset.text = [
+        r.id,
+        r.name,
+        r.file,
+        ...(r.ops || []),
+        ...(r.opens || []),
+        r.dest ? `${r.dest.t} ${r.dest.what}` : "",
+      ]
+        .join(" ")
+        .toLowerCase();
+      const hd = el("div", "hd");
+      hd.append(
+        el("span", "sid", r.id),
+        el("span", "k" + (r.kind === "メニュー" ? " menu" : ""), r.kind),
+        el("span", "nm", r.name),
+      );
+      if (CFG.badge) hd.append(prBadge(r.id));
+      n.dataset.pr = prOf(r.id);
+      if (r.reach === "リンクで直接開く") hd.append(el("span", "tag", "リンクで直接開く"));
+      if (r.root) hd.append(el("span", "tag", "面の入口"));
+      n.append(hd);
+      if (r.file) n.append(el("div", "f", r.file));
+      if (r.direct) {
+        const d = el("div", "row", "開き方: ");
+        d.append(el("b", "", r.direct));
+        n.append(d);
+      }
+      if (r.show_when && r.show_when.length) {
+        const d = el("div", "row", "出る条件: ");
+        d.append(el("b", "", r.show_when.join(" ／ ")));
+        n.append(d);
+      }
+      if (r.kind === "メニュー") {
+        const d = el("div", "row dest");
+        d.append(el("span", "", "行き先:"));
+        (r.opens || []).forEach((s) => {
+          const a = scLink(s);
+          a.textContent = s;
+          a.title = (by[s] && by[s].name) || s;
+          d.append(a);
+        });
+        (r.ops || []).forEach((o) => d.append(opLink(o)));
+        if (r.dest) {
+          d.append(
+            el("span", "k " + (r.dest.t === "表に無い" ? "dmiss" : "din"), r.dest.t),
+            el("span", "dw", r.dest.what),
+          );
+          d.title = r.dest.at;
+        }
+        n.append(d);
+      } else {
+        if (r.opens && r.opens.length) {
+          const d = el("div", "row ops");
+          d.append(el("span", "", "開く画面:"));
+          r.opens.forEach((s) => d.append(scLink(s)));
+          n.append(d);
+        }
+        if (r.ops && r.ops.length) {
+          const d = el("div", "row ops");
+          d.append(el("span", "", `呼ぶ操作 ${r.ops.length}:`));
+          r.ops.forEach((o) => d.append(opLink(o)));
+          n.append(d);
+        }
+      }
+      return n;
+    }
+    function walk(r, out) {
+      out.push(node(r));
+      (kids[r.id] || []).forEach((c) => walk(c, out));
+    }
+    const t = $("stree");
+    SURF.forEach((s) => {
+      const box = el("section", "surf");
+      box.dataset.surface = s;
+      box.append(el("h2", "", s));
+      const out = [];
+      ROWS.filter((r) => r.surface === s && (!r.parent || !by[r.parent] || by[r.parent].surface !== s)).forEach((r) =>
+        walk(r, out),
+      );
+      box.append(...out);
+      t.append(box);
+    });
+    function apply() {
+      const q = $("sq").value.trim().toLowerCase(),
+        s = $("ssurf").value;
+      let n = 0;
+      document.querySelectorAll("#stree .surf").forEach((b) => {
+        const sv = !s || b.dataset.surface === s;
+        b.hidden = !sv;
+        b.querySelectorAll(".n").forEach((e) => {
+          const v =
+            sv && (!q || e.dataset.text.includes(q)) && (!$("spr") || !$("spr").value || e.dataset.pr === $("spr").value);
+          e.hidden = !v;
+          if (v) n++;
+        });
+      });
+      $("scount").textContent = `${n} / ${ROWS.length} 行`;
+    }
+    const c = $("schecks");
+    c.append(el("h2", "", "表との突き合わせ"));
+    const sec = (title, items, f) => {
+      const d = el("details");
+      d.append(el("summary", "", `${title}（${items.length}）`));
+      const ul = el("ul", "chk");
+      items.forEach((x) => {
+        const li = el("li");
+        f(li, x);
+        ul.append(li);
+      });
+      d.append(ul);
+      c.append(d);
+    };
+    sec("画面は出るのに、表では見る人の役が断の操作", CHECK.deny_on_screen || [], (li, x) => {
+      li.append(scLink(x.screen), " が ", opLink(x.op), ` ${x.entry}（${x.viewer}・${x.kind}）`);
+    });
+    sec("どの画面にも出ない人の面の操作", CHECK.no_screen || [], (li, x) => {
+      li.append(opLink(x.op), ` ${x.obj} / ${x.verb || x.type}: ${x.why || "理由なし"}`);
+    });
+    sec("メニューから辿れない画面（リンクで直接開く）", CHECK.link_only || [], (li, x) => {
+      li.append(scLink(x.screen), ` ${x.how || ""}`);
+    });
+    sec("本体を呼ばない画面", CHECK.no_core || [], (li, x) => {
+      li.append(scLink(x.screen));
+    });
+    sec("どの画面にも出ない部品の入口", CHECK.component_unused || [], (li, x) => {
+      li.append(opLink(x.op), ` ${x.entry}`);
+    });
+
+    const GLOSS = { ...CFG.screens.gloss, ...(CFG.badge ? CFG.badge.notes : {}) };
+    const PR_SRC = CFG.badge ? CFG.badge.source : "";
+    {
+      const tip = $("sgtip");
+      const keyOf = (e) =>
+        e.classList.contains("pr")
+          ? [...e.classList].find((c) => c.startsWith("pr-") && c !== "pr").slice(3)
+          : e.textContent.trim();
+      document.querySelectorAll("#stree .k, #stree .pr, #stree .tag").forEach((e) => {
+        if (GLOSS[keyOf(e)]) e.tabIndex = 0;
+      });
+      let cur = null;
+      const show = (e) => {
+        const k = keyOf(e);
+        if (!GLOSS[k]) return;
+        cur = e;
+        tip.replaceChildren(
+          el("b", "", k),
+          document.createTextNode(GLOSS[k] + (e.classList.contains("pr") ? "。" + PR_SRC : "")),
+        );
+        tip.hidden = false;
+        const r = e.getBoundingClientRect(),
+          w = tip.offsetWidth,
+          h = tip.offsetHeight;
+        tip.style.left = Math.max(16, Math.min(r.left, innerWidth - w - 16)) + "px";
+        tip.style.top = (r.bottom + 6 + h > innerHeight ? r.top - h - 6 : r.bottom + 6) + "px";
+      };
+      const hide = () => {
+        tip.hidden = true;
+        cur = null;
+      };
+      const target = (ev) => ev.target.closest && ev.target.closest("#stree .k, #stree .pr, #stree .tag");
+      const t0 = $("stree");
+      t0.addEventListener("mouseover", (ev) => {
+        const e = target(ev);
+        if (e && e !== cur) show(e);
+      });
+      t0.addEventListener("mouseout", (ev) => {
+        const e = target(ev);
+        if (e && !e.contains(ev.relatedTarget) && document.activeElement !== e) hide();
+      });
+      t0.addEventListener("focusin", (ev) => {
+        const e = target(ev);
+        if (e) show(e);
+      });
+      t0.addEventListener("focusout", (ev) => {
+        if (target(ev)) hide();
+      });
+      t0.addEventListener("click", (ev) => {
+        const e = target(ev);
+        if (e) {
+          ev.stopPropagation();
+          cur === e && !tip.hidden ? hide() : show(e);
+        }
+      });
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape") hide();
+      });
+      addEventListener("scroll", hide, { passive: true });
+    }
+    apply();
+    $("sq").addEventListener("input", apply);
+    $("ssurf").addEventListener("change", apply);
+    if ($("spr")) $("spr").addEventListener("change", apply);
+    NAV.register("screens", $("sv"), "sc-", (id) => {
+      const e = $(id);
+      if (e && e.hidden) {
+        $("sq").value = "";
+        $("ssurf").value = "";
+        if ($("spr")) $("spr").value = "";
+        apply();
+      }
+    });
+  })();
+</script>
+<style>
+  .lv {
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 20px 60px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    max-width: 1200px;
+  }
+  .lv h1 {
+    font-size: 20px;
+    margin: 0;
+  }
+  .lv h2 {
+    font-size: 15px;
+    margin: 18px 0 6px;
+  }
+  .lv .lead {
+    color: var(--muted);
+    margin: 4px 0 0;
+    max-width: 72ch;
+  }
+  .lv a {
+    color: var(--accent);
+  }
+  .lv a[data-to] {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .lv .sbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    padding: 6px 0;
+    z-index: 2;
+  }
+  .lv .sbar input,
+  .lv .sbar select {
+    font: inherit;
+    padding: 4px 6px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--ink);
+    border-radius: 4px;
+  }
+  .lv .sbar input {
+    min-width: 0;
+    flex: 1 1 200px;
+  }
+  .lv .cnt {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .lv .box {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 8px 12px;
+  }
+  .lv .n {
+    border-top: 1px solid var(--line);
+    padding: 6px 0;
+    scroll-margin-top: 60px;
+    display: grid;
+    gap: 2px;
+  }
+  .lv .n:first-of-type {
+    border-top: 0;
+  }
+  .lv .hd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    align-items: baseline;
+  }
+  .lv .sid {
+    font-family: var(--mono);
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .lv .k {
+    font-size: 11px;
+    padding: 0 5px;
+    border-radius: 3px;
+    background: var(--hover);
+    color: var(--muted);
+  }
+  .lv .tag {
+    font-size: 11px;
+    padding: 0 5px;
+    border-radius: 3px;
+    background: var(--unk-bg);
+    color: var(--unk);
+  }
+  .lv .nm {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  .lv .f {
+    font-family: var(--mono);
+    color: var(--muted);
+    font-size: 11.5px;
+    overflow-wrap: anywhere;
+  }
+  .lv .row {
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+  .lv .row b {
+    color: var(--ink);
+    font-weight: 400;
+  }
+  .lv .ops {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+  }
+  .lv .chk li {
+    margin: 3px 0;
+    overflow-wrap: anywhere;
+  }
+  .lv details > summary {
+    cursor: pointer;
+    color: var(--muted);
+  }
+
+  .pr {
+    font-size: 11px;
+    padding: 0 5px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  .pr-あり,
+  .pr-あり（直）,
+  .pr-あり（親を通して） {
+    background: var(--ok-bg, #e6f4ea);
+    color: var(--ok, #1e6b34);
+  }
+  .pr-語だけ {
+    background: var(--cond-bg);
+    color: var(--cond);
+  }
+  .pr-なし {
+    background: var(--deny-bg, #fdecea);
+    color: var(--deny, #a3261a);
+  }
+  .pr-未確認 {
+    background: var(--unk-bg);
+    color: var(--unk);
+  }
+  .pr-要らない {
+    background: var(--hover);
+    color: var(--muted);
+  }
+  td.prm {
+    white-space: nowrap;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+  .lv .tw {
+    overflow: auto;
+    max-height: calc(100vh - 150px);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--panel);
+  }
+  .lv table.lt {
+    border-collapse: collapse;
+    font-size: 12.5px;
+    min-width: 1200px;
+    width: 100%;
+  }
+  .lv table.lt th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--panel);
+    text-align: left;
+    font-weight: 600;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .lv table.lt td {
+    padding: 5px 8px;
+    border-top: 1px solid var(--line);
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  .lv table.lt td.sid {
+    font-family: var(--mono);
+    color: var(--muted);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .lv table.lt td.nm {
+    font-weight: 700;
+    min-width: 16ch;
+  }
+  .lv table.lt td.f {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+    max-width: 36ch;
+  }
+  .lv table.lt td.eff {
+    min-width: 26ch;
+    max-width: 48ch;
+  }
+  .lv table.lt td.nw {
+    white-space: nowrap;
+  }
+  .lv table.lt .ops {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+  }
+  #stv,
+  #xv,
+  #xov,
+  #dmv,
+  #tjv {
+    max-width: none;
+  }
+  thead tr.g th {
+    white-space: normal;
+    line-height: 1.3;
+    font-size: 12px;
+  }
+  .obj {
+    max-width: 15ch;
+  }
+  td.route,
+  .route {
+    max-width: 12ch;
+  }
+  td.from {
+    max-width: 9ch;
+  }
+  td.gates {
+    max-width: 12ch;
+  }
+  #dmv table.lt {
+    min-width: 0;
+  }
+  #dmv .dmlg {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  #dmv .cl {
+    font-size: 11px;
+    padding: 0 5px;
+    border-radius: 3px;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    white-space: nowrap;
+    margin-left: 4px;
+  }
+  #dmv .cl.maybe {
+    border-style: dashed;
+    opacity: 0.8;
+  }
+  #dmv td.dmrels {
+    min-width: 0;
+    width: 24ch;
+    max-width: 24ch;
+  }
+  #dmv table.lt td.f,
+  #dmv table.lt td.w {
+    min-width: 8ch;
+    max-width: 15ch;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #dmv table.lt td.dmuse {
+    min-width: 12ch;
+    max-width: 18ch;
+  }
+  #dmv td.dmuse {
+    min-width: 14ch;
+    max-width: 22ch;
+  }
+  #dmv .dmrel {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+    margin: 0 0 3px;
+  }
+  #dmv .dmsym {
+    font-size: 12px;
+    margin-right: 4px;
+  }
+  #dmv .dmdir,
+  #dmv .dmvia,
+  #dmv .dmjn {
+    color: var(--muted);
+    font-size: 11.5px;
+  }
+  #dmv .dmdir {
+    margin-right: 4px;
+  }
+  #dmv .dmb {
+    font-size: 11.5px;
+  }
+  #dmv tr.dmsrc td {
+    background: var(--bg);
+  }
+  #dmv .dmpre {
+    margin: 0;
+    padding: 8px 10px;
+    font:
+      12px/1.55 ui-monospace,
+      SFMono-Regular,
+      Menlo,
+      monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+  }
+  #xov .cl {
+    font-size: 11px;
+    padding: 0 5px;
+    border-radius: 3px;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  #xov .cl.maybe {
+    border-style: dashed;
+    opacity: 0.75;
+  }
+  #xov table.lt td.nm {
+    min-width: 0;
+    width: 12ch;
+    max-width: 12ch;
+  }
+  #xov table.lt td.xsys,
+  #xov table.lt td.xverb {
+    white-space: normal;
+    width: 8ch;
+    max-width: 8ch;
+  }
+  #stv > *,
+  #xv > * {
+    min-width: 0;
+  }
+  .lv table.lt td.nm {
+    min-width: 24ch;
+  }
+  .lv table.lt td.f {
+    min-width: 22ch;
+  }
+  .lv table.lt td.w {
+    min-width: 16ch;
+  }
+</style>
+<section id="stv" class="lv" hidden>
+  <header>
+    <h1>設定項目</h1>
+  </header>
+  <dialog id="stdlg" class="lgdlg" aria-labelledby="sttitle">
+    <div class="lgh">
+      <h2 id="sttitle">凡例</h2>
+      <button type="button" class="lgx" aria-label="閉じる">×</button>
+    </div>
+    <div class="lgb-body">
+      <div class="lgk" data-k="効き先">
+        <p>
+          設定がどこに効くかの 4
+          つの分けです。点線の札は見込み（読み口から推した分け）で、ほかは確か（読み口で確かめた）です。
+        </p>
+        <ul>
+          {{class_legend}}
+        </ul>
+      </div>
+      <div class="lgk" data-k="効く所">
+        <p>
+          ①入口は、その設定が絞る表の道の本数と、効くときです。「道 N
+          本」を押すと、物×処理×権限の表をその道だけに絞ります（上の「解除」で戻る）。②結果は、効く所の説明です。③④は空です。
+        </p>
+      </div>
+      <div class="lgk" data-k="名">{{text.st_name}}</div>
+      <div class="lgk" data-k="置き場">
+        <p>値がどこに置かれるかです。</p>
+        <ul>
+          <li><b>環境</b>: 起動するときの環境変数。変えるには立て直す</li>
+          <li><b>設定 file</b>: 配備の設定 file。変えるには配備し直す</li>
+          <li><b>DB</b>: 動いている間に画面などから変えられる</li>
+        </ul>
+      </div>
+      <div class="lgk" data-k="種類">{{text.st_kind}}</div>
+<!--prm-->      <div class="lgk" data-k="約束">{{promises.settings}}<ul>{{promise_legend}}</ul></div><!--/prm-->
+      <div class="lgk" data-k="範囲（誰）">{{text.st_scope}}</div>
+      <div class="lgk" data-k="読む所">
+        <p>コードがその値を読む箇所（file:行）です。「既定」は値が置かれていないときに使う値です。</p>
+      </div>
+      <div class="lgk" data-k="外部">
+        <p>その設定が効く外部システムです。名を押すと外部システムの一覧のその行へ移ります。</p>
+      </div>
+      <div class="lgk" data-k="親">
+        <p>その設定を変えたり読んだりする、物×処理×権限の表の操作です。id を押すと表のその行へ移ります。</p>
+      </div>
+    </div>
+  </dialog>
+  <div class="sbar">
+    <input id="stq" type="search" placeholder="名・読む所・効き方で絞る" aria-label="設定の絞り込み" />
+    <select id="stp" aria-label="置き場">
+      <option value="">すべての置き場</option>
+    </select>
+    <!--prm--><select id="stpr" aria-label="約束">
+      <option value="">約束: すべて</option>
+      {{promise_options}}
+    </select><!--/prm-->
+    <select id="stcl" aria-label="効き先">
+      <option value="">効き先: すべて</option>
+      {{class_options}}
+    </select>
+    <span class="cnt" id="stc"></span>
+  </div>
+  <div id="stlist"></div>
+  <div id="stchk"></div>
+</section>
+<section id="xv" class="lv" hidden>
+  <header>
+    <h1>外部システム</h1>
+  </header>
+  <dialog id="xdlg" class="lgdlg" aria-labelledby="xtitle">
+    <div class="lgh">
+      <h2 id="xtitle">凡例</h2>
+      <button type="button" class="lgx" aria-label="閉じる">×</button>
+    </div>
+    <div class="lgb-body">
+      <div class="lgk" data-k="種類">
+        <ul>
+          {{text.x_kind}}
+        </ul>
+      </div>
+      <div class="lgk" data-k="向き">
+        <ul>
+          <li><b>出る</b>: {{system}} から相手を呼ぶ</li>
+          <li><b>受ける</b>: 相手から {{system}} に届く（webhook など）</li>
+          <li><b>両方</b>: 呼ぶことも、届くこともある</li>
+        </ul>
+      </div>
+<!--prm-->      <div class="lgk" data-k="約束">{{promises.external}}<ul>{{promise_legend}}</ul></div><!--/prm-->
+      <div class="lgk" data-k="認証（誰）">{{text.x_auth}}</div>
+      <div class="lgk" data-k="落ちたとき">
+        <p>相手が止まったとき、{{system}} の側でどう見えるかです。</p>
+        <ul>
+          <li><b>断</b>: すぐ失敗として返す</li>
+          <li><b>待つ→断</b>: 待ったり再試行したりしてから失敗として返す</li>
+          <li><b>黙って落ちる</b>: 失敗を返さず、利用者に知らせないまま進む</li>
+        </ul>
+      </div>
+      <div class="lgk" data-k="設定">
+        <p>このシステムを有効にしたり、宛先や鍵を決めたりする設定です。名を押すと設定項目のその行へ移ります。</p>
+      </div>
+      <div class="lgk" data-k="結んだ親">{{text.x_parents}}</div>
+      <div class="lgk" data-k="ほか">
+        <p>畳んだ補足です。</p>
+        <ul>
+          <li><b>語だけで届かなかった親</b>: 名前の字面は当たったが、呼ぶ鎖が確かめられなかった操作</li>
+          <li><b>出口</b>: 本体から外へ出る所（file:行）</li>
+          <li><b>本体の外</b>: 本体を通らずに外へ出る所と、その理由</li>
+        </ul>
+      </div>
+    </div>
+  </dialog>
+  <div class="sbar">
+    <input id="xq" type="search" placeholder="名・用途・設定・親の id で絞る" aria-label="外部の絞り込み" />
+    <select id="xk" aria-label="種類">
+      <option value="">すべての種類</option>
+    </select>
+    <!--prm--><select id="xpr" aria-label="約束">
+      <option value="">約束: すべて</option>
+      {{promise_options}}
+    </select><!--/prm-->
+    <span class="cnt" id="xc"></span>
+  </div>
+  <div id="xlist"></div>
+  <div id="xchk"></div>
+</section>
+<section id="xov" class="lv" hidden>
+  <header>
+    <h1>外部の物×処理×権限</h1>
+    <p class="lead">{{text.xo_lead}}</p>
+  </header>
+  <dialog id="xodlg" class="lgdlg" aria-labelledby="xotitle">
+    <div class="lgh">
+      <h2 id="xotitle">凡例</h2>
+      <button type="button" class="lgx" aria-label="閉じる">×</button>
+    </div>
+    <div class="lgb-body">
+<!--prm-->      <div class="lgk" data-k="約束">{{promises.externalOps}}</div><!--/prm-->
+      <div class="lgk" data-k="呼ぶ道具">
+        <p>
+          {{system}} の側でその処理を行う入口（AI の道具名・API の道・cron・webhook
+          の受け口など）と、コードの場所（file:行）です。
+        </p>
+      </div>
+      <div class="lgk" data-k="{{system}} の関門">
+        <p>
+          {{system}} の側で、その呼び出しを許す・止める判定（権限・設定・役）です。物×処理×権限の表の操作に結べたものは id
+          を並べます。id を押すと表のその行へ移ります。
+        </p>
+      </div>
+      <div class="lgk" data-k="外部の関門">
+        <p>
+          誰のトークンで呼ぶか（組織の鍵・本人の OAuth・仕組み）と、求める
+          scope、外部の側で要る権限です。外部の側の権限は外部を呼ばないと確かめられないので、コードと設定から読んだ説明です。
+        </p>
+      </div>
+      <div class="lgk" data-k="持ち込み先">{{text.xo_dest}}</div>
+      <div class="lgk" data-k="確かさ">
+        <ul>
+          <li><b>確か</b>: コードで、呼び出しから関門まで辿れた</li>
+          <li><b>見込み</b>: 名前や型から推した。点線の札で示します</li>
+        </ul>
+      </div>
+    </div>
+  </dialog>
+  <div class="sbar">
+    <input
+      id="xoq"
+      type="search"
+      placeholder="物・処理・道具・関門・持ち込み先で絞る"
+      aria-label="外部の物×処理の絞り込み"
+    />
+    <select id="xos" aria-label="外部システム">
+      <option value="">外部システム: すべて</option>
+    </select>
+    <select id="xoc" aria-label="確かさ">
+      <option value="">確かさ: すべて</option>
+      <option>確か</option>
+      <option>見込み</option>
+    </select>
+    <span class="cnt" id="xocnt"></span>
+  </div>
+  <div id="xolist"></div>
+</section>
+<style>
+  #tjv td.does {
+    min-width: 24ch;
+    max-width: 52ch;
+  }
+  #tjv .refs {
+    display: grid;
+    gap: 2px;
+    font-size: 12px;
+    min-width: 18ch;
+  }
+  #tjv .refs b {
+    color: var(--muted);
+    font-weight: 400;
+    margin-right: 4px;
+  }
+  #tjv .refs a {
+    font-family: var(--mono);
+    margin-right: 6px;
+  }
+  .pf-prod {
+    background: var(--ok-bg);
+    color: var(--ok);
+  }
+  .pf-guide {
+    background: var(--cond-bg);
+    color: var(--cond);
+  }
+  .pf-none {
+    background: var(--hover);
+    color: var(--muted);
+  }
+  .pf-ai {
+    background: var(--unk-bg);
+    color: var(--unk);
+  }
+</style>
+<section id="tjv" class="lv" hidden>
+  <header>
+    <h1>手順</h1>
+    {{text.steps_lead}}
+  </header>
+  <div id="tjgoals"></div>
+</section>
+<script>
+  (function () {
+    const CFG = __CFG__;
+    const TJ = __TJ__;
+    const $ = (id) => document.getElementById(id);
+    const el = (t, c, txt) => {
+      const e = document.createElement(t);
+      if (c) e.className = c;
+      if (txt != null) e.textContent = txt;
+      return e;
+    };
+    const PROOF = CFG.steps.proofs;
+    const LISTS = [
+      ["screens", "画面", "screens", "sc-"],
+      ["ops", "操作", "table", "op-"],
+      ["settings", "設定", "settings", "st-"],
+      ["ext", "外部", "external", "x-"],
+      ["xops", "外部の処理", "xops", "xo-"],
+      ["dm", "表", "dmodel", "dm-"],
+    ];
+    const link = (view, prefix, id) => {
+      const a = el("a", "", id);
+      a.href = "#" + prefix + id;
+      a.dataset.to = view;
+      a.dataset.id = prefix + id;
+      return a;
+    };
+    const root = $("tjgoals");
+    TJ.forEach((g) => {
+      const h = el("h2", "", g.id + " " + g.goal);
+      h.id = "tj-" + g.id;
+      root.append(h, el("p", "lead", "確かめた日: " + g.checked + "。元: " + g.source + "。"));
+      if (g.needs && g.needs.length) {
+        const p = el("p", "lead", "前提: ");
+        g.needs.forEach((id) => p.append(link("steps", "tj-", id), " "));
+        root.append(p);
+      }
+      const wrap = el("div", "tw");
+      const t = el("table", "lt");
+      const head = el("tr");
+      ["id", "段", "誰が", "提供元", "すること", "確かめ", "6 覧の行"].forEach((x) => head.append(el("th", "", x)));
+      t.append(el("thead"));
+      t.tHead.append(head);
+      const body = el("tbody");
+      g.steps.forEach((s) => {
+        const tr = el("tr");
+        tr.id = "tj-" + s.id;
+        tr.append(
+          el("td", "sid", s.id),
+          el("td", "", s.stage),
+          el("td", "", s.rel ? s.who + "（" + s.rel + "）" : s.who),
+          el("td", "", s.provider),
+          el("td", "does", s.does),
+        );
+        const pc = el("td");
+        pc.append(el("span", PROOF[s.proof][0], PROOF[s.proof][1]));
+        const rc = el("td");
+        const refs = el("div", "refs");
+        LISTS.forEach(([key, label, view, prefix]) => {
+          if (!s[key].length) return;
+          const line = el("div");
+          line.append(el("b", "", label));
+          s[key].forEach((id) => line.append(link(view, prefix, id)));
+          refs.append(line);
+        });
+        rc.append(refs);
+        tr.append(pc, rc);
+        body.append(tr);
+      });
+      t.append(body);
+      wrap.append(t);
+      root.append(wrap);
+      if (!g.example) return;
+      root.append(el("h2", "", "問いの例と答えの骨組み"), el("p", "lead", "問い: 「" + g.example.question + "」"));
+      const ol = el("ol", "lead");
+      g.example.answer.forEach((a) => ol.append(el("li", "", a)));
+      root.append(ol);
+    });
+    NAV.register("steps", $("tjv"), "tj-");
+  })();
+</script>
+<section id="dmv" class="lv" hidden>
+  <header>
+    <h1>データモデル</h1>
+    <p class="lead">{{text.dm_lead}}</p>
+<!--?dm_tenancy-->    <p class="lead">{{text.dm_tenancy}}</p><!--/?dm_tenancy-->
+    <div class="dmlg">
+      <span><code>--</code> 親が消えると一緒に消える（DB が縛る）</span>
+      <span><code>-&gt;</code> 指している間は相手を消せない（DB が縛る）</span>
+      <span><code>~&gt;</code> 指すが DB は縛らない（相手が消えても残る）</span>
+      <span><span class="cl">宣言</span> DB に外部キーがある</span>
+      <span><span class="cl maybe">コード</span> 外部キーは無く、コードが id を突き合わせているのを確かめた</span>
+    </div>
+  </header>
+  <div class="sbar">
+    <input id="dmq" type="search" placeholder="id・表・列・行き先で絞る" aria-label="データモデルの絞り込み" />
+    <select id="dmk" aria-label="種類">
+      <option value="">種類: すべて</option>
+      {{dm_kind_options}}
+    </select>
+    <select id="dmr" aria-label="関係">
+      <option value="">関係: すべて</option>
+      <option value="decl">宣言の関係あり</option>
+      <option value="code">コードの関係あり</option>
+      <option value="none">関係なし</option>
+      <option value="skip">関係にしない列あり</option>
+    </select>
+    <span class="cnt" id="dmcnt"></span>
+  </div>
+  <div id="dmlist"></div>
+  <dialog id="dmdlg" class="lgdlg" aria-labelledby="dmtitle">
+    <div class="lgh">
+      <h2 id="dmtitle">凡例</h2>
+      <button type="button" class="lgx" aria-label="閉じる">×</button>
+    </div>
+    <div class="lgb-body">
+      <div class="lgk" data-k="id">
+        <p>
+          表の番号（D-001
+          の形）です。ほかの一覧から表を指すときに使います。番号は固定し、表が増えても付け直しません。消えた表の番号は使い回しません。
+        </p>
+      </div>
+      <div class="lgk" data-k="表">{{text.dm_table}}</div>
+      <div class="lgk" data-k="種類">{{text.dm_kind}}</div>
+<!--?dm_tenancy_legend-->      <div class="lgk" data-k="組織">{{text.dm_tenancy_legend}}</div><!--/?dm_tenancy_legend-->
+      <div class="lgk" data-k="使う操作">{{text.dm_use}}</div>
+      <div class="lgk" data-k="列"><p>表の列の数です。</p></div>
+      <div class="lgk" data-k="主キー">
+        <p>行を 1 つに決める列（主キー）です。複数の列の組のときはコンマで並べます。</p>
+      </div>
+      <div class="lgk" data-k="関係">
+        <p>
+          この表の列が、ほかの表を指すつながりです。1 行が 1 つのつながりで、「記号・相手の表・via
+          指す列」の順に並びます。相手の表を押すと、その表の行へ移ります。
+        </p>
+        <ul>
+          <li><code>--</code> 親が消えると一緒に消える（DB が縛る）</li>
+          <li><code>-&gt;</code> 指している間は相手を消せない（DB が縛る）</li>
+          <li><code>~&gt;</code> 指すが DB は縛らない（相手が消えても残る）</li>
+          <li><b>-- 子</b>: 逆向きの印で、この表が親です。相手の表の行が、この表の行と一緒に消えます</li>
+          <li><span class="cl">宣言</span> DB に外部キーがある</li>
+          <li><span class="cl maybe">コード</span> 外部キーは無く、コードが id を突き合わせているのを確かめた</li>
+          <li>相手が「a|b」のように並ぶのは、値によって指す相手が変わる列です（範囲など）</li>
+        </ul>
+        <p>札や行に指を置くと、確かめた根拠が出るものがあります。</p>
+      </div>
+      <div class="lgk" data-k="関係にしない列">
+        <p>
+          id を持つが、つながりとしては書かない列と、その理由です（2
+          種の値が混ざる、書く所が無い、など）。黙って落とさず、ここに名指しています。
+        </p>
+      </div>
+      <div class="lgk" data-k="日時(ms)"><p>日時を整数のミリ秒で持つ列の数です。数に指を置くと列の名が出ます。</p></div>
+      <div class="lgk" data-k="物理">
+        <p>
+          索引の名前・降順・CHECK の名前など、DB の物理の性質の数です（記法の
+          <code>@pg</code> の行）。数に指を置くと中身が出ます。
+        </p>
+      </div>
+      <div class="lgk" data-k="書けない物">
+        <p>いまの記法では書けない物と、その理由です（次元を決めない vector など）。</p>
+      </div>
+      <div class="lgk" data-k="記法">
+        <p>押すと、その表を DMNotation の記法で書いた行がそのまま開きます。もう一度押すと閉じます。</p>
+      </div>
+    </div>
+  </dialog>
+</section>
+<script>
+  (() => {
+    const CFG = __CFG__;
+    const PV = __PV__;
+    const PN = __PN__;
+    const prChip = (t) => {
+      const s = document.createElement("span");
+      s.className = "pr pr-" + t;
+      s.textContent = t;
+      return s;
+    };
+    const prBadge = (id) => {
+      const v = PV[id] || { t: "なし", p: [] };
+      const s = prChip(v.t);
+      if (v.p.length) {
+        s.textContent += ` ${v.p.length}`;
+        s.title = v.p.map((p) => `${p} ${PN[p] || ""}`).join("\n");
+      }
+      return s;
+    };
+    const PRH = CFG.badge ? [<!--prm-->"約束"<!--/prm-->] : [];
+    const prCell = (id) => (CFG.badge ? [cell("nw", prBadge(id))] : []);
+    const SCL = __SCL__;
+    const GPID = __GPID__;
+    const ST = __ST__;
+    const OV = __OV__;
+    const SP = __SP__;
+    const UR = __UR__;
+    const XS = __XS__;
+    const XO = __XO__;
+    const OPN = __OPN__;
+    const $ = (id) => document.getElementById(id);
+    const el = (t, c, txt) => {
+      const e = document.createElement(t);
+      if (c) e.className = c;
+      if (txt != null) e.textContent = txt;
+      return e;
+    };
+    const opLink = (o) => {
+      if (!o.startsWith("A-")) return el("b", "", o);
+      const a = el("a", "", o);
+      a.href = "#op-" + o;
+      a.dataset.to = "table";
+      a.dataset.id = "op-" + o;
+      a.title = OPN[o] || o;
+      return a;
+    };
+    const stBy = Object.fromEntries(ST.map((r) => [r.name, r]));
+    const xBy = Object.fromEntries(XS.map((x) => [x.id, x]));
+    const stX = {};
+    XS.forEach((x) =>
+      x.settings.forEach((n) => {
+        (stX[n] ||= []).push(x.id);
+      }),
+    );
+    const stLink = (n) => {
+      const r = stBy[n];
+      if (!r) return el("span", "f", n);
+      const a = el("a", "", n);
+      a.href = "#st-" + r.id;
+      a.dataset.to = "settings";
+      a.dataset.id = "st-" + r.id;
+      return a;
+    };
+    const xLink = (id) => {
+      const a = el("a", "", (xBy[id] && xBy[id].name) || id);
+      a.href = "#x-" + id;
+      a.dataset.to = "external";
+      a.dataset.id = "x-" + id;
+      a.title = id;
+      return a;
+    };
+    const line = (label, val) => {
+      const d = el("div", "row", label + ": ");
+      d.append(el("b", "", val));
+      return d;
+    };
+    const links = (label, items, f) => {
+      const d = el("div", "row ops");
+      d.append(el("span", "", `${label} ${items.length}:`));
+      items.forEach((x) => d.append(f(x)));
+      return d;
+    };
+    const sec = (root, title, items, f) => {
+      const d = el("details");
+      d.append(el("summary", "", `${title}（${items.length}）`));
+      const ul = el("ul", "chk");
+      items.forEach((x) => {
+        const li = el("li");
+        f(li, x);
+        ul.append(li);
+      });
+      d.append(ul);
+      root.append(d);
+    };
+
+    const PL = [...new Set(ST.map((r) => r.place))];
+    PL.forEach((p) => {
+      const o = el("option", "", p);
+      o.value = p;
+      $("stp").append(o);
+    });
+    const tblEl = (heads) => {
+      const w = el("div", "tw");
+      const t = el("table", "lt");
+      const th = el("thead");
+      const tr = el("tr");
+      heads.forEach((h) => tr.append(el("th", "", h)));
+      th.append(tr);
+      const tb = el("tbody");
+      t.append(th, tb);
+      w.append(t);
+      return { w, tb };
+    };
+    const cell = (cls, ...kids) => {
+      const c = el("td", cls);
+      kids.forEach((k) => {
+        if (k != null && k !== "") c.append(k);
+      });
+      return c;
+    };
+    const fold = (node, n) => {
+      if (!node || n <= 6) return node;
+      const dd = el("details");
+      dd.append(el("summary", "", `${n} 本`), node);
+      return dd;
+    };
+    const linkList = (items, f) => {
+      const s = el("span", "ops");
+      items.forEach((x) => s.append(f(x)));
+      return s;
+    };
+    {
+      const { w, tb } = tblEl([
+        "id",
+        "名",
+        "置き場",
+        "種類",
+        ...PRH,
+        "効き方",
+        "効き先",
+        "効く所",
+        "範囲（誰）",
+        "変える口",
+        "既定",
+        "読む所",
+        "外部",
+        "親",
+      ]);
+      const CLS = __CLS__;
+      const clCell = (x) => {
+        const s = el("span", "cl cl-" + (CLS.indexOf(x.c) + 1) + (x.s === "見込み" ? " maybe" : ""), x.c);
+        s.title = x.s;
+        return cell("cls", s);
+      };
+      const whCell = (r, x) => {
+        const c = el("td", "wh");
+        if (x.c === "①入口") {
+          if (x.n) {
+            const b = el("button", "gol", `道 ${x.n} 本`);
+            b.type = "button";
+            b.addEventListener("click", () => window.gateOn(r.id, GPID[r.id], r.name));
+            c.append(b);
+          } else c.append(el("span", "", "道 0 本"));
+          if (x.w) c.append(el("span", "gw", x.w));
+        } else if (x.c === "②結果" && x.w) c.append(x.w);
+        return c;
+      };
+      ST.forEach((r) => {
+        const x = SCL[r.id];
+        const tr = el("tr");
+        tr.id = "st-" + r.id;
+        tr.dataset.place = r.place;
+        tr.dataset.pr = prOf(r.id);
+        tr.dataset.cls = x.c;
+        const who = r.who_note ? `${r.who}（${r.who_note}）` : r.who;
+        tr.dataset.text = [r.id, r.name, r.reader, r.effect, r.kind, r.place, r.entry, r.scope, who, x.c, x.w || ""]
+          .join(" ")
+          .toLowerCase();
+        tr.append(
+          el("td", "sid", r.id),
+          el("td", "nm", r.name),
+          el("td", "nw", r.place),
+          el("td", "nw", r.kind),
+          ...prCell(r.id),
+          el("td", "eff", r.effect || ""),
+          clCell(x),
+          whCell(r, x),
+          el("td", "w", `${r.scope}（${who}）`),
+          el("td", "w", r.entry),
+          el("td", "f", r.default && r.default !== '""' ? r.default : ""),
+          el("td", "f", r.reader || ""),
+          cell("", stX[r.name] ? linkList(stX[r.name], xLink) : null),
+          cell("nw", r.parent ? opLink(r.parent) : null),
+        );
+        tb.append(tr);
+      });
+      $("stlist").append(w);
+    }
+
+    {
+      const dlg = $("stdlg");
+      const keys = new Set([...dlg.querySelectorAll(".lgk")].map((k) => k.dataset.k));
+      document.querySelectorAll("#stlist thead th").forEach((th) => {
+        const k = th.textContent;
+        if (!keys.has(k)) return;
+        const b = el("button", "lgb", "?");
+        b.type = "button";
+        b.title = "凡例";
+        b.setAttribute("aria-label", `${k}の列の凡例を開く`);
+        b.addEventListener("click", (e) => {
+          e.stopPropagation();
+          dlg.querySelectorAll(".lgk").forEach((x) => {
+            x.hidden = x.dataset.k !== k;
+          });
+          $("sttitle").textContent = `凡例: ${k}の列`;
+          dlg.showModal();
+          dlg.scrollTop = 0;
+        });
+        th.append(b);
+      });
+      dlg.querySelector(".lgx").addEventListener("click", () => dlg.close());
+      dlg.addEventListener("click", (e) => {
+        if (e.target === dlg) dlg.close();
+      });
+    }
+    const sel = (id) => ($(id) ? $(id).value : "");
+    function stApply() {
+      const q = $("stq").value.trim().toLowerCase(),
+        p = $("stp").value,
+        pr = sel("stpr"),
+        cl = $("stcl").value;
+      let c = 0;
+      document.querySelectorAll("#stlist tbody tr").forEach((e) => {
+        const v =
+          (!p || e.dataset.place === p) &&
+          (!q || e.dataset.text.includes(q)) &&
+          (!pr || e.dataset.pr === pr) &&
+          (!cl || e.dataset.cls === cl);
+        e.hidden = !v;
+        if (v) c++;
+      });
+      $("stc").textContent = `${c} / ${ST.length} 行`;
+    }
+
+    const sc = $("stchk");
+    sc.append(el("h2", "", "重なりと読めなかったもの"));
+    sec(sc, "2 つ以上の置き場に在る設定と優先", OV, (li, x) => {
+      x.names.forEach((n, i) => {
+        if (i) li.append(" ＋ ");
+        li.append(stLink(n));
+      });
+      li.append(` … ${x.order || ""} ${x.how || ""}`);
+    });
+    sec(sc, "同じ置き場に 2 つ以上の口", SP, (li, x) => {
+      x.names.forEach((n, i) => {
+        if (i) li.append(" ＋ ");
+        li.append(stLink(n));
+      });
+      li.append(` … ${x.how || ""}`);
+    });
+    sec(sc, "読めなかったもの", UR, (li, x) => {
+      li.append(stLink(x.name), ` … ${x.why}`);
+    });
+
+    const KD = [...new Set(XS.map((x) => x.kind))];
+    KD.forEach((k) => {
+      const o = el("option", "", k);
+      o.value = k;
+      $("xk").append(o);
+    });
+    {
+      const { w, tb } = tblEl([
+        "id",
+        "名",
+        "種類",
+        "向き",
+        ...PRH,
+        "用途",
+        "認証（誰）",
+        "落ちたとき",
+        "設定",
+        "結んだ親",
+        "ほか",
+      ]);
+      XS.forEach((x) => {
+        const tr = el("tr");
+        tr.id = "x-" + x.id;
+        tr.dataset.kind = x.kind;
+        tr.dataset.pr = prOf(x.id);
+        tr.dataset.text = [x.id, x.name, x.kind, x.dir, ...x.uses, ...x.settings, ...x.parents].join(" ").toLowerCase();
+        const ln = x.links || [];
+        let parents = null;
+        if (ln.length) {
+          parents = el("span", "ops");
+          ln.forEach((l) => {
+            const a = opLink(l.id);
+            a.title = `${OPN[l.id] || l.id}（${l.段}）`;
+            if (l.段 !== "確か") a.textContent = `${l.id}・${l.段}`;
+            parents.append(a);
+          });
+        } else if (x.parents.length) parents = linkList(x.parents, opLink);
+        const more = el("td", "w");
+        [
+          [x.word_only, "語だけで届かなかった親", (d, o) => d.append(opLink(o))],
+          [x.exits, "出口", (d, e) => d.append(el("div", "f", `${e.entry}  ${e.at}`))],
+          [x.outside, "本体の外", (d, e) => d.append(el("div", "f", `${e.entry} … ${e.why}  ${e.at}`))],
+        ].forEach(([arr, lab, f]) => {
+          if (!arr || !arr.length) return;
+          const dd = el("details");
+          dd.append(el("summary", "", `${lab}（${arr.length}）`));
+          const d = el("div", "ops");
+          arr.forEach((v) => f(d, v));
+          dd.append(d);
+          more.append(dd);
+        });
+        if (x.note) more.append(el("div", "", x.note));
+        tr.append(
+          el("td", "sid", x.id),
+          el("td", "nm", x.name),
+          el("td", "nw", x.kind),
+          el("td", "nw", x.dir),
+          ...prCell(x.id),
+          el("td", "w", x.uses.join("・")),
+          el("td", "w", `${x.auth.join("・")}（${x.who.join("・")}）`),
+          el("td", "eff", x.fail ? `${x.fail.look}: ${x.fail.what}` : ""),
+          cell("f", x.settings.length ? linkList(x.settings, stLink) : null),
+          cell("w", fold(parents, ln.length || x.parents.length)),
+          more,
+        );
+        tb.append(tr);
+      });
+      $("xlist").append(w);
+    }
+
+    {
+      const dlg = $("xdlg");
+      const keys = new Set([...dlg.querySelectorAll(".lgk")].map((k) => k.dataset.k));
+      document.querySelectorAll("#xlist thead th").forEach((th) => {
+        const k = th.textContent;
+        if (!keys.has(k)) return;
+        const b = el("button", "lgb", "?");
+        b.type = "button";
+        b.title = "凡例";
+        b.setAttribute("aria-label", `${k}の列の凡例を開く`);
+        b.addEventListener("click", (e) => {
+          e.stopPropagation();
+          dlg.querySelectorAll(".lgk").forEach((x) => {
+            x.hidden = x.dataset.k !== k;
+          });
+          $("xtitle").textContent = `凡例: ${k}の列`;
+          dlg.showModal();
+          dlg.scrollTop = 0;
+        });
+        th.append(b);
+      });
+      dlg.querySelector(".lgx").addEventListener("click", () => dlg.close());
+      dlg.addEventListener("click", (e) => {
+        if (e.target === dlg) dlg.close();
+      });
+    }
+    function xApply() {
+      const q = $("xq").value.trim().toLowerCase(),
+        k = $("xk").value,
+        pr = sel("xpr");
+      let c = 0;
+      document.querySelectorAll("#xlist tbody tr").forEach((e) => {
+        const v = (!k || e.dataset.kind === k) && (!q || e.dataset.text.includes(q)) && (!pr || e.dataset.pr === pr);
+        e.hidden = !v;
+        if (v) c++;
+      });
+      $("xc").textContent = `${c} / ${XS.length} 行`;
+    }
+
+    const xc = $("xchk");
+    xc.append(el("h2", "", "一覧に載らないもの"));
+    sec(xc, "本体の外だけの出口", XO.not_listed || [], (li, x) => {
+      li.append(`${x.entry} … ${x.why}  ${x.at}`);
+    });
+    sec(xc, "宛先が設定や引数で決まる出口", XO.dynamic || [], (li, x) => {
+      if (x.system) li.append(xLink(x.system), " ");
+      li.append(`${x.at} … ${x.what || ""}`);
+    });
+    sec(xc, "どの外部にも結ばれない親", XO.unlinked_parents || [], (li, x) => {
+      li.append(opLink(x));
+    });
+
+    stApply();
+    xApply();
+    $("stq").addEventListener("input", stApply);
+    $("stp").addEventListener("change", stApply);
+    if ($("stpr")) $("stpr").addEventListener("change", stApply);
+    $("stcl").addEventListener("change", stApply);
+    $("xq").addEventListener("input", xApply);
+    $("xk").addEventListener("change", xApply);
+    if ($("xpr")) $("xpr").addEventListener("change", xApply);
+    NAV.register("settings", $("stv"), "st-", (id) => {
+      const e = $(id);
+      if (e && e.hidden) {
+        $("stq").value = "";
+        $("stp").value = "";
+        if ($("stpr")) $("stpr").value = "";
+        $("stcl").value = "";
+        stApply();
+      }
+    });
+    NAV.register("external", $("xv"), "x-", (id) => {
+      const e = $(id);
+      if (e && e.hidden) {
+        $("xq").value = "";
+        $("xk").value = "";
+        if ($("xpr")) $("xpr").value = "";
+        xApply();
+      }
+    });
+    const XOR = __XOR__;
+    const XPV = __XPV__;
+    {
+      const SYS = [...new Set(XOR.map((r) => r.system))];
+      SYS.forEach((s) => {
+        const o = el("option", "", `${s} ${(xBy[s] && xBy[s].name) || ""}`);
+        o.value = s;
+        $("xos").append(o);
+      });
+      const { w, tb } = tblEl([
+        "id",
+        ...PRH,
+        "外部システム",
+        "外部の物",
+        "処理",
+        "呼ぶ道具",
+        CFG.system + " の関門",
+        "外部の関門",
+        "持ち込み先",
+        "確かさ",
+      ]);
+      XOR.forEach((r) => {
+        const tr = el("tr");
+        tr.id = "xo-" + r.id;
+        tr.dataset.sys = r.system;
+        tr.dataset.cert = r.certainty;
+        tr.dataset.text = [
+          r.id,
+          r.system,
+          r.system_name,
+          r.object,
+          r.verb,
+          r.tool,
+          r.gate,
+          ...r.a_ops,
+          r.external_gate,
+          r.destination,
+          r.note,
+        ]
+          .join(" ")
+          .toLowerCase();
+        const gate = el("td", "eff");
+        gate.append(el("div", "", r.gate));
+        if (r.a_ops.length) gate.append(linkList(r.a_ops, opLink));
+        const cert = el("span", "cl" + (r.certainty === "見込み" ? " maybe" : ""), r.certainty);
+        const dest = el("td", "w");
+        dest.append(el("div", "", r.destination));
+        if (r.note) dest.append(el("div", "row", r.note));
+        const pv = XPV[r.id] || { t: "なし", p: [] };
+        const pb = prChip(pv.t);
+        if (pv.p.length) {
+          pb.textContent += ` ${pv.p.length}`;
+          pb.title = pv.p.map((x) => `${x} ${PN[x] || ""}`).join("\n");
+        }
+        tr.append(el("td", "sid", r.id));
+        if (CFG.badge) tr.append(cell("nw", pb));
+        tr.append(
+          cell("xsys", xLink(r.system)),
+          el("td", "nm", r.object),
+          el("td", "xverb", r.verb),
+          el("td", "f", r.tool),
+          gate,
+          el("td", "eff", r.external_gate),
+          dest,
+          cell("nw", cert),
+        );
+        tb.append(tr);
+      });
+      $("xolist").append(w);
+      SYS.forEach((sys) => {
+        const row = $("x-" + sys);
+        if (!row) return;
+        const n = XOR.filter((r) => r.system === sys).length;
+        const a = el("a", "", `物×処理 ${n} 行`);
+        a.href = "#xo-sys-" + sys;
+        a.dataset.to = "xops";
+        a.dataset.id = "xo-sys-" + sys;
+        const d = el("div");
+        d.append(a);
+        row.children[1].append(d);
+      });
+      const dlg = $("xodlg");
+      const keys = new Set([...dlg.querySelectorAll(".lgk")].map((k) => k.dataset.k));
+      document.querySelectorAll("#xolist thead th").forEach((th) => {
+        const k = th.textContent;
+        if (!keys.has(k)) return;
+        const b = el("button", "lgb", "?");
+        b.type = "button";
+        b.title = "凡例";
+        b.setAttribute("aria-label", `${k}の列の凡例を開く`);
+        b.addEventListener("click", (e) => {
+          e.stopPropagation();
+          dlg.querySelectorAll(".lgk").forEach((x) => {
+            x.hidden = x.dataset.k !== k;
+          });
+          $("xotitle").textContent = `凡例: ${k}の列`;
+          dlg.showModal();
+          dlg.scrollTop = 0;
+        });
+        th.append(b);
+      });
+      dlg.querySelector(".lgx").addEventListener("click", () => dlg.close());
+      dlg.addEventListener("click", (e) => {
+        if (e.target === dlg) dlg.close();
+      });
+    }
+    function xoApply() {
+      const q = $("xoq").value.trim().toLowerCase(),
+        s = $("xos").value,
+        c = $("xoc").value;
+      let n = 0;
+      document.querySelectorAll("#xolist tbody tr").forEach((e) => {
+        const v = (!s || e.dataset.sys === s) && (!c || e.dataset.cert === c) && (!q || e.dataset.text.includes(q));
+        e.hidden = !v;
+        if (v) n++;
+      });
+      $("xocnt").textContent = `${n} / ${XOR.length} 行`;
+    }
+    xoApply();
+    $("xoq").addEventListener("input", xoApply);
+    $("xos").addEventListener("change", xoApply);
+    $("xoc").addEventListener("change", xoApply);
+    NAV.register("xops", $("xov"), "xo-", (id) => {
+      if (id && id.startsWith("xo-sys-")) {
+        $("xoq").value = "";
+        $("xoc").value = "";
+        $("xos").value = id.slice(7);
+        xoApply();
+        window.scrollTo(0, 0);
+        return;
+      }
+      const e = $(id);
+      if (e && e.hidden) {
+        $("xoq").value = "";
+        $("xos").value = "";
+        $("xoc").value = "";
+        xoApply();
+      }
+    });
+    const DMR = __DMR__;
+    const DMOP = __DMOP__;
+    const useCell = (t) => {
+      const c = el("td", "dmuse");
+      const u = DMOP[t];
+      if (!u) {
+        c.append(el("span", "dmdir", "表ではない（id が指す相手）"));
+        return c;
+      }
+      if (u.x) {
+        c.append(el("span", "cl", "横断"), el("span", "dmdir", " " + (u.o.length + u.m.length) + " 行"));
+        c.title = CFG.labels.dmCross;
+        return c;
+      }
+      const ops = [...u.o.map((o) => [o, 1]), ...u.m.map((o) => [o, 0])];
+      if (ops.length) {
+        const mk = ([o, s]) => {
+          const a = el("a", "dmc" + (s ? "" : " maybe"), o);
+          a.href = "#op-" + o;
+          a.dataset.to = "table";
+          a.dataset.id = "op-" + o;
+          return a;
+        };
+        const box = el("div", "scr");
+        ops.slice(0, 4).forEach((x) => box.append(mk(x)));
+        if (ops.length > 4) {
+          const m = el("button", "gmore", "+" + (ops.length - 4));
+          m.type = "button";
+          m.addEventListener("click", () => m.replaceWith(...ops.slice(4).map(mk)));
+          box.append(m);
+        }
+        c.append(box);
+      }
+      const extra = [u.c ? "共通の前置きだけ " + u.c : "", u.e ? "失敗の時だけ " + u.e : ""].filter(Boolean).join("・");
+      if (extra) c.append(el("div", "dmdir", extra));
+      if (u.u) c.append(el("div", "dmdir", u.u));
+      return c;
+    };
+    {
+      const by = Object.fromEntries(DMR.map((r) => [r.id, r]));
+      const tlink = (t) => {
+        const a = el("a", "", t);
+        a.href = "#dm-" + by[t].did;
+        a.dataset.to = "dmodel";
+        a.dataset.id = "dm-" + by[t].did;
+        a.title = by[t].did;
+        return a;
+      };
+      const relEl = (x) => {
+        const d = el("div", "dmrel");
+        d.append(el("code", "dmsym", x.sym === "--子" ? "--" : x.sym));
+        if (x.sym === "--子") d.append(el("span", "dmdir", "子"));
+        const ts = el("span", "");
+        x.to.split("|").forEach((t, i) => {
+          if (i) ts.append("|");
+          ts.append(tlink(t));
+        });
+        if (x.jn) d.append(el("span", "dmjn", x.jn + " "));
+        d.append(ts, el("span", "dmvia", " via " + x.via));
+        if (x.sym !== "--子")
+          d.append(el("span", "cl" + (x.cf === "code" ? " maybe" : ""), x.cf === "code" ? "コード" : "宣言"));
+        if (x.why) d.title = x.why;
+        return d;
+      };
+      const tenanted = DMR.some((r) => r.tenancy);
+      const tenancyCell = (r) => {
+        if (!tenanted) return [];
+        const c = el("td", "nw", r.tenancy || "");
+        if (r.tenancy_why) c.title = r.tenancy_why;
+        return [c];
+      };
+      const dmCols = [
+        "id",
+        "表",
+        "種類",
+        ...(tenanted ? ["組織"] : []),
+        "使う操作",
+        "列",
+        "主キー",
+        "関係",
+        "関係にしない列",
+        "日時(ms)",
+        "物理",
+        "書けない物",
+        "記法",
+      ];
+      const { w, tb } = tblEl(dmCols);
+      DMR.forEach((r) => {
+        const tr = el("tr");
+        tr.id = "dm-" + r.did;
+        tr.dataset.kind = r.kind;
+        const out = r.rels.filter((x) => x.sym !== "--子");
+        tr.dataset.rel = [
+          out.some((x) => x.cf === "decl") ? "decl" : "",
+          out.some((x) => x.cf === "code") ? "code" : "",
+          out.length ? "" : "none",
+          r.skip.length ? "skip" : "",
+        ].join(" ");
+        tr.dataset.text = [
+          r.did,
+          r.id,
+          r.kind,
+          ...((DMOP[r.id] || {}).o || []),
+          ...r.pk,
+          ...r.rels.map((x) => x.to + " " + x.via),
+          ...r.skip,
+          ...r.src,
+        ]
+          .join(" ")
+          .toLowerCase();
+        const rel = el("td", "dmrels");
+        r.rels.forEach((x) => rel.append(relEl(x)));
+        const sk = el("td", "w");
+        r.skip.forEach((s) => sk.append(el("div", "row", s)));
+        const ms = el("td", "nw", r.ms.length ? String(r.ms.length) : "");
+        if (r.ms.length) ms.title = r.ms.join(", ");
+        const pg = el("td", "nw", r.pg.length ? String(r.pg.length) : "");
+        if (r.pg.length) pg.title = r.pg.join("\n");
+        const b = el("button", "dmb", "記法");
+        b.type = "button";
+        b.setAttribute("aria-expanded", "false");
+        const sub = el("tr", "dmsrc");
+        sub.hidden = true;
+        const sc = el("td");
+        sc.colSpan = dmCols.length;
+        sc.append(el("pre", "dmpre", r.src.join("\n")));
+        sub.append(sc);
+        b.addEventListener("click", () => {
+          sub.hidden = !sub.hidden;
+          b.setAttribute("aria-expanded", String(!sub.hidden));
+        });
+        tr.append(
+          el("td", "sid", r.did),
+          el("td", "f", r.id),
+          el("td", "nw", r.kind),
+          ...tenancyCell(r),
+          useCell(r.id),
+          el("td", "nw", String(r.ncol)),
+          el("td", "f", r.pk.join(", ")),
+          rel,
+          sk,
+          ms,
+          pg,
+          el("td", "w", r.gap.join(" ")),
+          cell("nw", b),
+        );
+        tb.append(tr, sub);
+      });
+      $("dmlist").append(w);
+      const dlg = $("dmdlg");
+      const keys = new Set([...dlg.querySelectorAll(".lgk")].map((k) => k.dataset.k));
+      document.querySelectorAll("#dmlist thead th").forEach((th) => {
+        const k = th.textContent;
+        if (!keys.has(k)) return;
+        const b = el("button", "lgb", "?");
+        b.type = "button";
+        b.title = "凡例";
+        b.setAttribute("aria-label", `${k}の列の凡例を開く`);
+        b.addEventListener("click", (e) => {
+          e.stopPropagation();
+          dlg.querySelectorAll(".lgk").forEach((x) => {
+            x.hidden = x.dataset.k !== k;
+          });
+          $("dmtitle").textContent = `凡例: ${k}の列`;
+          dlg.showModal();
+          dlg.scrollTop = 0;
+        });
+        th.append(b);
+      });
+      dlg.querySelector(".lgx").addEventListener("click", () => dlg.close());
+      dlg.addEventListener("click", (e) => {
+        if (e.target === dlg) dlg.close();
+      });
+    }
+    function dmApply() {
+      const q = $("dmq").value.trim().toLowerCase(),
+        k = $("dmk").value,
+        r = $("dmr").value;
+      let n = 0;
+      document.querySelectorAll("#dmlist tbody tr:not(.dmsrc)").forEach((e) => {
+        const v =
+          (!k || e.dataset.kind === k) &&
+          (!r || e.dataset.rel.split(" ").includes(r)) &&
+          (!q || e.dataset.text.includes(q));
+        e.hidden = !v;
+        if (!v) e.nextElementSibling.hidden = true;
+        else if (e.querySelector(".dmb").getAttribute("aria-expanded") === "true") e.nextElementSibling.hidden = false;
+        if (v) n++;
+      });
+      $("dmcnt").textContent = `${n} / ${DMR.length} 表`;
+    }
+    dmApply();
+    $("dmq").addEventListener("input", dmApply);
+    $("dmk").addEventListener("change", dmApply);
+    $("dmr").addEventListener("change", dmApply);
+    NAV.register("dmodel", $("dmv"), "dm-", (id) => {
+      const e = $(id);
+      if (e && e.hidden) {
+        $("dmq").value = "";
+        $("dmk").value = "";
+        $("dmr").value = "";
+        dmApply();
+      }
+    });
+    NAV.start("table");
+  })();
+</script>

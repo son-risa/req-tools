@@ -1,0 +1,60 @@
+name: systems
+# 公開のシステム（rust-idp・amate-apple）を取り出し、この repo の links.ts（amate-apple は drift.ts も）で要件の結びを照らす。
+on:
+  schedule:
+    - cron: "17 21 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  rust-idp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          repository: son-risa/rust-idp
+          path: target/rust-idp
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      # 実装の在処が外れていれば赤。穴の数は赤にせず、job の summary に出す。
+      - run: node links.ts --config systems/rust-idp/links.json --root target/rust-idp --places
+      - run: |
+          echo "rust-idp $(git -C target/rust-idp rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          node links.ts --config systems/rust-idp/links.json --root target/rust-idp >> "$GITHUB_STEP_SUMMARY"
+  # amate-apple（iOS）の 7 覧と台帳（amate-apple の .vicara/ledger/）を照らす。週 1 の issue はまだ作らない。
+  amate-apple:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          repository: son-risa/amate-apple
+          ref: main
+          path: target/amate-apple
+          fetch-depth: 0 # drift.ts が synced の後の commit を並べるため
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - run: node links.ts --config systems/amate-apple/links.json --root target/amate-apple --places
+      - run: |
+          echo "amate-apple $(git -C target/amate-apple rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          node links.ts --config systems/amate-apple/links.json --root target/amate-apple >> "$GITHUB_STEP_SUMMARY"
+      # 食い違いがあれば赤。結ばれていないものは赤にせず summary に出す
+      - run: >-
+          node drift.ts --config systems/amate-apple/drift.json --ledger target/amate-apple/.vicara/ledger --root target/amate-apple
+          --new-out "$RUNNER_TEMP/unbound.md"
+      - if: ${{ !cancelled() }}
+        run: |
+          [ -f "$RUNNER_TEMP/unbound.md" ] || exit 0
+          tee -a "$GITHUB_STEP_SUMMARY" < "$RUNNER_TEMP/unbound.md"
