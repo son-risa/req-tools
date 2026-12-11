@@ -18,7 +18,7 @@
   "break": "find が 0 回の的を食い違いに出さなくなる",
   "origin": {
    "repo": "son-risa/req-tools",
-   "commit": "7bc8ca8",
+   "commit": "d858541",
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
@@ -38,7 +38,7 @@
   "break": "runner の一覧に無い試験の名を食い違いに出さなくなる",
   "origin": {
    "repo": "son-risa/req-tools",
-   "commit": "7bc8ca8",
+   "commit": "d858541",
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
@@ -57,7 +57,7 @@
   "break": "引退した約束を指す試験を食い違いに出さなくなる",
   "origin": {
    "repo": "son-risa/req-tools",
-   "commit": "7bc8ca8",
+   "commit": "d858541",
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
@@ -76,7 +76,7 @@
   "break": "7 覧に無い行を指す from を食い違いに出さなくなる",
   "origin": {
    "repo": "son-risa/req-tools",
-   "commit": "7bc8ca8",
+   "commit": "d858541",
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
@@ -95,7 +95,7 @@
   "break": "台帳と要件詳細の from が違っても食い違いに出さなくなる",
   "origin": {
    "repo": "son-risa/req-tools",
-   "commit": "7bc8ca8",
+   "commit": "d858541",
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
@@ -114,7 +114,7 @@
   "break": "要件詳細の ja が text_sha256 と違っても食い違いに出さなくなる",
   "origin": {
    "repo": "son-risa/req-tools",
-   "commit": "7bc8ca8",
+   "commit": "d858541",
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
@@ -134,7 +134,7 @@
   "break": "照らしが台帳の target.json を書き換える",
   "origin": {
    "repo": "son-risa/req-tools",
-   "commit": "7bc8ca8",
+   "commit": "d858541",
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
@@ -154,7 +154,7 @@
   "break": "まだ結ばれていないものだけでも 1 で終わる",
   "origin": {
    "repo": "son-risa/req-tools",
-   "commit": "7bc8ca8",
+   "commit": "d858541",
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
@@ -175,7 +175,7 @@
   "break": "一覧の命令の失敗や設定の誤りを、食い違いと同じ 1 で終える",
   "origin": {
    "repo": "son-risa/req-tools",
-   "commit": "7bc8ca8",
+   "commit": "d858541",
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
@@ -194,7 +194,7 @@
   "break": "--hashes が試験の一覧の命令を走らせる",
   "origin": {
    "repo": "son-risa/req-tools",
-   "commit": "7bc8ca8",
+   "commit": "d858541",
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
@@ -213,7 +213,7 @@
   "break": "確かめ方の有る非機能を通して届く行を穴に数える",
   "origin": {
    "repo": "son-risa/req-tools",
-   "commit": "7bc8ca8",
+   "commit": "d858541",
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
@@ -233,7 +233,7 @@
   "break": "付けないと決めた行も穴に数える",
   "origin": {
    "repo": "son-risa/req-tools",
-   "commit": "7bc8ca8",
+   "commit": "d858541",
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
@@ -253,7 +253,7 @@
   "break": "付けないと決めた行に要件詳細が付いても止めない",
   "origin": {
    "repo": "son-risa/req-tools",
-   "commit": "7bc8ca8",
+   "commit": "d858541",
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
@@ -272,7 +272,7 @@
   "break": "データが読めなくても 0 で終わる",
   "origin": {
    "repo": "son-risa/req-tools",
-   "commit": "7bc8ca8",
+   "commit": "d858541",
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
@@ -292,7 +292,7 @@
   "break": "確かめ方の無い非機能を、手だけの非機能にも数える",
   "origin": {
    "repo": "son-risa/req-tools",
-   "commit": "7bc8ca8",
+   "commit": "d858541",
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
@@ -312,7 +312,7 @@
   "break": "file の行の数を超える在処を赤にしない",
   "origin": {
    "repo": "son-risa/req-tools",
-   "commit": "7bc8ca8",
+   "commit": "d858541",
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
@@ -331,7 +331,7 @@
   "break": "同じ入力から毎回違う index.html ができる",
   "origin": {
    "repo": "son-risa/req-tools",
-   "commit": "7bc8ca8",
+   "commit": "d858541",
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
@@ -351,7 +351,7 @@
   "break": "台帳に無い約束を名指す 7 覧で、止まらずに黙って外す",
   "origin": {
    "repo": "son-risa/req-tools",
-   "commit": "7bc8ca8",
+   "commit": "d858541",
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
@@ -371,7 +371,7 @@
   "break": "どの一覧にも無い行を名指す段で止まらない",
   "origin": {
    "repo": "son-risa/req-tools",
-   "commit": "7bc8ca8",
+   "commit": "d858541",
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
@@ -390,7 +390,7 @@
   "break": "表が結ぶ NF の ipa に項番が無くても赤にしない",
   "origin": {
    "repo": "son-risa/req-tools",
-   "commit": "7bc8ca8",
+   "commit": "d858541",
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
@@ -409,7 +409,7 @@
   "break": "前書きが目次の後に回る",
   "origin": {
    "repo": "son-risa/req-tools",
-   "commit": "7bc8ca8",
+   "commit": "d858541",
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
@@ -429,7 +429,7 @@
   "break": "台帳の写しを終わっても消さない",
   "origin": {
    "repo": "son-risa/req-tools",
-   "commit": "7bc8ca8",
+   "commit": "d858541",
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
