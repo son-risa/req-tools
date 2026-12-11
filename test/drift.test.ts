@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { main } from "../drift.ts";
+import { main, textHash } from "../drift.ts";
 import type { DriftConfig } from "../types.ts";
 
 // 試験の一覧は、木の中の file を cat で出す（cargo などは呼ばない）
@@ -88,7 +88,7 @@ type Run = { code: number; out: string; err: string; md: string };
 
 // 木を git に入れて synced の commit を作り、その後に src/ を変える commit を 1 つ積む
 function check(
-  change: { system?: Files; ledger?: Files; synced?: string; config?: Record<string, unknown>; merge?: boolean } = {},
+  change: { system?: Files; ledger?: Files; synced?: string; config?: Record<string, unknown>; merge?: boolean; hashes?: boolean } = {},
 ): Run {
   const dir = mkdtempSync(join(tmpdir(), "drift-"));
   try {
@@ -126,7 +126,8 @@ function check(
     process.stderr.write = ((s: string) => ((err += s), true)) as typeof stderr;
     let code: number;
     try {
-      code = main(["--config", join(dir, "drift.json"), "--root", root, "--ledger", join(dir, "ledger"), "--new-out", join(dir, "new.md")]);
+      const last = change.hashes ? ["--hashes"] : ["--new-out", join(dir, "new.md")];
+      code = main(["--config", join(dir, "drift.json"), "--root", root, "--ledger", join(dir, "ledger"), ...last]);
     } finally {
       process.stdout.write = stdout;
       process.stderr.write = stderr;
@@ -147,7 +148,7 @@ test("a clean tree has no drift, exits 0, and lists the new test, the untraced r
   const r = check();
   assert.equal(r.err, "");
   assert.deepEqual(driftLines(r), []);
-  assert.equal(r.out, "# 約束 3・試験 2・的 1 を照らした。食い違い 0 件\n");
+  assert.equal(r.out, "# 文の hash（text_sha256）の無い約束 2 件は、文の書き換えを照らしていない\n# 約束 3・試験 2・的 1 を照らした。食い違い 0 件\n");
   assert.equal(r.code, 0);
   assert.match(r.md, /^<!-- unbound: 3 -->\n# sys の台帳にまだ結ばれていないもの\n/);
   assert.match(r.md, /\| `m` \| 1 \| `new` \|/);
@@ -453,4 +454,61 @@ test("newRoutes.show count gives only the number of untraced routes and leaves t
   const all = check({ config: { newRoutes: { show: "all" } } });
   assert.match(all.md, /^<!-- unbound: 3 -->\n/);
   assert.match(all.md, /\| `base GET \/c` \| A-2 \|/);
+});
+
+test("(f) a promise with text_sha256 is checked against the ja of its detail; one without it is only counted", () => {
+  const ja = "認可コードは 1 度だけ token に換えられる";
+  const prm1 = (ledger()["promises.json"] as Record<string, object>)["PRM-1"];
+  const hashed = (over: Record<string, unknown> = {}) => promisesOf({ "PRM-1": { ...prm1, text_sha256: textHash(ja), ...over } });
+  const same = check({ ledger: { "promises.json": hashed() }, system: { "data/details.json": details({ ...rd1, ja }, rd3) } });
+  assert.deepEqual(driftLines(same), []);
+  assert.equal(same.code, 0);
+  assert.match(same.out, /^# 文の hash（text_sha256）の無い約束 1 件は、文の書き換えを照らしていない\n/);
+  assert.match(same.md, /文の hash（`text_sha256`）を持たない有効な約束が 1 件ある。/);
+
+  // 前後の空白と改行の違いは同じ文とみなす
+  const padded = check({
+    ledger: { "promises.json": hashed() },
+    system: { "data/details.json": details({ ...rd1, ja: ` ${ja}\r\n` }, rd3) },
+  });
+  assert.deepEqual(driftLines(padded), []);
+
+  // 1 字変えると食い違い
+  const changed = ja.replace("1 度", "2 度");
+  one(
+    check({ ledger: { "promises.json": hashed() }, system: { "data/details.json": details({ ...rd1, ja: changed }, rd3) } }),
+    "文",
+    "PRM-1",
+    `RD-1 の ja が台帳の text_sha256 と違う（台帳 ${textHash(ja).slice(0, 12)}・いま ${textHash(changed).slice(0, 12)}）: ${changed}`,
+  );
+  one(
+    check({ ledger: { "promises.json": hashed({ text_sha256: "abc" }) }, system: { "data/details.json": details({ ...rd1, ja }, rd3) } }),
+    "文",
+    "PRM-1",
+    "text_sha256 が sha256 の 16 進 64 字でない: abc",
+  );
+  one(check({ ledger: { "promises.json": hashed() }, system: { "data/details.json": details(rd1, rd3) } }), "文", "PRM-1", "RD-1 が ja を持たない");
+
+  // 全部の約束が hash を持てば、数の行は出ない
+  const all = promisesOf({
+    "PRM-1": { ...prm1, text_sha256: textHash(ja) },
+    "PRM-3": { detail: "RD-3", from: ["S-1"], text_sha256: textHash("文") },
+  });
+  const quiet = check({ ledger: { "promises.json": all }, system: { "data/details.json": details({ ...rd1, ja }, { ...rd3, ja: "文" }) } });
+  assert.equal(quiet.out, "# 約束 3・試験 2・的 1 を照らした。食い違い 0 件\n");
+  assert.doesNotMatch(quiet.md, /text_sha256/);
+});
+
+test("--hashes prints text_sha256 of every active promise from the ja of its detail, without running the runners", () => {
+  const r = check({
+    hashes: true,
+    system: { "data/details.json": details({ ...rd1, ja: "一" }, { ...rd3, ja: " 三\n" }), "lists/r1.txt": "" },
+  });
+  assert.equal(r.err, "");
+  assert.equal(r.code, 0);
+  // 台帳に書いた値が道具の版で変わらないよう、1 つは固定の値で見る
+  assert.deepEqual(JSON.parse(r.out), {
+    "PRM-1": textHash("一"),
+    "PRM-3": "a4c3313deb180960469d0e79a770b9deee47fdeed74fe0f74d0bf51006fcc4f0",
+  });
 });

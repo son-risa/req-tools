@@ -27,6 +27,7 @@
 
 ```
 node drift.ts --config systems/rust-idp/drift.json --root <rust-idp の作業木> --ledger <rust-idp の作業木>/.vicara/ledger [--new-out <file>]
+node drift.ts --config systems/rust-idp/drift.json --root <rust-idp の作業木> --ledger <rust-idp の作業木>/.vicara/ledger --hashes
 ```
 
 木は全部の履歴で取る（synced の後の commit を並べるため）。
@@ -35,7 +36,16 @@ node drift.ts --config systems/rust-idp/drift.json --root <rust-idp の作業木
 - 台帳にまだ結ばれていないもの（新しい試験・約束からたどれない経路・synced の後に `code` を変えた commit）を Markdown で、`--new-out` の file か、無ければ標準出力の末尾へ出す。
 - 終わりの値は、食い違い無しで 0、有りで 1。使い方の誤り・`drift.json` の欄の欠けや形の違い・一覧の命令が落ちた・一覧が空・file が読めない・7 覧の id や経路が 1 つも読めないときは 2。
 
-照らすものは (a) 的の find が file にちょうど 1 回在る (b) 試験の名前が runner の一覧に在り、回らない試験でない (c) 台帳の中の番号の指し先が在り、引退した約束を指さない (d) 約束の from が 7 覧の行に在る (e) unbound.json で外したものが在り、synced が木の履歴に在る (f) 約束と要件詳細が 1 対 1 で、from が同じ。
+照らすものは (a) 的の find が file にちょうど 1 回在る (b) 試験の名前が runner の一覧に在り、回らない試験でない (c) 台帳の中の番号の指し先が在り、引退した約束を指さない (d) 約束の from が 7 覧の行に在る (e) unbound.json で外したものが在り、synced が木の履歴に在る (f) 約束と要件詳細が 1 対 1 で、from が同じ。約束が `text_sha256` を持つなら、要件詳細の `ja` の hash と同じ。
+
+### 文の hash（`text_sha256`）
+
+要件詳細の文が、台帳を通さずに書き換わったことを見つけるため、有効な約束は要件詳細の `ja` の sha256（16 進 64 字）を `text_sha256` に持てる。
+
+- 何を hash するか: 要件詳細の `ja`（約束の文の原本。`run.sh` が変異の札に入れる文と同じ）。改行を LF にそろえ、前後の空白を除いてから取る。中の空白・句読点・`en` は除かない（`en` は照らさない）
+- 誰がいつ書くか: 台帳を書く人が、約束を足すときと文を変えるときに、システムの repo の同じ PR で書く。値は `node drift.ts --config <drift.json> --root <システムの木> --ledger <台帳の dir> --hashes` が、有効な約束ごとに JSON で出す（試験の一覧の命令は走らせない）。照らしの道具は台帳を書き換えない
+- 食い違ったとき: `文\tPRM-<数>\tRD-<数> の ja が台帳の text_sha256 と違う（台帳 …・いま …）: <いまの文>` を食い違いに出し、1 で終わる。文を変えたのが意図どおりなら、`text_sha256` を `--hashes` の値に直す（台帳の変更なので、門の決まりに従う）
+- `text_sha256` を持たない有効な約束は照らさず、その数を標準出力の `# 文の hash（text_sha256）の無い約束 N 件は、…` の行と Markdown に出す。赤にはしない
 
 `drift.json` の欄（`newRoutes` のほかはどれも要る。走り始めに型を確かめ、欠けや形の違いは欄の名前を出して 2 で終わる）:
 
