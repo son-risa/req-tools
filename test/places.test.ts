@@ -49,6 +49,8 @@ test("a mark that is not exactly once in its file, or whose file is missing, end
     [{ file: "src/a.ts", find: "four" }, undefined, /がちょうど 1 回でない/],
     [{ file: "src/b.ts", find: "one" }, undefined, /src\/b\.ts が無い/],
     [{ file: "src/a.ts", find: "" }, undefined, /空でない file と find/],
+    [{ file: "../a.ts", find: "one" }, undefined, /\.\.\/a\.ts は木の根の外を指す/],
+    [[], undefined, /目印の配列が空/],
   ] as const) {
     const r = run({ ROWS: [{ id: "A-1", at_mark: mark }] }, [], files);
     assert.equal(r.code, 1, String(mark.find));
@@ -56,11 +58,33 @@ test("a mark that is not exactly once in its file, or whose file is missing, end
   }
 });
 
+test("a lists file that is not JSON ends with 1 and names the file", () => {
+  const dir = mkdtempSync(join(tmpdir(), "places-"));
+  try {
+    mkdirSync(join(dir, "data"));
+    writeFileSync(join(dir, "data/rows.json"), "{");
+    writeFileSync(join(dir, "links.json"), JSON.stringify(config));
+    let err = "";
+    const stderr = process.stderr.write;
+    process.stderr.write = ((s: string) => ((err += s), true)) as typeof stderr;
+    let code: number;
+    try {
+      code = main(["--config", join(dir, "links.json"), "--root", dir]);
+    } finally {
+      process.stderr.write = stderr;
+    }
+    assert.equal(code, 1);
+    assert.match(err, /data\/rows\.json が JSON として読めない/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("--check writes nothing, ends with 1 when a place differs from its mark and with 0 when all agree", () => {
   const stale = { ROWS: [{ id: "A-1", at: "src/a.ts:1", at_mark: { file: "src/a.ts", find: "three" } }] };
   const r = run(stale, ["--check"]);
   assert.equal(r.code, 1);
-  assert.match(r.err, /data\/rows\.json の在処が目印と合わない/);
+  assert.match(r.err, /data\/rows\.json の在処か書き方/);
   assert.equal(r.rows, `${JSON.stringify(stale, null, 1)}\n`);
   const ok = run({ ROWS: [{ id: "A-1", at: "src/a.ts:3", at_mark: { file: "src/a.ts", find: "three" } }] }, ["--check"]);
   assert.equal(ok.code, 0);
