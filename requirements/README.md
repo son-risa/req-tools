@@ -29,15 +29,15 @@ req-tools は CLI の道具（命令・台本・workflow の定期の run）で�
 | `data/no_detail.json` | 要件詳細を付けないと決めた行と理由（`ND`） |
 | `routes.md` | 入口の一覧。links.ts と drift.ts が経路として読む |
 | `inventory.sh` | 段 1 の目録を命令で出す。7 覧は、目録の全部がちょうど 1 回どこかに載るように書く |
-| `places.ts` | 7 覧の目印（`<欄>_mark` の `{file, find}`）から在処（`<欄>` の file:行）を作る。`--check` は書かずに合うかだけを見る |
+| `places.ts`（repo の根の道具） | 7 覧の目印（`<欄>_mark` の `{file, find}`）から在処（`<欄>` の file:行）を作る。`--check` は書かずに合うかだけを見る |
 
-在処（`at`・`reader`・`tool`・`e`）は手で書かず、目印を直して `node requirements/places.ts` を流す。
+在処（`at`・`reader`・`tool`・`e`）は手で書かず、目印を直して `node places.ts --config systems/req-tools/links.json --root .` を流す。
 
 ## 照らし
 
 ```
 requirements/inventory.sh
-node requirements/places.ts --check
+node places.ts --config systems/req-tools/links.json --root . --check
 node links.ts --config systems/req-tools/links.json --root . --places
 node links.ts --config systems/req-tools/links.json --root .
 ```
