@@ -97,7 +97,7 @@
    "gap": [],
    "at_mark": {
     "file": "systems/amate-apple/run.sh",
-    "find": "dst=$(mktemp -d -t amate-apple-mutation)"
+    "find": "dst=$(mktemp -d \"${TMPDIR:-/tmp}/amate-apple-mutation.XXXXXX\")"
    },
    "at": "systems/amate-apple/run.sh:14"
   },

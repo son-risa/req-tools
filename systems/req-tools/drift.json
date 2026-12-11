@@ -21,6 +21,7 @@
     "drift.ts",
     "links.ts",
     "nf-sort.ts",
+    "places.ts",
     "types.ts",
     "page.html",
     "rules/build.ts",

@@ -6,7 +6,7 @@ req-tools（この repo の道具）の要件 7 覧・非機能要件・要件�
 
 ## システムの型と、決まりの当て方
 
-req-tools は CLI の道具（命令・台本・workflow の定期の run）で、`rules/rules.md` に CLI の道具の節は無い。次のように当てた。
+req-tools は CLI の道具（命令・台本・workflow の定期の run）。`rules/rules.md` の「CLI の道具での作り方」の節は、ここで決めたことを元にしている（2026-12-11）。次のように当てた。
 
 - 入口: 直に走らせる命令は、出すものの型を変える引数（`--new-out`・`--hashes`・`--json`・`--places`・`--out`）ごとに分け、入力を渡すだけの引数は分けない。台本（`systems/<名>/run.sh`）と、workflow の job の中で道具を呼ぶ段も入口にする。入口の一覧は `routes.md`
 - 権限の列: 「運用者」（命令を打つ人）と「仕組み」（GitHub Actions の run）の 2 つ。どちらも物との関係で割らない。認可の処理は無く、命令を打てる人は誰でも呼べる。仕組みの列は、workflow に段のある操作だけが可
@@ -29,15 +29,15 @@ req-tools は CLI の道具（命令・台本・workflow の定期の run）で�
 | `data/no_detail.json` | 要件詳細を付けないと決めた行と理由（`ND`） |
 | `routes.md` | 入口の一覧。links.ts と drift.ts が経路として読む |
 | `inventory.sh` | 段 1 の目録を命令で出す。7 覧は、目録の全部がちょうど 1 回どこかに載るように書く |
-| `places.ts` | 7 覧の目印（`<欄>_mark` の `{file, find}`）から在処（`<欄>` の file:行）を作る。`--check` は書かずに合うかだけを見る |
+| `places.ts`（repo の根の道具） | 7 覧の目印（`<欄>_mark` の `{file, find}`）から在処（`<欄>` の file:行）を作る。`--check` は書かずに合うかだけを見る |
 
-在処（`at`・`reader`・`tool`・`e`）は手で書かず、目印を直して `node requirements/places.ts` を流す。
+在処（`at`・`reader`・`tool`・`e`）は手で書かず、目印を直して `node places.ts --config systems/req-tools/links.json --root .` を流す。
 
 ## 照らし
 
 ```
 requirements/inventory.sh
-node requirements/places.ts --check
+node places.ts --config systems/req-tools/links.json --root . --check
 node links.ts --config systems/req-tools/links.json --root . --places
 node links.ts --config systems/req-tools/links.json --root .
 ```

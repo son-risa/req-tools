@@ -1,5 +1,5 @@
 {
- "_note": "物×処理×権限。CLI の道具なので、入口は命令（型を変える引数ごと）・台本・workflow の job の段とする。経路の鍵（route.key）は requirements/routes.md の行と同じ。在処は <欄>_mark の目印から requirements/places.ts が作る",
+ "_note": "物×処理×権限。CLI の道具なので、入口は命令（型を変える引数ごと）・台本・workflow の job の段とする。経路の鍵（route.key）は requirements/routes.md の行と同じ。在処は <欄>_mark の目印から places.ts（repo の根）が作る",
  "_source": {
   "repo": "son-risa/req-tools",
   "commit": "3bf2fd0"
@@ -590,7 +590,7 @@
    "at_mark": [
     {
      "file": "systems/rust-idp/run.sh",
-     "find": "dst=$(mktemp -d -t rust-idp-mutation)"
+     "find": "dst=$(mktemp -d \"${TMPDIR:-/tmp}/rust-idp-mutation.XXXXXX\")"
     }
    ],
    "cells": [
@@ -659,7 +659,7 @@
    "at": ".github/workflows/test.yml:18"
   },
   {
-   "entry": "requirements/inventory.sh・requirements/places.ts",
+   "entry": "requirements/inventory.sh・places.ts",
    "why": "この 7 覧を書くための台本で、道具の操作でない",
    "at_mark": {
     "file": "requirements/inventory.sh",
