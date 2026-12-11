@@ -11,7 +11,7 @@ set -euo pipefail
 wt=$(cd "$1" && pwd); shift
 [ -f "$wt/.vicara/ledger/promises.json" ] || { echo "作業木に台帳が無い: $wt/.vicara/ledger" >&2; exit 2; }
 vicara=${VICARA_DIR:-$HOME/.claude/plugins/local/vicara}
-dst=$(mktemp -d -t rust-idp-mutation)
+dst=$(mktemp -d "${TMPDIR:-/tmp}/rust-idp-mutation.XXXXXX")
 trap 'rm -rf "$dst"' EXIT
 cp "$wt"/.vicara/ledger/*.json "$dst/"
 python3 -B - "$dst/promises.json" "$wt/site/requirements/data/details.json" <<'PY'

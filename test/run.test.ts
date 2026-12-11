@@ -43,6 +43,7 @@ test("run.sh puts the detail text only into a copy of the ledger outside the tre
       assert.equal(got.promises["PRM-1"].text, "文の原本", name);
       assert.ok(!got.dir.startsWith(wt), name);
       assert.equal(readFileSync(join(ledger, "promises.json"), "utf8"), cards, name);
+      assert.equal(readFileSync(join(ledger, "tests.json"), "utf8"), "{}", name);
       assert.equal(existsSync(got.dir), false, name);
     } finally {
       rmSync(dir, { recursive: true, force: true });

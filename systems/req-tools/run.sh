@@ -11,7 +11,7 @@ set -euo pipefail
 wt=$(cd "$1" && pwd); shift
 [ -f "$wt/.vicara/ledger/promises.json" ] || { echo "木に台帳が無い: $wt/.vicara/ledger" >&2; exit 2; }
 vicara=${VICARA_DIR:-$HOME/.claude/plugins/local/vicara}
-dst=$(mktemp -d -t req-tools-mutation)
+dst=$(mktemp -d "${TMPDIR:-/tmp}/req-tools-mutation.XXXXXX")
 trap 'rm -rf "$dst"' EXIT
 [ -z "${RATCHET_KEEP_RUNS:-}" ] || export MAYNAE_STATE_DIR="$RATCHET_KEEP_RUNS"
 cp "$wt"/.vicara/ledger/*.json "$dst/"

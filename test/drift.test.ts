@@ -178,6 +178,8 @@ test("drift.ts writes only the --new-out file and leaves the ledger and the syst
     assert.ok(made !== undefined);
     assert.deepEqual(rest, r.before);
   }
+  const h = check({ hashes: true });
+  assert.deepEqual(h.after, h.before);
 });
 
 const one = (r: Run, kind: string, where: string, msg: string) => {
