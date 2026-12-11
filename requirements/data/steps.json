@@ -1,0 +1,291 @@
+[
+ {
+  "id": "T-00",
+  "goal": "道具を動かす土台を用意する",
+  "checked": "無し",
+  "source": "README.md と workflow から組んだ",
+  "steps": [
+   {
+    "id": "T-00-1",
+    "stage": "配備の設定",
+    "who": "運用者",
+    "proof": "none",
+    "does": "node 24 を入れ、この repo を取り出す（npm install は要らない）",
+    "ops": [],
+    "screens": [],
+    "settings": [
+     "ST-039"
+    ],
+    "ext": [],
+    "xops": [],
+    "dm": []
+   }
+  ]
+ },
+ {
+  "id": "T-01",
+  "goal": "新しいシステムの要件の結びを照らす",
+  "checked": "無し",
+  "source": "README.md と systems/amate-apple/links.json から組んだ",
+  "needs": [
+   "T-00"
+  ],
+  "steps": [
+   {
+    "id": "T-01-1",
+    "stage": "配備の設定",
+    "who": "運用者",
+    "proof": "none",
+    "does": "systems/<名>/links.json を書く",
+    "ops": [],
+    "screens": [],
+    "settings": [
+     "ST-009",
+     "ST-010",
+     "ST-011",
+     "ST-012",
+     "ST-013",
+     "ST-014",
+     "ST-015",
+     "ST-016"
+    ],
+    "ext": [],
+    "xops": [],
+    "dm": []
+   },
+   {
+    "id": "T-01-2",
+    "stage": "物×処理",
+    "who": "運用者",
+    "proof": "none",
+    "does": "links.ts --places で在処を照らす",
+    "ops": [
+     "A-005"
+    ],
+    "screens": [],
+    "settings": [],
+    "ext": [],
+    "xops": [],
+    "dm": []
+   },
+   {
+    "id": "T-01-3",
+    "stage": "物×処理",
+    "who": "運用者",
+    "proof": "none",
+    "does": "links.ts で穴を数える",
+    "ops": [
+     "A-004"
+    ],
+    "screens": [],
+    "settings": [],
+    "ext": [],
+    "xops": [],
+    "dm": []
+   },
+   {
+    "id": "T-01-4",
+    "stage": "配備の設定",
+    "who": "運用者",
+    "proof": "none",
+    "does": "systems.yml に job を足す",
+    "ops": [],
+    "screens": [],
+    "settings": [
+     "ST-037",
+     "ST-039"
+    ],
+    "ext": [
+     "X-01",
+     "X-03"
+    ],
+    "xops": [],
+    "dm": []
+   }
+  ]
+ },
+ {
+  "id": "T-02",
+  "goal": "システムの台帳と木の食い違いを照らす",
+  "checked": "無し",
+  "source": "README.md の drift.ts の使い方から組んだ",
+  "needs": [
+   "T-01"
+  ],
+  "steps": [
+   {
+    "id": "T-02-1",
+    "stage": "配備の設定",
+    "who": "運用者",
+    "proof": "none",
+    "does": "systems/<名>/drift.json を書く",
+    "ops": [],
+    "screens": [],
+    "settings": [
+     "ST-001",
+     "ST-002",
+     "ST-003",
+     "ST-004",
+     "ST-005",
+     "ST-006",
+     "ST-007",
+     "ST-008"
+    ],
+    "ext": [
+     "X-05"
+    ],
+    "xops": [],
+    "dm": []
+   },
+   {
+    "id": "T-02-2",
+    "stage": "物×処理",
+    "who": "運用者",
+    "proof": "none",
+    "does": "drift.ts --hashes で text_sha256 の値を取り、台帳を書く人に渡す",
+    "ops": [
+     "A-002"
+    ],
+    "screens": [],
+    "settings": [],
+    "ext": [],
+    "xops": [],
+    "dm": []
+   },
+   {
+    "id": "T-02-3",
+    "stage": "物×処理",
+    "who": "運用者",
+    "proof": "none",
+    "does": "drift.ts --new-out で食い違いと結ばれていないものを出す",
+    "ops": [
+     "A-001"
+    ],
+    "screens": [],
+    "settings": [],
+    "ext": [],
+    "xops": [],
+    "dm": [
+     "D-002"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-03",
+  "goal": "7 覧の頁を作る",
+  "checked": "無し",
+  "source": "build.ts の使い方から組んだ",
+  "needs": [
+   "T-00"
+  ],
+  "steps": [
+   {
+    "id": "T-03-1",
+    "stage": "配備の設定",
+    "who": "運用者",
+    "proof": "none",
+    "does": "頁の config.json を書く",
+    "ops": [],
+    "screens": [],
+    "settings": [
+     "ST-017",
+     "ST-018",
+     "ST-019",
+     "ST-020",
+     "ST-021",
+     "ST-022",
+     "ST-023",
+     "ST-024",
+     "ST-025",
+     "ST-026",
+     "ST-027",
+     "ST-028",
+     "ST-029",
+     "ST-030"
+    ],
+    "ext": [],
+    "xops": [],
+    "dm": []
+   },
+   {
+    "id": "T-03-2",
+    "stage": "物×処理",
+    "who": "運用者",
+    "proof": "none",
+    "does": "build.ts で index.html を作る",
+    "ops": [
+     "A-006"
+    ],
+    "screens": [],
+    "settings": [],
+    "ext": [],
+    "xops": [],
+    "dm": [
+     "D-001"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-04",
+  "goal": "システムの台帳の約束に変異を当てる",
+  "checked": "無し",
+  "source": "README.md の変異を当てるから組んだ",
+  "needs": [
+   "T-02"
+  ],
+  "steps": [
+   {
+    "id": "T-04-1",
+    "stage": "外部の準備",
+    "who": "運用者",
+    "proof": "none",
+    "does": "vicara を手元に入れる",
+    "ops": [],
+    "screens": [],
+    "settings": [],
+    "ext": [
+     "X-04"
+    ],
+    "xops": [],
+    "dm": []
+   },
+   {
+    "id": "T-04-2",
+    "stage": "配備の設定",
+    "who": "運用者",
+    "proof": "none",
+    "does": "vicara が既定の道に無ければ VICARA_DIR を置く",
+    "ops": [],
+    "screens": [],
+    "settings": [
+     "ST-032",
+     "ST-033"
+    ],
+    "ext": [],
+    "xops": [],
+    "dm": []
+   },
+   {
+    "id": "T-04-3",
+    "stage": "物×処理",
+    "who": "運用者",
+    "proof": "none",
+    "does": "systems/<名>/run.sh <木> で変異を当てる",
+    "ops": [
+     "A-009"
+    ],
+    "screens": [],
+    "settings": [],
+    "ext": [
+     "X-04"
+    ],
+    "xops": [],
+    "dm": [
+     "D-005"
+    ]
+   }
+  ]
+ }
+]

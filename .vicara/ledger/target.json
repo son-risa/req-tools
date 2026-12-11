@@ -1,0 +1,12 @@
+{
+ "_why": [
+  "req-tools を ratchet の走らせ役の対象にする宣言（2026-12-11）。台帳は req-tools の repo の .vicara/ledger/ に置く。promises.json・tests.json・mutations.json・runners.json・unbound.json・このファイルは手で書く"
+ ],
+ "name": "req-tools",
+ "synced": {
+  "repo": "son-risa/req-tools",
+  "commit": "3bf2fd0df14e476ef44c89d55be6f15372171576",
+  "date": "2026-12-11",
+  "subject": "Merge pull request #1 from son-risa/text-hash"
+ }
+}

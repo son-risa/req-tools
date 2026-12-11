@@ -1,0 +1,35 @@
+{
+  "name": "req-tools",
+  "links": "links.json",
+  "runners": {
+    "node": {
+      "list": [
+        "sh",
+        "-c",
+        "grep -oE '^test\\(\"[^\"]+\"' test/*.test.ts | sed -E 's#^test/([^:]+):test\\(\"(.*)\"$#\\1 > \\2#'"
+      ],
+      "ignored": [
+        "true"
+      ],
+      "line": "^([a-z-]+\\.test\\.ts > .+)$"
+    }
+  },
+  "skipped": "回らない印（node の skip・todo は拾っていない）",
+  "ledgerOnly": [],
+  "code": [
+    "build.ts",
+    "drift.ts",
+    "links.ts",
+    "nf-sort.ts",
+    "types.ts",
+    "page.html",
+    "rules/build.ts",
+    "systems/req-tools/run.sh",
+    "systems/rust-idp/run.sh",
+    "systems/amate-apple/run.sh"
+  ],
+  "newRoutes": {
+    "show": "all"
+  },
+  "howto": "req-tools の `README.md` の「結ばれていないものの直し方」"
+}

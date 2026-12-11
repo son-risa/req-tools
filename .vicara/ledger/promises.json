@@ -1,0 +1,438 @@
+{
+ "_schema": 2,
+ "_why": [
+  "req-tools（公開の repo son-risa/req-tools）自身の約束（2026-12-11 に作った）。台帳は req-tools の repo の .vicara/ledger/ に置き、公開する（placement.md）",
+  "detail は文の原本の在りか: requirements/data/details.json の RD-<同じ数>（英日）。有効な約束は text を持たない。番号は使い回さない",
+  "RD-11（定期の run が issue を閉じる・作る・差し替える）は試験が無いので要件詳細から外し、PRM-11 も置かない"
+ ],
+ "PRM-1": {
+  "detail": "RD-1",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "drift",
+  "from": [
+   "A-001"
+  ],
+  "check": "drift.test.ts > (a) a find that is not exactly once in its file",
+  "break": "find が 0 回の的を食い違いに出さなくなる",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "d858541",
+   "date": "2026-12-11",
+   "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
+  },
+  "text_sha256": "0dffa0531f0c59d1f2c24de940771b051a966b85f7c90842561690d72adbf2b0"
+ },
+ "PRM-2": {
+  "detail": "RD-2",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "drift",
+  "from": [
+   "A-001",
+   "X-05"
+  ],
+  "check": "drift.test.ts > (b) a test name missing from its runner's list, or ignored there",
+  "break": "runner の一覧に無い試験の名を食い違いに出さなくなる",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "d858541",
+   "date": "2026-12-11",
+   "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
+  },
+  "text_sha256": "a6511546c7add140b486cd91d6774e5fe301cc3df9c2f09bbb196022b1abd65c"
+ },
+ "PRM-3": {
+  "detail": "RD-3",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "drift",
+  "from": [
+   "A-001"
+  ],
+  "check": "drift.test.ts > (c) a test that points at a retired promise",
+  "break": "引退した約束を指す試験を食い違いに出さなくなる",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "d858541",
+   "date": "2026-12-11",
+   "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
+  },
+  "text_sha256": "c48165cd58d09031fff006c672147731576d7730910f584bda70d344215386b8"
+ },
+ "PRM-4": {
+  "detail": "RD-4",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "drift",
+  "from": [
+   "A-001"
+  ],
+  "check": "drift.test.ts > (d) a promise from that is not a row of the seven lists",
+  "break": "7 覧に無い行を指す from を食い違いに出さなくなる",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "d858541",
+   "date": "2026-12-11",
+   "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
+  },
+  "text_sha256": "0d7f9df1e9e538a009e9cb7d6c03b62eb9f113486108a744b3e4458011198c01"
+ },
+ "PRM-5": {
+  "detail": "RD-5",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "drift",
+  "from": [
+   "A-001"
+  ],
+  "check": "drift.test.ts > (f) every side of the one-to-one between promises and details is checked",
+  "break": "台帳と要件詳細の from が違っても食い違いに出さなくなる",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "d858541",
+   "date": "2026-12-11",
+   "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
+  },
+  "text_sha256": "5068fcace8267c4697292831b23da28a43591717aabd00dcbe157de6470a7c6d"
+ },
+ "PRM-6": {
+  "detail": "RD-6",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "drift",
+  "from": [
+   "A-001"
+  ],
+  "check": "drift.test.ts > (f) a promise with text_sha256 is checked against the ja of its detail; one without it is only counted",
+  "break": "要件詳細の ja が text_sha256 と違っても食い違いに出さなくなる",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "d858541",
+   "date": "2026-12-11",
+   "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
+  },
+  "text_sha256": "9df3562672d8f50f8ea5162d3a191a6a3405558a8b4962438cebba7723a0a26b"
+ },
+ "PRM-7": {
+  "detail": "RD-7",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "drift",
+  "from": [
+   "A-001",
+   "A-002"
+  ],
+  "check": "drift.test.ts > drift.ts writes only the --new-out file and leaves the ledger and the system tree as they were",
+  "break": "照らしが台帳の target.json を書き換える",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "d858541",
+   "date": "2026-12-11",
+   "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
+  },
+  "text_sha256": "066d28829e9f1ee6bed19af38a3381c3183af4f006dae15fbd03e66b25ae382e"
+ },
+ "PRM-8": {
+  "detail": "RD-8",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "drift",
+  "from": [
+   "A-001",
+   "D-002"
+  ],
+  "check": "drift.test.ts > a clean tree has no drift, exits 0, and lists the new test, the untraced route and the commit after synced",
+  "break": "まだ結ばれていないものだけでも 1 で終わる",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "d858541",
+   "date": "2026-12-11",
+   "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
+  },
+  "text_sha256": "24cde8fd3d701d281d4654964121ad28d33377781b7fd567c9455ba85c201413"
+ },
+ "PRM-9": {
+  "detail": "RD-9",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "drift",
+  "from": [
+   "A-001",
+   "ST-003",
+   "ST-006"
+  ],
+  "check": "drift.test.ts > missing arguments exit 2",
+  "break": "一覧の命令の失敗や設定の誤りを、食い違いと同じ 1 で終える",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "d858541",
+   "date": "2026-12-11",
+   "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
+  },
+  "text_sha256": "72d75f1aee51db2d52c09c88d758eb726c6e359980de059e84301d88a9d4a629"
+ },
+ "PRM-10": {
+  "detail": "RD-10",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "drift",
+  "from": [
+   "A-002"
+  ],
+  "check": "drift.test.ts > --hashes prints text_sha256 of every active promise from the ja of its detail, without running the runners",
+  "break": "--hashes が試験の一覧の命令を走らせる",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "d858541",
+   "date": "2026-12-11",
+   "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
+  },
+  "text_sha256": "a20787285eb5d72cd0a1e4e705f3cfe7279880add18ffcb264589b7747a56e8d"
+ },
+ "PRM-12": {
+  "detail": "RD-12",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "links",
+  "from": [
+   "A-004"
+  ],
+  "check": "links.test.ts > rows are covered directly, through their operations, through a verified nonfunctional row, or counted as holes, each row once",
+  "break": "確かめ方の有る非機能を通して届く行を穴に数える",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "d858541",
+   "date": "2026-12-11",
+   "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
+  },
+  "text_sha256": "f9f292c741a97bb05b5b11470fb8fdd1f54d7f46154fc16da53c780077c27dbb"
+ },
+ "PRM-13": {
+  "detail": "RD-13",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "links",
+  "from": [
+   "A-004",
+   "ST-013"
+  ],
+  "check": "links.test.ts > rows and nonfunctional rows decided to have no promise are not holes and are listed with their list and reason",
+  "break": "付けないと決めた行も穴に数える",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "d858541",
+   "date": "2026-12-11",
+   "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
+  },
+  "text_sha256": "822a6db1cdf2eb44977d583ce1dbc7891c6b68d4e7d9b5abd74d93dd7ae2ab99"
+ },
+ "PRM-14": {
+  "detail": "RD-14",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "links",
+  "from": [
+   "A-004",
+   "ST-013"
+  ],
+  "check": "links.test.ts > a row decided to have no promise must exist and must not have a promise, also when named by its alias",
+  "break": "付けないと決めた行に要件詳細が付いても止めない",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "d858541",
+   "date": "2026-12-11",
+   "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
+  },
+  "text_sha256": "87c0d956b4bb34f917abc03eb20f0fae1a30375a2c7646d1a5cc0f4ffec03276"
+ },
+ "PRM-15": {
+  "detail": "RD-15",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "links",
+  "from": [
+   "A-004"
+  ],
+  "check": "links.test.ts > the tool ends with 0 when there are holes, and with 1 when the data cannot be read or names an unknown row",
+  "break": "データが読めなくても 0 で終わる",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "d858541",
+   "date": "2026-12-11",
+   "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
+  },
+  "text_sha256": "407aadabe606155c6e6ca8610f2dfa33b21ca02a889486a44f9e41597c1580a2"
+ },
+ "PRM-16": {
+  "detail": "RD-16",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "links",
+  "from": [
+   "A-004",
+   "ST-012"
+  ],
+  "check": "links.test.ts > routes without a row and routes whose rows have no promise are counted, and nonfunctional rows without a check or with only manual checks are listed",
+  "break": "確かめ方の無い非機能を、手だけの非機能にも数える",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "d858541",
+   "date": "2026-12-11",
+   "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
+  },
+  "text_sha256": "1660ef226fa03c1b8fc36bc2c06eb6a01ce42f295ebf469aea42da8a25101859"
+ },
+ "PRM-17": {
+  "detail": "RD-17",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "links",
+  "from": [
+   "A-005",
+   "ST-016"
+  ],
+  "check": "links.test.ts > places are read only from the configured fields, and a missing file or a line outside the file is reported",
+  "break": "file の行の数を超える在処を赤にしない",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "d858541",
+   "date": "2026-12-11",
+   "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
+  },
+  "text_sha256": "2524def03e4e956771c15e8489bc67645645ec967cf0472949dbe4ec779624db"
+ },
+ "PRM-18": {
+  "detail": "RD-18",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "build",
+  "from": [
+   "A-006"
+  ],
+  "check": "build.test.ts > the build command makes the same index.html twice from the same template, lists, config and ledger",
+  "break": "同じ入力から毎回違う index.html ができる",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "d858541",
+   "date": "2026-12-11",
+   "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
+  },
+  "text_sha256": "2cb99d7a557073e78ff645d53433d240ef93851fe33b87dc11040c4acc7c2626"
+ },
+ "PRM-19": {
+  "detail": "RD-19",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "build",
+  "from": [
+   "A-006",
+   "ST-022"
+  ],
+  "check": "build.test.ts > a promise the lists name but the ledger does not hold stops the sync and the page with its id",
+  "break": "台帳に無い約束を名指す 7 覧で、止まらずに黙って外す",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "d858541",
+   "date": "2026-12-11",
+   "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
+  },
+  "text_sha256": "3dd2aabab13c7c0e423c524be814d21a441e649ed226f05a6b4e18276b009bec"
+ },
+ "PRM-20": {
+  "detail": "RD-20",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "build",
+  "from": [
+   "A-006",
+   "ST-029"
+  ],
+  "check": "build.test.ts > a step that names a row no list holds, repeats an id, or carries an unknown proof stops the sync with the step",
+  "break": "どの一覧にも無い行を名指す段で止まらない",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "d858541",
+   "date": "2026-12-11",
+   "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
+  },
+  "text_sha256": "f2570ee8644c74d6294405db1d74014b3bf5b11057cf5fb9be4be11add94ec38"
+ },
+ "PRM-21": {
+  "detail": "RD-21",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "nf-sort",
+  "from": [
+   "A-007"
+  ],
+  "check": "nf-sort.test.ts > the table's links to a nonfunctional row and that row's ipa agree in both directions",
+  "break": "表が結ぶ NF の ipa に項番が無くても赤にしない",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "d858541",
+   "date": "2026-12-11",
+   "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
+  },
+  "text_sha256": "03e263ea65bbea2ac3cd7d94eb3a3ff8aa0fb4bc3f114247d9be93b79a9ea549"
+ },
+ "PRM-22": {
+  "detail": "RD-22",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "rules",
+  "from": [
+   "A-008"
+  ],
+  "check": "rules.test.ts > the rules page has the title, the lead before the contents, one contents link per section, nested lists and escaped code",
+  "break": "前書きが目次の後に回る",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "d858541",
+   "date": "2026-12-11",
+   "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
+  },
+  "text_sha256": "44777867f7a065bc08abfade0a1338d484ba5fccac6d54b058916124e2ff2d0e"
+ },
+ "PRM-23": {
+  "detail": "RD-23",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "run.sh",
+  "from": [
+   "A-009",
+   "D-005"
+  ],
+  "check": "run.test.ts > run.sh puts the detail text only into a copy of the ledger outside the tree, passes that copy, and removes it afterwards",
+  "break": "台帳の写しを終わっても消さない",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "d858541",
+   "date": "2026-12-11",
+   "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
+  },
+  "text_sha256": "d27ef13013ab1c77d4e5530dc991abd39437dc520b5668711078c22f225aec6f"
+ }
+}

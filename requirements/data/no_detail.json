@@ -1,0 +1,60 @@
+{
+ "_note": "要件詳細を付けないと決めた行と理由（rules.md の共通の決まり 2）。行は 7 覧から消さない。載せた行に要件詳細が付いたら links.ts が止める",
+ "ND": [
+  {
+   "id": "ST-001",
+   "en": "Only a word shown in the output (name); nothing breaks when it changes.",
+   "ja": "出力に出す語だけ（name）で、変えても壊れる振る舞いが無い"
+  },
+  {
+   "id": "ST-004",
+   "en": "Only a word shown in the output (skipped); nothing breaks when it changes.",
+   "ja": "出力に出す語だけ（skipped）で、変えても壊れる振る舞いが無い"
+  },
+  {
+   "id": "ST-007",
+   "en": "Only a word shown in the output (howto); nothing breaks when it changes.",
+   "ja": "出力に出す語だけ（howto）で、変えても壊れる振る舞いが無い"
+  },
+  {
+   "id": "ST-009",
+   "en": "Only a word shown in the output (words); nothing breaks when it changes.",
+   "ja": "出力に出す語だけ（words）で、変えても壊れる振る舞いが無い"
+  },
+  {
+   "id": "ST-017",
+   "en": "Only how the page looks (system); a missing key already stops the page.",
+   "ja": "頁の見た目だけ（system）。雛形が求める鍵の欠けは既に頁を止める"
+  },
+  {
+   "id": "ST-018",
+   "en": "Only how the page looks (title); a missing key already stops the page.",
+   "ja": "頁の見た目だけ（title）。雛形が求める鍵の欠けは既に頁を止める"
+  },
+  {
+   "id": "ST-025",
+   "en": "Only how the page looks (detail); a missing key already stops the page.",
+   "ja": "頁の見た目だけ（detail）。雛形が求める鍵の欠けは既に頁を止める"
+  },
+  {
+   "id": "ST-026",
+   "en": "Only how the page looks (labels); a missing key already stops the page.",
+   "ja": "頁の見た目だけ（labels）。雛形が求める鍵の欠けは既に頁を止める"
+  },
+  {
+   "id": "ST-027",
+   "en": "Only how the page looks (screens); a missing key already stops the page.",
+   "ja": "頁の見た目だけ（screens）。雛形が求める鍵の欠けは既に頁を止める"
+  },
+  {
+   "id": "ST-028",
+   "en": "Only how the page looks (dmKinds); a missing key already stops the page.",
+   "ja": "頁の見た目だけ（dmKinds）。雛形が求める鍵の欠けは既に頁を止める"
+  },
+  {
+   "id": "ST-030",
+   "en": "Only how the page looks (text); a missing key already stops the page.",
+   "ja": "頁の見た目だけ（text）。雛形が求める鍵の欠けは既に頁を止める"
+  }
+ ]
+}

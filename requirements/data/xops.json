@@ -1,0 +1,177 @@
+{
+ "_note": "外部の物×処理。外部の相手（X-01・X-02・X-04・X-05）だけ。基盤の X-03 は後に回す",
+ "XOR": [
+  {
+   "id": "XO-001",
+   "system": "X-01",
+   "system_name": "公開のシステムの repo",
+   "object": "repo の木（main）",
+   "verb": "取得",
+   "tool_mark": {
+    "file": ".github/workflows/systems.yml",
+    "find": "path: target/rust-idp"
+   },
+   "gate": "workflow に書いた repo だけを取る",
+   "external_gate": "公開の repo なので鍵なし",
+   "destination": "runner の作業木（job の終わりで消える）",
+   "a_ops": [
+    "A-004",
+    "A-005"
+   ],
+   "certainty": "確か",
+   "tool": ".github/workflows/systems.yml:22"
+  },
+  {
+   "id": "XO-002",
+   "system": "X-01",
+   "system_name": "公開のシステムの repo",
+   "object": "repo の木（main、全部の履歴）",
+   "verb": "取得",
+   "tool_mark": {
+    "file": ".github/workflows/rust-idp-drift.yml",
+    "find": "fetch-depth: 0 # synced の後の commit を並べるため"
+   },
+   "gate": "workflow に書いた repo だけを取る",
+   "external_gate": "公開の repo なので鍵なし",
+   "destination": "runner の作業木（job の終わりで消える）",
+   "a_ops": [
+    "A-001"
+   ],
+   "certainty": "確か",
+   "tool": ".github/workflows/rust-idp-drift.yml:36"
+  },
+  {
+   "id": "XO-003",
+   "system": "X-02",
+   "system_name": "GitHub の issue",
+   "object": "issue",
+   "verb": "一覧",
+   "tool_mark": {
+    "file": ".github/workflows/rust-idp-drift.yml",
+    "find": "num=$(gh issue list --state open --limit 200"
+   },
+   "gate": "pull_request の run では呼ばない",
+   "external_gate": "GITHUB_TOKEN（issues: write）",
+   "destination": "入らない（題が同じ開いた issue の番号だけを使う）",
+   "a_ops": [
+    "A-003"
+   ],
+   "certainty": "確か",
+   "tool": ".github/workflows/rust-idp-drift.yml:71"
+  },
+  {
+   "id": "XO-004",
+   "system": "X-02",
+   "system_name": "GitHub の issue",
+   "object": "issue",
+   "verb": "追加",
+   "tool_mark": {
+    "file": ".github/workflows/rust-idp-drift.yml",
+    "find": "gh issue create --title \"$TITLE\" --body-file \"$body\""
+   },
+   "gate": "結ばれていないものが 1 件以上で、同じ題の開いた issue が無いとき",
+   "external_gate": "GITHUB_TOKEN（issues: write）",
+   "destination": "この repo の issue（公開）",
+   "a_ops": [
+    "A-003"
+   ],
+   "certainty": "確か",
+   "tool": ".github/workflows/rust-idp-drift.yml:85"
+  },
+  {
+   "id": "XO-005",
+   "system": "X-02",
+   "system_name": "GitHub の issue",
+   "object": "issue の本文",
+   "verb": "置換",
+   "tool_mark": {
+    "file": ".github/workflows/rust-idp-drift.yml",
+    "find": "gh issue edit \"$num\" --body-file \"$body\""
+   },
+   "gate": "結ばれていないものが 1 件以上で、同じ題の開いた issue があるとき",
+   "external_gate": "GITHUB_TOKEN（issues: write）",
+   "destination": "この repo の issue（公開）",
+   "a_ops": [
+    "A-003"
+   ],
+   "certainty": "確か",
+   "tool": ".github/workflows/rust-idp-drift.yml:83"
+  },
+  {
+   "id": "XO-006",
+   "system": "X-02",
+   "system_name": "GitHub の issue",
+   "object": "issue",
+   "verb": "閉じる",
+   "tool_mark": {
+    "file": ".github/workflows/rust-idp-drift.yml",
+    "find": "[ -z \"$num\" ] || gh issue close \"$num\""
+   },
+   "gate": "結ばれていないものが 0 件のとき",
+   "external_gate": "GITHUB_TOKEN（issues: write）",
+   "destination": "この repo の issue（公開）",
+   "a_ops": [
+    "A-003"
+   ],
+   "certainty": "確か",
+   "tool": ".github/workflows/rust-idp-drift.yml:73"
+  },
+  {
+   "id": "XO-007",
+   "system": "X-04",
+   "system_name": "vicara の run-mutation",
+   "object": "変異の走行",
+   "verb": "送る",
+   "tool_mark": {
+    "file": "systems/rust-idp/run.sh",
+    "find": "node \"$vicara/packages/core/bin/run-mutation.ts\""
+   },
+   "gate": "木に台帳が無ければ 2 で止める",
+   "external_gate": "なし（手元の process）",
+   "destination": "入らない（結果は run-mutation が出す）",
+   "a_ops": [
+    "A-009"
+   ],
+   "certainty": "確か",
+   "tool": "systems/rust-idp/run.sh:31"
+  },
+  {
+   "id": "XO-008",
+   "system": "X-05",
+   "system_name": "システムの木",
+   "object": "試験の名の一覧",
+   "verb": "取得",
+   "tool_mark": {
+    "file": "drift.ts",
+    "find": "const l = run(r.list, root);"
+   },
+   "gate": "--hashes のときは走らせない",
+   "external_gate": "なし（手元の process）",
+   "destination": "入らない（照らしの中だけで使う）",
+   "a_ops": [
+    "A-001"
+   ],
+   "certainty": "確か",
+   "tool": "drift.ts:114"
+  },
+  {
+   "id": "XO-009",
+   "system": "X-05",
+   "system_name": "システムの木",
+   "object": "git の履歴（synced の在りか・その後の commit）",
+   "verb": "取得",
+   "tool_mark": {
+    "file": "drift.ts",
+    "find": "git(root, \"merge-base\", \"--is-ancestor\", synced, \"HEAD\")"
+   },
+   "gate": "synced が台帳に在るとき",
+   "external_gate": "なし（手元の process）",
+   "destination": "結ばれていないものの Markdown の (3)",
+   "a_ops": [
+    "A-001"
+   ],
+   "certainty": "確か",
+   "tool": "drift.ts:260"
+  }
+ ]
+}

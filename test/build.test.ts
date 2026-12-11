@@ -644,3 +644,28 @@ test("a config that gives the operator its own column builds 17 cells and checks
   assert.deepEqual(groups[0], ["1", "運用者"]);
   assert.equal(groups.reduce((n, g) => n + Number(g[0]), 0), 17);
 });
+
+test("the build command makes the same index.html twice from the same template, lists, config and ledger", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const { mkdtempSync, rmSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const dir = mkdtempSync(join(tmpdir(), "build-"));
+  try {
+    writeFileSync(join(dir, "config.json"), JSON.stringify(config({ promises: undefined, text: templateTexts(readFileSync(TEMPLATE, "utf8")) })));
+    writeFileSync(join(dir, "lists.json"), JSON.stringify(lists({ ROWS: [op("A-001", Array<string>(16).fill("可"))] })));
+    // 2 回目は時刻の帯と cwd を変える（入力の外のものが頁に入れば違いが出る）
+    const runs: [string, string, string][] = [["a", process.cwd(), "UTC"], ["b", dir, "Pacific/Kiritimati"]];
+    const pages = runs.map(([out, cwd, tz]) => {
+      execFileSync(process.execPath, [join(process.cwd(), "build.ts"), "--config", join(dir, "config.json"), "--lists", join(dir, "lists.json"), "--out", join(dir, out)], {
+        cwd,
+        env: { ...process.env, TZ: tz },
+      });
+      return readFileSync(join(dir, out, "index.html"), "utf8");
+    });
+    assert.ok(pages[0]!.includes("A-001"));
+    assert.equal(pages[1], pages[0]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

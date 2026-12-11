@@ -1,0 +1,231 @@
+{
+ "_note": "外部システム。基盤は X-03 だけ",
+ "XS": [
+  {
+   "id": "X-01",
+   "name": "公開のシステムの repo（GitHub の son-risa/rust-idp・son-risa/amate-apple）",
+   "kind": "外部の相手",
+   "dir": "出る",
+   "uses": [
+    "照らす相手の木（main）を取り出す"
+   ],
+   "auth": [
+    "なし（公開の repo を読む。checkout は資格情報を残さない）"
+   ],
+   "who": [
+    "配備"
+   ],
+   "settings": [],
+   "parents": [
+    "A-001",
+    "A-004",
+    "A-005"
+   ],
+   "fail": {
+    "look": "断",
+    "what": "取り出しの段が落ち、その job は照らさずに赤で終わる"
+   },
+   "exits": [
+    {
+     "entry": "actions/checkout（repository: son-risa/rust-idp）",
+     "at_mark": {
+      "file": ".github/workflows/rust-idp-drift.yml",
+      "find": "repository: son-risa/rust-idp"
+     },
+     "at": ".github/workflows/rust-idp-drift.yml:33"
+    },
+    {
+     "entry": "actions/checkout（repository: son-risa/amate-apple）",
+     "at_mark": {
+      "file": ".github/workflows/systems.yml",
+      "find": "repository: son-risa/amate-apple"
+     },
+     "at": ".github/workflows/systems.yml:41"
+    }
+   ],
+   "outside": [],
+   "note": "相手の repo の名は workflow に固定で、設定の行にしない"
+  },
+  {
+   "id": "X-02",
+   "name": "GitHub の issue（この repo）",
+   "kind": "外部の相手",
+   "dir": "出る",
+   "uses": [
+    "結ばれていないものの issue を探す・作る・本文を差し替える・閉じる"
+   ],
+   "auth": [
+    "鍵（workflow の GITHUB_TOKEN、issues: write）"
+   ],
+   "who": [
+    "配備"
+   ],
+   "settings": [
+    "rust-idp-drift.yml:TITLE",
+    "rust-idp-drift.yml:permissions.issues"
+   ],
+   "parents": [
+    "A-003"
+   ],
+   "fail": {
+    "look": "断",
+    "what": "gh が落ちると段が赤になる。照らしの結果は summary に残る"
+   },
+   "exits": [
+    {
+     "entry": "gh issue list / close / edit / create",
+     "at_mark": {
+      "file": ".github/workflows/rust-idp-drift.yml",
+      "find": "num=$(gh issue list --state open --limit 200"
+     },
+     "at": ".github/workflows/rust-idp-drift.yml:71"
+    }
+   ],
+   "outside": []
+  },
+  {
+   "id": "X-03",
+   "name": "GitHub Actions（runner と action）",
+   "kind": "基盤",
+   "dir": "受ける",
+   "uses": [
+    "定期・push・pull_request・手で起こした run で job を走らせる",
+    "job の summary（GITHUB_STEP_SUMMARY）と一時の dir（RUNNER_TEMP）を渡す"
+   ],
+   "auth": [
+    "なし（GitHub が起こす）"
+   ],
+   "who": [
+    "配備"
+   ],
+   "settings": [
+    "systems.yml:schedule",
+    "rust-idp-drift.yml:schedule",
+    "配備の形"
+   ],
+   "parents": [
+    "A-001",
+    "A-003",
+    "A-004",
+    "A-005"
+   ],
+   "fail": {
+    "look": "待つ",
+    "what": "run が起きなければ照らしも issue も止まる。黙って落ちる所は無い"
+   },
+   "exits": [],
+   "outside": [],
+   "note": "action は commit の sha で固定する"
+  },
+  {
+   "id": "X-04",
+   "name": "vicara の run-mutation（手元の plugin）",
+   "kind": "外部の相手",
+   "dir": "出る",
+   "uses": [
+    "変異を当てる。台帳の写しとシステムの木を渡す"
+   ],
+   "auth": [
+    "なし（手元の process）"
+   ],
+   "who": [
+    "配備"
+   ],
+   "settings": [
+    "VICARA_DIR",
+    "RATCHET_KEEP_RUNS"
+   ],
+   "parents": [
+    "A-009"
+   ],
+   "fail": {
+    "look": "断",
+    "what": "run.sh は set -e で、run-mutation の終わりの値で終わる"
+   },
+   "exits": [
+    {
+     "entry": "node $vicara/packages/core/bin/run-mutation.ts",
+     "at_mark": {
+      "file": "systems/amate-apple/run.sh",
+      "find": "node \"$vicara/packages/core/bin/run-mutation.ts\""
+     },
+     "at": "systems/amate-apple/run.sh:30"
+    }
+   ],
+   "outside": [],
+   "note": "vicara は非公開。この repo は道と引数だけを持つ"
+  },
+  {
+   "id": "X-05",
+   "name": "システムの木（試験の一覧の命令と git の履歴）",
+   "kind": "外部の相手",
+   "dir": "出る",
+   "uses": [
+    "drift.json の runners の命令を木の根で走らせ、試験の名の一覧を取る",
+    "git で synced の在りかと、その後の commit を読む"
+   ],
+   "auth": [
+    "なし（手元の process）"
+   ],
+   "who": [
+    "配備"
+   ],
+   "settings": [
+    "drift.json:runners",
+    "drift.json:code"
+   ],
+   "parents": [
+    "A-001"
+   ],
+   "fail": {
+    "look": "断",
+    "what": "一覧の命令が落ちるか一覧が空なら 2 で終わる。git log が落ちても 2"
+   },
+   "exits": [
+    {
+     "entry": "spawnSync（runners の list・ignored）",
+     "at_mark": {
+      "file": "drift.ts",
+      "find": "const r = spawnSync(cmd[0]!, cmd.slice(1)"
+     },
+     "at": "drift.ts:96"
+    },
+    {
+     "entry": "git -C <木>",
+     "at_mark": {
+      "file": "drift.ts",
+      "find": "const git = (root: string, ...args: string[]) => spawnSync(\"git\""
+     },
+     "at": "drift.ts:143"
+    }
+   ],
+   "outside": [],
+   "note": "宛先（走らせる命令）は drift.json の runners が決める"
+  }
+ ],
+ "XO": {
+  "not_listed": [],
+  "dynamic": [
+   {
+    "entry": "drift.json の runners の命令",
+    "why": "命令はシステムごとの設定で決まる。X-05 の行に載せた",
+    "at_mark": {
+     "file": "drift.ts",
+     "find": "const l = run(r.list, root);"
+    },
+    "at": "drift.ts:114"
+   }
+  ],
+  "unlinked_parents": []
+ },
+ "parts": [
+  {
+   "name": "node 24 の標準のライブラリ（node:fs・node:child_process・node:crypto など）",
+   "why": "外と話さない。npm の依存は無い"
+  },
+  {
+   "name": "python3（run.sh・rust-idp-drift.yml の中の短い台本）",
+   "why": "外と話さない"
+  }
+ ]
+}
