@@ -1,5 +1,5 @@
 name: systems
-# 公開のシステム（rust-idp・amate-apple）を取り出し、この repo の links.ts（amate-apple は drift.ts も）で要件の結びを照らす。
+# 公開のシステム（rust-idp・amate-apple）を取り出し、この repo の links.ts（amate-apple は drift.ts も）で要件の結びを照らす。req-tools 自身も同じく照らす。
 on:
   schedule:
     - cron: "17 21 * * *"
@@ -53,6 +53,29 @@ jobs:
       # 食い違いがあれば赤。結ばれていないものは赤にせず summary に出す
       - run: >-
           node drift.ts --config systems/amate-apple/drift.json --ledger target/amate-apple/.vicara/ledger --root target/amate-apple
+          --new-out "$RUNNER_TEMP/unbound.md"
+      - if: ${{ !cancelled() }}
+        run: |
+          [ -f "$RUNNER_TEMP/unbound.md" ] || exit 0
+          tee -a "$GITHUB_STEP_SUMMARY" < "$RUNNER_TEMP/unbound.md"
+  # req-tools 自身の 7 覧と台帳（この repo の .vicara/ledger/）を照らす。
+  req-tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 0 # drift.ts が synced の後の commit を並べるため
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - run: node links.ts --config systems/req-tools/links.json --root . --places
+      - run: |
+          echo "req-tools $(git rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          node links.ts --config systems/req-tools/links.json --root . >> "$GITHUB_STEP_SUMMARY"
+      # 食い違いがあれば赤。結ばれていないものは赤にせず summary に出す
+      - run: >-
+          node drift.ts --config systems/req-tools/drift.json --ledger .vicara/ledger --root .
           --new-out "$RUNNER_TEMP/unbound.md"
       - if: ${{ !cancelled() }}
         run: |

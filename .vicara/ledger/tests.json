@@ -1,0 +1,236 @@
+{
+ "_why": [
+  "req-tools の試験の名（`<file の名> > <test の題>`）。runner node は .vicara/node-tap.sh。drift.json の runner node が test/*.test.ts から grep で拾った名と完全一致で照らす"
+ ],
+ "TST-1": {
+  "name": "drift.test.ts > (a) a find that is not exactly once in its file",
+  "runner": "node",
+  "promises": [
+   "PRM-1"
+  ]
+ },
+ "TST-2": {
+  "name": "drift.test.ts > (a) a target whose file does not exist",
+  "runner": "node",
+  "promises": [
+   "PRM-1"
+  ]
+ },
+ "TST-3": {
+  "name": "drift.test.ts > (b) a test name missing from its runner's list, or ignored there",
+  "runner": "node",
+  "promises": [
+   "PRM-2"
+  ]
+ },
+ "TST-4": {
+  "name": "drift.test.ts > (c) a test that points at a retired promise",
+  "runner": "node",
+  "promises": [
+   "PRM-3"
+  ]
+ },
+ "TST-5": {
+  "name": "drift.test.ts > (c) every pointer inside the ledger is checked",
+  "runner": "node",
+  "promises": [
+   "PRM-3"
+  ]
+ },
+ "TST-6": {
+  "name": "drift.test.ts > (d) a promise from that is not a row of the seven lists",
+  "runner": "node",
+  "promises": [
+   "PRM-4"
+  ]
+ },
+ "TST-7": {
+  "name": "drift.test.ts > (d) the D-xxx number of a data model table counts as a row of the seven lists",
+  "runner": "node",
+  "promises": [
+   "PRM-4"
+  ]
+ },
+ "TST-8": {
+  "name": "drift.test.ts > (d) rows of the steps file count as rows of the seven lists",
+  "runner": "node",
+  "promises": [
+   "PRM-4"
+  ]
+ },
+ "TST-9": {
+  "name": "drift.test.ts > (f) every side of the one-to-one between promises and details is checked",
+  "runner": "node",
+  "promises": [
+   "PRM-5"
+  ]
+ },
+ "TST-10": {
+  "name": "drift.test.ts > (f) a promise whose from differs from its detail",
+  "runner": "node",
+  "promises": [
+   "PRM-5"
+  ]
+ },
+ "TST-11": {
+  "name": "drift.test.ts > (f) a promise with text_sha256 is checked against the ja of its detail; one without it is only counted",
+  "runner": "node",
+  "promises": [
+   "PRM-6"
+  ]
+ },
+ "TST-12": {
+  "name": "drift.test.ts > drift.ts writes only the --new-out file and leaves the ledger and the system tree as they were",
+  "runner": "node",
+  "promises": [
+   "PRM-7"
+  ]
+ },
+ "TST-13": {
+  "name": "drift.test.ts > a clean tree has no drift, exits 0, and lists the new test, the untraced route and the commit after synced",
+  "runner": "node",
+  "promises": [
+   "PRM-8"
+  ]
+ },
+ "TST-14": {
+  "name": "drift.test.ts > missing arguments exit 2",
+  "runner": "node",
+  "promises": [
+   "PRM-9"
+  ]
+ },
+ "TST-15": {
+  "name": "drift.test.ts > a drift.json with a missing or malformed field exits 2 and names the field",
+  "runner": "node",
+  "promises": [
+   "PRM-9"
+  ]
+ },
+ "TST-16": {
+  "name": "drift.test.ts > a failing or empty list command exits 2",
+  "runner": "node",
+  "promises": [
+   "PRM-9"
+  ]
+ },
+ "TST-17": {
+  "name": "drift.test.ts > a failing ignored-list command exits 2",
+  "runner": "node",
+  "promises": [
+   "PRM-9"
+  ]
+ },
+ "TST-18": {
+  "name": "drift.test.ts > a code path that is not in the tree, or that git log refuses, exits 2 instead of listing no commits",
+  "runner": "node",
+  "promises": [
+   "PRM-9"
+  ]
+ },
+ "TST-19": {
+  "name": "drift.test.ts > --hashes prints text_sha256 of every active promise from the ja of its detail, without running the runners",
+  "runner": "node",
+  "promises": [
+   "PRM-10"
+  ]
+ },
+ "TST-20": {
+  "name": "links.test.ts > rows are covered directly, through their operations, through a verified nonfunctional row, or counted as holes, each row once",
+  "runner": "node",
+  "promises": [
+   "PRM-12"
+  ]
+ },
+ "TST-21": {
+  "name": "links.test.ts > rows and nonfunctional rows decided to have no promise are not holes and are listed with their list and reason",
+  "runner": "node",
+  "promises": [
+   "PRM-13"
+  ]
+ },
+ "TST-22": {
+  "name": "links.test.ts > a row decided to have no promise must exist and must not have a promise, also when named by its alias",
+  "runner": "node",
+  "promises": [
+   "PRM-14"
+  ]
+ },
+ "TST-23": {
+  "name": "links.test.ts > the tool ends with 0 when there are holes, and with 1 when the data cannot be read or names an unknown row",
+  "runner": "node",
+  "promises": [
+   "PRM-15"
+  ]
+ },
+ "TST-24": {
+  "name": "links.test.ts > routes without a row and routes whose rows have no promise are counted, and nonfunctional rows without a check or with only manual checks are listed",
+  "runner": "node",
+  "promises": [
+   "PRM-16"
+  ]
+ },
+ "TST-25": {
+  "name": "links.test.ts > places are read only from the configured fields, and a missing file or a line outside the file is reported",
+  "runner": "node",
+  "promises": [
+   "PRM-17"
+  ]
+ },
+ "TST-26": {
+  "name": "links.test.ts > the place check ends with 1 when a place is missing, when no place can be read, or when a promise names an unknown row",
+  "runner": "node",
+  "promises": [
+   "PRM-17"
+  ]
+ },
+ "TST-27": {
+  "name": "build.test.ts > the build command makes the same index.html twice from the same template, lists, config and ledger",
+  "runner": "node",
+  "promises": [
+   "PRM-18"
+  ]
+ },
+ "TST-28": {
+  "name": "build.test.ts > a promise the lists name but the ledger does not hold stops the sync and the page with its id",
+  "runner": "node",
+  "promises": [
+   "PRM-19"
+  ]
+ },
+ "TST-29": {
+  "name": "build.test.ts > a step that names a row no list holds, repeats an id, or carries an unknown proof stops the sync with the step",
+  "runner": "node",
+  "promises": [
+   "PRM-20"
+  ]
+ },
+ "TST-30": {
+  "name": "build.test.ts > a step whose actor the permission table does not allow, or whose stage, actor, relation or prerequisite is unknown, stops the sync with the step",
+  "runner": "node",
+  "promises": [
+   "PRM-20"
+  ]
+ },
+ "TST-31": {
+  "name": "nf-sort.test.ts > the table's links to a nonfunctional row and that row's ipa agree in both directions",
+  "runner": "node",
+  "promises": [
+   "PRM-21"
+  ]
+ },
+ "TST-32": {
+  "name": "rules.test.ts > the rules page has the title, the lead before the contents, one contents link per section, nested lists and escaped code",
+  "runner": "node",
+  "promises": [
+   "PRM-22"
+  ]
+ },
+ "TST-33": {
+  "name": "run.test.ts > run.sh puts the detail text only into a copy of the ledger outside the tree, passes that copy, and removes it afterwards",
+  "runner": "node",
+  "promises": [
+   "PRM-23"
+  ]
+ }
+}

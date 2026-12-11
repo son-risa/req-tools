@@ -1,0 +1,244 @@
+[
+ {
+  "promise": "PRM-1",
+  "file": "drift.ts",
+  "find": "if (n !== 1) bad(\"的\"",
+  "replace": "if (n > 1) bad(\"的\"",
+  "expect_red": [
+   "TST-1"
+  ],
+  "why": "find が 0 回の的を食い違いに出さなくなる",
+  "by": "ledger-2026-12-11"
+ },
+ {
+  "promise": "PRM-2",
+  "file": "drift.ts",
+  "find": "else if (!l.has(t.name)) bad(\"試験\"",
+  "replace": "else if (false) bad(\"試験\"",
+  "expect_red": [
+   "TST-3"
+  ],
+  "why": "runner の一覧に無い試験の名を食い違いに出さなくなる",
+  "by": "ledger-2026-12-11"
+ },
+ {
+  "promise": "PRM-3",
+  "file": "drift.ts",
+  "find": "else if (retired.has(p)) bad(\"指し先\", k,",
+  "replace": "else if (false) bad(\"指し先\", k,",
+  "expect_red": [
+   "TST-4"
+  ],
+  "why": "引退した約束を指す試験を食い違いに出さなくなる",
+  "by": "ledger-2026-12-11"
+ },
+ {
+  "promise": "PRM-4",
+  "file": "drift.ts",
+  "find": "if (!sevenIds.has(f)) bad(\"7 覧\"",
+  "replace": "if (false) bad(\"7 覧\"",
+  "expect_red": [
+   "TST-6"
+  ],
+  "why": "7 覧に無い行を指す from を食い違いに出さなくなる",
+  "by": "ledger-2026-12-11"
+ },
+ {
+  "promise": "PRM-5",
+  "file": "drift.ts",
+  "find": "if (!sameList(mine, theirs)) bad(",
+  "replace": "if (false) bad(",
+  "expect_red": [
+   "TST-10"
+  ],
+  "why": "台帳と要件詳細の from が違っても食い違いに出さなくなる",
+  "by": "ledger-2026-12-11"
+ },
+ {
+  "promise": "PRM-6",
+  "file": "drift.ts",
+  "find": "} else if (textHash(ja) !== v.text_sha256) {",
+  "replace": "} else if (false) {",
+  "expect_red": [
+   "TST-11"
+  ],
+  "why": "要件詳細の ja が text_sha256 と違っても食い違いに出さなくなる",
+  "by": "ledger-2026-12-11"
+ },
+ {
+  "promise": "PRM-7",
+  "file": "drift.ts",
+  "find": "writeFileSync(values[\"new-out\"], result.markdown);",
+  "replace": "writeFileSync(values[\"new-out\"], result.markdown);\n    writeFileSync(join(resolve(values.ledger), \"target.json\"), \"{}\");",
+  "expect_red": [
+   "TST-12"
+  ],
+  "why": "照らしが台帳の target.json を書き換える",
+  "by": "ledger-2026-12-11"
+ },
+ {
+  "promise": "PRM-8",
+  "file": "drift.ts",
+  "find": "return result.drift.length ? 1 : 0;",
+  "replace": "return result.drift.length || !result.markdown.startsWith(\"<!-- unbound: 0 -->\") ? 1 : 0;",
+  "expect_red": [
+   "TST-13"
+  ],
+  "why": "まだ結ばれていないものだけでも 1 で終わる",
+  "by": "ledger-2026-12-11"
+ },
+ {
+  "promise": "PRM-9",
+  "file": "drift.ts",
+  "find": "    process.stderr.write(`${e.message}\\n`);\n    return 2;",
+  "replace": "    process.stderr.write(`${e.message}\\n`);\n    return 1;",
+  "expect_red": [
+   "TST-16"
+  ],
+  "why": "一覧の命令の失敗や設定の誤りを、食い違いと同じ 1 で終える",
+  "by": "ledger-2026-12-11"
+ },
+ {
+  "promise": "PRM-10",
+  "file": "drift.ts",
+  "find": "if (values.hashes) {",
+  "replace": "if (values.hashes && listRunners(root, config)) {",
+  "expect_red": [
+   "TST-19"
+  ],
+  "why": "--hashes が試験の一覧の命令を走らせる",
+  "by": "ledger-2026-12-11"
+ },
+ {
+  "promise": "PRM-12",
+  "file": "links.ts",
+  "find": "direct(i.id) || viaOps(i.ops) || nfOf.has(i.id);",
+  "replace": "direct(i.id) || viaOps(i.ops);",
+  "expect_red": [
+   "TST-20"
+  ],
+  "why": "確かめ方の有る非機能を通して届く行を穴に数える",
+  "by": "ledger-2026-12-11"
+ },
+ {
+  "promise": "PRM-13",
+  "file": "links.ts",
+  "find": "without: items.filter((i) => !covered(i) && !settledIds.has(i.id))",
+  "replace": "without: items.filter((i) => !covered(i))",
+  "expect_red": [
+   "TST-21"
+  ],
+  "why": "付けないと決めた行も穴に数える",
+  "by": "ledger-2026-12-11"
+ },
+ {
+  "promise": "PRM-14",
+  "file": "links.ts",
+  "find": "if (promisedSettled.length) {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-22"
+  ],
+  "why": "付けないと決めた行に要件詳細が付いても止めない",
+  "by": "ledger-2026-12-11"
+ },
+ {
+  "promise": "PRM-15",
+  "file": "links.ts",
+  "find": "    process.stderr.write(`${e.message}\\n`);\n    return 1;",
+  "replace": "    process.stderr.write(`${e.message}\\n`);\n    return 0;",
+  "expect_red": [
+   "TST-23"
+  ],
+  "why": "データが読めなくても 0 で終わる",
+  "by": "ledger-2026-12-11"
+ },
+ {
+  "promise": "PRM-16",
+  "file": "links.ts",
+  "find": "            (n.verify ?? []).length &&\n",
+  "replace": "",
+  "expect_red": [
+   "TST-24"
+  ],
+  "why": "確かめ方の無い非機能を、手だけの非機能にも数える",
+  "by": "ledger-2026-12-11"
+ },
+ {
+  "promise": "PRM-17",
+  "file": "links.ts",
+  "find": "if (from! < 1 || to! < from! || to! > n) {",
+  "replace": "if (from! < 1 || to! < from!) {",
+  "expect_red": [
+   "TST-25"
+  ],
+  "why": "file の行の数を超える在処を赤にしない",
+  "by": "ledger-2026-12-11"
+ },
+ {
+  "promise": "PRM-18",
+  "file": "build.ts",
+  "find": "renderPage(readFileSync(TEMPLATE, \"utf8\"), lists, config, promises));",
+  "replace": "renderPage(readFileSync(TEMPLATE, \"utf8\"), lists, config, promises) + `<!-- ${Math.random()} -->`);",
+  "expect_red": [
+   "TST-27"
+  ],
+  "why": "同じ入力から毎回違う index.html ができる",
+  "by": "ledger-2026-12-11"
+ },
+ {
+  "promise": "PRM-19",
+  "file": "build.ts",
+  "find": "      const promise = promises[id];\n      if (promise === undefined) throw new Error(`the lists name ${id}, which the ledger does not hold`);",
+  "replace": "      const promise = promises[id];\n      if (promise === undefined) return false;",
+  "expect_red": [
+   "TST-28"
+  ],
+  "why": "台帳に無い約束を名指す 7 覧で、止まらずに黙って外す",
+  "by": "ledger-2026-12-11"
+ },
+ {
+  "promise": "PRM-20",
+  "file": "build.ts",
+  "find": "if (!known[list].has(ref)) throw new Error(",
+  "replace": "if (false) throw new Error(",
+  "expect_red": [
+   "TST-29"
+  ],
+  "why": "どの一覧にも無い行を名指す段で止まらない",
+  "by": "ledger-2026-12-11"
+ },
+ {
+  "promise": "PRM-21",
+  "file": "nf-sort.ts",
+  "find": "if (ipaOf.has(l) && !ipaOf.get(l)!.has(it.no)) fail(",
+  "replace": "if (false) fail(",
+  "expect_red": [
+   "TST-31"
+  ],
+  "why": "表が結ぶ NF の ipa に項番が無くても赤にしない",
+  "by": "ledger-2026-12-11"
+ },
+ {
+  "promise": "PRM-22",
+  "file": "rules/build.ts",
+  "find": "(toc.length === 0 ? head : body).push(html);",
+  "replace": "body.push(html);",
+  "expect_red": [
+   "TST-32"
+  ],
+  "why": "前書きが目次の後に回る",
+  "by": "ledger-2026-12-11"
+ },
+ {
+  "promise": "PRM-23",
+  "file": "systems/req-tools/run.sh",
+  "find": "trap 'rm -rf \"$dst\"' EXIT\n",
+  "replace": "",
+  "expect_red": [
+   "TST-33"
+  ],
+  "why": "台帳の写しを終わっても消さない",
+  "by": "ledger-2026-12-11"
+ }
+]

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { main, textHash } from "../drift.ts";
@@ -84,7 +84,19 @@ const write = (root: string, files: Files) => {
 
 const sh = (cwd: string, ...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
 
-type Run = { code: number; out: string; err: string; md: string };
+type Run = { code: number; out: string; err: string; md: string; before: Record<string, string>; after: Record<string, string> };
+
+// dir の下の file（.git を除く）を道→中身で並べる
+const snapshot = (dir: string): Record<string, string> => {
+  const all: Record<string, string> = {};
+  for (const e of readdirSync(dir, { withFileTypes: true, recursive: true })) {
+    if (!e.isFile()) continue;
+    const f = join(e.parentPath, e.name);
+    if (f.split("/").includes(".git")) continue;
+    all[f.slice(dir.length + 1)] = readFileSync(f, "utf8");
+  }
+  return all;
+};
 
 // 木を git に入れて synced の commit を作り、その後に src/ を変える commit を 1 つ積む
 function check(
@@ -125,6 +137,7 @@ function check(
     process.stdout.write = ((s: string) => ((out += s), true)) as typeof stdout;
     process.stderr.write = ((s: string) => ((err += s), true)) as typeof stderr;
     let code: number;
+    const before = snapshot(dir);
     try {
       const last = change.hashes ? ["--hashes"] : ["--new-out", join(dir, "new.md")];
       code = main(["--config", join(dir, "drift.json"), "--root", root, "--ledger", join(dir, "ledger"), ...last]);
@@ -132,11 +145,12 @@ function check(
       process.stdout.write = stdout;
       process.stderr.write = stderr;
     }
+    const after = snapshot(dir);
     let md = "";
     try {
       md = readFileSync(join(dir, "new.md"), "utf8");
     } catch {}
-    return { code, out, err, md };
+    return { code, out, err, md, before, after };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -156,6 +170,14 @@ test("a clean tree has no drift, exits 0, and lists the new test, the untraced r
   assert.doesNotMatch(r.md, /\/b`/);
   assert.match(r.md, /\| add ｜ g \| `b\.rs` \|/);
   assert.match(r.md, /7 覧の行（`rows\.json`）/);
+});
+
+test("drift.ts writes only the --new-out file and leaves the ledger and the system tree as they were", () => {
+  for (const r of [check(), check({ ledger: { "mutations.json": [{ promise: "PRM-1", file: "src/a.rs", find: "x + 2", replace: "x", expect_red: ["TST-1"] }] } })]) {
+    const { "new.md": made, ...rest } = r.after;
+    assert.ok(made !== undefined);
+    assert.deepEqual(rest, r.before);
+  }
 });
 
 const one = (r: Run, kind: string, where: string, msg: string) => {

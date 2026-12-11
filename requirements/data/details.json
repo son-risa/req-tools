@@ -1,5 +1,5 @@
 {
- "_note": "要件詳細（RD）。7 覧の行を細かく分けた、守るべき振る舞いの文。1 本は 1 つの試験の assert で赤にできる大きさ。番号は RD-1 から振り、使い回さない",
+ "_note": "要件詳細（RD）。7 覧の行を細かく分けた、守るべき振る舞いの文。1 本は 1 つの試験の assert で赤にできる大きさ。番号は RD-1 から振り、使い回さない。RD-11（定期の run が issue を閉じる・作る・差し替える）は、workflow の中の振る舞いで試験が無いので、試験を書くまで外した（2026-12-11）。番号 RD-11 は、その文を戻すときに使う",
  "RD": [
   {
    "id": "RD-1",
@@ -85,15 +85,6 @@
    ],
    "en": "drift.ts --hashes prints text_sha256 for every active promise from the ja of its detail, without running any list command.",
    "ja": "drift.ts --hashes は、有効な約束ごとに要件詳細の ja から text_sha256 を出し、試験の一覧の命令を走らせない"
-  },
-  {
-   "id": "RD-11",
-   "from": [
-    "A-003",
-    "ST-035"
-   ],
-   "en": "On a scheduled or manual run, when nothing is left unbound the open issue with the fixed title is closed, and otherwise that issue is created or its body replaced. A pull_request run does not touch issues.",
-   "ja": "定期と手で起こした run で、結ばれていないものが 0 件なら固定の題の開いた issue を閉じ、1 件以上ならその issue を作るか本文を差し替える。pull_request の run は issue に触らない"
   },
   {
    "id": "RD-12",

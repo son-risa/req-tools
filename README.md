@@ -21,6 +21,7 @@
 | `systems/<名>/run.sh` | システムの木の `.vicara/ledger/` を木の外の一時の dir に写し、要件詳細の文を入れて `--ledger` で渡し、vicara の run-mutation で変異を当てる |
 | `.github/workflows/systems.yml` | 毎日、公開のシステムの main を取り出し、links.ts（amate-apple は drift.ts も）で照らす |
 | `.github/workflows/rust-idp-drift.yml` | 毎週月曜に、rust-idp の `.vicara/ledger/` と rust-idp の main を drift.ts で照らし、結ばれていないものを job の summary とログに出す。週 1 と手で起こした run では、issue「rust-idp の台帳にまだ結ばれていないもの（req-tools）」に書く |
+| `requirements/`・`.vicara/` | req-tools 自身の要件 7 覧・非機能・要件詳細（`requirements/README.md`）と台帳。走らせ役は `.vicara/node-tap.sh`、照らしの設定は `systems/req-tools/` |
 | `test/` | `npm test`（node 24） |
 
 ## drift.ts の使い方
