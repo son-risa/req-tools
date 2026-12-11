@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -14,7 +15,8 @@ import type { DriftConfig, LinksConfig } from "./types.ts";
 //   (d) 約束の from が指す 7 覧の行の id が、7 覧に在るか
 //   (e) unbound.json で外した試験・経路が在るか。target.json の synced が木の履歴に在るか
 //   (f) 約束と要件詳細が 1 対 1 か: 有効な約束ごとに同じ番号の要件詳細が在り detail がそれを指し text を持たないか、
-//       要件詳細ごとに有効な約束が在るか、引退した約束の番号が要件詳細に出ていないか、from（ledgerOnly を除く）が同じか
+//       要件詳細ごとに有効な約束が在るか、引退した約束の番号が要件詳細に出ていないか、from（ledgerOnly を除く）が同じか、
+//       約束が text_sha256 を持つなら、要件詳細の ja の hash と同じか（持たない約束は照らさず、数だけ出す）
 // 並べるもの（台帳にまだ結ばれていないもの。赤にしない）: (1) 新しい試験 (2) 約束からたどれない経路 (3) synced の後に code を変えた commit
 
 type Json = Record<string, any>;
@@ -25,6 +27,8 @@ export type Listing = { listed: Set<string>; ignored: Set<string> };
 
 export type DriftResult = {
   drift: string[];
+  /** text_sha256 を持たず、文の書き換えを照らさなかった有効な約束の数 */
+  unhashed: number;
   summary: string;
   markdown: string;
 };
@@ -114,6 +118,24 @@ export function listRunners(root: string, config: DriftConfig): Map<string, List
     if (!i.ok) throw new UsageError(`回らない試験の一覧の命令（runner ${name}）が落ちた:\n${i.stderr}`);
     if (!listed.size) throw new UsageError(`runner ${name} の一覧が空だった`);
     out.set(name, { listed, ignored: names(i.stdout, line) });
+  }
+  return out;
+}
+
+// 要件詳細の ja の hash。改行を LF にそろえ、前後の空白を除いてから sha256 の 16 進で取る
+export const textHash = (ja: string): string =>
+  createHash("sha256").update(ja.replace(/\r\n?/g, "\n").trim(), "utf8").digest("hex");
+
+/** 台帳に書く text_sha256 を、有効な約束ごとに要件詳細の ja から作る。要件詳細に無い約束は出さない（--hashes） */
+export function textHashes(root: string, ledger: string, links: LinksConfig): Record<string, string> {
+  const promises: Json = readJson(join(ledger, "promises.json"));
+  const rd = new Map<string, Json>();
+  for (const d of readJson(join(root, links.promises.file))[links.promises.key]) rd.set(d.id, d);
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(promises)) {
+    if (!k.startsWith("PRM-") || v.state === "retired") continue;
+    const ja = rd.get(v.detail)?.ja;
+    if (typeof ja === "string") out[k] = textHash(ja);
   }
   return out;
 }
@@ -260,6 +282,7 @@ export function checkDrift(
     for (const d of readJson(join(root, detailsFile))[links.promises.key]) rd.set(d.id, d);
   }
   const num = (k: string) => k.slice(k.indexOf("-") + 1);
+  let unhashed = 0;
   for (const [k, v] of Object.entries(promises)) {
     const want = rdPrefix + num(k);
     if (retired.has(k)) {
@@ -275,6 +298,18 @@ export function checkDrift(
     const mine = (v.from ?? []).filter((f: string) => !config.ledgerOnly.some((p) => f.startsWith(p)));
     const theirs = rd.get(want)![links.promises.from] ?? [];
     if (!sameList(mine, theirs)) bad("要件詳細", k, `from が ${want} と違う: 台帳 ${py(mine)}・${config.name} ${py(theirs)}`);
+    if (!Object.hasOwn(v, "text_sha256")) {
+      unhashed++;
+      continue;
+    }
+    const ja = rd.get(want)!.ja;
+    if (typeof v.text_sha256 !== "string" || !/^[0-9a-f]{64}$/.test(v.text_sha256)) {
+      bad("文", k, `text_sha256 が sha256 の 16 進 64 字でない: ${py(v.text_sha256)}`);
+    } else if (typeof ja !== "string") {
+      bad("文", k, `${want} が ja を持たない`);
+    } else if (textHash(ja) !== v.text_sha256) {
+      bad("文", k, `${want} の ja が台帳の text_sha256 と違う（台帳 ${v.text_sha256.slice(0, 12)}・いま ${textHash(ja).slice(0, 12)}）: ${ja}`);
+    }
   }
   for (const r of rd.keys()) {
     if (!Object.hasOwn(promises, `PRM-${num(r)}`)) bad("要件詳細", r, `${config.name} の ${r} に当たる約束が台帳に無い`);
@@ -316,6 +351,7 @@ export function checkDrift(
     `| (2) 約束からたどれない経路 | ${newRoutes.length}${routesCounted ? "" : "（合計に入れない）"} |`,
     `| (3) synced の後に ${codeLabel} を変えた commit | ${commits === null ? "?（synced を読めない）" : commits.length} |`,
     "",
+    ...(unhashed ? [`文の hash（\`text_sha256\`）を持たない有効な約束が ${unhashed} 件ある。その約束は、要件詳細の文が書き換わっても食い違いに出ない。`, ""] : []),
     "## (1) 新しい試験",
     "",
     `runner の試験の一覧に在り、\`tests.json\` の name にも \`unbound.json\` にも無い試験（\`${config.skipped}\` は除く）。`,
@@ -364,7 +400,7 @@ export function checkDrift(
   } else {
     md.push("無し。");
   }
-  return { drift, summary, markdown: md.join("\n") + "\n" };
+  return { drift, unhashed, summary, markdown: md.join("\n") + "\n" };
 }
 
 // python の sorted と同じく code point の順に並べる
@@ -419,14 +455,22 @@ export function checkConfig(x: unknown, file: string): DriftConfig {
   return c as DriftConfig;
 }
 
-const USAGE = "使い方: node drift.ts --config <drift.json> --root <システムの木> --ledger <台帳の dir> [--new-out <file>]\n";
+const USAGE =
+  "使い方: node drift.ts --config <drift.json> --root <システムの木> --ledger <台帳の dir> [--new-out <file>]\n" +
+  "        node drift.ts --config <drift.json> --root <システムの木> --ledger <台帳の dir> --hashes\n";
 
 export function main(argv: string[]): number {
-  let values: { config?: string; root?: string; ledger?: string; "new-out"?: string };
+  let values: { config?: string; root?: string; ledger?: string; "new-out"?: string; hashes?: boolean };
   try {
     ({ values } = parseArgs({
       args: argv,
-      options: { config: { type: "string" }, root: { type: "string" }, ledger: { type: "string" }, "new-out": { type: "string" } },
+      options: {
+        config: { type: "string" },
+        root: { type: "string" },
+        ledger: { type: "string" },
+        "new-out": { type: "string" },
+        hashes: { type: "boolean" },
+      },
     }));
   } catch {
     process.stderr.write(USAGE);
@@ -441,13 +485,18 @@ export function main(argv: string[]): number {
     const config = checkConfig(readJson(values.config), values.config);
     const links = readJson(resolve(dirname(values.config), config.links)) as LinksConfig;
     const root = resolve(values.root);
+    if (values.hashes) {
+      process.stdout.write(JSON.stringify(textHashes(root, resolve(values.ledger), links), null, 1) + "\n");
+      return 0;
+    }
     result = checkDrift(root, resolve(values.ledger), config, links, listRunners(root, config));
   } catch (e) {
     if (!(e instanceof DataError) && !(e instanceof UsageError)) throw e;
     process.stderr.write(`${e.message}\n`);
     return 2;
   }
-  const out = [...result.drift, result.summary].join("\n") + "\n";
+  const hashNote = result.unhashed ? [`# 文の hash（text_sha256）の無い約束 ${result.unhashed} 件は、文の書き換えを照らしていない`] : [];
+  const out = [...result.drift, ...hashNote, result.summary].join("\n") + "\n";
   if (values["new-out"] !== undefined) {
     process.stdout.write(out);
     writeFileSync(values["new-out"], result.markdown);
