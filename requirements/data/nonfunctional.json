@@ -1,0 +1,125 @@
+{
+ "_note": "非機能要件リスト（NF）。ipa（IPA 非機能要求グレード 2018 の項番）は振り分けの表（非公開の側）を作るときに入れる。いまは空",
+ "NF": [
+  {
+   "id": "NF-1",
+   "kind": "list",
+   "ipa": [],
+   "en": "Environment: the tools run on Node.js 24, which runs the .ts files directly by stripping types. The repo has no npm dependencies.",
+   "ja": "動く環境: Node.js 24（.ts の型を剥がして直に走らせる）。npm の依存を持たない。",
+   "verify": [
+    {
+     "how": "ci",
+     "ref": ".github/workflows/test.yml#test"
+    }
+   ],
+   "links": [
+    "ST-039"
+   ]
+  },
+  {
+   "id": "NF-2",
+   "kind": "assurance",
+   "ipa": [],
+   "en": "The behaviour of the tools is kept by tests that run on every pull request and every push to main.",
+   "ja": "道具の振る舞いは、pull request ごとと main への push ごとに回る試験で守る。",
+   "verify": [
+    {
+     "how": "test",
+     "ref": ".github/workflows/test.yml#test"
+    }
+   ],
+   "links": [
+    "A-001",
+    "A-002",
+    "A-004",
+    "A-005",
+    "A-006",
+    "A-007",
+    "A-008"
+   ]
+  },
+  {
+   "id": "NF-3",
+   "kind": "level",
+   "ipa": [],
+   "en": "Checking cadence: the public systems are checked once a day, and the rust-idp ledger once a week.",
+   "ja": "照らす頻度: 公開のシステムは毎日 1 回、rust-idp の台帳は週に 1 回照らす。",
+   "verify": [
+    {
+     "how": "ci",
+     "ref": ".github/workflows/systems.yml#rust-idp"
+    },
+    {
+     "how": "ci",
+     "ref": ".github/workflows/rust-idp-drift.yml#check"
+    }
+   ],
+   "links": [
+    "ST-037",
+    "ST-038"
+   ]
+  },
+  {
+   "id": "NF-4",
+   "kind": "level",
+   "ipa": [],
+   "en": "Time limit: the weekly rust-idp ledger check stops after 30 minutes.",
+   "ja": "時間の上限: rust-idp の台帳の週 1 の照らしは 30 分で切る。",
+   "verify": [
+    {
+     "how": "ci",
+     "ref": ".github/workflows/rust-idp-drift.yml#check"
+    }
+   ],
+   "links": [
+    "NF-3"
+   ]
+  },
+  {
+   "id": "NF-5",
+   "kind": "assurance",
+   "ipa": [],
+   "en": "Least privilege in CI: workflows read contents only, and only the job that writes the issue may write issues. Actions are pinned to a commit.",
+   "ja": "CI の権限は最小にする: workflow は contents を読むだけで、issue を書く job だけが issues を書ける。action は commit で固定する。",
+   "verify": [
+    {
+     "how": "manual",
+     "ref": ".github/workflows/rust-idp-drift.yml"
+    }
+   ],
+   "links": [
+    "ST-036",
+    "X-03"
+   ]
+  },
+  {
+   "id": "NF-6",
+   "kind": "assurance",
+   "ipa": [],
+   "en": "Nothing private is published: before a push or pull request to this public repo, the text is checked against the list of words not to publish. No personal names, private values or copies of private systems.",
+   "ja": "公開しないものを載せない: この公開の repo に push や pull request を出す前に、公開しない語の一覧と照らす。人の名・非公開の値・非公開の相手の写しを置かない。",
+   "verify": [
+    {
+     "how": "manual",
+     "ref": "placement.md"
+    }
+   ],
+   "links": []
+  },
+  {
+   "id": "NF-7",
+   "kind": "list",
+   "ipa": [],
+   "en": "Language: the output of the tools, the pages and the rules are in Japanese. Details and nonfunctional rows are written in both English and Japanese.",
+   "ja": "言語: 道具の出力・頁・決まりは日本語。要件詳細と非機能要件は英語と日本語の両方で書く。",
+   "verify": [
+    {
+     "how": "manual",
+     "ref": "README.md"
+    }
+   ],
+   "links": []
+  }
+ ]
+}

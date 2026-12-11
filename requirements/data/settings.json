@@ -1,0 +1,886 @@
+{
+ "_note": "設定項目。置き場は設定 file（drift.json・links.json・build の config.json・workflow）・引数・環境・配備。build の config.json は頁の見た目の欄が多い",
+ "ST": [
+  {
+   "id": "ST-001",
+   "name": "drift.json:name",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（設定 file を書く人）",
+   "entry": "無し（file を直して命令を打ち直す）",
+   "kind": "config",
+   "default": "読み口の行に無し（要る）",
+   "effect": "出力と食い違いの文に出すシステムの名",
+   "reader_mark": {
+    "file": "drift.ts",
+    "find": "for (const k of [\"name\", \"links\", \"skipped\", \"howto\"])"
+   },
+   "parent": null,
+   "reader": "drift.ts:421"
+  },
+  {
+   "id": "ST-002",
+   "name": "drift.json:links",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（設定 file を書く人）",
+   "entry": "無し（file を直して命令を打ち直す）",
+   "kind": "config",
+   "default": "読み口の行に無し（要る）",
+   "effect": "7 覧の file・要件詳細・経路を読む links.json の道（drift.json から）",
+   "reader_mark": {
+    "file": "drift.ts",
+    "find": "const links = readJson(resolve(dirname(values.config), config.links)) as LinksConfig;"
+   },
+   "parent": null,
+   "reader": "drift.ts:486"
+  },
+  {
+   "id": "ST-003",
+   "name": "drift.json:runners",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（設定 file を書く人）",
+   "entry": "無し（file を直して命令を打ち直す）",
+   "kind": "config",
+   "default": "読み口の行に無し（1 つ以上要る）",
+   "effect": "runner ごとに、試験の一覧の命令・回らない試験の一覧の命令・名を取る正規表現。命令はシステムの木の根で shell を通さずに走る",
+   "reader_mark": {
+    "file": "drift.ts",
+    "find": "for (const [name, r] of Object.entries(config.runners)) {"
+   },
+   "parent": null,
+   "ext": [
+    "X-05"
+   ],
+   "reader": "drift.ts:112"
+  },
+  {
+   "id": "ST-004",
+   "name": "drift.json:skipped",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（設定 file を書く人）",
+   "entry": "無し（file を直して命令を打ち直す）",
+   "kind": "config",
+   "default": "読み口の行に無し（要る）",
+   "effect": "回らない試験の呼び名。食い違いの文に出る",
+   "reader_mark": {
+    "file": "drift.ts",
+    "find": "で回っていない: ${t.name}`);"
+   },
+   "parent": null,
+   "reader": "drift.ts:185"
+  },
+  {
+   "id": "ST-005",
+   "name": "drift.json:ledgerOnly",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（設定 file を書く人）",
+   "entry": "無し（file を直して命令を打ち直す）",
+   "kind": "config",
+   "default": "読み口の行に無し（要る。空の配列でよい）",
+   "effect": "台帳の from にだけ書き、要件詳細の from と比べない由来の頭",
+   "reader_mark": {
+    "file": "drift.ts",
+    "find": "const skipFrom = [...links.promises.outside, ...config.ledgerOnly];"
+   },
+   "parent": null,
+   "reader": "drift.ts:212"
+  },
+  {
+   "id": "ST-006",
+   "name": "drift.json:code",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（設定 file を書く人）",
+   "entry": "無し（file を直して命令を打ち直す）",
+   "kind": "config",
+   "default": "読み口の行に無し（要る）",
+   "effect": "synced の後の commit を並べる道。木に無ければ 2 で終わる",
+   "reader_mark": {
+    "file": "drift.ts",
+    "find": "const codes = typeof config.code === \"string\" ? [config.code] : config.code;"
+   },
+   "parent": null,
+   "ext": [
+    "X-05"
+   ],
+   "reader": "drift.ts:249"
+  },
+  {
+   "id": "ST-007",
+   "name": "drift.json:howto",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（設定 file を書く人）",
+   "entry": "無し（file を直して命令を打ち直す）",
+   "kind": "config",
+   "default": "読み口の行に無し（要る）",
+   "effect": "Markdown に出す、結ばれていないものの直し方の在りか",
+   "reader_mark": {
+    "file": "drift.ts",
+    "find": "直し方は ${config.howto}。"
+   },
+   "parent": null,
+   "reader": "drift.ts:346"
+  },
+  {
+   "id": "ST-008",
+   "name": "drift.json:newRoutes",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（設定 file を書く人）",
+   "entry": "無し（file を直して命令を打ち直す）",
+   "kind": "config",
+   "default": "{\"show\": \"all\"}",
+   "effect": "約束からたどれない経路を 1 行ずつ並べるか（all）、件数だけ出して合計に入れないか（count）",
+   "reader_mark": {
+    "file": "drift.ts",
+    "find": "const routesCounted = (config.newRoutes?.show ?? \"all\") === \"all\";"
+   },
+   "parent": null,
+   "reader": "drift.ts:338"
+  },
+  {
+   "id": "ST-009",
+   "name": "links.json:words",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（設定 file を書く人）",
+   "entry": "無し（file を直して命令を打ち直す）",
+   "kind": "config",
+   "default": "読み口の行に無し（要る）",
+   "effect": "出力の見出しと文に出す、約束と非機能の呼び名",
+   "reader_mark": {
+    "file": "links.ts",
+    "find": "const { promise, nonfunctional } = config.words;"
+   },
+   "parent": null,
+   "reader": "links.ts:296"
+  },
+  {
+   "id": "ST-010",
+   "name": "links.json:data",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（設定 file を書く人）",
+   "entry": "無し（file を直して命令を打ち直す）",
+   "kind": "config",
+   "default": "読み口の行に無し（要る）",
+   "effect": "7 覧の file と手順の file の道（システムの木から）",
+   "reader_mark": {
+    "file": "links.ts",
+    "find": "for (const f of config.data.lists) Object.assign(lists, readJson(join(root, f)));"
+   },
+   "parent": null,
+   "reader": "links.ts:171"
+  },
+  {
+   "id": "ST-011",
+   "name": "links.json:promises",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（設定 file を書く人）",
+   "entry": "無し（file を直して命令を打ち直す）",
+   "kind": "config",
+   "default": "読み口の行に無し（要る）",
+   "effect": "要件詳細の file・鍵・from の欄、from のうち 7 覧の外を指す頭",
+   "reader_mark": {
+    "file": "links.ts",
+    "find": "const promises = arrayAt<Json>(join(root, config.promises.file), config.promises.key)"
+   },
+   "parent": null,
+   "reader": "links.ts:173"
+  },
+  {
+   "id": "ST-012",
+   "name": "links.json:nonfunctional",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（設定 file を書く人）",
+   "entry": "無し（file を直して命令を打ち直す）",
+   "kind": "config",
+   "default": "読み口の行に無し（要る）",
+   "effect": "非機能要件リストの file・鍵と、手だけの確かめ方の語",
+   "reader_mark": {
+    "file": "links.ts",
+    "find": "join(root, config.nonfunctional.file),"
+   },
+   "parent": null,
+   "reader": "links.ts:178"
+  },
+  {
+   "id": "ST-013",
+   "name": "links.json:settled",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（設定 file を書く人）",
+   "entry": "無し（file を直して命令を打ち直す）",
+   "kind": "config",
+   "default": "無し（どの行も穴として数える）",
+   "effect": "約束を付けないと決めた行の file・鍵・理由の欄。載せた行は穴に数えず、理由とともに別の表に出す",
+   "reader_mark": {
+    "file": "links.ts",
+    "find": "config.settled === undefined"
+   },
+   "parent": null,
+   "reader": "links.ts:189"
+  },
+  {
+   "id": "ST-014",
+   "name": "links.json:lists",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（設定 file を書く人）",
+   "entry": "無し（file を直して命令を打ち直す）",
+   "kind": "config",
+   "default": "読み口の行に無し（要る）",
+   "effect": "一覧ごとの行の取り方・操作の引き方・在処の欄・別名",
+   "reader_mark": {
+    "file": "links.ts",
+    "find": "const rows = config.lists.map((list) => {"
+   },
+   "parent": null,
+   "reader": "links.ts:201"
+  },
+  {
+   "id": "ST-015",
+   "name": "links.json:routes",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（設定 file を書く人）",
+   "entry": "無し（file を直して命令を打ち直す）",
+   "kind": "config",
+   "default": "読み口の行に無し（要る）",
+   "effect": "経路の一覧の file・行の正規表現と、経路を子に持つ一覧・欄・鍵の組み方",
+   "reader_mark": {
+    "file": "links.ts",
+    "find": "const list = config.lists.find((l) => l.name === config.routes.list);"
+   },
+   "parent": null,
+   "reader": "links.ts:146"
+  },
+  {
+   "id": "ST-016",
+   "name": "links.json:places",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（設定 file を書く人）",
+   "entry": "無し（file を直して命令を打ち直す）",
+   "kind": "config",
+   "default": "読み口の行に無し（要る）",
+   "effect": "在処として読む file の拡張子と名",
+   "reader_mark": {
+    "file": "links.ts",
+    "find": "config.places.extensions.map(escapeRe)"
+   },
+   "parent": null,
+   "reader": "links.ts:343"
+  },
+  {
+   "id": "ST-017",
+   "name": "config.json:system",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（設定 file を書く人）",
+   "entry": "無し（file を直して命令を打ち直す）",
+   "kind": "text",
+   "default": "読み口の行に無し（要る）",
+   "effect": "頁の凡例と外部の物×処理の関門の見出しに入る製品の名",
+   "reader_mark": {
+    "file": "build.ts",
+    "find": "system: escapeHtml(config.system),"
+   },
+   "parent": null,
+   "reader": "build.ts:303"
+  },
+  {
+   "id": "ST-018",
+   "name": "config.json:title",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（設定 file を書く人）",
+   "entry": "無し（file を直して命令を打ち直す）",
+   "kind": "text",
+   "default": "読み口の行に無し（要る）",
+   "effect": "頁の title",
+   "reader_mark": {
+    "file": "build.ts",
+    "find": "title: escapeHtml(config.title),"
+   },
+   "parent": null,
+   "reader": "build.ts:304"
+  },
+  {
+   "id": "ST-019",
+   "name": "config.json:actors",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（設定 file を書く人）",
+   "entry": "無し（file を直して命令を打ち直す）",
+   "kind": "config",
+   "default": "読み口の行に無し（要る）",
+   "effect": "権限の列の誰。関係で割るかで列の数が決まり、手順の照らしもこの並びで読む",
+   "reader_mark": {
+    "file": "build.ts",
+    "find": "for (const actor of config.actors) {"
+   },
+   "parent": null,
+   "reader": "build.ts:80"
+  },
+  {
+   "id": "ST-020",
+   "name": "config.json:peopleActor",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（設定 file を書く人）",
+   "entry": "無し（file を直して命令を打ち直す）",
+   "kind": "config",
+   "default": "actors の 1 つ目",
+   "effect": "頁の人の絞り込みが使う誰の列。actors に無ければ止める",
+   "reader_mark": {
+    "file": "build.ts",
+    "find": "is no actor`"
+   },
+   "parent": null,
+   "reader": "build.ts:277"
+  },
+  {
+   "id": "ST-021",
+   "name": "config.json:relations",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（設定 file を書く人）",
+   "entry": "無し（file を直して命令を打ち直す）",
+   "kind": "config",
+   "default": "読み口の行に無し（要る）",
+   "effect": "物との関係の列。関係で割る誰の列の数になる",
+   "reader_mark": {
+    "file": "build.ts",
+    "find": "count += actor.relations ? config.relations.length : 1;"
+   },
+   "parent": null,
+   "reader": "build.ts:82"
+  },
+  {
+   "id": "ST-022",
+   "name": "config.json:promises",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（設定 file を書く人）",
+   "entry": "無し（file を直して命令を打ち直す）",
+   "kind": "config",
+   "default": "無し（頁に約束の列も絞り込みも語も出さない）",
+   "effect": "約束の id の形と凡例。無ければ約束の部分を頁から除く",
+   "reader_mark": {
+    "file": "build.ts",
+    "find": "const idPattern = config.promises ? new RegExp(config.promises.idPattern, \"g\") : undefined;"
+   },
+   "parent": null,
+   "reader": "build.ts:365"
+  },
+  {
+   "id": "ST-023",
+   "name": "config.json:marks",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（設定 file を書く人）",
+   "entry": "無し（file を直して命令を打ち直す）",
+   "kind": "config",
+   "default": "実装なし・内部のきっかけで動く の 2 つ",
+   "effect": "入口の無い操作の札",
+   "reader_mark": {
+    "file": "build.ts",
+    "find": "config.marks ?? {"
+   },
+   "parent": null,
+   "reader": "build.ts:170"
+  },
+  {
+   "id": "ST-024",
+   "name": "config.json:settingClasses",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（設定 file を書く人）",
+   "entry": "無し（file を直して命令を打ち直す）",
+   "kind": "config",
+   "default": "①入口〜④土台 の 4 つ",
+   "effect": "設定の効き先の札",
+   "reader_mark": {
+    "file": "build.ts",
+    "find": "config.settingClasses ?? ["
+   },
+   "parent": null,
+   "reader": "build.ts:179"
+  },
+  {
+   "id": "ST-025",
+   "name": "config.json:detail",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（設定 file を書く人）",
+   "entry": "無し（file を直して命令を打ち直す）",
+   "kind": "text",
+   "default": "読み口の行に無し（要る）",
+   "effect": "子の行を押したときに開く欄",
+   "reader_mark": {
+    "file": "build.ts",
+    "find": "detail: config.detail,"
+   },
+   "parent": null,
+   "reader": "build.ts:346"
+  },
+  {
+   "id": "ST-026",
+   "name": "config.json:labels",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（設定 file を書く人）",
+   "entry": "無し（file を直して命令を打ち直す）",
+   "kind": "text",
+   "default": "読み口の行に無し（要る）",
+   "effect": "頁の頭と札の文",
+   "reader_mark": {
+    "file": "build.ts",
+    "find": "closed: config.labels.closedMissing"
+   },
+   "parent": null,
+   "reader": "build.ts:171"
+  },
+  {
+   "id": "ST-027",
+   "name": "config.json:screens",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（設定 file を書く人）",
+   "entry": "無し（file を直して命令を打ち直す）",
+   "kind": "text",
+   "default": "読み口の行に無し（要る）",
+   "effect": "画面の種類の説明の文",
+   "reader_mark": {
+    "file": "build.ts",
+    "find": "screens: { gloss: config.screens.gloss },"
+   },
+   "parent": null,
+   "reader": "build.ts:348"
+  },
+  {
+   "id": "ST-028",
+   "name": "config.json:dmKinds",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（設定 file を書く人）",
+   "entry": "無し（file を直して命令を打ち直す）",
+   "kind": "text",
+   "default": "読み口の行に無し（要る）",
+   "effect": "データモデルの種類の絞り込みの選択肢",
+   "reader_mark": {
+    "file": "build.ts",
+    "find": "dm_kind_options: options(config.dmKinds),"
+   },
+   "parent": null,
+   "reader": "build.ts:329"
+  },
+  {
+   "id": "ST-029",
+   "name": "config.json:steps",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（設定 file を書く人）",
+   "entry": "無し（file を直して命令を打ち直す）",
+   "kind": "config",
+   "default": "読み口の行に無し（要る）",
+   "effect": "手順の段の種類・確かめの語・段の誰と権限の列の対応。手順の照らしはこの語で止める",
+   "reader_mark": {
+    "file": "build.ts",
+    "find": "const proofs = new Set(Object.keys(config.steps.proofs));"
+   },
+   "parent": null,
+   "reader": "build.ts:101"
+  },
+  {
+   "id": "ST-030",
+   "name": "config.json:text",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（設定 file を書く人）",
+   "entry": "無し（file を直して命令を打ち直す）",
+   "kind": "text",
+   "default": "読み口の行に無し（雛形が求める鍵は要る）",
+   "effect": "凡例と頭の文。雛形が求める鍵が無ければ止める",
+   "reader_mark": {
+    "file": "build.ts",
+    "find": "? config.text[key]"
+   },
+   "parent": null,
+   "reader": "build.ts:375"
+  },
+  {
+   "id": "ST-031",
+   "name": "nf-sort.ts --data",
+   "place": "引数",
+   "scope": "配備全体",
+   "who": "運用者（命令を打つ人）",
+   "entry": "命令の引数",
+   "kind": "config",
+   "default": "site/requirements/data",
+   "effect": "非機能要件リストと 7 覧の file を読む dir（システムの木から）",
+   "reader_mark": {
+    "file": "nf-sort.ts",
+    "find": "data: { type: \"string\", default: \"site/requirements/data\" },"
+   },
+   "parent": null,
+   "reader": "nf-sort.ts:14"
+  },
+  {
+   "id": "ST-032",
+   "name": "VICARA_DIR",
+   "place": "環境",
+   "scope": "配備全体",
+   "who": "運用者（命令を打つ人）",
+   "entry": "環境変数",
+   "kind": "config",
+   "default": "~/.claude/plugins/local/vicara",
+   "effect": "run.sh が呼ぶ vicara の run-mutation の在りか",
+   "reader_mark": {
+    "file": "systems/rust-idp/run.sh",
+    "find": "vicara=${VICARA_DIR:-$HOME/.claude/plugins/local/vicara}"
+   },
+   "parent": null,
+   "ext": [
+    "X-04"
+   ],
+   "reader": "systems/rust-idp/run.sh:13"
+  },
+  {
+   "id": "ST-033",
+   "name": "RATCHET_KEEP_RUNS",
+   "place": "環境",
+   "scope": "配備全体",
+   "who": "運用者（命令を打つ人）",
+   "entry": "環境変数",
+   "kind": "config",
+   "default": "無し（走行の記録を残さない）",
+   "effect": "道があれば、run-mutation に走行の記録をそこへ書かせる（MAYNAE_STATE_DIR）",
+   "reader_mark": {
+    "file": "systems/amate-apple/run.sh",
+    "find": "[ -z \"${RATCHET_KEEP_RUNS:-}\" ] || export MAYNAE_STATE_DIR=\"$RATCHET_KEEP_RUNS\""
+   },
+   "parent": null,
+   "ext": [
+    "X-04"
+   ],
+   "reader": "systems/amate-apple/run.sh:16"
+  },
+  {
+   "id": "ST-034",
+   "name": "CARGO_TARGET_DIR",
+   "place": "環境",
+   "scope": "配備全体",
+   "who": "運用者（命令を打つ人）",
+   "entry": "環境変数",
+   "kind": "config",
+   "default": "木の隣の <木の名>-cargo-target",
+   "effect": "rust-idp の変異で cargo が build を置く dir",
+   "reader_mark": {
+    "file": "systems/rust-idp/run.sh",
+    "find": "export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-"
+   },
+   "parent": null,
+   "reader": "systems/rust-idp/run.sh:30"
+  },
+  {
+   "id": "ST-035",
+   "name": "rust-idp-drift.yml:TITLE",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（workflow を直す人）",
+   "entry": "無し（workflow の file を直して PR で入れる）",
+   "kind": "config",
+   "default": "rust-idp の台帳にまだ結ばれていないもの（req-tools）",
+   "effect": "結ばれていないものの issue の題。同じ題の開いた issue を差し替える",
+   "reader_mark": {
+    "file": ".github/workflows/rust-idp-drift.yml",
+    "find": "TITLE: rust-idp の台帳にまだ結ばれていないもの（req-tools）"
+   },
+   "parent": null,
+   "ext": [
+    "X-02"
+   ],
+   "reader": ".github/workflows/rust-idp-drift.yml:64"
+  },
+  {
+   "id": "ST-036",
+   "name": "rust-idp-drift.yml:permissions.issues",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（workflow を直す人）",
+   "entry": "無し（workflow の file を直して PR で入れる）",
+   "kind": "config",
+   "default": "write（check の job だけ）",
+   "effect": "issue を作る・差し替える・閉じる権限。ほかの job は contents: read だけ",
+   "reader_mark": {
+    "file": ".github/workflows/rust-idp-drift.yml",
+    "find": "issues: write"
+   },
+   "parent": null,
+   "ext": [
+    "X-02"
+   ],
+   "reader": ".github/workflows/rust-idp-drift.yml:26"
+  },
+  {
+   "id": "ST-037",
+   "name": "systems.yml:schedule",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（workflow を直す人）",
+   "entry": "無し（workflow の file を直して PR で入れる）",
+   "kind": "config",
+   "default": "17 21 * * *（毎日 06:17 JST）",
+   "effect": "公開のシステムを links.ts・drift.ts で照らす定期の run の時刻",
+   "reader_mark": {
+    "file": ".github/workflows/systems.yml",
+    "find": "- cron: \"17 21 * * *\""
+   },
+   "parent": null,
+   "ext": [
+    "X-03"
+   ],
+   "reader": ".github/workflows/systems.yml:5"
+  },
+  {
+   "id": "ST-038",
+   "name": "rust-idp-drift.yml:schedule",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（workflow を直す人）",
+   "entry": "無し（workflow の file を直して PR で入れる）",
+   "kind": "config",
+   "default": "0 0 * * 1（毎週月曜 09:00 JST）",
+   "effect": "rust-idp の台帳を照らし issue を差し替える定期の run の時刻",
+   "reader_mark": {
+    "file": ".github/workflows/rust-idp-drift.yml",
+    "find": "- cron: \"0 0 * * 1\""
+   },
+   "parent": null,
+   "ext": [
+    "X-03"
+   ],
+   "reader": ".github/workflows/rust-idp-drift.yml:9"
+  },
+  {
+   "id": "ST-039",
+   "name": "配備の形",
+   "place": "配備",
+   "scope": "配備全体",
+   "who": "運用者（workflow を直す人）",
+   "entry": "無し（workflow の file を直して PR で入れる）",
+   "kind": "config",
+   "default": "ubuntu の runner・node 24（.ts を型を剥がして直に走らせる）・npm の依存なし。rust-idp の照らしだけ Rust 1.100.0",
+   "effect": "道具を動かす土台。node の版は workflow ごとに書く",
+   "reader_mark": {
+    "file": ".github/workflows/test.yml",
+    "find": "node-version: 24"
+   },
+   "parent": null,
+   "ext": [
+    "X-03"
+   ],
+   "reader": ".github/workflows/test.yml:17"
+  }
+ ],
+ "SCL": {
+  "ST-001": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-002": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-003": {
+   "c": "③つなぎ先",
+   "s": "確か"
+  },
+  "ST-004": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-005": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-006": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-007": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-008": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-009": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-010": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-011": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-012": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-013": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-014": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-015": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-016": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-017": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-018": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-019": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-020": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-021": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-022": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-023": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-024": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-025": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-026": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-027": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-028": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-029": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-030": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-031": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-032": {
+   "c": "③つなぎ先",
+   "s": "確か"
+  },
+  "ST-033": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-034": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-035": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-036": {
+   "c": "①入口",
+   "s": "確か"
+  },
+  "ST-037": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-038": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-039": {
+   "c": "④土台",
+   "s": "確か"
+  }
+ },
+ "GN": {
+  "ST-036": {
+   "n": "rust-idp-drift.yml:permissions.issues",
+   "w": "issue を作る・差し替える・閉じるとき",
+   "b": "write: 通す → 外す: gh issue が断られ、段が落ちる",
+   "s": "確か",
+   "e_mark": {
+    "file": ".github/workflows/rust-idp-drift.yml",
+    "find": "issues: write"
+   },
+   "e": ".github/workflows/rust-idp-drift.yml:26"
+  }
+ },
+ "GATE": {
+  "A-003#1": [
+   "ST-036"
+  ]
+ },
+ "OV": [],
+ "SP": [
+  {
+   "names": [
+    "VICARA_DIR"
+   ],
+   "how": "systems/rust-idp/run.sh と systems/amate-apple/run.sh の 2 つが同じ既定で読む"
+  }
+ ],
+ "UR": [
+  {
+   "name": "drift.json:runners の命令の中の環境変数",
+   "why": "命令はシステムごとの drift.json が決め、道具は中身を読まない"
+  }
+ ]
+}

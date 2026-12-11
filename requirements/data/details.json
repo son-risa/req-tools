@@ -1,0 +1,202 @@
+{
+ "_note": "要件詳細（RD）。7 覧の行を細かく分けた、守るべき振る舞いの文。1 本は 1 つの試験の assert で赤にできる大きさ。番号は RD-1 から振り、使い回さない",
+ "RD": [
+  {
+   "id": "RD-1",
+   "from": [
+    "A-001"
+   ],
+   "en": "When the find of a mutation target is not exactly once in its file, or the file does not exist, drift.ts reports a drift for that target and ends with 1.",
+   "ja": "変異の的の find が file にちょうど 1 回でないか、file が無いとき、drift.ts はその的を食い違いに出し、1 で終わる"
+  },
+  {
+   "id": "RD-2",
+   "from": [
+    "A-001",
+    "X-05"
+   ],
+   "en": "When a test the ledger names is not in its runner's list, or is in the list of tests that do not run, drift.ts reports a drift for that test.",
+   "ja": "台帳の試験の名が runner の一覧に無いか、回らない試験の一覧に在るとき、drift.ts はその試験を食い違いに出す"
+  },
+  {
+   "id": "RD-3",
+   "from": [
+    "A-001"
+   ],
+   "en": "When a test or a mutation target in the ledger points at a promise that does not exist or is retired, drift.ts reports a drift.",
+   "ja": "台帳の試験や的が、在らない約束か引退した約束を指すとき、drift.ts は食い違いに出す"
+  },
+  {
+   "id": "RD-4",
+   "from": [
+    "A-001"
+   ],
+   "en": "When the from of a promise names an id that no row of the seven lists or the steps holds, drift.ts reports a drift. The D- number of a data model table counts as a row.",
+   "ja": "約束の from が、7 覧と手順のどの行にも無い id を指すとき、drift.ts は食い違いに出す。データモデルの表の D- の番号も行として数える"
+  },
+  {
+   "id": "RD-5",
+   "from": [
+    "A-001"
+   ],
+   "en": "Every active promise has the detail with the same number and the same from, and every detail has an active promise. A side that breaks this one-to-one is a drift.",
+   "ja": "有効な約束ごとに同じ番号で同じ from の要件詳細が在り、要件詳細ごとに有効な約束が在る。この 1 対 1 が崩れた側を食い違いに出す"
+  },
+  {
+   "id": "RD-6",
+   "from": [
+    "A-001"
+   ],
+   "en": "When a promise holds text_sha256 and it differs from the hash of the ja of its detail, drift.ts reports a drift. Spaces and newlines at both ends do not count. A promise without text_sha256 is only counted.",
+   "ja": "約束が text_sha256 を持ち、要件詳細の ja の hash と違うとき、drift.ts は食い違いに出す。前後の空白と改行の違いは数えない。text_sha256 を持たない約束は数だけ出す"
+  },
+  {
+   "id": "RD-7",
+   "from": [
+    "A-001",
+    "A-002"
+   ],
+   "en": "drift.ts never writes to the ledger or to the system's tree. The only file it writes is the one given with --new-out.",
+   "ja": "drift.ts は台帳もシステムの木も書き換えない。書く file は --new-out で渡したものだけ"
+  },
+  {
+   "id": "RD-8",
+   "from": [
+    "A-001",
+    "D-002"
+   ],
+   "en": "New tests, routes no promise reaches, and commits after synced are listed as not yet bound, but they are not drifts: with only those, drift.ts ends with 0.",
+   "ja": "新しい試験・約束からたどれない経路・synced の後の commit は、まだ結ばれていないものとして並べるが、食い違いにしない。それだけなら drift.ts は 0 で終わる"
+  },
+  {
+   "id": "RD-9",
+   "from": [
+    "A-001",
+    "ST-003",
+    "ST-006"
+   ],
+   "en": "drift.ts ends with 2, not 1, when the arguments are wrong, a field of drift.json is missing or malformed, a list command fails or lists nothing, or a code path is not in the tree.",
+   "ja": "引数の誤り・drift.json の欄の欠けや形の違い・一覧の命令の失敗や空の一覧・木に無い code の道のとき、drift.ts は 1 でなく 2 で終わる"
+  },
+  {
+   "id": "RD-10",
+   "from": [
+    "A-002"
+   ],
+   "en": "drift.ts --hashes prints text_sha256 for every active promise from the ja of its detail, without running any list command.",
+   "ja": "drift.ts --hashes は、有効な約束ごとに要件詳細の ja から text_sha256 を出し、試験の一覧の命令を走らせない"
+  },
+  {
+   "id": "RD-11",
+   "from": [
+    "A-003",
+    "ST-035"
+   ],
+   "en": "On a scheduled or manual run, when nothing is left unbound the open issue with the fixed title is closed, and otherwise that issue is created or its body replaced. A pull_request run does not touch issues.",
+   "ja": "定期と手で起こした run で、結ばれていないものが 0 件なら固定の題の開いた issue を閉じ、1 件以上ならその issue を作るか本文を差し替える。pull_request の run は issue に触らない"
+  },
+  {
+   "id": "RD-12",
+   "from": [
+    "A-004"
+   ],
+   "en": "links.ts counts a row that no detail reaches, directly, through its operations or through a verified nonfunctional row, as a hole, each row once.",
+   "ja": "links.ts は、要件詳細が直接にも、結ぶ操作を通しても、確かめ方の有る非機能を通しても届かない行を、1 行 1 回ずつ穴に数える"
+  },
+  {
+   "id": "RD-13",
+   "from": [
+    "A-004",
+    "ST-013"
+   ],
+   "en": "A row decided to have no detail is not a hole. links.ts lists it in a separate table with its list and reason.",
+   "ja": "要件詳細を付けないと決めた行は穴に数えず、links.ts は一覧の名と理由をつけて別の表に出す"
+  },
+  {
+   "id": "RD-14",
+   "from": [
+    "A-004",
+    "ST-013"
+   ],
+   "en": "A row decided to have no detail must exist and must have no detail. Otherwise links.ts stops with 1, also when the row is named by its alias.",
+   "ja": "要件詳細を付けないと決めた行は在り、要件詳細を持たない。外れれば、別名で指したときも、links.ts は 1 で止まる"
+  },
+  {
+   "id": "RD-15",
+   "from": [
+    "A-004"
+   ],
+   "en": "links.ts ends with 0 when there are holes, and with 1 when the data cannot be read or a detail names a row no list holds.",
+   "ja": "links.ts は穴があっても 0 で終わり、データが読めないか要件詳細がどの一覧にも無い行を指すときは 1 で終わる"
+  },
+  {
+   "id": "RD-16",
+   "from": [
+    "A-004",
+    "ST-012"
+   ],
+   "en": "links.ts counts nonfunctional rows without a check apart from rows whose checks are all manual.",
+   "ja": "links.ts は、確かめ方の無い非機能と、確かめ方が手だけの非機能を分けて数える"
+  },
+  {
+   "id": "RD-17",
+   "from": [
+    "A-005",
+    "ST-016"
+   ],
+   "en": "links.ts --places reads places only from the configured fields, and reports a place whose file is missing or whose lines fall outside the file, ending with 1.",
+   "ja": "links.ts --places は設定した在処の欄だけを読み、file が無いか行が file に収まらない在処を赤に出して 1 で終わる"
+  },
+  {
+   "id": "RD-18",
+   "from": [
+    "A-006"
+   ],
+   "en": "build.ts makes the page only from the template and the given data, config and ledger: the same input gives the same index.html.",
+   "ja": "build.ts は頁を雛形と渡したデータ・設定・台帳だけから作る。同じ入力からは同じ index.html ができる"
+  },
+  {
+   "id": "RD-19",
+   "from": [
+    "A-006",
+    "ST-022"
+   ],
+   "en": "When the lists name a promise the ledger does not hold, build.ts stops and names it instead of making the page.",
+   "ja": "7 覧が台帳に無い約束を名指すとき、build.ts は頁を作らずに止まり、その id を名指す"
+  },
+  {
+   "id": "RD-20",
+   "from": [
+    "A-006",
+    "ST-029"
+   ],
+   "en": "When a step names a row no list holds, repeats an id, or names an operation its actor may not call, build.ts stops with the step instead of making the page.",
+   "ja": "手順の段が、どの一覧にも無い行を名指すか、id を 2 度使うか、段の誰に可でない操作を名指すとき、build.ts は頁を作らずに段を名指して止まる"
+  },
+  {
+   "id": "RD-21",
+   "from": [
+    "A-007"
+   ],
+   "en": "nf-sort.ts ends with 1 when the table's links to a nonfunctional row and that row's ipa do not agree in both directions.",
+   "ja": "振り分けの表が非機能の行を結ぶことと、その行の ipa に項番が在ることが両向きに一致しないとき、nf-sort.ts は 1 で終わる"
+  },
+  {
+   "id": "RD-22",
+   "from": [
+    "A-008"
+   ],
+   "en": "rules/build.ts puts the lead before the contents and gives one contents link per section.",
+   "ja": "rules/build.ts は前書きを目次の前に置き、節ごとに目次のリンクを 1 つ作る"
+  },
+  {
+   "id": "RD-23",
+   "from": [
+    "A-009",
+    "D-005"
+   ],
+   "en": "run.sh copies the ledger to a temporary directory outside the tree, puts the detail sentences only into that copy, and removes the copy when it ends. The tracked ledger is not written.",
+   "ja": "run.sh は台帳を木の外の一時の dir に写し、要件詳細の文はその写しにだけ入れ、終わると写しを消す。追跡下の台帳は書き換えない"
+  }
+ ]
+}

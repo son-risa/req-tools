@@ -1,0 +1,55 @@
+{
+  "_screens": {
+    "ja": "画面一覧は置かない。req-tools は命令と workflow だけで動く CLI の道具で、人が操作する画面を持たない（build.ts が作る頁は読むだけの出力で、データモデルの D-001 に置く）",
+    "en": "No screen list: req-tools is a CLI tool driven by commands and workflows, with no screen a person operates (the page build.ts writes is read-only output, listed as D-001 in the data model)."
+  },
+  "words": { "promise": "要件詳細", "nonfunctional": "非機能要件" },
+  "data": {
+    "lists": [
+      "requirements/data/rows.json",
+      "requirements/data/settings.json",
+      "requirements/data/external.json",
+      "requirements/data/xops.json",
+      "requirements/data/dmodel.json"
+    ],
+    "steps": "requirements/data/steps.json"
+  },
+  "promises": { "file": "requirements/data/details.json", "key": "RD", "from": "from", "outside": [] },
+  "nonfunctional": { "file": "requirements/data/nonfunctional.json", "key": "NF", "manual": "manual" },
+  "settled": { "file": "requirements/data/no_detail.json", "key": "ND", "reason": "ja" },
+  "lists": [
+    { "name": "物×処理×権限", "items": "ROWS[]", "ops": [], "places": ["ROWS[].at", "ROWS[].children[].at", "outside[].at"] },
+    {
+      "name": "設定項目",
+      "items": "ST[]",
+      "ops": [{ "inverse": "GATE" }],
+      "places": ["ST[].reader", "GN.*.e"]
+    },
+    {
+      "name": "外部システム",
+      "items": "XS[]",
+      "ops": [{ "field": "parents" }],
+      "places": ["XS[].exits[].at", "XO.dynamic[].at"]
+    },
+    { "name": "外部の物×処理", "items": "XOR[]", "ops": [{ "field": "a_ops" }], "places": ["XOR[].tool"] },
+    {
+      "name": "データモデル",
+      "items": "DMR[]",
+      "ops": [{ "map": "DMOP", "field": "o" }],
+      "places": ["DMR[].at"],
+      "alias": "did"
+    },
+    { "name": "手順", "items": "TJ[].steps[]", "ops": [{ "field": "ops" }], "places": [] }
+  ],
+  "routes": {
+    "file": "requirements/routes.md",
+    "line": "^\\| `([^`]+)` \\|$",
+    "list": "物×処理×権限",
+    "field": "children[].route",
+    "parts": ["key"]
+  },
+  "places": {
+    "extensions": ["ts", "sh", "yml", "json", "md"],
+    "names": []
+  }
+}

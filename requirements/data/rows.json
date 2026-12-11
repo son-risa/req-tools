@@ -1,0 +1,671 @@
+{
+ "_note": "物×処理×権限。CLI の道具なので、入口は命令（型を変える引数ごと）・台本・workflow の job の段とする。経路の鍵（route.key）は requirements/routes.md の行と同じ。在処は <欄>_mark の目印から requirements/places.ts が作る",
+ "_source": {
+  "repo": "son-risa/req-tools",
+  "commit": "3bf2fd0"
+ },
+ "ROWS": [
+  {
+   "id": "A-001",
+   "obj": "台帳の照らしの報告（食い違いと、まだ結ばれていないもの）",
+   "type": "追加",
+   "verb": "照らす",
+   "orig": "drift.ts",
+   "via": "直接",
+   "mid": "",
+   "status": "",
+   "at_mark": [
+    {
+     "file": "drift.ts",
+     "find": "export function checkDrift("
+    }
+   ],
+   "cells": [
+    "可",
+    "可"
+   ],
+   "deny": "",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli drift.ts",
+     "route": {
+      "key": "cli drift.ts"
+     },
+     "at_mark": [
+      {
+       "file": "drift.ts",
+       "find": "process.stdout.write(`${out}\\n${result.markdown}`);"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "drift.ts:504"
+     ]
+    },
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli drift.ts --new-out",
+     "route": {
+      "key": "cli drift.ts --new-out"
+     },
+     "at_mark": [
+      {
+       "file": "drift.ts",
+       "find": "writeFileSync(values[\"new-out\"], result.markdown);"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "drift.ts:502"
+     ]
+    },
+    {
+     "kind": "内部のきっかけ（workflow）",
+     "name": "job rust-idp-drift.yml#check drift.ts --new-out",
+     "route": {
+      "key": "job rust-idp-drift.yml#check drift.ts --new-out"
+     },
+     "at_mark": [
+      {
+       "file": ".github/workflows/rust-idp-drift.yml",
+       "find": "node drift.ts --config systems/rust-idp/drift.json"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      ".github/workflows/rust-idp-drift.yml:51"
+     ]
+    },
+    {
+     "kind": "内部のきっかけ（workflow）",
+     "name": "job systems.yml#amate-apple drift.ts --new-out",
+     "route": {
+      "key": "job systems.yml#amate-apple drift.ts --new-out"
+     },
+     "at_mark": [
+      {
+       "file": ".github/workflows/systems.yml",
+       "find": "node drift.ts --config systems/amate-apple/drift.json"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      ".github/workflows/systems.yml:55"
+     ]
+    }
+   ],
+   "note": "システムの木と台帳を読み、食い違いを標準出力に、まだ結ばれていないものを Markdown に出す。台帳もシステムの木も書き換えない",
+   "at": [
+    "drift.ts:145"
+   ]
+  },
+  {
+   "id": "A-002",
+   "obj": "文の hash（有効な約束ごとの text_sha256 の値）",
+   "type": "取得",
+   "verb": "",
+   "orig": "drift.ts --hashes",
+   "via": "直接",
+   "mid": "",
+   "status": "",
+   "at_mark": [
+    {
+     "file": "drift.ts",
+     "find": "export function textHashes("
+    }
+   ],
+   "cells": [
+    "可",
+    "口無し"
+   ],
+   "deny": "",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli drift.ts --hashes",
+     "route": {
+      "key": "cli drift.ts --hashes"
+     },
+     "at_mark": [
+      {
+       "file": "drift.ts",
+       "find": "if (values.hashes) {"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "drift.ts:488"
+     ]
+    }
+   ],
+   "note": "要件詳細の ja から sha256 を作って JSON で出す。試験の一覧の命令は走らせない。台帳には書かない（書くのは台帳を直す人）",
+   "at": [
+    "drift.ts:130"
+   ]
+  },
+  {
+   "id": "A-003",
+   "obj": "結ばれていないものの issue（この repo、題は固定）",
+   "type": "置換",
+   "verb": "差し替える",
+   "orig": "gh issue create / edit / close",
+   "via": "直接",
+   "mid": "",
+   "status": "",
+   "at_mark": [
+    {
+     "file": ".github/workflows/rust-idp-drift.yml",
+     "find": "- name: 結ばれていないものの issue を作るか差し替える"
+    }
+   ],
+   "cells": [
+    "口無し",
+    "可"
+   ],
+   "deny": "",
+   "children": [
+    {
+     "kind": "内部のきっかけ（workflow）",
+     "name": "job rust-idp-drift.yml#check gh issue",
+     "route": {
+      "key": "job rust-idp-drift.yml#check gh issue"
+     },
+     "at_mark": [
+      {
+       "file": ".github/workflows/rust-idp-drift.yml",
+       "find": "if: ${{ !cancelled() && github.event_name != 'pull_request' }}"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      ".github/workflows/rust-idp-drift.yml:60"
+     ]
+    }
+   ],
+   "note": "結ばれていないものが 0 件なら開いている issue を閉じ、1 件以上なら同じ題の issue を作るか本文を差し替える。pull_request の run では触らない",
+   "at": [
+    ".github/workflows/rust-idp-drift.yml:59"
+   ]
+  },
+  {
+   "id": "A-004",
+   "obj": "要件の結びの穴の報告",
+   "type": "追加",
+   "verb": "数える",
+   "orig": "links.ts",
+   "via": "直接",
+   "mid": "",
+   "status": "",
+   "at_mark": [
+    {
+     "file": "links.ts",
+     "find": "export function deriveLinks("
+    }
+   ],
+   "cells": [
+    "可",
+    "可"
+   ],
+   "deny": "",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli links.ts",
+     "route": {
+      "key": "cli links.ts"
+     },
+     "at_mark": [
+      {
+       "file": "links.ts",
+       "find": "renderLinks(report, config)}\\n`);"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "links.ts:444"
+     ]
+    },
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli links.ts --json",
+     "route": {
+      "key": "cli links.ts --json"
+     },
+     "at_mark": [
+      {
+       "file": "links.ts",
+       "find": "JSON.stringify(report, null, 2)"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "links.ts:444"
+     ]
+    },
+    {
+     "kind": "内部のきっかけ（workflow）",
+     "name": "job systems.yml#rust-idp links.ts",
+     "route": {
+      "key": "job systems.yml#rust-idp links.ts"
+     },
+     "at_mark": [
+      {
+       "file": ".github/workflows/systems.yml",
+       "find": "node links.ts --config systems/rust-idp/links.json --root target/rust-idp >>"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      ".github/workflows/systems.yml:31"
+     ]
+    },
+    {
+     "kind": "内部のきっかけ（workflow）",
+     "name": "job systems.yml#amate-apple links.ts",
+     "route": {
+      "key": "job systems.yml#amate-apple links.ts"
+     },
+     "at_mark": [
+      {
+       "file": ".github/workflows/systems.yml",
+       "find": "node links.ts --config systems/amate-apple/links.json --root target/amate-apple >>"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      ".github/workflows/systems.yml:52"
+     ]
+    }
+   ],
+   "note": "要件詳細の from・非機能の links から 7 覧の行の覆いを導き、穴（約束の無い行・行の無い経路・確かめ方の無い非機能）と、約束を付けないと決めた行を出す",
+   "at": [
+    "links.ts:198"
+   ]
+  },
+  {
+   "id": "A-005",
+   "obj": "実装の在処（7 覧の在処の欄の file:行）",
+   "type": "取得",
+   "verb": "照らす",
+   "orig": "links.ts --places",
+   "via": "直接",
+   "mid": "",
+   "status": "",
+   "at_mark": [
+    {
+     "file": "links.ts",
+     "find": "export function checkPlaces("
+    }
+   ],
+   "cells": [
+    "可",
+    "可"
+   ],
+   "deny": "",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli links.ts --places",
+     "route": {
+      "key": "cli links.ts --places"
+     },
+     "at_mark": [
+      {
+       "file": "links.ts",
+       "find": "if (values.places) {"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "links.ts:434"
+     ]
+    },
+    {
+     "kind": "内部のきっかけ（workflow）",
+     "name": "job systems.yml#rust-idp links.ts --places",
+     "route": {
+      "key": "job systems.yml#rust-idp links.ts --places"
+     },
+     "at_mark": [
+      {
+       "file": ".github/workflows/systems.yml",
+       "find": "node links.ts --config systems/rust-idp/links.json --root target/rust-idp --places"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      ".github/workflows/systems.yml:28"
+     ]
+    },
+    {
+     "kind": "内部のきっかけ（workflow）",
+     "name": "job systems.yml#amate-apple links.ts --places",
+     "route": {
+      "key": "job systems.yml#amate-apple links.ts --places"
+     },
+     "at_mark": [
+      {
+       "file": ".github/workflows/systems.yml",
+       "find": "node links.ts --config systems/amate-apple/links.json --root target/amate-apple --places"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      ".github/workflows/systems.yml:49"
+     ]
+    }
+   ],
+   "note": "設定に並べた在処の欄だけを読み、file が無いか行が file に収まらない在処を赤に出す",
+   "at": [
+    "links.ts:352"
+   ]
+  },
+  {
+   "id": "A-006",
+   "obj": "7 覧の頁（index.html）",
+   "type": "追加",
+   "verb": "作る",
+   "orig": "build.ts",
+   "via": "直接",
+   "mid": "",
+   "status": "",
+   "at_mark": [
+    {
+     "file": "build.ts",
+     "find": "export function renderPage("
+    }
+   ],
+   "cells": [
+    "可",
+    "口無し"
+   ],
+   "deny": "",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli build.ts",
+     "route": {
+      "key": "cli build.ts"
+     },
+     "at_mark": [
+      {
+       "file": "build.ts",
+       "find": "writeFileSync(join(values.out, \"index.html\")"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "build.ts:430"
+     ]
+    }
+   ],
+   "note": "雛形 page.html に、7 覧のデータ・設定・台帳（渡したとき）を差し込んで、--out の dir に index.html を書く。手順を 6 覧に照らし、外れれば頁を作らずに止める",
+   "at": [
+    "build.ts:357"
+   ]
+  },
+  {
+   "id": "A-007",
+   "obj": "非機能の振り分けの表の照らしと、読む表（Markdown）",
+   "type": "追加",
+   "verb": "照らす",
+   "orig": "nf-sort.ts",
+   "via": "直接",
+   "mid": "",
+   "status": "",
+   "at_mark": [
+    {
+     "file": "nf-sort.ts",
+     "find": "const linked = new Set(items.flatMap((it) => it.links));"
+    }
+   ],
+   "cells": [
+    "可",
+    "口無し"
+   ],
+   "deny": "",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli nf-sort.ts",
+     "route": {
+      "key": "cli nf-sort.ts"
+     },
+     "at_mark": [
+      {
+       "file": "nf-sort.ts",
+       "find": "process.stdout.write(summary.map((l) => `緑: ${l}\\n`).join(\"\"));"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "nf-sort.ts:153"
+     ]
+    },
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli nf-sort.ts --out",
+     "route": {
+      "key": "cli nf-sort.ts --out"
+     },
+     "at_mark": [
+      {
+       "file": "nf-sort.ts",
+       "find": "writeFileSync(values.out, md);"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "nf-sort.ts:177"
+     ]
+    }
+   ],
+   "note": "振り分けの表と非機能要件リストを照らし、食い違いがあれば 1 で終わる。--out を渡せば読む表を書く。表は非公開の側に在るので、この repo の CI は走らせない",
+   "at": [
+    "nf-sort.ts:119"
+   ]
+  },
+  {
+   "id": "A-008",
+   "obj": "決まりの頁（HTML）",
+   "type": "追加",
+   "verb": "作る",
+   "orig": "rules/build.ts",
+   "via": "直接",
+   "mid": "",
+   "status": "",
+   "at_mark": [
+    {
+     "file": "rules/build.ts",
+     "find": "export function render(md: string): string {"
+    }
+   ],
+   "cells": [
+    "可",
+    "口無し"
+   ],
+   "deny": "",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli rules/build.ts",
+     "route": {
+      "key": "cli rules/build.ts"
+     },
+     "at_mark": [
+      {
+       "file": "rules/build.ts",
+       "find": "writeFileSync(values.out, render("
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "rules/build.ts:144"
+     ]
+    }
+   ],
+   "note": "決まりの Markdown（rules.md など）から、目次つきの読む頁を作る",
+   "at": [
+    "rules/build.ts:110"
+   ]
+  },
+  {
+   "id": "A-009",
+   "obj": "変異の台帳の写し（木の外の一時の dir）",
+   "type": "追加",
+   "verb": "写して渡す",
+   "orig": "systems/<名>/run.sh",
+   "via": "直接",
+   "mid": "",
+   "status": "",
+   "at_mark": [
+    {
+     "file": "systems/rust-idp/run.sh",
+     "find": "dst=$(mktemp -d -t rust-idp-mutation)"
+    }
+   ],
+   "cells": [
+    "可",
+    "口無し"
+   ],
+   "deny": "",
+   "children": [
+    {
+     "kind": "運用の道具（台本）",
+     "name": "sh systems/rust-idp/run.sh",
+     "route": {
+      "key": "sh systems/rust-idp/run.sh"
+     },
+     "at_mark": [
+      {
+       "file": "systems/rust-idp/run.sh",
+       "find": "node \"$vicara/packages/core/bin/run-mutation.ts\""
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "systems/rust-idp/run.sh:31"
+     ]
+    },
+    {
+     "kind": "運用の道具（台本）",
+     "name": "sh systems/amate-apple/run.sh",
+     "route": {
+      "key": "sh systems/amate-apple/run.sh"
+     },
+     "at_mark": [
+      {
+       "file": "systems/amate-apple/run.sh",
+       "find": "node \"$vicara/packages/core/bin/run-mutation.ts\""
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "systems/amate-apple/run.sh:30"
+     ]
+    }
+   ],
+   "note": "システムの木の台帳を木の外の一時の dir に写し、写しにだけ要件詳細の文を入れて vicara の run-mutation に渡す。追跡下の台帳は書き換えない。終わると写しを消す",
+   "at": [
+    "systems/rust-idp/run.sh:14"
+   ]
+  }
+ ],
+ "outside": [
+  {
+   "entry": "job test.yml#test（npm test）",
+   "why": "この repo の試験を回すだけで、道具の操作を呼ばない。非機能要件の確かめ方として結ぶ",
+   "at_mark": {
+    "file": ".github/workflows/test.yml",
+    "find": "- run: npm test"
+   },
+   "at": ".github/workflows/test.yml:18"
+  },
+  {
+   "entry": "requirements/inventory.sh・requirements/places.ts",
+   "why": "この 7 覧を書くための台本で、道具の操作でない",
+   "at_mark": {
+    "file": "requirements/inventory.sh",
+    "find": "set -euo pipefail"
+   },
+   "at": "requirements/inventory.sh:5"
+  }
+ ]
+}

@@ -1,0 +1,188 @@
+{
+ "_note": "データモデル。DB を持たないので、道具が書く file と一時 file を行にする（決まり 17）。システムの木と台帳は読むだけで、ここに載せない",
+ "DMR": [
+  {
+   "id": "page-html",
+   "did": "D-001",
+   "kind": "DB の外の持ち物（file）",
+   "ncol": 0,
+   "pk": [],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [
+    "page-html: build.ts の --out の dir の index.html。毎回まるごと書き直す"
+   ],
+   "pg": [],
+   "gap": [],
+   "at_mark": {
+    "file": "build.ts",
+    "find": "writeFileSync(join(values.out, \"index.html\")"
+   },
+   "at": "build.ts:430"
+  },
+  {
+   "id": "unbound-md",
+   "did": "D-002",
+   "kind": "DB の外の持ち物（file）",
+   "ncol": 0,
+   "pk": [],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [
+    "unbound-md: drift.ts の --new-out の file。結ばれていないものの Markdown。1 行目に件数の印"
+   ],
+   "pg": [],
+   "gap": [],
+   "at_mark": {
+    "file": "drift.ts",
+    "find": "writeFileSync(values[\"new-out\"], result.markdown);"
+   },
+   "at": "drift.ts:502"
+  },
+  {
+   "id": "nf-sort-md",
+   "did": "D-003",
+   "kind": "DB の外の持ち物（file）",
+   "ncol": 0,
+   "pk": [],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [
+    "nf-sort-md: nf-sort.ts の --out の file。振り分けの読む表。非公開の印を持つ"
+   ],
+   "pg": [],
+   "gap": [],
+   "at_mark": {
+    "file": "nf-sort.ts",
+    "find": "writeFileSync(values.out, md);"
+   },
+   "at": "nf-sort.ts:177"
+  },
+  {
+   "id": "rules-html",
+   "did": "D-004",
+   "kind": "DB の外の持ち物（file）",
+   "ncol": 0,
+   "pk": [],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [
+    "rules-html: rules/build.ts の --out の file"
+   ],
+   "pg": [],
+   "gap": [],
+   "at_mark": {
+    "file": "rules/build.ts",
+    "find": "writeFileSync(values.out, render("
+   },
+   "at": "rules/build.ts:144"
+  },
+  {
+   "id": "ledger-copy",
+   "did": "D-005",
+   "kind": "一時 file",
+   "ncol": 0,
+   "pk": [],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [
+    "ledger-copy: run.sh が mktemp で作る台帳の写しの dir。要件詳細の文を入れる。終わると trap で消す"
+   ],
+   "pg": [],
+   "gap": [],
+   "at_mark": {
+    "file": "systems/amate-apple/run.sh",
+    "find": "dst=$(mktemp -d -t amate-apple-mutation)"
+   },
+   "at": "systems/amate-apple/run.sh:14"
+  },
+  {
+   "id": "issue-body",
+   "did": "D-006",
+   "kind": "一時 file",
+   "ncol": 0,
+   "pk": [],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [
+    "issue-body: rust-idp-drift.yml が RUNNER_TEMP に書く issue の本文。runner と一緒に消える"
+   ],
+   "pg": [],
+   "gap": [],
+   "at_mark": {
+    "file": ".github/workflows/rust-idp-drift.yml",
+    "find": "body=\"$RUNNER_TEMP/body.md\""
+   },
+   "at": ".github/workflows/rust-idp-drift.yml:76"
+  }
+ ],
+ "DMOP": {
+  "page-html": {
+   "o": [
+    "A-006"
+   ],
+   "m": [],
+   "c": 1,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "unbound-md": {
+   "o": [
+    "A-001",
+    "A-003"
+   ],
+   "m": [],
+   "c": 2,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "nf-sort-md": {
+   "o": [
+    "A-007"
+   ],
+   "m": [],
+   "c": 1,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "rules-html": {
+   "o": [
+    "A-008"
+   ],
+   "m": [],
+   "c": 1,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "ledger-copy": {
+   "o": [
+    "A-009"
+   ],
+   "m": [],
+   "c": 1,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "issue-body": {
+   "o": [
+    "A-003"
+   ],
+   "m": [],
+   "c": 1,
+   "e": 0,
+   "x": false,
+   "u": ""
+  }
+ }
+}
