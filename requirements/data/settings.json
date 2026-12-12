@@ -563,7 +563,7 @@
    "entry": "環境変数",
    "kind": "config",
    "default": "無し（走行の記録を残さない）",
-   "effect": "道があれば、run-mutation に走行の記録をそこへ書かせる（MAYNAE_STATE_DIR）",
+   "effect": "道があれば、systems/amate-apple/run.sh と systems/req-tools/run.sh が、run-mutation に走行の記録をそこへ書かせる（MAYNAE_STATE_DIR）",
    "reader_mark": {
     "file": "systems/amate-apple/run.sh",
     "find": "[ -z \"${RATCHET_KEEP_RUNS:-}\" ] || export MAYNAE_STATE_DIR=\"$RATCHET_KEEP_RUNS\""
@@ -874,7 +874,19 @@
    "names": [
     "VICARA_DIR"
    ],
-   "how": "systems/rust-idp/run.sh と systems/amate-apple/run.sh の 2 つが同じ既定で読む"
+   "how": "systems/rust-idp/run.sh・systems/amate-apple/run.sh・systems/req-tools/run.sh の 3 つが同じ既定で読む"
+  },
+  {
+   "names": [
+    "RATCHET_KEEP_RUNS"
+   ],
+   "how": "systems/amate-apple/run.sh と systems/req-tools/run.sh の 2 つが同じ形で読む"
+  },
+  {
+   "names": [
+    "links.json:data"
+   ],
+   "how": "links.ts と places.ts の 2 つが読む（places.ts は data.lists だけ）"
   }
  ],
  "UR": [

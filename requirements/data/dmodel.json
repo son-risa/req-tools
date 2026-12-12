@@ -120,6 +120,26 @@
     "find": "body=\"$RUNNER_TEMP/body.md\""
    },
    "at": ".github/workflows/rust-idp-drift.yml:76"
+  },
+  {
+   "id": "list-files",
+   "did": "D-007",
+   "kind": "DB の外の持ち物（file）",
+   "ncol": 0,
+   "pk": [],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [
+    "list-files: places.ts が書き直す 7 覧の file（links.json の data.lists）。在処の欄だけが変わり、目印と合わない file だけを書く"
+   ],
+   "pg": [],
+   "gap": [],
+   "at_mark": {
+    "file": "places.ts",
+    "find": "for (const [f, , after] of stale) writeFileSync("
+   },
+   "at": "places.ts:123"
   }
  ],
  "DMOP": {
@@ -180,6 +200,17 @@
    ],
    "m": [],
    "c": 1,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "list-files": {
+   "o": [
+    "A-010",
+    "A-011"
+   ],
+   "m": [],
+   "c": 2,
    "e": 0,
    "x": false,
    "u": ""

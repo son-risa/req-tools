@@ -8,7 +8,7 @@ req-tools（この repo の道具）の要件 7 覧・非機能要件・要件�
 
 req-tools は CLI の道具（命令・台本・workflow の定期の run）。`rules/rules.md` の「CLI の道具での作り方」の節は、ここで決めたことを元にしている（2026-12-11）。次のように当てた。
 
-- 入口: 直に走らせる命令は、出すものの型を変える引数（`--new-out`・`--hashes`・`--json`・`--places`・`--out`）ごとに分け、入力を渡すだけの引数は分けない。台本（`systems/<名>/run.sh`）と、workflow の job の中で道具を呼ぶ段も入口にする。入口の一覧は `routes.md`
+- 入口: 直に走らせる命令は、出すものの型を変える引数（`--new-out`・`--hashes`・`--json`・`--places`・`--out`・`--check`）ごとに分け、入力を渡すだけの引数は分けない。台本（`systems/<名>/run.sh`）と、workflow の job の中で道具を呼ぶ段も入口にする。入口の一覧は `routes.md`
 - 権限の列: 「運用者」（命令を打つ人）と「仕組み」（GitHub Actions の run）の 2 つ。どちらも物との関係で割らない。認可の処理は無く、命令を打てる人は誰でも呼べる。仕組みの列は、workflow に段のある操作だけが可
 - 画面一覧: 置かない。理由は `systems/req-tools/links.json` の `_screens`
 - データモデル: DB を持たないので、道具が書く file と一時 file を行にする（データモデルの決まり 17）。読むだけのシステムの木と台帳は載せない
