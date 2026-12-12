@@ -83,10 +83,15 @@ test("a lists file that is not JSON ends with 1 and names the file", () => {
 test("only the lists files that differ from their marks are rewritten, and none is written when any mark fails", () => {
   const ok = { ROWS: [{ id: "A-1", at: "src/a.ts:3", at_mark: { file: "src/a.ts", find: "three" } }] };
   const stale = { ROWS: [{ id: "A-2", at: "src/a.ts:1", at_mark: { file: "src/a.ts", find: "two" } }] };
-  const bad = { ROWS: [{ id: "A-3", at_mark: { file: "src/a.ts", find: "four" } }] };
+  // 目印が無い・2 回以上当たる（"t" は two と three）・木の根の外を指す
+  const bads = [
+    { file: "src/a.ts", find: "four" },
+    { file: "src/a.ts", find: "t" },
+    { file: "../a.ts", find: "one" },
+  ].map((m) => ({ ROWS: [{ id: "A-3", at_mark: m }] }));
   const lists = ["data/ok.json", "data/stale.json", "data/bad.json"];
   const old = new Date(0);
-  for (const [used, code] of [[lists.slice(0, 2), 0], [lists, 1]] as const) {
+  for (const bad of bads) for (const [used, code] of [[lists.slice(0, 2), 0], [lists, 1]] as const) {
     const dir = mkdtempSync(join(tmpdir(), "places-"));
     try {
       mkdirSync(join(dir, "data"));
@@ -112,7 +117,7 @@ test("only the lists files that differ from their marks are rewritten, and none 
       assert.equal(statSync(join(dir, lists[0])).mtimeMs, 0, `${lists[0]} は合うので書かない`);
       const staleAt = JSON.parse(readFileSync(join(dir, lists[1]), "utf8")).ROWS[0].at;
       assert.equal(staleAt, code === 0 ? "src/a.ts:2" : "src/a.ts:1");
-      if (code === 1) assert.equal(statSync(join(dir, lists[1])).mtimeMs, 0, "目印が外れたら、合わない file も書かない");
+      if (code === 1) assert.equal(statSync(join(dir, lists[1])).mtimeMs, 0, `目印が外れたら（${bad.ROWS[0].at_mark.find}）、合わない file も書かない`);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

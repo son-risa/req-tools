@@ -185,8 +185,8 @@
    "from": [
     "A-009"
    ],
-   "en": "run.sh passes the tracked ledger in the tree (.vicara/ledger) itself to run-mutation. It makes no copy and does not write the ledger.",
-   "ja": "run.sh は木の追跡下の台帳（.vicara/ledger）をそのまま run-mutation に渡す。写しは作らず、台帳を書き換えない"
+   "en": "run.sh passes the tracked ledger in the tree (.vicara/ledger) to run-mutation as a path relative to the tree root. run.sh makes no copy of the ledger and does not write it.",
+   "ja": "run.sh は、木の追跡下の台帳（.vicara/ledger）を、木の根からの相対の道のまま run-mutation に渡す。run.sh は台帳の写しを作らず、台帳を書き換えない"
   },
   {
    "id": "RD-24",

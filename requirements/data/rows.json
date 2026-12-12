@@ -653,7 +653,7 @@
    "at_mark": [
     {
      "file": "systems/rust-idp/run.sh",
-     "find": "--ledger \"$wt/.vicara/ledger\""
+     "find": "--ledger .vicara/ledger \"$@\""
     }
    ],
    "cells": [

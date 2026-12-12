@@ -12,4 +12,4 @@ wt=$(cd "$1" && pwd); shift
 vicara=${VICARA_DIR:-$HOME/.claude/plugins/local/vicara}
 # run-mutation が作る作業木の写しごとに依存の crate を作り直さないよう、target は作業木の外で使い回す。
 export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-$(dirname "$wt")/$(basename "$wt")-cargo-target}
-node "$vicara/packages/core/bin/run-mutation.ts" --repo "$wt" --ledger "$wt/.vicara/ledger" "$@"
+node "$vicara/packages/core/bin/run-mutation.ts" --repo "$wt" --ledger .vicara/ledger "$@"

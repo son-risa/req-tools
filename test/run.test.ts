@@ -38,7 +38,7 @@ test("run.sh passes the tracked ledger itself to run-mutation and does not write
       execFileSync("bash", [`systems/${name}/run.sh`, wt, "--baseline"], {
         env: { ...process.env, VICARA_DIR: vicara, SEEN: seen, CARGO_TARGET_DIR: join(dir, "target") },
       });
-      assert.equal(JSON.parse(readFileSync(seen, "utf8")).dir, ledger, name);
+      assert.equal(JSON.parse(readFileSync(seen, "utf8")).dir, ".vicara/ledger", name);
       assert.equal(readFileSync(join(ledger, "promises.json"), "utf8"), cards, name);
       assert.equal(readFileSync(join(ledger, "tests.json"), "utf8"), "{}", name);
       assert.deepEqual(readdirSync(ledger).sort(), ["promises.json", "tests.json"], name);

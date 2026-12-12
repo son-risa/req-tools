@@ -11,4 +11,4 @@ wt=$(cd "$1" && pwd); shift
 [ -f "$wt/.vicara/ledger/promises.json" ] || { echo "木に台帳が無い: $wt/.vicara/ledger" >&2; exit 2; }
 vicara=${VICARA_DIR:-$HOME/.claude/plugins/local/vicara}
 [ -z "${RATCHET_KEEP_RUNS:-}" ] || export MAYNAE_STATE_DIR="$RATCHET_KEEP_RUNS"
-node "$vicara/packages/core/bin/run-mutation.ts" --repo "$wt" --ledger "$wt/.vicara/ledger" "$@"
+node "$vicara/packages/core/bin/run-mutation.ts" --repo "$wt" --ledger .vicara/ledger "$@"
