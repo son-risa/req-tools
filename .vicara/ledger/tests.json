@@ -227,10 +227,24 @@
   ]
  },
  "TST-33": {
-  "name": "run.test.ts > run.sh puts the detail text only into a copy of the ledger outside the tree, passes that copy, and removes it afterwards",
+  "name": "run.test.ts > run.sh passes the tracked ledger itself to run-mutation and does not write it",
   "runner": "node",
   "promises": [
    "PRM-23"
+  ]
+ },
+ "TST-34": {
+  "name": "places.test.ts > only the lists files that differ from their marks are rewritten, and none is written when any mark fails",
+  "runner": "node",
+  "promises": [
+   "PRM-24"
+  ]
+ },
+ "TST-35": {
+  "name": "places.test.ts > --check writes nothing, ends with 1 when a place differs from its mark and with 0 when all agree",
+  "runner": "node",
+  "promises": [
+   "PRM-25"
   ]
  }
 }
