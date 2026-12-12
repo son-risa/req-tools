@@ -2,7 +2,7 @@
 
 CLI の道具の入口を、links.ts と drift.ts の「経路」として並べる。元は `requirements/inventory.sh` の「1. 入口」。
 
-- `cli`: 直に走らせる命令。出すものの型を変える引数（`--new-out`・`--hashes`・`--json`・`--places`・`--out`）は別の入口にし、入力を渡すだけの引数（`--config`・`--root` など）は分けない
+- `cli`: 直に走らせる命令。出すものの型を変える引数（`--new-out`・`--hashes`・`--json`・`--places`・`--out`・`--check`）は別の入口にし、入力を渡すだけの引数（`--config`・`--root` など）は分けない
 - `sh`: 台本
 - `job`: workflow の job の中で道具を呼ぶ段。1 つの job が道具を 2 度呼ぶときは段ごとに分ける
 - 入れないもの: `test.yml#test`（この repo の試験を回すだけ。非機能要件の確かめ方）
