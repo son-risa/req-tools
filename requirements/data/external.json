@@ -123,7 +123,7 @@
    "kind": "外部の相手",
    "dir": "出る",
    "uses": [
-    "変異を当てる。台帳の写しとシステムの木を渡す"
+    "変異を当てる。システムの木と、その木の台帳を渡す"
    ],
    "auth": [
     "なし（手元の process）"
@@ -149,7 +149,7 @@
       "file": "systems/amate-apple/run.sh",
       "find": "node \"$vicara/packages/core/bin/run-mutation.ts\""
      },
-     "at": "systems/amate-apple/run.sh:30"
+     "at": "systems/amate-apple/run.sh:14"
     }
    ],
    "outside": [],

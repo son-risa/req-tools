@@ -183,11 +183,26 @@
   {
    "id": "RD-23",
    "from": [
-    "A-009",
-    "D-005"
+    "A-009"
    ],
-   "en": "run.sh copies the ledger to a temporary directory outside the tree, puts the detail sentences only into that copy, and removes the copy when it ends. The tracked ledger is not written.",
-   "ja": "run.sh は台帳を木の外の一時の dir に写し、要件詳細の文はその写しにだけ入れ、終わると写しを消す。追跡下の台帳は書き換えない"
+   "en": "run.sh passes the tracked ledger in the tree (.vicara/ledger) itself to run-mutation. It makes no copy and does not write the ledger.",
+   "ja": "run.sh は木の追跡下の台帳（.vicara/ledger）をそのまま run-mutation に渡す。写しは作らず、台帳を書き換えない"
+  },
+  {
+   "id": "RD-24",
+   "from": [
+    "A-010"
+   ],
+   "en": "places.ts ends with 1 without writing any file when a mark is not found, matches more than once, or points outside the tree root. Otherwise it rewrites only the files whose places differ from those made from the marks.",
+   "ja": "places.ts は、目印が無い・2 回以上当たる・木の根の外を指すときは、どの file も書かずに 1 で終わる。そうでなければ、目印から作った在処と合わない file だけを書き直す"
+  },
+  {
+   "id": "RD-25",
+   "from": [
+    "A-011"
+   ],
+   "en": "places.ts --check writes nothing, and ends with 1 when a place differs from its mark and with 0 when all agree.",
+   "ja": "places.ts --check は何も書かず、在処が目印と違えば 1、合えば 0 で終わる"
   }
  ]
 }

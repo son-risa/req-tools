@@ -643,9 +643,9 @@
   },
   {
    "id": "A-009",
-   "obj": "変異の台帳の写し（木の外の一時の dir）",
-   "type": "追加",
-   "verb": "写して渡す",
+   "obj": "変異の走行（システムの木の台帳をそのまま渡す）",
+   "type": "取得",
+   "verb": "渡す",
    "orig": "systems/<名>/run.sh",
    "via": "直接",
    "mid": "",
@@ -653,7 +653,7 @@
    "at_mark": [
     {
      "file": "systems/rust-idp/run.sh",
-     "find": "dst=$(mktemp -d \"${TMPDIR:-/tmp}/rust-idp-mutation.XXXXXX\")"
+     "find": "--ledger \"$wt/.vicara/ledger\""
     }
    ],
    "cells": [
@@ -680,7 +680,7 @@
      "doubt": "",
      "cond": "",
      "at": [
-      "systems/rust-idp/run.sh:31"
+      "systems/rust-idp/run.sh:15"
      ]
     },
     {
@@ -701,7 +701,7 @@
      "doubt": "",
      "cond": "",
      "at": [
-      "systems/amate-apple/run.sh:30"
+      "systems/amate-apple/run.sh:14"
      ]
     },
     {
@@ -722,13 +722,13 @@
      "doubt": "",
      "cond": "",
      "at": [
-      "systems/req-tools/run.sh:30"
+      "systems/req-tools/run.sh:14"
      ]
     }
    ],
-   "note": "システムの木の台帳を木の外の一時の dir に写し、写しにだけ要件詳細の文を入れて vicara の run-mutation に渡す。追跡下の台帳は書き換えない。終わると写しを消す",
+   "note": "システムの木の台帳（.vicara/ledger）をそのまま vicara の run-mutation に --ledger で渡す。台帳は書き換えず、写しも作らない（2026-12-12 まで、木の外の一時の dir に写して要件詳細の文を入れていた）",
    "at": [
-    "systems/rust-idp/run.sh:14"
+    "systems/rust-idp/run.sh:15"
    ]
   },
   {

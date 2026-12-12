@@ -55,6 +55,11 @@
    "id": "ST-030",
    "en": "Only how the page looks (text); a missing key already stops the page.",
    "ja": "頁の見た目だけ（text）。雛形が求める鍵の欠けは既に頁を止める"
+  },
+  {
+   "id": "D-005",
+   "en": "No longer made: since 2026-12-12 run.sh passes the tracked ledger itself, because run-mutation accepts cards with only a detail (vicara #408).",
+   "ja": "もう作らない。2026-12-12 から run.sh は追跡下の台帳をそのまま渡す（run-mutation が detail だけの札を通す。vicara #408）"
   }
  ]
 }
