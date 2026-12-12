@@ -2,7 +2,7 @@
  "_note": "物×処理×権限。CLI の道具なので、入口は命令（型を変える引数ごと）・台本・workflow の job の段とする。経路の鍵（route.key）は requirements/routes.md の行と同じ。在処は <欄>_mark の目印から places.ts（repo の根）が作る",
  "_source": {
   "repo": "son-risa/req-tools",
-  "commit": "3bf2fd0"
+  "commit": "9c75f08"
  },
  "ROWS": [
   {
@@ -108,6 +108,27 @@
      "cond": "",
      "at": [
       ".github/workflows/systems.yml:55"
+     ]
+    },
+    {
+     "kind": "内部のきっかけ（workflow）",
+     "name": "job systems.yml#req-tools drift.ts --new-out",
+     "route": {
+      "key": "job systems.yml#req-tools drift.ts --new-out"
+     },
+     "at_mark": [
+      {
+       "file": ".github/workflows/systems.yml",
+       "find": "node drift.ts --config systems/req-tools/drift.json"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      ".github/workflows/systems.yml:80"
      ]
     }
    ],
@@ -316,6 +337,27 @@
      "at": [
       ".github/workflows/systems.yml:52"
      ]
+    },
+    {
+     "kind": "内部のきっかけ（workflow）",
+     "name": "job systems.yml#req-tools links.ts",
+     "route": {
+      "key": "job systems.yml#req-tools links.ts"
+     },
+     "at_mark": [
+      {
+       "file": ".github/workflows/systems.yml",
+       "find": "node links.ts --config systems/req-tools/links.json --root . >>"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      ".github/workflows/systems.yml:77"
+     ]
     }
    ],
    "note": "要件詳細の from・非機能の links から 7 覧の行の覆いを導き、穴（約束の無い行・行の無い経路・確かめ方の無い非機能）と、約束を付けないと決めた行を出す",
@@ -405,6 +447,27 @@
      "cond": "",
      "at": [
       ".github/workflows/systems.yml:49"
+     ]
+    },
+    {
+     "kind": "内部のきっかけ（workflow）",
+     "name": "job systems.yml#req-tools links.ts --places",
+     "route": {
+      "key": "job systems.yml#req-tools links.ts --places"
+     },
+     "at_mark": [
+      {
+       "file": ".github/workflows/systems.yml",
+       "find": "node links.ts --config systems/req-tools/links.json --root . --places"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      ".github/workflows/systems.yml:74"
      ]
     }
    ],
@@ -640,11 +703,149 @@
      "at": [
       "systems/amate-apple/run.sh:30"
      ]
+    },
+    {
+     "kind": "運用の道具（台本）",
+     "name": "sh systems/req-tools/run.sh",
+     "route": {
+      "key": "sh systems/req-tools/run.sh"
+     },
+     "at_mark": [
+      {
+       "file": "systems/req-tools/run.sh",
+       "find": "node \"$vicara/packages/core/bin/run-mutation.ts\""
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "systems/req-tools/run.sh:30"
+     ]
     }
    ],
    "note": "システムの木の台帳を木の外の一時の dir に写し、写しにだけ要件詳細の文を入れて vicara の run-mutation に渡す。追跡下の台帳は書き換えない。終わると写しを消す",
    "at": [
     "systems/rust-idp/run.sh:14"
+   ]
+  },
+  {
+   "id": "A-010",
+   "obj": "7 覧の在処の欄（目印から作る file:行）",
+   "type": "置換",
+   "verb": "書き直す",
+   "orig": "places.ts",
+   "via": "直接",
+   "mid": "",
+   "status": "",
+   "at_mark": [
+    {
+     "file": "places.ts",
+     "find": "function fill("
+    }
+   ],
+   "cells": [
+    "可",
+    "口無し"
+   ],
+   "deny": "",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli places.ts",
+     "route": {
+      "key": "cli places.ts"
+     },
+     "at_mark": [
+      {
+       "file": "places.ts",
+       "find": "for (const [f, , after] of stale) writeFileSync("
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "places.ts:123"
+     ]
+    }
+   ],
+   "note": "links.json の data.lists の file を読み、<欄>_mark の目印から <欄> の file:行を作って、違う file だけを書き直す。目印が無い・2 回以上当たる・根の外を指すなら、どの file も書かずに 1 で終わる",
+   "at": [
+    "places.ts:41"
+   ]
+  },
+  {
+   "id": "A-011",
+   "obj": "在処と目印の食い違い",
+   "type": "取得",
+   "verb": "照らす",
+   "orig": "places.ts --check",
+   "via": "直接",
+   "mid": "",
+   "status": "",
+   "at_mark": [
+    {
+     "file": "places.ts",
+     "find": "const stale = outs.filter("
+    }
+   ],
+   "cells": [
+    "可",
+    "可"
+   ],
+   "deny": "",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli places.ts --check",
+     "route": {
+      "key": "cli places.ts --check"
+     },
+     "at_mark": [
+      {
+       "file": "places.ts",
+       "find": "if (values.check) {"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "places.ts:117"
+     ]
+    },
+    {
+     "kind": "内部のきっかけ（workflow）",
+     "name": "job systems.yml#req-tools places.ts --check",
+     "route": {
+      "key": "job systems.yml#req-tools places.ts --check"
+     },
+     "at_mark": [
+      {
+       "file": ".github/workflows/systems.yml",
+       "find": "node places.ts --config systems/req-tools/links.json --root . --check"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      ".github/workflows/systems.yml:73"
+     ]
+    }
+   ],
+   "note": "在処を書かずに、目印から作ったものと今の file が同じかだけを見る。違えば 1 で終わる",
+   "at": [
+    "places.ts:116"
    ]
   }
  ],
@@ -659,13 +860,22 @@
    "at": ".github/workflows/test.yml:18"
   },
   {
-   "entry": "requirements/inventory.sh・places.ts",
-   "why": "この 7 覧を書くための台本で、道具の操作でない",
+   "entry": "requirements/inventory.sh",
+   "why": "7 覧を書くための台本で、道具の操作でない",
    "at_mark": {
     "file": "requirements/inventory.sh",
     "find": "set -euo pipefail"
    },
    "at": "requirements/inventory.sh:5"
+  },
+  {
+   "entry": ".vicara/node-tap.sh",
+   "why": "変異試験の走らせ役が試験を回すための台本で、道具の操作を呼ばない",
+   "at_mark": {
+    "file": ".vicara/node-tap.sh",
+    "find": "set -uo pipefail"
+   },
+   "at": ".vicara/node-tap.sh:5"
   }
  ]
 }

@@ -19,12 +19,19 @@ CLI の道具の入口を、links.ts と drift.ts の「経路」として並べ
 | `cli nf-sort.ts` |
 | `cli nf-sort.ts --out` |
 | `cli rules/build.ts` |
+| `cli places.ts` |
+| `cli places.ts --check` |
 | `sh systems/rust-idp/run.sh` |
 | `sh systems/amate-apple/run.sh` |
+| `sh systems/req-tools/run.sh` |
 | `job systems.yml#rust-idp links.ts --places` |
 | `job systems.yml#rust-idp links.ts` |
 | `job systems.yml#amate-apple links.ts --places` |
 | `job systems.yml#amate-apple links.ts` |
 | `job systems.yml#amate-apple drift.ts --new-out` |
+| `job systems.yml#req-tools places.ts --check` |
+| `job systems.yml#req-tools links.ts --places` |
+| `job systems.yml#req-tools links.ts` |
+| `job systems.yml#req-tools drift.ts --new-out` |
 | `job rust-idp-drift.yml#check drift.ts --new-out` |
 | `job rust-idp-drift.yml#check gh issue` |

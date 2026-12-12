@@ -874,7 +874,7 @@
    "names": [
     "VICARA_DIR"
    ],
-   "how": "systems/rust-idp/run.sh と systems/amate-apple/run.sh の 2 つが同じ既定で読む"
+   "how": "systems/rust-idp/run.sh・systems/amate-apple/run.sh・systems/req-tools/run.sh の 3 つが同じ既定で読む"
   }
  ],
  "UR": [
