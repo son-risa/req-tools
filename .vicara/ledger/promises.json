@@ -422,17 +422,54 @@
   "source": "expert",
   "category": "run.sh",
   "from": [
-   "A-009",
-   "D-005"
+   "A-009"
   ],
-  "check": "run.test.ts > run.sh puts the detail text only into a copy of the ledger outside the tree, passes that copy, and removes it afterwards",
-  "break": "台帳の写しを終わっても消さない",
+  "check": "run.test.ts > run.sh passes the tracked ledger itself to run-mutation and does not write it",
+  "break": "追跡下の台帳を書き換える",
   "origin": {
    "repo": "son-risa/req-tools",
    "commit": "d858541",
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
-  "text_sha256": "d27ef13013ab1c77d4e5530dc991abd39437dc520b5668711078c22f225aec6f"
+  "text_sha256": "f1454240e0cfd8a4dadc686824fd78605ab635fc1af5f66b50d336de13bc45ca"
+ },
+ "PRM-24": {
+  "detail": "RD-24",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "places.ts",
+  "from": [
+   "A-010"
+  ],
+  "check": "places.test.ts > only the lists files that differ from their marks are rewritten, and none is written when any mark fails",
+  "break": "在処の合う file まで書き直す",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "ee95120",
+   "date": "2026-12-12",
+   "subject": "run.sh は台帳をそのまま渡す（写しをやめる）"
+  },
+  "text_sha256": "e9d28bdb14c6381d324751ff7e0e34aed4f8563e5842e64eb92727baf2b4a45f"
+ },
+ "PRM-25": {
+  "detail": "RD-25",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "places.ts",
+  "from": [
+   "A-011"
+  ],
+  "check": "places.test.ts > --check writes nothing, ends with 1 when a place differs from its mark and with 0 when all agree",
+  "break": "--check が食い違いを見つけても 0 で終わる",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "ee95120",
+   "date": "2026-12-12",
+   "subject": "run.sh は台帳をそのまま渡す（写しをやめる）"
+  },
+  "text_sha256": "178a02777033753051392b777c1d31441bd38464117bd226c884a7dc1ad73d59"
  }
 }

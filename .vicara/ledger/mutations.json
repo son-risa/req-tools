@@ -233,12 +233,34 @@
  {
   "promise": "PRM-23",
   "file": "systems/req-tools/run.sh",
-  "find": "trap 'rm -rf \"$dst\"' EXIT\n",
-  "replace": "",
+  "find": "node \"$vicara/packages/core/bin/run-mutation.ts\"",
+  "replace": "echo >> \"$wt/.vicara/ledger/promises.json\"; node \"$vicara/packages/core/bin/run-mutation.ts\"",
   "expect_red": [
    "TST-33"
   ],
-  "why": "台帳の写しを終わっても消さない",
-  "by": "ledger-2026-12-11"
+  "why": "追跡下の台帳を書き換える",
+  "by": "ledger-2026-12-12"
+ },
+ {
+  "promise": "PRM-24",
+  "file": "places.ts",
+  "find": "for (const [f, , after] of stale) writeFileSync(",
+  "replace": "for (const [f, , after] of outs) writeFileSync(",
+  "expect_red": [
+   "TST-34"
+  ],
+  "why": "在処の合う file まで書き直す",
+  "by": "ledger-2026-12-12"
+ },
+ {
+  "promise": "PRM-25",
+  "file": "places.ts",
+  "find": "if (stale.length) return 1;",
+  "replace": "if (false) return 1;",
+  "expect_red": [
+   "TST-35"
+  ],
+  "why": "--check が食い違いを見つけても 0 で終わる",
+  "by": "ledger-2026-12-12"
  }
 ]

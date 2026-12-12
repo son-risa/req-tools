@@ -552,7 +552,7 @@
    "ext": [
     "X-04"
    ],
-   "reader": "systems/rust-idp/run.sh:13"
+   "reader": "systems/rust-idp/run.sh:12"
   },
   {
    "id": "ST-033",
@@ -572,7 +572,7 @@
    "ext": [
     "X-04"
    ],
-   "reader": "systems/amate-apple/run.sh:16"
+   "reader": "systems/amate-apple/run.sh:13"
   },
   {
    "id": "ST-034",
@@ -589,7 +589,7 @@
     "find": "export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-"
    },
    "parent": null,
-   "reader": "systems/rust-idp/run.sh:30"
+   "reader": "systems/rust-idp/run.sh:14"
   },
   {
    "id": "ST-035",

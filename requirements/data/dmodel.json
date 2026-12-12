@@ -91,15 +91,10 @@
    "rels": [],
    "skip": [],
    "src": [
-    "ledger-copy: run.sh が mktemp で作る台帳の写しの dir。要件詳細の文を入れる。終わると trap で消す"
+    "ledger-copy: 2026-12-12 まで run.sh が mktemp で作っていた台帳の写しの dir。いまは作らない（run-mutation が detail だけの札を通すようになり、文を入れる写しが要らなくなった。vicara #408）"
    ],
    "pg": [],
-   "gap": [],
-   "at_mark": {
-    "file": "systems/amate-apple/run.sh",
-    "find": "dst=$(mktemp -d \"${TMPDIR:-/tmp}/amate-apple-mutation.XXXXXX\")"
-   },
-   "at": "systems/amate-apple/run.sh:14"
+   "gap": []
   },
   {
    "id": "issue-body",
@@ -185,14 +180,12 @@
    "u": ""
   },
   "ledger-copy": {
-   "o": [
-    "A-009"
-   ],
+   "o": [],
    "m": [],
-   "c": 1,
+   "c": 0,
    "e": 0,
    "x": false,
-   "u": ""
+   "u": "使う操作は無い（2026-12-12 から run.sh は写しを作らない）"
   },
   "issue-body": {
    "o": [

@@ -19,7 +19,7 @@
 | `nf-sort.ts` | 規格（IPA 非機能要求グレード 2018）の項目の振り分けの表を照らし、読む表を作る。表の結びと NF の項番の両向きの一致も見る。`node nf-sort.ts <システムの木> --name <名> --table <表> [--data <道>] [--out <md>]` |
 | `systems/<名>/links.json` | links.ts のシステムごとの設定（いまは rust-idp と amate-apple） |
 | `systems/<名>/drift.json` | drift.ts のシステムごとの設定。7 覧の file・要件詳細・経路は、`links` で指す links.json から読む |
-| `systems/<名>/run.sh` | システムの木の `.vicara/ledger/` を木の外の一時の dir に写し、要件詳細の文を入れて `--ledger` で渡し、vicara の run-mutation で変異を当てる |
+| `systems/<名>/run.sh` | システムの木の `.vicara/ledger/` をそのまま `--ledger` で渡し、vicara の run-mutation で変異を当てる |
 | `.github/workflows/systems.yml` | 毎日、公開のシステムの main を取り出し、links.ts（amate-apple は drift.ts も）で照らす |
 | `.github/workflows/rust-idp-drift.yml` | 毎週月曜に、rust-idp の `.vicara/ledger/` と rust-idp の main を drift.ts で照らし、結ばれていないものを job の summary とログに出す。週 1 と手で起こした run では、issue「rust-idp の台帳にまだ結ばれていないもの（req-tools）」に書く |
 | `requirements/`・`.vicara/` | req-tools 自身の要件 7 覧・非機能・要件詳細（`requirements/README.md`）と台帳。走らせ役は `.vicara/node-tap.sh`、照らしの設定は `systems/req-tools/` |
@@ -95,4 +95,4 @@ systems/rust-idp/run.sh <rust-idp の作業木> [run-mutation の引数 …]
 systems/amate-apple/run.sh <amate-apple の木> [run-mutation の引数 …]
 ```
 
-vicara の道は `VICARA_DIR`（無ければ `~/.claude/plugins/local/vicara`）。台帳を木の外の一時の dir に写し、写しにだけ要件詳細の文（`text`）を入れて、run-mutation に `--ledger` で渡す。追跡下の台帳は書き換えない。runners.json の `cmd` は、各システムの repo の `.vicara/` の script を指す。
+vicara の道は `VICARA_DIR`（無ければ `~/.claude/plugins/local/vicara`）。台帳は木の `.vicara/ledger/` をそのまま run-mutation に `--ledger` で渡し、書き換えない。有効な約束は文（`text`）を持たず、run-mutation は `detail`（RD-n）だけの札を通す（vicara #408 から）。runners.json の `cmd` は、各システムの repo の `.vicara/` の script を指す。
