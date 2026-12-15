@@ -262,5 +262,93 @@
   ],
   "why": "--check が食い違いを見つけても 0 で終わる",
   "by": "ledger-2026-12-12"
+ },
+ {
+  "promise": "PRM-26",
+  "file": "qa/generate.ts",
+  "find": "if (rel === HAND) continue;",
+  "replace": "if (false) continue;",
+  "expect_red": [
+   "TST-36"
+  ],
+  "why": "手書き/ の file を作らなくなった file とみなして消す",
+  "by": "ledger-2026-12-16"
+ },
+ {
+  "promise": "PRM-26",
+  "file": "qa/generate.ts",
+  "find": "if (!check && old !== text) {",
+  "replace": "if (!check) {",
+  "expect_red": [
+   "TST-36"
+  ],
+  "why": "中身の同じ file まで書き直す",
+  "by": "ledger-2026-12-16"
+ },
+ {
+  "promise": "PRM-26",
+  "file": "qa/generate.ts",
+  "find": "if (!check && old !== text) {",
+  "replace": "if (!check && old === undefined) {",
+  "expect_red": [
+   "TST-36"
+  ],
+  "why": "中身の違う file を書き直さない（無い file だけを書く）",
+  "by": "ledger-2026-12-16"
+ },
+ {
+  "promise": "PRM-27",
+  "file": "qa/generate.ts",
+  "find": "return values.check && diffs.length > 0 ? 1 : 0;",
+  "replace": "return 0;",
+  "expect_red": [
+   "TST-37"
+  ],
+  "why": "--check が食い違いを見つけても 0 で終わる",
+  "by": "ledger-2026-12-16"
+ },
+ {
+  "promise": "PRM-27",
+  "file": "qa/generate.ts",
+  "find": "if (!check) rmSync(join(out, rel));",
+  "replace": "rmSync(join(out, rel));",
+  "expect_red": [
+   "TST-37"
+  ],
+  "why": "--check が余分の file を消す",
+  "by": "ledger-2026-12-16"
+ },
+ {
+  "promise": "PRM-28",
+  "file": "qa/generate.ts",
+  "find": "if (Object.hasOwn(inputs, key)) throw",
+  "replace": "if (false) throw",
+  "expect_red": [
+   "TST-38"
+  ],
+  "why": "鍵が重なっても片方を黙って上書きする",
+  "by": "ledger-2026-12-16"
+ },
+ {
+  "promise": "PRM-28",
+  "file": "qa/generate.ts",
+  "find": "outsideTree(part) ? `（木の外）lists[${i}]` : rel(part)",
+  "replace": "rel(part)",
+  "expect_red": [
+   "TST-38"
+  ],
+  "why": "木の外の file を手元の道で書く",
+  "by": "ledger-2026-12-16"
+ },
+ {
+  "promise": "PRM-28",
+  "file": "qa/generate.ts",
+  "find": "if (parts.length === 0) throw",
+  "replace": "if (false) throw",
+  "expect_red": [
+   "TST-38"
+  ],
+  "why": "--lists が空でも止まらず、7 覧が空のまま進む",
+  "by": "ledger-2026-12-16"
  }
 ]

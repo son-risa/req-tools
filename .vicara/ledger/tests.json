@@ -246,5 +246,26 @@
   "promises": [
    "PRM-25"
   ]
+ },
+ "TST-36": {
+  "name": "qa.test.ts > sync rewrites only the files that differ, removes files it no longer makes, and leaves 手書き alone",
+  "runner": "node",
+  "promises": [
+   "PRM-26"
+  ]
+ },
+ "TST-37": {
+  "name": "qa.test.ts > --check writes and removes nothing, ends with 1 when a file is missing, differs or is extra, and with 0 when all agree",
+  "runner": "node",
+  "promises": [
+   "PRM-27"
+  ]
+ },
+ "TST-38": {
+  "name": "qa.test.ts > loadInput keys a --lists file by its path from --root, or by its place when outside the tree, and stops on a key collision, an empty --lists or a missing lists.json",
+  "runner": "node",
+  "promises": [
+   "PRM-28"
+  ]
  }
 }

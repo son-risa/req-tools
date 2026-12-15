@@ -706,7 +706,7 @@
     "find": "const root = args.root ?? process.cwd();"
    },
    "parent": null,
-   "reader": "qa/generate.ts:572"
+   "reader": "qa/generate.ts:573"
   },
   {
    "id": "ST-041",
