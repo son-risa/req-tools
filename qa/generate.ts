@@ -6,10 +6,10 @@
 // --out の中の 手書き/ は人が書く場所で、触らない。ほかはすべてこの台本が書く。--check は書かずに比べ、違えば 1 を返す。
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { basename, dirname, isAbsolute, join, relative } from "node:path";
+import { dirname, isAbsolute, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { cellLayout, complete } from "../build.ts";
+import { cellLayout, complete, marksOf } from "../build.ts";
 import type { Config, Entry, Goal, Operation, SevenLists } from "../types.ts";
 
 export const HAND = "手書き";
@@ -63,10 +63,13 @@ export function slug(name: string): string {
   return base.replace(/[\\/:*?"<>|\s]+/g, "_").replace(/^_+|_+$/g, "") || "_";
 }
 
+/** 文字の符号の順で比べる。localeCompare は走らせる環境の言語で順が変わるので使わない。 */
+export const cmp = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
 const byNumber = (a: string, b: string): number => {
   const na = Number(/(\d+)$/.exec(a)?.[1] ?? 0);
   const nb = Number(/(\d+)$/.exec(b)?.[1] ?? 0);
-  return na - nb || a.localeCompare(b);
+  return na - nb || cmp(a, b);
 };
 
 const list = (xs: readonly string[] | undefined): string => (xs === undefined || xs.length === 0 ? "無し" : xs.join("、"));
@@ -102,6 +105,19 @@ type Index = {
 };
 
 const ACTIVE = new Set(["active", "current"]);
+const RETIRED = new Set(["retired"]);
+
+/** 権限の印の意味（types.ts の Cell）。CORE_MARKS は使っていなくても凡例に出す。 */
+export const MARKS: Record<string, string> = {
+  可: "できる",
+  条件つき: "条件を満たせばできる（条件は入口の行）",
+  断: "できない（入口はあるが断る）",
+  口無し: "できない（この誰には入口の道が無い）",
+  該当しない: "この誰には当てはまらない",
+  未確認: "まだ確かめていない。「できない」ではない",
+  入口で違う: "入口ごとに値が違う。入口の行を読む",
+};
+const CORE_MARKS = new Set(["可", "条件つき", "断", "該当しない", "未確認"]);
 
 export function indexLinks(input: Input): Index {
   const promisesOf = new Map<string, string[]>();
@@ -121,6 +137,7 @@ export function indexLinks(input: Input): Index {
   let active = 0;
   for (const [id, p] of Object.entries(input.promises ?? {}).sort(([a], [b]) => byNumber(a, b))) {
     if (id.startsWith("_")) continue;
+    if (!ACTIVE.has(p.state) && !RETIRED.has(p.state)) throw new Error(`${id} の state ${p.state} を知らない（active・current・retired のどれか）`);
     if (!ACTIVE.has(p.state)) {
       retired += 1;
       continue;
@@ -146,6 +163,15 @@ function detailLines(ix: Index, row: string): string[] {
 
 type Files = Map<string, string>;
 
+/** file を 1 つ入れる。大小文字だけが違う道も同じ file とみなし、重なれば止める（macOS では同じ file になる）。 */
+export function put(files: Files, path: string, text: string): void {
+  const low = path.toLowerCase();
+  for (const have of files.keys()) {
+    if (have.toLowerCase() === low) throw new Error(`file の道が重なる: ${have} と ${path}（名を file 名に直すと同じになる）`);
+  }
+  files.set(path, text);
+}
+
 function opsFiles(input: Input, lists: SevenLists, ix: Index, files: Files): Map<string, string> {
   const { config } = input;
   const names = cellNames(config);
@@ -168,7 +194,7 @@ function opsFiles(input: Input, lists: SevenLists, ix: Index, files: Files): Map
       const state = row.label ?? row.status;
       if (state) out.push(`- 状態: ${state}`);
       if (row.cells !== undefined) out.push(`- 権限: ${cellsText(names, row.cells)}`);
-      else out.push(`- 権限: 行なし（${row.label === undefined ? config.labels.closedMissing ?? "" : config.labels.closedInternal ?? row.label}）`);
+      else out.push(`- 権限: 行なし（${row.label === undefined ? config.labels.closedMissing ?? "" : marksOf(config)[row.label]?.closed ?? config.labels.closedInternal ?? row.label}）`);
       if (row.deny) out.push(`- 断るときの見え方: ${row.deny}`);
       const scr = lists.OPSCR?.[row.id] ?? [];
       if (scr.length > 0) out.push(`- 画面: ${scr.map((s) => `${s}（${lists.SCN?.[s] ?? ""}）`).join("、")}`);
@@ -194,7 +220,7 @@ function opsFiles(input: Input, lists: SevenLists, ix: Index, files: Files): Map
       });
       out.push("");
     }
-    files.set(fileOf.get(obj)!, out.join("\n"));
+    put(files, fileOf.get(obj)!, out.join("\n"));
   }
   return fileOf;
 }
@@ -219,7 +245,7 @@ function screenFiles(lists: SevenLists, ix: Index, files: Files): Map<string, st
       if (s.file) out.push(`- 根拠: \`${s.file}\``);
       out.push(promiseLine(ix, s.id), ...detailLines(ix, s.id), "");
     }
-    files.set(path, out.join("\n"));
+    put(files, path, out.join("\n"));
   }
   return fileOf;
 }
@@ -258,7 +284,7 @@ function settingFiles(lists: SevenLists, ix: Index, files: Files): Map<string, s
     out.push(promiseLine(ix, s.id), ...detailLines(ix, s.id), "");
     groups.set(path, [...(groups.get(path) ?? []), out.join("\n")]);
   }
-  for (const [path, parts] of groups) files.set(path, [`# 設定: ${path.slice(3, -3)}`, "", ...parts].join("\n"));
+  for (const [path, parts] of groups) put(files, path, [`# 設定: ${path.slice(3, -3)}`, "", ...parts].join("\n"));
   return fileOf;
 }
 
@@ -292,7 +318,7 @@ function externalFiles(lists: SevenLists, ix: Index, files: Files, system: strin
         out.push(promiseLine(ix, o.id), ...detailLines(ix, o.id), "");
       }
     }
-    files.set(path, out.join("\n"));
+    put(files, path, out.join("\n"));
   }
   return fileOf;
 }
@@ -316,7 +342,7 @@ function tableFiles(lists: SevenLists, ix: Index, files: Files): Map<string, str
       if (use.x) out.push(`- 横断の表（多くの操作が通る）${use.u ? `: ${use.u}` : ""}`);
     }
     out.push(promiseLine(ix, t.did), ...detailLines(ix, t.did), "");
-    files.set(path, out.join("\n"));
+    put(files, path, out.join("\n"));
   }
   return fileOf;
 }
@@ -335,7 +361,7 @@ function stepsFile(goals: Goal[], files: Files): void {
     }
     out.push("");
   }
-  files.set("手順.md", out.join("\n"));
+  put(files, "手順.md", out.join("\n"));
 }
 
 function requirementFiles(input: Input, ix: Index, files: Files): void {
@@ -350,7 +376,7 @@ function requirementFiles(input: Input, ix: Index, files: Files): void {
       out.push(`- 元の行: ${list(d.from)}`);
       out.push(`- 約束: ${list(promisesOfDetail.get(d.id))}`, "");
     }
-    files.set("要件詳細.md", out.join("\n"));
+    put(files, "要件詳細.md", out.join("\n"));
   }
   const nf = input.nonfunctional ?? [];
   if (nf.length > 0) {
@@ -360,13 +386,13 @@ function requirementFiles(input: Input, ix: Index, files: Files): void {
       out.push(`- 文: ${n.ja ?? n.en ?? ""}`);
       out.push(promiseLine(ix, n.id), "");
     }
-    files.set("非機能.md", out.join("\n"));
+    put(files, "非機能.md", out.join("\n"));
   }
   const nd = input.noDetail ?? [];
   if (nd.length > 0) {
     const out = ["# 要件詳細を置かない行と理由", ""];
     for (const n of nd) out.push(`- ${n.id}: ${n.ja ?? n.en ?? ""}`);
-    files.set("要件詳細を置かない行.md", `${out.join("\n")}\n`);
+    put(files, "要件詳細を置かない行.md", `${out.join("\n")}\n`);
   }
 }
 
@@ -377,7 +403,12 @@ function legendFile(input: Input, files: Files): void {
   for (const a of config.actors) out.push(`- **${a.label}**${a.relations ? "（物との関係で列を分ける）" : ""}: ${plain(a.legend)}`);
   out.push("", "## 物との関係", "");
   for (const r of config.relations) out.push(`- **${r.title ?? r.k}**（${r.k}）: ${r.name}`);
-  out.push("", "## 権限の印", "", "- 可: できる", "- 条件つき: 条件を満たせばできる（条件は入口の行）", "- 断: できない", "- 該当しない: この誰には当てはまらない", "- 未確認: まだ確かめていない。「できない」ではない", "- 入口で違う: 入口ごとに値が違う。入口の行を読む");
+  out.push("", "## 権限の印", "");
+  const used = new Set<string>();
+  for (const r of input.lists.ROWS) for (const c of [...(r.cells ?? []), ...r.children.flatMap((e) => e.cells ?? [])]) used.add(c);
+  for (const [mark, meaning] of Object.entries(MARKS)) if (used.has(mark) || CORE_MARKS.has(mark)) out.push(`- ${mark}: ${meaning}`);
+  for (const mark of [...used].filter((m) => !Object.hasOwn(MARKS, m)).sort()) out.push(`- ${mark}: （意味を書いていない印。「確かめていません」と答える）`);
+  out.push("- 権限: 行なし: その操作には人や client の入口が無い（内部のきっかけで動くなど）。括弧の文が理由");
   out.push("", "## 入口の欄", "");
   for (const d of config.detail) out.push(`- **${d.label}**`);
   out.push("", "## 画面の語", "");
@@ -390,9 +421,11 @@ function legendFile(input: Input, files: Files): void {
     "",
     "## 約束",
     "",
-    "行の「約束」は、その行を元にした約束の台帳の約束（有効なものだけ）。括弧は約束が守る要件詳細の番号。約束は試験で守られ、変異試験で試験が壊れを見つけることを確かめている。「なし」は約束が無い行。",
+    "行の「元の行」や「要件詳細」に、7 覧の外の番号（たとえば P- で始まる番号）が出ることがある。それはシステムの repo の別の文書の番号で、この folder には無い。",
+    "",
+    "行の「約束」は、その行を元にした約束の台帳の約束（有効なものだけ）。括弧は約束が守る要件詳細の番号。約束は試験で守られる。変異試験で確かめたかどうかは、この folder には書いていない。「なし」は約束が無い行。1 つの行に、別々の振る舞いを守る約束が何本も付くことがある。",
   );
-  files.set("凡例.md", `${out.join("\n")}\n`);
+  put(files, "凡例.md", `${out.join("\n")}\n`);
 }
 
 function indexFile(input: Input, lists: SevenLists, ix: Index, maps: Record<string, Map<string, string>>, files: Files): void {
@@ -416,10 +449,15 @@ function indexFile(input: Input, lists: SevenLists, ix: Index, maps: Record<stri
   if (has("要件詳細を置かない行.md")) out.push("- `要件詳細を置かない行.md`: 要件詳細を置かないと決めた行と理由。");
   out.push("- `凡例.md`: 印や欄の意味に迷ったときだけ読む。");
   for (const h of input.hand ?? []) out.push(`- \`${HAND}/${h}\`: 人が書いた文。`);
-  out.push("", "## 物の索引", "", "| 物 | file | 操作 |", "|---|---|---|");
-  const objs = new Map<string, string[]>();
-  for (const r of lists.ROWS) objs.set(r.obj, [...(objs.get(r.obj) ?? []), `${r.id} ${r.verb || r.type}`]);
-  for (const [obj, rows] of objs) out.push(`| ${obj} | \`${maps.ops!.get(obj)}\` | ${rows.join("、")} |`);
+  out.push("", "## 物の索引", "", "索引で引けない語（別の言い方・道の名・設定の値など）は、この folder の file 全体を文字で探してよい。", "", "| 物 | file | 操作 | 入口 |", "|---|---|---|---|");
+  const objs = new Map<string, { ops: string[]; entries: string[] }>();
+  for (const r of lists.ROWS) {
+    const o = objs.get(r.obj) ?? { ops: [], entries: [] };
+    o.ops.push(`${r.id} ${r.verb || r.type}`);
+    for (const e of r.children) o.entries.push(e.name.replaceAll("|", "\\|"));
+    objs.set(r.obj, o);
+  }
+  for (const [obj, o] of objs) out.push(`| ${obj} | \`${maps.ops!.get(obj)}\` | ${o.ops.join("、")} | ${o.entries.map((e) => `\`${e}\``).join("、")} |`);
   out.push("", "## 画面の索引", "", "| 面 | file |", "|---|---|");
   for (const [surface, path] of maps.screens!) out.push(`| ${surface} | \`${path}\` |`);
   out.push("", "## 設定の索引", "", "| 設定 | 名 | file |", "|---|---|---|");
@@ -429,7 +467,7 @@ function indexFile(input: Input, lists: SevenLists, ix: Index, maps: Record<stri
   out.push("", "## データモデルの索引", "", "| id | 表 | file |", "|---|---|---|");
   for (const t of lists.DMR) out.push(`| ${t.did} | ${t.id} | \`${maps.tables!.get(t.id)}\` |`);
   out.push("", "## 元", "", `- repo: ${input.source.repo}（版は、この folder が入った commit）`, `- 7 覧の folder: ${input.source.data}`, `- 約束: 有効 ${ix.active}（引退 ${ix.retired}、計 ${ix.active + ix.retired}）`, "- 詳しくは `源.json`。");
-  files.set("索引.md", `${out.join("\n")}\n`);
+  put(files, "索引.md", `${out.join("\n")}\n`);
 }
 
 function skillFile(input: Input, files: Files): void {
@@ -444,8 +482,8 @@ function skillFile(input: Input, files: Files): void {
     .replaceAll("{{repo}}", input.source.repo)
     .replaceAll("{{own_rules}}", own)
     .replaceAll("{{hand}}", hand);
-  files.set("SKILL.md", text);
-  files.set("答え方.md", readFileSync(RULES, "utf8").replaceAll("{{system}}", config.system));
+  put(files, "SKILL.md", text);
+  put(files, "答え方.md", readFileSync(RULES, "utf8").replaceAll("{{system}}", config.system));
 }
 
 // ---- 全体 ----
@@ -467,7 +505,7 @@ export function generate(input: Input): Files {
   indexFile(input, lists, ix, maps, files);
   skillFile(input, files);
   const sums = Object.fromEntries(
-    [...files.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([p, t]) => [p, createHash("sha256").update(t).digest("hex")]),
+    [...files.entries()].sort(([a], [b]) => cmp(a, b)).map(([p, t]) => [p, createHash("sha256").update(t).digest("hex")]),
   );
   const source = {
     system: input.config.system,
@@ -476,13 +514,29 @@ export function generate(input: Input): Files {
     ledger: input.source.ledger ?? null,
     inputs: input.source.inputs,
     promises: { active: ix.active, retired: ix.retired },
+    // 道具の側が変わったときに、システムの CI が赤になった理由を辿れるように、道具の file の sha256 も書く
+    tool: Object.fromEntries(
+      [
+        ["qa/generate.ts", fileURLToPath(import.meta.url)],
+        ["qa/SKILL.template.md", SKILL_TEMPLATE],
+        ["qa/答え方.md", RULES],
+      ].map(([k, path]) => [k, createHash("sha256").update(readFileSync(path!)).digest("hex")]),
+    ),
     files: sums,
   };
-  files.set("源.json", `${JSON.stringify(source, null, 1)}\n`);
+  put(files, "源.json", `${JSON.stringify(source, null, 1)}\n`);
   return files;
 }
 
 const readJson = <T>(path: string): T | undefined => (existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as T) : undefined);
+
+/** file が無ければ undefined。在るのに鍵が配列でなければ止める（形の違いを黙って読み飛ばさない）。 */
+export function arrayIn<T>(path: string, key: string): T[] | undefined {
+  const raw = readJson<Record<string, unknown>>(path);
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw[key])) throw new Error(`${path} に配列の ${key} が無い`);
+  return raw[key] as T[];
+}
 
 export function loadInput(args: { data: string; ledger?: string; out: string; repo: string; root?: string; lists?: string[] }): Input {
   const config = readJson<Config>(join(args.data, "config.json"));
@@ -503,17 +557,20 @@ export function loadInput(args: { data: string; ledger?: string; out: string; re
     : [];
   const handRules = hand.includes("決め.md") ? readFileSync(join(handDir, "決め.md"), "utf8") : undefined;
   const root = args.root ?? process.cwd();
-  // 木の外の file（CI の一時置き場など）は名だけ書く。手元と CI で同じ中身にするため
-  const rel = (p: string): string => {
+  const outsideTree = (p: string): boolean => {
     const r = relative(root, p);
-    return r === "" ? "." : r.startsWith("..") || isAbsolute(r) ? `（木の外）${basename(p)}` : r;
+    return r.startsWith("..") || isAbsolute(r);
   };
+  const rel = (p: string): string => relative(root, p) || ".";
   const inputs: Record<string, string> = {};
-  const hashOf = (path: string): void => {
-    if (existsSync(path)) inputs[rel(path)] = createHash("sha256").update(readFileSync(path)).digest("hex");
+  const hashOf = (path: string, key = rel(path)): void => {
+    if (!existsSync(path)) return;
+    if (Object.hasOwn(inputs, key)) throw new Error(`源.json の inputs の鍵が重なる: ${key}`);
+    inputs[key] = createHash("sha256").update(readFileSync(path)).digest("hex");
   };
   for (const f of ["config.json", "details.json", "steps.json", "nonfunctional.json", "no_detail.json"]) hashOf(join(args.data, f));
-  for (const part of parts) hashOf(part);
+  // 木の外の file（CI の一時置き場など）は道でなく --lists の何番目かで書く。手元と CI で同じ中身にするため
+  parts.forEach((part, i) => hashOf(part, outsideTree(part) ? `（木の外）lists[${i}]` : rel(part)));
   if (args.ledger !== undefined) hashOf(join(args.ledger, "promises.json"));
   for (const f of hand) hashOf(join(handDir, f));
   const promises = args.ledger === undefined ? undefined : readJson<Record<string, LedgerPromise>>(join(args.ledger, "promises.json"));
@@ -521,10 +578,10 @@ export function loadInput(args: { data: string; ledger?: string; out: string; re
   return {
     config,
     lists,
-    details: readJson<{ RD: Detail[] }>(join(args.data, "details.json"))?.RD,
+    details: arrayIn<Detail>(join(args.data, "details.json"), "RD"),
     goals: readJson<Goal[]>(join(args.data, "steps.json")),
-    nonfunctional: readJson<{ NF: Nonfunctional[] }>(join(args.data, "nonfunctional.json"))?.NF,
-    noDetail: readJson<{ ND: NoDetail[] }>(join(args.data, "no_detail.json"))?.ND,
+    nonfunctional: arrayIn<Nonfunctional>(join(args.data, "nonfunctional.json"), "NF"),
+    noDetail: arrayIn<NoDetail>(join(args.data, "no_detail.json"), "ND"),
     promises,
     source: { repo: args.repo, data: rel(args.data), ledger: args.ledger === undefined ? undefined : rel(args.ledger), inputs },
     hand: hand.filter((f) => f !== "決め.md"),

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { cellNames, generate, HAND, indexLinks, plain, settingFile, slug, sync, type Input } from "../qa/generate.ts";
+import { arrayIn, cellNames, cmp, generate, HAND, indexLinks, plain, put, settingFile, slug, sync, type Input } from "../qa/generate.ts";
 import type { Config, SevenLists } from "../types.ts";
 
 const config = (): Config => ({
@@ -117,7 +117,11 @@ test("generate writes one file per object, surface, setting head, external syste
   assert.ok(files.has("画面/管理_admin.md"));
   assert.ok(files.has("データ/keys.md"));
   assert.match(files.get("要件詳細.md")!, /## RD-1\n- 文: 鍵は持ち主だけが見る\n- 元の行: A-001\n- 約束: PRM-1/);
-  assert.match(files.get("索引.md")!, /\| 鍵（keys） \| `権限\/keys.md` \| A-001 見る、A-002 回す \|/);
+  assert.match(files.get("索引.md")!, /\| 鍵（keys） \| `権限\/keys.md` \| A-001 見る、A-002 回す \| `GET \/keys`、`GET \/keys\/all` \|/);
+  const legend = files.get("凡例.md")!;
+  assert.match(legend, /- 可: できる\n- 条件つき:[^\n]*\n- 断:/);
+  assert.doesNotMatch(legend, /- 口無し:/);
+  assert.match(legend, /7 覧の外の番号/);
   assert.match(files.get("SKILL.md")!, /^---\nname: spec-qa-sys\n/);
   assert.doesNotMatch(files.get("SKILL.md")!, /\{\{/);
   const source = JSON.parse(files.get("源.json")!);
@@ -177,12 +181,62 @@ test("loadInput reads the data folder, merges the given lists, and names a file 
     assert.equal(got.lists.XS.length, 1);
     assert.deepEqual(got.hand, ["とは.md"]);
     assert.equal(got.handRules, "社外の人は匿名と同じ");
-    assert.deepEqual(Object.keys(got.source.inputs).sort(), ["data/b.json", "data/config.json", "data/details.json", "qa/手書き/とは.md", "qa/手書き/決め.md", "（木の外）a.json"].sort());
+    assert.deepEqual(Object.keys(got.source.inputs).sort(), ["data/b.json", "data/config.json", "data/details.json", "qa/手書き/とは.md", "qa/手書き/決め.md", "（木の外）lists[0]"].sort());
     assert.match(generate(got).get("SKILL.md")!, /社外の人は匿名と同じ[\s\S]*`手書き\/とは.md`/);
     assert.throws(() => loadInput({ data, out: qa, repo: "o/s", root }), /lists.json が無い/);
     assert.throws(() => loadInput({ data, out: qa, repo: "o/s", root, lists: [join(data, "b.json")], ledger: join(root, "none") }), /promises.json が無い/);
   } finally {
     rmSync(root, { recursive: true });
     rmSync(outside, { recursive: true });
+  }
+});
+
+test("the legend explains every mark the rows use, and marks it does not know send the reader to 確かめていません", () => {
+  const l = lists();
+  l.ROWS[0]!.cells = ["口無し", "可", "謎"];
+  const legend = generate(input({ lists: l })).get("凡例.md")!;
+  assert.match(legend, /- 口無し: できない（この誰には入口の道が無い）/);
+  assert.match(legend, /- 謎: （意味を書いていない印。「確かめていません」と答える）/);
+});
+
+test("cmp orders by code units, and 源.json lists its files in that order whatever the locale", () => {
+  assert.equal(cmp("設定/env.md", "権限/a.md"), "設定/env.md" < "権限/a.md" ? -1 : 1);
+  const keys = Object.keys(JSON.parse(generate(input()).get("源.json")!).files);
+  assert.deepEqual(keys, [...keys].sort());
+  assert.doesNotMatch(readFileSync(new URL("../qa/generate.ts", import.meta.url), "utf8"), /\.localeCompare\(/);
+});
+
+test("源.json records the tool's own files, so a change in req-tools shows why a system's check went red", () => {
+  const tool = JSON.parse(generate(input()).get("源.json")!).tool;
+  assert.deepEqual(Object.keys(tool), ["qa/generate.ts", "qa/SKILL.template.md", "qa/答え方.md"]);
+  for (const v of Object.values(tool)) assert.match(v as string, /^[0-9a-f]{64}$/);
+});
+
+test("put refuses two paths that differ only in case", () => {
+  const files = new Map<string, string>();
+  put(files, "画面/Admin.md", "a");
+  assert.throws(() => put(files, "画面/admin.md", "b"), /file の道が重なる/);
+});
+
+test("two surfaces whose names make the same file name stop the generator instead of one overwriting the other", () => {
+  const l = lists();
+  l.SCREENS.push({ id: "SC-002", kind: "画面", surface: "管理 admin", name: "別", parent: null });
+  assert.throws(() => generate(input({ lists: l })), /file の道が重なる/);
+});
+
+test("a promise with an unknown state stops the generator", () => {
+  assert.throws(() => generate(input({ promises: { "PRM-1": { state: "actve", from: ["A-001"] } } })), /state actve を知らない/);
+});
+
+test("arrayIn reads a missing file as nothing and refuses a file without the array", () => {
+  const dir = mkdtempSync(join(tmpdir(), "qa-arr-"));
+  try {
+    assert.equal(arrayIn(join(dir, "none.json"), "RD"), undefined);
+    writeFileSync(join(dir, "d.json"), JSON.stringify({ rd: [] }));
+    assert.throws(() => arrayIn(join(dir, "d.json"), "RD"), /配列の RD が無い/);
+    writeFileSync(join(dir, "d.json"), JSON.stringify({ RD: [{ id: "RD-1" }] }));
+    assert.deepEqual(arrayIn(join(dir, "d.json"), "RD"), [{ id: "RD-1" }]);
+  } finally {
+    rmSync(dir, { recursive: true });
   }
 });
