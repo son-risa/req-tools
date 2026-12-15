@@ -700,7 +700,7 @@
    "entry": "命令の引数",
    "kind": "config",
    "default": "今いる folder",
-   "effect": "源.json の inputs の道を書くときの根。木の外の file は --lists の何番目かで書く",
+   "effect": "源.json の道（data・ledger と inputs の鍵）を書くときの根。木の外の file は --lists の何番目かで書く",
    "reader_mark": {
     "file": "qa/generate.ts",
     "find": "const root = args.root ?? process.cwd();"
@@ -717,7 +717,7 @@
    "entry": "命令の引数",
    "kind": "config",
    "default": "<--data>/lists.json",
-   "effect": "まとめた 7 覧の file（カンマで区切って複数）。既定の file が無ければ止める",
+   "effect": "まとめた 7 覧の file（カンマで区切って複数。後ろの file の鍵が前の file の同じ鍵を上書きする）。渡した file・既定の file のどれかが無ければ止める",
    "reader_mark": {
     "file": "qa/generate.ts",
     "find": "const parts = args.lists ?? [join(args.data, \"lists.json\")];"

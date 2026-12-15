@@ -2,7 +2,7 @@
  "_note": "物×処理×権限。CLI の道具なので、入口は命令（型を変える引数ごと）・台本・workflow の job の段とする。経路の鍵（route.key）は requirements/routes.md の行と同じ。在処は <欄>_mark の目印から places.ts（repo の根）が作る",
  "_source": {
   "repo": "son-risa/req-tools",
-  "commit": "9c75f08"
+  "commit": "66fb390"
  },
  "ROWS": [
   {
@@ -908,7 +908,7 @@
    "at_mark": [
     {
      "file": "qa/generate.ts",
-     "find": "return values.check && diffs.length > 0 ? 1 : 0;"
+     "find": "if (!check && old !== text) {"
     }
    ],
    "cells": [
@@ -941,7 +941,7 @@
    ],
    "note": "--out の file を書かずに、作るはずの中身と比べる。無い・違う・余分の file を並べ、1 件でもあれば 1 で終わる。この repo の workflow には段が無い（各システムの CI が呼ぶ）",
    "at": [
-    "qa/generate.ts:653"
+    "qa/generate.ts:617"
    ]
   }
  ],
