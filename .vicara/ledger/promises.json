@@ -471,5 +471,63 @@
    "subject": "run.sh は台帳をそのまま渡す（写しをやめる）"
   },
   "text_sha256": "178a02777033753051392b777c1d31441bd38464117bd226c884a7dc1ad73d59"
+ },
+ "PRM-26": {
+  "detail": "RD-26",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "qa/generate.ts",
+  "from": [
+   "A-012"
+  ],
+  "check": "qa.test.ts > sync rewrites only the files that differ, removes files it no longer makes, and leaves 手書き alone",
+  "break": "人が書いた 手書き/ の file を消す、または同じ中身の file まで書き直す",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "0288bf1",
+   "date": "2026-12-15",
+   "subject": "Merge pull request #10 from son-risa/readme-switch-args"
+  },
+  "text_sha256": "aa2839ff2a9114be97941156d9571d8f86fed6226d4027a81d2131467cbb9af2"
+ },
+ "PRM-27": {
+  "detail": "RD-27",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "qa/generate.ts",
+  "from": [
+   "A-013"
+  ],
+  "check": "qa.test.ts > --check writes and removes nothing, ends with 1 when a file is missing, differs or is extra, and with 0 when all agree",
+  "break": "--check が食い違いを見つけても 0 で終わる、または照らすだけのはずが file を書き換える",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "0288bf1",
+   "date": "2026-12-15",
+   "subject": "Merge pull request #10 from son-risa/readme-switch-args"
+  },
+  "text_sha256": "2a5ff2f31baf3db8b1386d25abe237a42432d3a8a50c4d16aacd5e19bb97fb37"
+ },
+ "PRM-28": {
+  "detail": "RD-28",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "qa/generate.ts",
+  "from": [
+   "ST-040",
+   "ST-041"
+  ],
+  "check": "qa.test.ts > loadInput keys a file inside --root by its path and one outside by its place in --lists, and stops on a key collision or a missing lists.json",
+  "break": "木の外の file を手元の道で書き、手元と CI で 源.json が違う。または鍵が重なっても片方を黙って上書きする",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "0288bf1",
+   "date": "2026-12-15",
+   "subject": "Merge pull request #10 from son-risa/readme-switch-args"
+  },
+  "text_sha256": "cbf3591b2fab8bd35228f5b1065210b01b29bdb08337f01eaf9ebff49ca5fe14"
  }
 }

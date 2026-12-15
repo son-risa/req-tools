@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { arrayIn, cellNames, cmp, skillName, generate, HAND, indexLinks, plain, put, settingFile, slug, sync, type Input } from "../qa/generate.ts";
@@ -135,22 +136,50 @@ test("generate refuses a row whose cells do not match the columns", () => {
   assert.throws(() => generate(input({ lists: l })), /権限のマスが 1 個/);
 });
 
-test("sync writes, removes stale files, leaves 手書き alone, and check only reports", () => {
+test("sync rewrites only the files that differ, removes files it no longer makes, and leaves 手書き alone", () => {
   const dir = mkdtempSync(join(tmpdir(), "qa-"));
   try {
     mkdirSync(join(dir, HAND));
     writeFileSync(join(dir, HAND, "決め.md"), "人の文");
     writeFileSync(join(dir, "古い.md"), "x");
+    writeFileSync(join(dir, "c.md"), "C");
+    const old = new Date(2000, 0, 1);
+    utimesSync(join(dir, "c.md"), old, old);
     const files = new Map([["a/b.md", "B"], ["c.md", "C"]]);
-    assert.deepEqual(sync(dir, files, true).sort(), ["余分: 古い.md", "無い: a/b.md", "無い: c.md"]);
-    assert.ok(existsSync(join(dir, "古い.md")));
-    sync(dir, files, false);
+    assert.deepEqual(sync(dir, files, false).sort(), ["余分: 古い.md", "無い: a/b.md"]);
     assert.equal(readFileSync(join(dir, "a/b.md"), "utf8"), "B");
+    assert.equal(statSync(join(dir, "c.md")).mtimeMs, old.getTime());
     assert.ok(!existsSync(join(dir, "古い.md")));
     assert.equal(readFileSync(join(dir, HAND, "決め.md"), "utf8"), "人の文");
-    assert.deepEqual(sync(dir, files, true), []);
-    writeFileSync(join(dir, "c.md"), "手で直した");
-    assert.deepEqual(sync(dir, files, true), ["違う: c.md"]);
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+});
+
+test("--check writes and removes nothing, ends with 1 when a file is missing, differs or is extra, and with 0 when all agree", () => {
+  const dir = mkdtempSync(join(tmpdir(), "qa-cli-"));
+  try {
+    const data = join(dir, "data");
+    const out = join(dir, "qa");
+    mkdirSync(data);
+    writeFileSync(join(data, "config.json"), JSON.stringify(config()));
+    writeFileSync(join(data, "lists.json"), JSON.stringify(lists()));
+    const run = (...more: string[]) =>
+      spawnSync(process.execPath, [join(process.cwd(), "qa/generate.ts"), "--data", data, "--out", out, "--repo", "o/s", "--root", dir, ...more], { encoding: "utf8" });
+    const missing = run("--check");
+    assert.equal(missing.status, 1, missing.stderr);
+    assert.match(missing.stdout, /無い: SKILL\.md/);
+    assert.ok(!existsSync(out));
+    assert.equal(run().status, 0);
+    assert.equal(run("--check").status, 0);
+    writeFileSync(join(out, "SKILL.md"), "手で直した");
+    writeFileSync(join(out, "古い.md"), "x");
+    const differ = run("--check");
+    assert.equal(differ.status, 1);
+    assert.match(differ.stdout, /違う: SKILL\.md/);
+    assert.match(differ.stdout, /余分: 古い\.md/);
+    assert.equal(readFileSync(join(out, "SKILL.md"), "utf8"), "手で直した");
+    assert.ok(existsSync(join(out, "古い.md")));
   } finally {
     rmSync(dir, { recursive: true });
   }
@@ -160,7 +189,7 @@ test("the files the generator makes for the same input are the same every time",
   assert.deepEqual([...generate(input()).entries()], [...generate(input()).entries()]);
 });
 
-test("loadInput reads the data folder, merges the given lists, and names a file outside the tree by its name only", async () => {
+test("loadInput keys a file inside --root by its path and one outside by its place in --lists, and stops on a key collision or a missing lists.json", async () => {
   const { loadInput } = await import("../qa/generate.ts");
   const root = mkdtempSync(join(tmpdir(), "qa-root-"));
   const outside = mkdtempSync(join(tmpdir(), "qa-out-"));
@@ -184,6 +213,7 @@ test("loadInput reads the data folder, merges the given lists, and names a file 
     assert.deepEqual(Object.keys(got.source.inputs).sort(), ["data/b.json", "data/config.json", "data/details.json", "qa/手書き/とは.md", "qa/手書き/決め.md", "（木の外）lists[0]"].sort());
     assert.match(generate(got).get("SKILL.md")!, /社外の人は匿名と同じ[\s\S]*`手書き\/とは.md`/);
     assert.throws(() => loadInput({ data, out: qa, repo: "o/s", root }), /lists.json が無い/);
+    assert.throws(() => loadInput({ data, out: qa, repo: "o/s", root, lists: [join(data, "b.json"), join(data, "b.json")] }), /inputs の鍵が重なる: data\/b.json/);
     assert.throws(() => loadInput({ data, out: qa, repo: "o/s", root, lists: [join(data, "b.json")], ledger: join(root, "none") }), /promises.json が無い/);
   } finally {
     rmSync(root, { recursive: true });

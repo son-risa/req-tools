@@ -203,6 +203,31 @@
    ],
    "en": "places.ts --check writes nothing, and ends with 1 when a place differs from its mark and with 0 when all agree.",
    "ja": "places.ts --check は何も書かず、在処が目印と違えば 1、合えば 0 で終わる"
+  },
+  {
+   "id": "RD-26",
+   "from": [
+    "A-012"
+   ],
+   "en": "qa/generate.ts rewrites only the files whose content differs, removes the files it no longer makes, and never touches files under 手書き/.",
+   "ja": "qa/generate.ts は中身の違う file だけを書き直し、作らなくなった file を消し、手書き/ の下の file には触らない"
+  },
+  {
+   "id": "RD-27",
+   "from": [
+    "A-013"
+   ],
+   "en": "qa/generate.ts --check writes and removes nothing, and ends with 1 when a file is missing, differs or is extra, and with 0 when all agree.",
+   "ja": "qa/generate.ts --check は何も書かず何も消さず、無い・違う・余分の file があれば 1、合えば 0 で終わる"
+  },
+  {
+   "id": "RD-28",
+   "from": [
+    "ST-040",
+    "ST-041"
+   ],
+   "en": "源.json keys files inside --root by their path from the root and files outside it by their position in --lists, and stops when two keys collide; without --lists it reads <--data>/lists.json and stops when that file is missing.",
+   "ja": "源.json は --root の中の file を根からの道で、外の file を --lists の何番目かで書き、鍵が重なれば止める。--lists が無ければ <--data>/lists.json を読み、無ければ止める"
   }
  ]
 }
