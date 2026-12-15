@@ -12,7 +12,7 @@ req-tools は CLI の道具（命令・台本・workflow の定期の run）。`
 - 権限の列: 「運用者」（命令を打つ人）と「仕組み」（GitHub Actions の run）の 2 つ。どちらも物との関係で割らない。認可の処理は無く、命令を打てる人は誰でも呼べる。仕組みの列は、workflow に段のある操作だけが可
 - 画面一覧: 置かない。理由は `systems/req-tools/links.json` の `_screens`
 - データモデル: DB を持たないので、道具が書く file と一時 file を行にする（データモデルの決まり 17）。読むだけのシステムの木と台帳は載せない
-- 設定項目: 設定 file（`drift.json`・`links.json`・build の `config.json`・workflow の定まった値）の欄、既定を持つ引数、台本が読む環境変数、配備の形
+- 設定項目: 設定 file（`drift.json`・`links.json`・build の `config.json`・workflow の定まった値）の欄、既定を持つ引数、台本が読む環境変数、配備の形。`default: false` の切り替え引数（`--check` など）は設定の行にせず、入口を分けて受ける。目録は `default:` で書いた既定だけを拾うので、`??` で書いた既定（`qa/generate.ts` の `--root`・`--lists`）は、目録に出なくても手で設定の行にする
 
 ## file
 

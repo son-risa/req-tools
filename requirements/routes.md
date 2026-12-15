@@ -21,6 +21,8 @@ CLI の道具の入口を、links.ts と drift.ts の「経路」として並べ
 | `cli rules/build.ts` |
 | `cli places.ts` |
 | `cli places.ts --check` |
+| `cli qa/generate.ts` |
+| `cli qa/generate.ts --check` |
 | `sh systems/rust-idp/run.sh` |
 | `sh systems/amate-apple/run.sh` |
 | `sh systems/req-tools/run.sh` |

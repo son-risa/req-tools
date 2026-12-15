@@ -135,6 +135,26 @@
     "find": "for (const [f, , after] of stale) writeFileSync("
    },
    "at": "places.ts:123"
+  },
+  {
+   "id": "qa-files",
+   "did": "D-008",
+   "kind": "DB の外の持ち物（file）",
+   "ncol": 0,
+   "pk": [],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [
+    "qa-files: qa/generate.ts が --out に書く QA の資料。手書き/ の外の file 全部（権限/・画面/・設定/・外部/・データ/ の file、凡例・索引・手順・要件詳細・非機能・要件詳細を置かない行の md、SKILL.md・答え方.md・源.json）。作らなくなった file は消す。手書き/ は読むだけで含めない"
+   ],
+   "pg": [],
+   "gap": [],
+   "at_mark": {
+    "file": "qa/generate.ts",
+    "find": "writeFileSync(path, text);"
+   },
+   "at": "qa/generate.ts:619"
   }
  ],
  "DMOP": {
@@ -201,6 +221,17 @@
    "o": [
     "A-010",
     "A-011"
+   ],
+   "m": [],
+   "c": 2,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "qa-files": {
+   "o": [
+    "A-012",
+    "A-013"
    ],
    "m": [],
    "c": 2,

@@ -2,7 +2,7 @@
  "_note": "物×処理×権限。CLI の道具なので、入口は命令（型を変える引数ごと）・台本・workflow の job の段とする。経路の鍵（route.key）は requirements/routes.md の行と同じ。在処は <欄>_mark の目印から places.ts（repo の根）が作る",
  "_source": {
   "repo": "son-risa/req-tools",
-  "commit": "9c75f08"
+  "commit": "66fb390"
  },
  "ROWS": [
   {
@@ -846,6 +846,102 @@
    "note": "在処を書かずに、目印から作ったものと今の file が同じかだけを見る。違えば 1 で終わる",
    "at": [
     "places.ts:116"
+   ]
+  },
+  {
+   "id": "A-012",
+   "obj": "QA の資料（システムの requirements/qa/ の file）",
+   "type": "置換",
+   "verb": "書き直す",
+   "orig": "qa/generate.ts",
+   "via": "直接",
+   "mid": "",
+   "status": "",
+   "at_mark": [
+    {
+     "file": "qa/generate.ts",
+     "find": "export function generate("
+    }
+   ],
+   "cells": [
+    "可",
+    "口無し"
+   ],
+   "deny": "",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli qa/generate.ts",
+     "route": {
+      "key": "cli qa/generate.ts"
+     },
+     "at_mark": [
+      {
+       "file": "qa/generate.ts",
+       "find": "writeFileSync(path, text);"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "qa/generate.ts:619"
+     ]
+    }
+   ],
+   "note": "システムの 7 覧・要件詳細・約束の台帳を読み、問いに答えるスキルの file を --out に作る。違う file だけを書き、作らなくなった file は消す。手書き/ は読むだけで触らない",
+   "at": [
+    "qa/generate.ts:491"
+   ]
+  },
+  {
+   "id": "A-013",
+   "obj": "QA の資料と元の食い違い",
+   "type": "取得",
+   "verb": "照らす",
+   "orig": "qa/generate.ts --check",
+   "via": "直接",
+   "mid": "",
+   "status": "",
+   "at_mark": [
+    {
+     "file": "qa/generate.ts",
+     "find": "if (!check && old !== text) {"
+    }
+   ],
+   "cells": [
+    "可",
+    "口無し"
+   ],
+   "deny": "",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli qa/generate.ts --check",
+     "route": {
+      "key": "cli qa/generate.ts --check"
+     },
+     "at_mark": [
+      {
+       "file": "qa/generate.ts",
+       "find": "const diffs = sync(values.out, files, values.check);"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "qa/generate.ts:650"
+     ]
+    }
+   ],
+   "note": "--out の file を書かずに、作るはずの中身と比べる。無い・違う・余分の file を並べ、1 件でもあれば 1 で終わる。この repo の workflow には段が無い（各システムの CI が呼ぶ）",
+   "at": [
+    "qa/generate.ts:617"
    ]
   }
  ],
