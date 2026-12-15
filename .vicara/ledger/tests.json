@@ -262,7 +262,7 @@
   ]
  },
  "TST-38": {
-  "name": "qa.test.ts > loadInput keys a file inside --root by its path and one outside by its place in --lists, and stops on a key collision or a missing lists.json",
+  "name": "qa.test.ts > loadInput keys a --lists file by its path from --root, or by its place when outside the tree, and stops on a key collision, an empty --lists or a missing lists.json",
   "runner": "node",
   "promises": [
    "PRM-28"

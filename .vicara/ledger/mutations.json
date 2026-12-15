@@ -286,6 +286,17 @@
   "by": "ledger-2026-12-16"
  },
  {
+  "promise": "PRM-26",
+  "file": "qa/generate.ts",
+  "find": "if (!check && old !== text) {",
+  "replace": "if (!check && old === undefined) {",
+  "expect_red": [
+   "TST-36"
+  ],
+  "why": "中身の違う file を書き直さない（無い file だけを書く）",
+  "by": "ledger-2026-12-16"
+ },
+ {
   "promise": "PRM-27",
   "file": "qa/generate.ts",
   "find": "return values.check && diffs.length > 0 ? 1 : 0;",
@@ -327,6 +338,17 @@
    "TST-38"
   ],
   "why": "木の外の file を手元の道で書く",
+  "by": "ledger-2026-12-16"
+ },
+ {
+  "promise": "PRM-28",
+  "file": "qa/generate.ts",
+  "find": "if (parts.length === 0) throw",
+  "replace": "if (false) throw",
+  "expect_red": [
+   "TST-38"
+  ],
+  "why": "--lists が空でも止まらず、7 覧が空のまま進む",
   "by": "ledger-2026-12-16"
  }
 ]

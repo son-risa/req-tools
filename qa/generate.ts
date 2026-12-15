@@ -555,6 +555,7 @@ export function loadInput(args: { data: string; ledger?: string; out: string; re
   const config = readJson<Config>(join(args.data, "config.json"));
   if (config === undefined) throw new Error(`${args.data} に config.json が要る`);
   const parts = args.lists ?? [join(args.data, "lists.json")];
+  if (parts.length === 0) throw new Error("--lists に file が 1 つも無い");
   const merged: Record<string, unknown> = {};
   for (const part of parts) {
     const one = readJson<Record<string, unknown>>(part);
