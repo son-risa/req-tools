@@ -17,6 +17,7 @@
 | `drift.ts` | 台帳（ratchet の形）とシステムの木の食い違いを照らし、台帳にまだ結ばれていないものを並べる。下の「drift.ts の使い方」 |
 | `places.ts` | 7 覧の file の目印（`<欄>_mark` の `{file, find}`。find は file にちょうど 1 回）から、実装の在処（`<欄>` の file:行）を作る。在処を手で書かないため。`--check` は書かずに合うかだけを見て、合わなければ 1。`node places.ts --config <links.json> --root <システムの木> [--check]`（直すのは links.json の `data.lists` の file） |
 | `nf-sort.ts` | 規格（IPA 非機能要求グレード 2018）の項目の振り分けの表を照らし、読む表を作る。表の結びと NF の項番の両向きの一致も見る。`node nf-sort.ts <システムの木> --name <名> --table <表> [--data <道>] [--out <md>]` |
+| `qa/generate.ts`・`qa/SKILL.template.md`・`qa/答え方.md` | 7 覧・要件詳細・約束の台帳から、問いに答えるスキル（QA の資料）をシステムの repo の `requirements/qa/` に作る。AMATE と Claude Code はその folder をスキルとして読む。`手書き/` は人が書く場所で触らない（`手書き/決め.md` はそのシステムだけの答え方の決めとして SKILL.md に入る）。`--check` は書かずに比べ、違えば 1。`node qa/generate.ts --data <7 覧の folder> --out <requirements/qa> --repo <owner/name> [--ledger <.vicara/ledger>] [--lists <まとめた 7 覧の file>] [--check]`。版は書かない（commit ごとに中身が変わるため）。`源.json` に元の file の sha256 を書く |
 | `systems/<名>/links.json` | links.ts のシステムごとの設定（いまは rust-idp と amate-apple） |
 | `systems/<名>/drift.json` | drift.ts のシステムごとの設定。7 覧の file・要件詳細・経路は、`links` で指す links.json から読む |
 | `systems/<名>/run.sh` | システムの木の `.vicara/ledger/` をそのまま `--ledger` で渡し、vicara の run-mutation で変異を当てる |
