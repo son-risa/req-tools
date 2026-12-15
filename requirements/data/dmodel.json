@@ -135,6 +135,26 @@
     "find": "for (const [f, , after] of stale) writeFileSync("
    },
    "at": "places.ts:123"
+  },
+  {
+   "id": "qa-files",
+   "did": "D-008",
+   "kind": "DB の外の持ち物（file）",
+   "ncol": 0,
+   "pk": [],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [
+    "qa-files: qa/generate.ts が --out に書く QA の資料（権限/・画面/・設定/・外部/・データ/ と凡例・索引・SKILL.md・答え方.md・源.json）。手書き/ は含めない"
+   ],
+   "pg": [],
+   "gap": [],
+   "at_mark": {
+    "file": "qa/generate.ts",
+    "find": "writeFileSync(path, text);"
+   },
+   "at": "qa/generate.ts:619"
   }
  ],
  "DMOP": {
@@ -204,6 +224,16 @@
    ],
    "m": [],
    "c": 2,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "qa-files": {
+   "o": [
+    "A-012"
+   ],
+   "m": [],
+   "c": 1,
    "e": 0,
    "x": false,
    "u": ""

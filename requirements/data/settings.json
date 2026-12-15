@@ -690,6 +690,40 @@
     "X-03"
    ],
    "reader": ".github/workflows/test.yml:17"
+  },
+  {
+   "id": "ST-040",
+   "name": "qa/generate.ts --root",
+   "place": "引数",
+   "scope": "配備全体",
+   "who": "運用者（命令を打つ人）",
+   "entry": "命令の引数",
+   "kind": "config",
+   "default": "今いる folder",
+   "effect": "源.json の inputs の道を書くときの根。木の外の file は --lists の何番目かで書く",
+   "reader_mark": {
+    "file": "qa/generate.ts",
+    "find": "const root = args.root ?? process.cwd();"
+   },
+   "parent": null,
+   "reader": "qa/generate.ts:559"
+  },
+  {
+   "id": "ST-041",
+   "name": "qa/generate.ts --lists",
+   "place": "引数",
+   "scope": "配備全体",
+   "who": "運用者（命令を打つ人）",
+   "entry": "命令の引数",
+   "kind": "config",
+   "default": "<--data>/lists.json",
+   "effect": "まとめた 7 覧の file（カンマで区切って複数）。既定の file が無ければ止める",
+   "reader_mark": {
+    "file": "qa/generate.ts",
+    "find": "const parts = args.lists ?? [join(args.data, \"lists.json\")];"
+   },
+   "parent": null,
+   "reader": "qa/generate.ts:544"
   }
  ],
  "SCL": {
@@ -846,6 +880,14 @@
    "s": "確か"
   },
   "ST-039": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-040": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-041": {
    "c": "④土台",
    "s": "確か"
   }
