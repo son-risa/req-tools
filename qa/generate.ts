@@ -408,7 +408,7 @@ function legendFile(input: Input, files: Files): void {
   for (const r of input.lists.ROWS) for (const c of [...(r.cells ?? []), ...r.children.flatMap((e) => e.cells ?? [])]) used.add(c);
   for (const [mark, meaning] of Object.entries(MARKS)) if (used.has(mark) || CORE_MARKS.has(mark)) out.push(`- ${mark}: ${meaning}`);
   for (const mark of [...used].filter((m) => !Object.hasOwn(MARKS, m)).sort()) out.push(`- ${mark}: （意味を書いていない印。「確かめていません」と答える）`);
-  out.push("- 権限: 行なし: 権限の列のどれにも、その操作の道が無い（内部のきっかけで動く、運用の道具で打つだけ、など）。括弧の文と注が理由");
+  out.push("- 権限: 行なし: 権限の表にその操作の行が無い（どの列のマスも無い）。内部のきっかけで動く、運用の道具で打つだけ、など。括弧の文と注が理由");
   out.push("", "## 入口の欄", "");
   for (const d of config.detail) out.push(`- **${d.label}**`);
   out.push("", "## 画面の語", "");
