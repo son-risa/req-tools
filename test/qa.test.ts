@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { arrayIn, cellNames, cmp, generate, HAND, indexLinks, plain, put, settingFile, slug, sync, type Input } from "../qa/generate.ts";
+import { arrayIn, cellNames, cmp, skillName, generate, HAND, indexLinks, plain, put, settingFile, slug, sync, type Input } from "../qa/generate.ts";
 import type { Config, SevenLists } from "../types.ts";
 
 const config = (): Config => ({
@@ -246,4 +246,14 @@ test("the skill name comes from the repo name, so two repos whose systems share 
   const b = generate(input({ source: { repo: "son-risa/amate", data: "data", inputs: {} } })).get("SKILL.md")!;
   assert.match(a, /^---\nname: spec-qa-amate-apple\n/);
   assert.match(b, /^---\nname: spec-qa-amate\n/);
+});
+
+test("skillName keeps only lower letters, digits and single hyphens, fits 64 characters, and stops when nothing is left", () => {
+  assert.equal(skillName("o/My_Repo.js"), "spec-qa-my-repo-js");
+  assert.equal(skillName("o/foo--bar"), "spec-qa-foo-bar");
+  assert.equal(skillName("o/-x-"), "spec-qa-x");
+  const long = skillName(`o/${"a".repeat(55)}-${"b".repeat(20)}`);
+  assert.equal(long.length <= 64 && !long.endsWith("-"), true);
+  assert.equal(long, `spec-qa-${"a".repeat(55)}`);
+  for (const bad of ["o/", "o/日本語", "o/___"]) assert.throws(() => skillName(bad), /スキルの名に使える文字/);
 });
