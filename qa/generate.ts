@@ -472,7 +472,9 @@ function indexFile(input: Input, lists: SevenLists, ix: Index, maps: Record<stri
 
 function skillFile(input: Input, files: Files): void {
   const { config } = input;
-  const name = `spec-qa-${slug(config.system).toLowerCase()}`;
+  // 名は repo の名から作る。システムの名（config.system）は repo の間で重なりうる（amate と amate-apple はどちらも「amate」）
+  const repoName = input.source.repo.split("/").pop() ?? input.source.repo;
+  const name = `spec-qa-${repoName.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") || "_"}`;
   const template = readFileSync(SKILL_TEMPLATE, "utf8");
   const own = input.handRules?.trim() ? input.handRules.trim() : "（このシステムだけの決めは無い）";
   const hand = (input.hand ?? []).length ? (input.hand ?? []).map((h) => `- \`${HAND}/${h}\``).join("\n") : "（無い）";
