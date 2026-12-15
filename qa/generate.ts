@@ -470,9 +470,22 @@ function indexFile(input: Input, lists: SevenLists, ix: Index, maps: Record<stri
   put(files, "索引.md", `${out.join("\n")}\n`);
 }
 
+/**
+ * スキルの名を repo の名から作る。システムの名（config.system）は repo の間で重なりうる（amate と amate-apple はどちらも「amate」）。
+ * スキルの名に使える小文字・数字・1 つずつの「-」だけにし、64 字に収める。英数字が残らなければ止める。
+ */
+export function skillName(repo: string): string {
+  const base = (repo.split("/").pop() as string)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  if (base === "") throw new Error(`repo の名 ${repo} から、スキルの名に使える文字（英小文字・数字）が残らない`);
+  return `spec-qa-${base}`.slice(0, 64).replace(/-+$/, "");
+}
+
 function skillFile(input: Input, files: Files): void {
   const { config } = input;
-  const name = `spec-qa-${slug(config.system).toLowerCase()}`;
+  const name = skillName(input.source.repo);
   const template = readFileSync(SKILL_TEMPLATE, "utf8");
   const own = input.handRules?.trim() ? input.handRules.trim() : "（このシステムだけの決めは無い）";
   const hand = (input.hand ?? []).length ? (input.hand ?? []).map((h) => `- \`${HAND}/${h}\``).join("\n") : "（無い）";

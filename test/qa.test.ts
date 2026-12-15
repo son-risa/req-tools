@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { arrayIn, cellNames, cmp, generate, HAND, indexLinks, plain, put, settingFile, slug, sync, type Input } from "../qa/generate.ts";
+import { arrayIn, cellNames, cmp, skillName, generate, HAND, indexLinks, plain, put, settingFile, slug, sync, type Input } from "../qa/generate.ts";
 import type { Config, SevenLists } from "../types.ts";
 
 const config = (): Config => ({
@@ -122,7 +122,7 @@ test("generate writes one file per object, surface, setting head, external syste
   assert.match(legend, /- 可: できる\n- 条件つき:[^\n]*\n- 断:/);
   assert.doesNotMatch(legend, /- 口無し:/);
   assert.match(legend, /7 覧の外の番号/);
-  assert.match(files.get("SKILL.md")!, /^---\nname: spec-qa-sys\n/);
+  assert.match(files.get("SKILL.md")!, /^---\nname: spec-qa-sys\ndescription: .*（repo o\/sys）/);
   assert.doesNotMatch(files.get("SKILL.md")!, /\{\{/);
   const source = JSON.parse(files.get("源.json")!);
   assert.deepEqual(source.promises, { active: 2, retired: 1 });
@@ -239,4 +239,21 @@ test("arrayIn reads a missing file as nothing and refuses a file without the arr
   } finally {
     rmSync(dir, { recursive: true });
   }
+});
+
+test("the skill name comes from the repo name, so two repos whose systems share a name get different skills", () => {
+  const a = generate(input({ source: { repo: "son-risa/amate-apple", data: "data", inputs: {} } })).get("SKILL.md")!;
+  const b = generate(input({ source: { repo: "son-risa/amate", data: "data", inputs: {} } })).get("SKILL.md")!;
+  assert.match(a, /^---\nname: spec-qa-amate-apple\n/);
+  assert.match(b, /^---\nname: spec-qa-amate\n/);
+});
+
+test("skillName keeps only lower letters, digits and single hyphens, fits 64 characters, and stops when nothing is left", () => {
+  assert.equal(skillName("o/My_Repo.js"), "spec-qa-my-repo-js");
+  assert.equal(skillName("o/foo--bar"), "spec-qa-foo-bar");
+  assert.equal(skillName("o/-x-"), "spec-qa-x");
+  const long = skillName(`o/${"a".repeat(55)}-${"b".repeat(20)}`);
+  assert.equal(long.length <= 64 && !long.endsWith("-"), true);
+  assert.equal(long, `spec-qa-${"a".repeat(55)}`);
+  for (const bad of ["o/", "o/日本語", "o/___"]) assert.throws(() => skillName(bad), /スキルの名に使える文字/);
 });

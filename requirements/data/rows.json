@@ -887,13 +887,13 @@
      "doubt": "",
      "cond": "",
      "at": [
-      "qa/generate.ts:619"
+      "qa/generate.ts:632"
      ]
     }
    ],
    "note": "システムの 7 覧・要件詳細・約束の台帳を読み、問いに答えるスキルの file を --out に作る。違う file だけを書き、作らなくなった file は消す。手書き/ は読むだけで触らない",
    "at": [
-    "qa/generate.ts:491"
+    "qa/generate.ts:504"
    ]
   },
   {
@@ -935,13 +935,13 @@
      "doubt": "",
      "cond": "",
      "at": [
-      "qa/generate.ts:650"
+      "qa/generate.ts:663"
      ]
     }
    ],
    "note": "--out の file を書かずに、作るはずの中身と比べる。無い・違う・余分の file を並べ、1 件でもあれば 1 で終わる。この repo の workflow には段が無い（各システムの CI が呼ぶ）",
    "at": [
-    "qa/generate.ts:617"
+    "qa/generate.ts:630"
    ]
   }
  ],
