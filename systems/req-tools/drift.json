@@ -35,5 +35,6 @@
   "newRoutes": {
     "show": "all"
   },
+  "textLang": ["en", "ja"],
   "howto": "the section \"Fixing things not yet linked\" of req-tools `README.md`"
 }
