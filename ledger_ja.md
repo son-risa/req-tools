@@ -1,4 +1,4 @@
-<!-- source: ledger.md@5202f627e2fe -->
+<!-- source: ledger.md@38352107dca7 -->
 # 台帳の形
 
 台帳（各 repo の `.vicara/ledger/`）は、約束ごとに、それを確かめる試験と、その試験を赤にするはずの変異を結ぶ。いまの repo は 3 つの系統の形で書いている。この頁は、全 repo が共にする小さな芯を決め、残りは系統ごとの拡張として任せる。`ledger.ts` は台帳が芯からどれだけ離れているかを数える。何も止めない。
@@ -20,16 +20,18 @@
 | 形 | 欄 | 使う台帳 |
 |---|---|---|
 | 直書き | 約束の中に `en`（元）と `ja`（その訳）。`name` は `en` として、`text` は `en` を足す前の本文として読む | 本文が台帳にだけある台帳 |
-| 要件詳細 | `detail`（`en` と `ja` を持つ要件詳細の行の id）と `text_sha256`（その行の `en` の本文の sha256。改行を LF にそろえ、前後の空白を除いてから取り、16 進 64 字） | req-tools の 7 覧で作る台帳（`drift.ts` が hash を照らす。どの本文を hash するかは `drift.json` の `textLang` で決める） |
+| 要件詳細 | `detail`（`en` と `ja` を持つ要件詳細の行の id）と `text_sha256`（その行の本文の sha256。改行を LF にそろえ、前後の空白を除いてから取り、16 進 64 字） | req-tools の 7 覧で作る台帳 |
 
-要件詳細の形の約束は、`text`・`en`・`ja` を合わせて持たない（`drift.ts` が食い違いに出す）。本文の元を 1 つにするため。
+`drift.ts` は `text_sha256` を、システムの `drift.json` の `textLang` に挙げた行の本文と照らす（既定は `["ja"]`）。標準は `["en"]`。`text_sha256` をまだ持たない台帳は、最初の hash を足す前に `["en"]` にする。
+
+要件詳細の形の約束は、`text`・`en`・`ja` を合わせて持たない。本文の元を 1 つにするため。`drift.ts` は `text` を持つ有効な要件詳細の約束を食い違いに出す。`ledger.ts` は両方の形を持つ約束を「両方」に数える。
 
 ### 試験と変異との結び
 - `tests.json`: 各試験は `name`（runner の試験の一覧での識別子）を持つ。file を単位に数える試験は、代わりに `file` を持つ。試験の名は識別子なので、言葉のために訳したり改名したりしない。新しい試験は英語の名にする。試験と約束をどの欄で結ぶか（試験の `promises` か、約束の `check` か）と、runner の名の付け方は系統に任せる。
 - `mutations.json`: 各変異は `expect_red`（その変異が赤にするはずの試験の id、`TST-<数>` の一覧）を持つ。約束を守る変異は `promise`（確かめる約束の id）も持つ。約束でなく門を守る変異は `promise` を持たない。
 
 ## 拡張
-ほかの欄はすべて系統のもので、その系統での意味のまま使う。例は `kind`・`source`・`category`・`from`・`check`・`break`・`no_target`・`retirement`・`hole`・`module`・`spec`・`legacy_id`・`overlaps`・`requirement`・`operations`・`settings`・`closed`・`origin`。新しい欄は、それを初めて書く PR で `ledger.ts` の一覧に足す。こうして、知らない欄の数を合図として使い続ける。
+約束のほかの欄はすべて系統のもので、その系統での意味のまま使う。例は `kind`・`source`・`category`・`from`・`check`・`break`・`no_target`・`retirement`・`hole`・`module`・`spec`・`legacy_id`・`overlaps`・`requirement`・`operations`・`settings`・`closed`・`origin`。約束の新しい欄は、それを初めて書く PR で `ledger.ts` の一覧に足す。こうして、知らない欄の数を合図として使い続ける。試験・変異・runner の、芯の外の欄は、一覧にも数えにも入れない。
 
 ## 言葉
 - 新しく書く散文（`break`・`why`・`no_target`・`note`・`_why`）と、新しい列挙の値（新しい `category` など）は英語。列挙の値の日本語の呼び名は語の表に置く。
@@ -48,4 +50,4 @@
 
 `tests.json` では、`name` も `file` も無い試験を数える。`mutations.json` では、`expect_red` が空でない一覧でない変異を数え、別に `promise` の無い変異を数える。
 
-file が読めれば 0、読めない file があれば 2 で終わる。各 repo は CI で出してよい。build は落とさない。
+足りない所がいくつあっても 0 で終わる。file が読めないか、object か object の一覧でなければ 2 で終わる。各 repo は CI で出してよい。足りない所で build は落ちないが、壊れた file では落ちる。

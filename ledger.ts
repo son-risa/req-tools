@@ -31,7 +31,7 @@ export type LedgerCount = {
   unknownFields: Record<string, number>;
   /** Tests with neither name nor file. */
   testsMissing: number;
-  /** Mutations whose expect_red is not a non-empty list of test ids. */
+  /** Mutations whose expect_red is not a non-empty list of TST-<number> ids. */
   mutationsMissing: number;
   /** Mutations that point at no promise (allowed: some guard a gate, not a promise). */
   mutationsWithoutPromise: number;
@@ -47,22 +47,31 @@ const read = (file: string): unknown => {
   }
 };
 
-const entries = (data: unknown): [string, Json][] => {
-  if (Array.isArray(data)) return data.filter((x): x is Json => typeof x === "object" && x !== null).map((x, i) => [String(i), x]);
-  if (typeof data === "object" && data !== null)
-    return Object.entries(data as Json).filter((e): e is [string, Json] => !e[0].startsWith("_") && typeof e[1] === "object" && e[1] !== null);
-  return [];
+const isObject = (x: unknown): x is Json => typeof x === "object" && x !== null && !Array.isArray(x);
+
+/** The entries of a ledger file (an object keyed by id, or a list). Keys starting with "_" are notes. Any other shape is a read error. */
+const entries = (data: unknown, file: string): [string, Json][] => {
+  const all: [string, unknown][] = Array.isArray(data)
+    ? data.map((x, i) => [String(i), x])
+    : isObject(data)
+      ? Object.entries(data).filter(([k]) => !k.startsWith("_"))
+      : (() => {
+          throw new ReadError(`${file} is neither an object nor a list`);
+        })();
+  for (const [k, v] of all) if (!isObject(v)) throw new ReadError(`${file}: entry ${k} is not an object`);
+  return all as [string, Json][];
 };
 
 const has = (p: Json, k: string): boolean => p[k] !== undefined && p[k] !== null && p[k] !== "";
 
-export function countPromises(data: unknown): Omit<LedgerCount, "testsMissing" | "mutationsMissing" | "mutationsWithoutPromise"> {
+export function countPromises(data: unknown, file = "promises.json"): Omit<LedgerCount, "testsMissing" | "mutationsMissing" | "mutationsWithoutPromise"> {
   const known = new Set<string>([...CORE_FIELDS, ...KNOWN_EXTENSIONS]);
   const c: Omit<LedgerCount, "testsMissing" | "mutationsMissing" | "mutationsWithoutPromise"> = {
     promises: 0, inline: 0, detail: 0, both: 0, neither: 0, inlineWithoutEn: 0, inlineWithoutJa: 0,
     detailWithoutHash: 0, stateAlias: 0, stateUnknown: [], badIds: [], unknownFields: {},
   };
-  for (const [id, p] of entries(data)) {
+  const unknownFields = new Map<string, number>();
+  for (const [id, p] of entries(data, file)) {
     c.promises++;
     if (!/^PRM-\d+$/.test(id)) c.badIds.push(id);
     const inline = has(p, "en") || has(p, "name") || has(p, "text") || has(p, "ja");
@@ -79,24 +88,25 @@ export function countPromises(data: unknown): Omit<LedgerCount, "testsMissing" |
       if (!has(p, "text_sha256")) c.detailWithoutHash++;
     } else c.neither++;
     const state = typeof p.state === "string" ? p.state : String(p.state);
-    if (state in STATE_ALIASES) c.stateAlias++;
+    if (Object.hasOwn(STATE_ALIASES, state)) c.stateAlias++;
     else if (!(STATES as readonly string[]).includes(state)) c.stateUnknown.push(`${id}: ${state}`);
-    for (const k of Object.keys(p)) if (!known.has(k)) c.unknownFields[k] = (c.unknownFields[k] ?? 0) + 1;
+    for (const k of Object.keys(p)) if (!known.has(k)) unknownFields.set(k, (unknownFields.get(k) ?? 0) + 1);
   }
+  c.unknownFields = Object.fromEntries(unknownFields);
   return c;
 }
 
 export function countLedger(dir: string): LedgerCount {
   const file = (name: string) => join(dir, name);
   if (!existsSync(file("promises.json"))) throw new ReadError(`no promises.json in ${dir}`);
-  const counted = countPromises(read(file("promises.json")));
-  const list = (name: string): Json[] => (existsSync(file(name)) ? entries(read(file(name))).map(([, x]) => x) : []);
+  const counted = countPromises(read(file("promises.json")), file("promises.json"));
+  const list = (name: string): Json[] => (existsSync(file(name)) ? entries(read(file(name)), file(name)).map(([, x]) => x) : []);
   const tests = list("tests.json");
   const mutations = list("mutations.json");
   return {
     ...counted,
     testsMissing: tests.filter((t) => !has(t, "name") && !has(t, "file")).length,
-    mutationsMissing: mutations.filter((m) => !Array.isArray(m.expect_red) || m.expect_red.length === 0).length,
+    mutationsMissing: mutations.filter((m) => !Array.isArray(m.expect_red) || m.expect_red.length === 0 || !m.expect_red.every((t) => typeof t === "string" && /^TST-\d+$/.test(t))).length,
     mutationsWithoutPromise: mutations.filter((m) => !has(m, "promise")).length,
   };
 }
@@ -113,7 +123,7 @@ export function report(c: LedgerCount): string {
     `ids not PRM-<number>: ${c.badIds.length}${c.badIds.length ? ` (${c.badIds.slice(0, 5).join(", ")})` : ""}`,
     `unknown fields: ${unknown}`,
     `tests with neither name nor file: ${c.testsMissing}`,
-    `mutations without tests in expect_red: ${c.mutationsMissing}`,
+    `mutations whose expect_red is not a list of TST ids: ${c.mutationsMissing}`,
     `mutations without promise: ${c.mutationsWithoutPromise}`,
   ].join("\n");
 }

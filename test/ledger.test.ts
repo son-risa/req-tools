@@ -18,9 +18,10 @@ test("countPromises sorts promises by text shape and counts what each shape lack
     "PRM-7": { state: "current", name: "Name is read as en", ja: "名" },
     "PRM-8": { state: "active", detail: "RD-8", en: "both shapes" },
     "PRM-9": { state: "active" },
+    "PRM-10": { state: "retired", en: "Retired with en only is not counted as lacking ja" },
   });
-  assert.equal(c.promises, 9);
-  assert.deepEqual([c.inline, c.detail, c.both, c.neither], [5, 2, 1, 1]);
+  assert.equal(c.promises, 10);
+  assert.deepEqual([c.inline, c.detail, c.both, c.neither], [6, 2, 1, 1]);
   assert.equal(c.inlineWithoutEn, 1, "PRM-2 only; the retired PRM-4 is not counted");
   assert.equal(c.inlineWithoutJa, 1, "PRM-3 only; text counts as the Japanese text");
   assert.equal(c.detailWithoutHash, 1);
@@ -36,6 +37,16 @@ test("countPromises reports unknown states, ids that are not PRM-<number>, and f
   assert.deepEqual(c.stateUnknown, ["PRM-1: draft"]);
   assert.deepEqual(c.badIds, ["P-2"]);
   assert.deepEqual(c.unknownFields, { colour: 2, shade: 1 });
+  const odd = countPromises(JSON.parse('{"PRM-1": {"state": "toString", "en": "a", "ja": "あ", "__proto__": 1}}'));
+  assert.equal(odd.stateAlias, 0);
+  assert.deepEqual(odd.stateUnknown, ["PRM-1: toString"]);
+  assert.equal(odd.unknownFields["__proto__"], 1);
+});
+
+test("countPromises stops on a file that is not an object or list of objects", () => {
+  for (const bad of [42, "x", null]) assert.throws(() => countPromises(bad), /neither an object nor a list/);
+  assert.throws(() => countPromises({ "PRM-1": "text" }), /entry PRM-1 is not an object/);
+  assert.throws(() => countPromises({ "PRM-1": null }), /entry PRM-1 is not an object/);
 });
 
 test("countLedger counts tests with neither name nor file, and mutations without tests or without a promise", () => {
@@ -49,11 +60,12 @@ test("countLedger counts tests with neither name nor file, and mutations without
         { promise: "PRM-1", expect_red: ["TST-1"] },
         { expect_red: ["TST-2"] },
         { promise: "PRM-1", expect_red: [] },
+        { promise: "PRM-1", expect_red: ["", 5] },
       ]),
     );
     const c = countLedger(dir);
     assert.equal(c.testsMissing, 1);
-    assert.equal(c.mutationsMissing, 1);
+    assert.equal(c.mutationsMissing, 2);
     assert.equal(c.mutationsWithoutPromise, 1);
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -72,6 +84,9 @@ test("main ends with 0 when it can read the ledger, and with 2 on a missing flag
     writeFileSync(join(dir, "promises.json"), "{");
     assert.equal(main(["--ledger", dir]), 2);
     writeFileSync(join(dir, "promises.json"), JSON.stringify({ "PRM-1": { state: "active", detail: "RD-1" } }));
+    writeFileSync(join(dir, "tests.json"), JSON.stringify("x"));
+    assert.equal(main(["--ledger", dir]), 2);
+    writeFileSync(join(dir, "tests.json"), JSON.stringify({}));
     assert.equal(main(["--ledger", dir]), 0);
     assert.equal(main(["--ledger", dir, "--json"]), 0);
   } finally {
