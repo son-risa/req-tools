@@ -90,11 +90,14 @@ test("config.fileNames names the QA files of objects and screen surfaces in Engl
   back.lists.ROWS.unshift({ ...back.lists.ROWS[1]!, id: "A-003", obj: "会話" });
   assert.throws(() => generate({ ...back, config: { ...back.config, fileNames: { "会話": "keys" } } }), /gives another object the file name of 鍵（keys）: keys/);
   const twin = input();
-  twin.lists.ROWS.unshift({ ...twin.lists.ROWS[1]!, id: "A-003", obj: "錠（keys）" }, { ...twin.lists.ROWS[1]!, id: "A-004", obj: "会話" });
+  twin.lists.ROWS.unshift({ ...twin.lists.ROWS[1]!, id: "A-003", obj: "錠（keys）" });
+  twin.lists.ROWS.push({ ...twin.lists.ROWS[1]!, id: "A-004", obj: "会話" });
   const kept = generate({ ...twin, config: { ...twin.config, fileNames: { "会話": "keys_2" } } });
   assert.ok(kept.has("permissions/keys_2.md") && kept.has("permissions/keys.md") && kept.has("permissions/keys_3.md"));
   const shared = generate({ ...base, config: { ...base.config, fileNames: { "鍵（keys）": "mail", "管理（admin）": "mail" } } });
   assert.ok(shared.has("permissions/mail.md") && shared.has("screens/mail.md"));
+  const screenOnly = generate({ ...base, config: { ...base.config, fileNames: { "管理（admin）": "keys" } } });
+  assert.ok(screenOnly.has("permissions/keys.md") && screenOnly.has("screens/keys.md"));
 });
 
 test("slug takes the ASCII name in the last brackets, else the whole name, with unsafe characters replaced", () => {
