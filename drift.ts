@@ -16,7 +16,7 @@ import type { DriftConfig, LinksConfig } from "./types.ts";
 //   (e) unbound.json で外した試験・経路が在るか。target.json の synced が木の履歴に在るか
 //   (f) 約束と要件詳細が 1 対 1 か: 有効な約束ごとに同じ番号の要件詳細が在り detail がそれを指し text を持たないか、
 //       要件詳細ごとに有効な約束が在るか、引退した約束の番号が要件詳細に出ていないか、from（ledgerOnly を除く）が同じか、
-//       約束が text_sha256 を持つなら、要件詳細の ja の hash と同じか（持たない約束は照らさず、数だけ出す）
+//       約束が text_sha256 を持つなら、要件詳細の textLang の欄（既定は ja）のどれかの hash と同じか（持たない約束は照らさず、数だけ出す）
 // 並べるもの（台帳にまだ結ばれていないもの。赤にしない）: (1) 新しい試験 (2) 約束からたどれない経路 (3) synced の後に code を変えた commit
 
 type Json = Record<string, any>;
