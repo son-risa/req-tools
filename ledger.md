@@ -33,7 +33,8 @@ Every other field belongs to a family and keeps its meaning there, for example `
 ## Language
 - New prose (`break`, `why`, `no_target`, `note`, `_why`) and new enum values (such as a new `category`) are English. Japanese names for enum values go in the glossary.
 - Existing Japanese prose is not translated for its own sake: no hash or check reads it.
-- Translations carry no value that the source does not publish (see the Languages section of `placement.md`). A public repo's ledger holds no non-public value.
+- Translations carry no value that the source does not publish (see the Languages section of `placement.md`).
+- Write every ledger as if it were public, also in a private repo: ledgers of private repos are copied to public ones. No field (`en`, `ja`, prose, `origin`) holds a non-public value, a secret or a person's name.
 
 ## Counting
 `node ledger.ts --ledger <.vicara/ledger> [--json]` prints, for `promises.json`: the number of promises by shape (inline, detail, both, neither), inline promises with no `en` yet and with neither `ja` nor `text` (retired promises keep the text they had and are not counted), detail promises with no `text_sha256`, states outside the core and the `current` alias, ids not of the form `PRM-<number>`, and fields that are neither core nor a known extension. For `tests.json` it counts tests with neither `name` nor `file`; for `mutations.json`, mutations whose `expect_red` is not a non-empty list, and, apart, mutations with no `promise`. It ends with 0 when the files can be read, and 2 when one cannot. Each repo may print it in CI; it does not fail the build.
