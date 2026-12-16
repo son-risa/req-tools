@@ -1,6 +1,6 @@
 // IPA 非機能要求グレード 2018 の項目をシステムに振り分けた表を照らし、読む md を作る。食い違いがあれば 1 で終わる。
 // node nf-sort.ts <システムの作業木> --name <名> --table <振り分けの表> [--data <作業木からの道>] [--out sort.md]
-// 決まりは rules/nonfunctional.md の「振り分けの表の決まり」。
+// 決まりは rules/nonfunctional.md の "Rules of the sorting table"（日本語は rules/nonfunctional_ja.md の「振り分けの表の決まり」）。
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
