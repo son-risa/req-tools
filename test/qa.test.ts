@@ -80,6 +80,15 @@ test("config.fileNames names the QA files of objects and screen surfaces in Engl
   assert.match(files.get("index.md")!, /`permissions\/signing-keys.md`/);
   assert.throws(() => generate({ ...base, config: { ...base.config, fileNames: { "鍵（keys）": "鍵" } } }), /must be letters, digits/);
   assert.throws(() => generate({ ...base, config: { ...base.config, fileNames: { "無い物": "none" } } }), /no object or screen surface: 無い物/);
+  assert.throws(() => generate({ ...base, config: { ...base.config, fileNames: { "鍵（keys）": "x.md" } } }), /must be letters, digits/);
+  assert.throws(() => generate({ ...base, config: { ...base.config, fileNames: { "鍵（keys）": null as unknown as string } } }), /must be letters, digits/);
+  assert.throws(() => generate({ ...base, config: { ...base.config, fileNames: { "鍵（keys）": "same", "管理（admin）": "Same" } } }), /the same name: Same/);
+  const two = input();
+  two.lists.ROWS.push({ ...two.lists.ROWS[1]!, id: "A-003", obj: "会話" });
+  assert.throws(() => generate({ ...two, config: { ...two.config, fileNames: { "会話": "keys" } } }), /gives another object the file name of 鍵（keys）: keys/);
+  const back = input();
+  back.lists.ROWS.unshift({ ...back.lists.ROWS[1]!, id: "A-003", obj: "会話" });
+  assert.throws(() => generate({ ...back, config: { ...back.config, fileNames: { "会話": "keys" } } }), /gives another object the file name of 鍵（keys）: keys/);
 });
 
 test("slug takes the ASCII name in the last brackets, else the whole name, with unsafe characters replaced", () => {

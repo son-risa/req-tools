@@ -180,14 +180,18 @@ export function checkPage(config: Config): void {
   if (!/^https:\/\/[^\s#]+\/$/.test(config.page)) throw new Error(`config.page must be an https URL ending with / and without #: ${config.page}`);
 }
 
-/** Stops on a config.fileNames value that is not a plain English file name, and on a key that names no object or screen surface. */
+/** Stops on a config.fileNames value that is not a plain English file name (or ends in .md), on two keys with the same value, and on a key that names no object or screen surface. */
 export function checkFileNames(config: Config, lists: SevenLists): void {
   const names = config.fileNames;
   if (names === undefined) return;
   const known = new Set<string>([...lists.ROWS.map((r) => r.obj), ...lists.SCREENS.map((s) => s.surface)]);
+  const seen = new Map<string, string>();
   for (const [key, value] of Object.entries(names)) {
-    if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(value)) throw new Error(`config.fileNames["${key}"] must be letters, digits, ".", "_" or "-": ${value}`);
+    if (typeof value !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(value) || /\.md$/i.test(value)) throw new Error(`config.fileNames["${key}"] must be letters, digits, ".", "_" or "-": ${value}`);
     if (!known.has(key)) throw new Error(`config.fileNames has a key that is no object or screen surface: ${key}`);
+    const other = seen.get(value.toLowerCase());
+    if (other !== undefined) throw new Error(`config.fileNames gives ${key} and ${other} the same name: ${value}`);
+    seen.set(value.toLowerCase(), key);
   }
 }
 
@@ -211,8 +215,11 @@ function opsFiles(input: Input, lists: SevenLists, ix: Index, files: Files): Map
   for (const row of lists.ROWS) groups.set(row.obj, [...(groups.get(row.obj) ?? []), row]);
   const fileOf = new Map<string, string>();
   const used = new Set<string>();
+  const givenNames = new Set(Object.values(config.fileNames ?? {}).map((v) => v.toLowerCase()));
   for (const obj of groups.keys()) {
-    const base = config.fileNames?.[obj] ?? slug(obj);
+    const given = config.fileNames?.[obj];
+    if (given === undefined && givenNames.has(slug(obj).toLowerCase())) throw new Error(`config.fileNames gives another object the file name of ${obj}: ${slug(obj)}`);
+    const base = given ?? slug(obj);
     let name = base;
     for (let n = 2; used.has(name); n++) name = `${base}_${n}`;
     used.add(name);
