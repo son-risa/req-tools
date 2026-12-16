@@ -87,9 +87,9 @@ test("cellNames splits an actor with relations into one column per relation", ()
 });
 
 test("settingFile splits a head into first letters only past 60 settings", () => {
-  assert.equal(settingFile("env:KEY", new Map([["env", 60]])), "設定/env.md");
-  assert.equal(settingFile("env:key", new Map([["env", 61]])), "設定/env-K.md");
-  assert.equal(settingFile("plain", new Map()), "設定/その他.md");
+  assert.equal(settingFile("env:KEY", new Map([["env", 60]])), "settings/env.md");
+  assert.equal(settingFile("env:key", new Map([["env", 61]])), "settings/env-K.md");
+  assert.equal(settingFile("plain", new Map()), "settings/other.md");
 });
 
 test("indexLinks keeps active and current promises, skips retired ones and the ledger's _ keys", () => {
@@ -103,7 +103,7 @@ test("indexLinks keeps active and current promises, skips retired ones and the l
 
 test("generate writes one file per object, surface, setting head, external system and table, with promises and details", () => {
   const files = generate(input());
-  const ops = files.get("権限/keys.md")!;
+  const ops = files.get("permissions/keys.md")!;
   assert.match(ops, /## A-001 鍵（keys） × 見る/);
   assert.match(ops, /- 権限: 匿名 可／利用者（自分の物） 可／利用者（他人の物） 断/);
   assert.match(ops, /- 約束: PRM-1（RD-1）\n- 要件詳細 RD-1: 鍵は持ち主だけが見る/);
@@ -113,21 +113,22 @@ test("generate writes one file per object, surface, setting head, external syste
   assert.match(ops, /  - 権限: 匿名 断／/);
   assert.match(ops, /  - 根拠: `src\/a.rs:1`/);
   assert.match(ops, /## A-002[^\n]*\n[^\n]*\n- 状態: 内部のきっかけで動く\n- 権限: 行なし（内部で動く）/);
-  assert.match(files.get("設定/env.md")!, /- 約束: PRM-3\n/);
-  assert.match(files.get("外部/X-01.md")!, /### XO-001 鍵 × 署名する/);
-  assert.ok(files.has("画面/管理_admin.md"));
-  assert.ok(files.has("データ/keys.md"));
-  assert.match(files.get("要件詳細.md")!, /## RD-1\n- 文: 鍵は持ち主だけが見る\n- 元の行: A-001\n- 約束: PRM-1/);
-  assert.match(files.get("索引.md")!, /\| 鍵（keys） \| `権限\/keys.md` \| A-001 見る、A-002 回す \| `GET \/keys`、`GET \/keys\/all` \|/);
-  const legend = files.get("凡例.md")!;
+  assert.match(files.get("settings/env.md")!, /- 約束: PRM-3\n/);
+  assert.match(files.get("settings/env.md")!, /^# 設定: env\n/);
+  assert.match(files.get("external/X-01.md")!, /### XO-001 鍵 × 署名する/);
+  assert.ok(files.has("screens/管理_admin.md"));
+  assert.ok(files.has("data/keys.md"));
+  assert.match(files.get("details.md")!, /## RD-1\n- 文: 鍵は持ち主だけが見る\n- 元の行: A-001\n- 約束: PRM-1/);
+  assert.match(files.get("index.md")!, /\| 鍵（keys） \| `permissions\/keys.md` \| A-001 見る、A-002 回す \| `GET \/keys`、`GET \/keys\/all` \|/);
+  const legend = files.get("legend.md")!;
   assert.match(legend, /- 可: できる\n- 条件つき:[^\n]*\n- 断:/);
   assert.doesNotMatch(legend, /- 口無し:/);
   assert.match(legend, /7 覧の外の番号/);
   assert.match(files.get("SKILL.md")!, /^---\nname: spec-qa-sys\ndescription: .*（repo o\/sys）/);
   assert.doesNotMatch(files.get("SKILL.md")!, /\{\{/);
-  const source = JSON.parse(files.get("源.json")!);
+  const source = JSON.parse(files.get("source.json")!);
   assert.deepEqual(source.promises, { active: 2, retired: 1 });
-  assert.ok(source.files["権限/keys.md"].length === 64);
+  assert.ok(source.files["permissions/keys.md"].length === 64);
 });
 
 test("generate refuses a row whose cells do not match the columns", () => {
@@ -136,11 +137,11 @@ test("generate refuses a row whose cells do not match the columns", () => {
   assert.throws(() => generate(input({ lists: l })), /権限のマスが 1 個/);
 });
 
-test("sync rewrites only the files that differ, removes files it no longer makes, and leaves 手書き alone", () => {
+test("sync rewrites only the files that differ, removes files it no longer makes, and leaves manual/ alone", () => {
   const dir = mkdtempSync(join(tmpdir(), "qa-"));
   try {
     mkdirSync(join(dir, HAND));
-    writeFileSync(join(dir, HAND, "決め.md"), "人の文");
+    writeFileSync(join(dir, HAND, "rules.md"), "人の文");
     writeFileSync(join(dir, "古い.md"), "x");
     writeFileSync(join(dir, "c.md"), "C");
     writeFileSync(join(dir, "d.md"), "古い中身");
@@ -152,7 +153,7 @@ test("sync rewrites only the files that differ, removes files it no longer makes
     assert.equal(readFileSync(join(dir, "d.md"), "utf8"), "D");
     assert.equal(statSync(join(dir, "c.md")).mtimeMs, old.getTime());
     assert.ok(!existsSync(join(dir, "古い.md")));
-    assert.equal(readFileSync(join(dir, HAND, "決め.md"), "utf8"), "人の文");
+    assert.equal(readFileSync(join(dir, HAND, "rules.md"), "utf8"), "人の文");
   } finally {
     rmSync(dir, { recursive: true });
   }
@@ -198,6 +199,23 @@ test("the files the generator makes for the same input are the same every time",
   assert.deepEqual([...generate(input()).entries()], [...generate(input()).entries()]);
 });
 
+test("loadInput stops while a hand-written file still has its old name", async () => {
+  const { loadInput } = await import("../qa/generate.ts");
+  for (const old of [["手書き", "決め.md"], ["manual", "決め.md"]]) {
+    const dir = mkdtempSync(join(tmpdir(), "qa-old-"));
+    try {
+      const data = join(dir, "data");
+      const qa = join(dir, "qa");
+      mkdirSync(data);
+      mkdirSync(join(qa, ...old.slice(0, 1)), { recursive: true });
+      writeFileSync(join(qa, ...old), "決め");
+      assert.throws(() => loadInput({ data, out: qa, repo: "o/s" }), /hand-written file under its old name/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+});
+
 test("loadInput keys a --lists file by its path from --root, or by its place when outside the tree, and stops on a key collision, an empty --lists or a missing lists.json", async () => {
   const { loadInput } = await import("../qa/generate.ts");
   const root = mkdtempSync(join(tmpdir(), "qa-root-"));
@@ -212,15 +230,15 @@ test("loadInput keys a --lists file by its path from --root, or by its place whe
     writeFileSync(join(data, "details.json"), JSON.stringify({ RD: [{ id: "RD-1", from: ["A-001"] }] }));
     const qa = join(root, "qa");
     mkdirSync(join(qa, HAND), { recursive: true });
-    writeFileSync(join(qa, HAND, "決め.md"), "社外の人は匿名と同じ");
+    writeFileSync(join(qa, HAND, "rules.md"), "社外の人は匿名と同じ");
     writeFileSync(join(qa, HAND, "とは.md"), "概要");
     const got = loadInput({ data, out: qa, repo: "o/s", root, lists: [join(outside, "a.json"), join(data, "b.json")] });
     assert.equal(got.lists.ROWS.length, 2);
     assert.equal(got.lists.XS.length, 1);
     assert.deepEqual(got.hand, ["とは.md"]);
     assert.equal(got.handRules, "社外の人は匿名と同じ");
-    assert.deepEqual(Object.keys(got.source.inputs).sort(), ["data/b.json", "data/config.json", "data/details.json", "qa/手書き/とは.md", "qa/手書き/決め.md", "（木の外）lists[0]"].sort());
-    assert.match(generate(got).get("SKILL.md")!, /社外の人は匿名と同じ[\s\S]*`手書き\/とは.md`/);
+    assert.deepEqual(Object.keys(got.source.inputs).sort(), ["data/b.json", "data/config.json", "data/details.json", "qa/manual/とは.md", "qa/manual/rules.md", "（木の外）lists[0]"].sort());
+    assert.match(generate(got).get("SKILL.md")!, /社外の人は匿名と同じ[\s\S]*`manual\/とは.md`/);
     assert.throws(() => loadInput({ data, out: qa, repo: "o/s", root }), /lists.json が無い/);
     assert.throws(() => loadInput({ data, out: qa, repo: "o/s", root, lists: [join(data, "b.json"), join(data, "b.json")] }), /inputs の鍵が重なる: data\/b.json/);
     assert.throws(() => loadInput({ data, out: qa, repo: "o/s", root, lists: [] }), /--lists に file が 1 つも無い/);
@@ -234,28 +252,28 @@ test("loadInput keys a --lists file by its path from --root, or by its place whe
 test("the legend explains every mark the rows use, and marks it does not know send the reader to 確かめていません", () => {
   const l = lists();
   l.ROWS[0]!.cells = ["口無し", "可", "謎"];
-  const legend = generate(input({ lists: l })).get("凡例.md")!;
+  const legend = generate(input({ lists: l })).get("legend.md")!;
   assert.match(legend, /- 口無し: できない（この誰には入口の道が無い）/);
   assert.match(legend, /- 謎: （意味を書いていない印。「確かめていません」と答える）/);
 });
 
-test("cmp orders by code units, and 源.json lists its files in that order whatever the locale", () => {
-  assert.equal(cmp("設定/env.md", "権限/a.md"), "設定/env.md" < "権限/a.md" ? -1 : 1);
-  const keys = Object.keys(JSON.parse(generate(input()).get("源.json")!).files);
+test("cmp orders by code units, and source.json lists its files in that order whatever the locale", () => {
+  assert.equal(cmp("settings/env.md", "permissions/a.md"), "settings/env.md" < "permissions/a.md" ? -1 : 1);
+  const keys = Object.keys(JSON.parse(generate(input()).get("source.json")!).files);
   assert.deepEqual(keys, [...keys].sort());
   assert.doesNotMatch(readFileSync(new URL("../qa/generate.ts", import.meta.url), "utf8"), /\.localeCompare\(/);
 });
 
-test("源.json records the tool's own files, so a change in req-tools shows why a system's check went red", () => {
-  const tool = JSON.parse(generate(input()).get("源.json")!).tool;
-  assert.deepEqual(Object.keys(tool), ["qa/generate.ts", "qa/SKILL.template.md", "qa/答え方.md"]);
+test("source.json records the tool's own files, so a change in req-tools shows why a system's check went red", () => {
+  const tool = JSON.parse(generate(input()).get("source.json")!).tool;
+  assert.deepEqual(Object.keys(tool), ["qa/generate.ts", "qa/SKILL.template.md", "qa/answering.md"]);
   for (const v of Object.values(tool)) assert.match(v as string, /^[0-9a-f]{64}$/);
 });
 
 test("put refuses two paths that differ only in case", () => {
   const files = new Map<string, string>();
-  put(files, "画面/Admin.md", "a");
-  assert.throws(() => put(files, "画面/admin.md", "b"), /file の道が重なる/);
+  put(files, "screens/Admin.md", "a");
+  assert.throws(() => put(files, "screens/admin.md", "b"), /file の道が重なる/);
 });
 
 test("two surfaces whose names make the same file name stop the generator instead of one overwriting the other", () => {

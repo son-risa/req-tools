@@ -700,7 +700,7 @@
    "entry": "命令の引数",
    "kind": "config",
    "default": "今いる folder",
-   "effect": "源.json の道（data・ledger と inputs の鍵）を書くときの根。木の外の file は --lists の何番目かで書く",
+   "effect": "source.json の道（data・ledger と inputs の鍵）を書くときの根。木の外の file は --lists の何番目かで書く",
    "reader_mark": {
     "file": "qa/generate.ts",
     "find": "const root = args.root ?? process.cwd();"

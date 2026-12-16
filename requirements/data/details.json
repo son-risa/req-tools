@@ -209,8 +209,8 @@
    "from": [
     "A-012"
    ],
-   "en": "qa/generate.ts rewrites only the files whose content differs, removes every file outside 手書き/ that it does not make this time, and never touches files under 手書き/.",
-   "ja": "qa/generate.ts は中身の違う file だけを書き直し、手書き/ の外にあって今回作らない file はすべて消し、手書き/ の下の file には触らない"
+   "en": "qa/generate.ts rewrites only the files whose content differs, removes every file outside manual/ that it does not make this time, and never touches files under manual/.",
+   "ja": "qa/generate.ts は中身の違う file だけを書き直し、manual/ の外にあって今回作らない file はすべて消し、manual/ の下の file には触らない"
   },
   {
    "id": "RD-27",
@@ -226,8 +226,8 @@
     "ST-040",
     "ST-041"
    ],
-   "en": "源.json keys a file given in --lists by its path from --root, or by its position in --lists when it is outside the tree, and stops when two keys collide; it also stops when --lists names no file, and, without --lists, reads <--data>/lists.json and stops when that file is missing.",
-   "ja": "源.json は --lists の file を --root からの道で書き、木の外にあれば --lists の何番目かで書き、鍵が重なれば止める。--lists に file が 1 つも無くても止める。--lists が無ければ <--data>/lists.json を読み、無ければ止める"
+   "en": "source.json keys a file given in --lists by its path from --root, or by its position in --lists when it is outside the tree, and stops when two keys collide; it also stops when --lists names no file, and, without --lists, reads <--data>/lists.json and stops when that file is missing.",
+   "ja": "source.json は --lists の file を --root からの道で書き、木の外にあれば --lists の何番目かで書き、鍵が重なれば止める。--lists に file が 1 つも無くても止める。--lists が無ければ <--data>/lists.json を読み、無ければ止める"
   }
  ]
 }

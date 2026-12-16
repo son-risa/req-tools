@@ -248,7 +248,7 @@
   ]
  },
  "TST-36": {
-  "name": "qa.test.ts > sync rewrites only the files that differ, removes files it no longer makes, and leaves 手書き alone",
+  "name": "qa.test.ts > sync rewrites only the files that differ, removes files it no longer makes, and leaves manual/ alone",
   "runner": "node",
   "promises": [
    "PRM-26"

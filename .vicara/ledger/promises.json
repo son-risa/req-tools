@@ -481,15 +481,15 @@
   "from": [
    "A-012"
   ],
-  "check": "qa.test.ts > sync rewrites only the files that differ, removes files it no longer makes, and leaves 手書き alone",
-  "break": "人が書いた 手書き/ の file を消す、または同じ中身の file まで書き直す",
+  "check": "qa.test.ts > sync rewrites only the files that differ, removes files it no longer makes, and leaves manual/ alone",
+  "break": "人が書いた manual/ の file を消す、または同じ中身の file まで書き直す",
   "origin": {
    "repo": "son-risa/req-tools",
    "commit": "0288bf1",
    "date": "2026-12-15",
    "subject": "Merge pull request #10 from son-risa/readme-switch-args"
   },
-  "text_sha256": "2cc0b783e614305701ab9ffa112cfd5fca042f994795a2ef1db4f1a4cc56a806"
+  "text_sha256": "5947f9bf06b3635c8242fdaaf7b355591fbdbd8adb5d60f592100d027836399f"
  },
  "PRM-27": {
   "detail": "RD-27",
@@ -521,13 +521,13 @@
    "ST-041"
   ],
   "check": "qa.test.ts > loadInput keys a --lists file by its path from --root, or by its place when outside the tree, and stops on a key collision, an empty --lists or a missing lists.json",
-  "break": "木の外の file を手元の道で書き、手元と CI で 源.json が違う。または鍵が重なっても片方を黙って上書きする",
+  "break": "木の外の file を手元の道で書き、手元と CI で source.json が違う。または鍵が重なっても片方を黙って上書きする",
   "origin": {
    "repo": "son-risa/req-tools",
    "commit": "0288bf1",
    "date": "2026-12-15",
    "subject": "Merge pull request #10 from son-risa/readme-switch-args"
   },
-  "text_sha256": "ac2b8601a0fa5b56ac6ccea0679428934b4c81ca38874068db9a87742fa4baac"
+  "text_sha256": "ba0c4cc14250f575abdbd652fd896b30d6004a32c12128161315aea5f4d0fbab"
  }
 }
