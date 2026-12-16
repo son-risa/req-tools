@@ -233,7 +233,7 @@
       "file": ".github/workflows/pages.yml",
       "find": "uses: actions/deploy-pages@"
      },
-     "at": ".github/workflows/pages.yml:70"
+     "at": ".github/workflows/pages.yml:76"
     }
    ],
    "note": "本体の外だけにある口。親の操作は無い"

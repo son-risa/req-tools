@@ -4,7 +4,9 @@ name: Pages
 # which docs.amate.ai serves under /req-tools/.
 # Pull requests only check. A push to main also publishes.
 # Markdown changes also run the check, since the pages link to the repo's .md files.
-# The pages are plain HTML: no build tool runs, and the style is docs.amate.ai's /top.css.
+# The pages are plain HTML: no build tool runs. The style and the light/dark switch are
+# docs.amate.ai's /top.css and /top.js, and the bar at the top is copied from bar() in
+# son-risa/docs-amate-ai tools/build.py (change it there first, then copy it here).
 
 on:
   push:
@@ -42,6 +44,10 @@ jobs:
           test -f site/index.html
           test -f site/ja/index.html
           test -f site/404.html
+          for f in site/index.html site/ja/index.html site/404.html; do
+            grep -q '<!--gen:bar-->' "$f" || { echo "::error file=$f::no bar at the top"; exit 1; }
+            grep -q '<script src="/top.js"></script>' "$f" || { echo "::error file=$f::does not load /top.js"; exit 1; }
+          done
           bad=0
           for f in site/index.html site/ja/index.html; do
             for p in $(grep -o 'github.com/son-risa/req-tools/blob/main/[^"#]*' "$f" | sed 's#.*/blob/main/##'); do
