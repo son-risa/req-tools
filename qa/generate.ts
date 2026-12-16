@@ -161,14 +161,23 @@ function detailLines(ix: Index, row: string): string[] {
 
 // ---- page links ----
 
-/** The anchor prefix the seven-lists page gives each kind of ID (page.html: op-, sc-, st-, x-, xo-, dm-, rd-, nf-, tj-). */
+/**
+ * The anchor prefix each kind of ID has on the seven-lists page. page.html gives op-, sc-, st-, x-, xo-, dm- and tj-.
+ * rd- and nf- come from the system's own page parts (site/requirements/details.ts and nonfunctional.ts in rust-idp and amate-apple):
+ * a system without them should not set config.page while it has details or non-functional requirements, or those links lead nowhere.
+ */
 export const ANCHOR: Record<string, string> = { op: "op-", sc: "sc-", st: "st-", x: "x-", xo: "xo-", dm: "dm-", rd: "rd-", nf: "nf-", tj: "tj-" };
 
 /** "- Page: <url>#<anchor>" for an ID, or nothing when config.page is not set. */
 export function pageLine(config: Config, kind: keyof typeof ANCHOR, id: string): string[] {
   if (config.page === undefined) return [];
-  if (!/^https:\/\/[^\s#]+\/$/.test(config.page)) throw new Error(`config.page must be an https URL ending with / and without #: ${config.page}`);
   return [`- Page: ${config.page}#${ANCHOR[kind]}${encodeURIComponent(id)}`];
+}
+
+/** Stops on a config.page that is not an https URL ending with / and without #. */
+export function checkPage(config: Config): void {
+  if (config.page === undefined) return;
+  if (!/^https:\/\/[^\s#]+\/$/.test(config.page)) throw new Error(`config.page must be an https URL ending with / and without #: ${config.page}`);
 }
 
 // ---- files for each list ----
@@ -515,6 +524,7 @@ function skillFile(input: Input, files: Files): void {
 // ---- whole ----
 
 export function generate(input: Input): Files {
+  checkPage(input.config);
   const lists = complete(input.lists, input.config);
   const ix = indexLinks(input);
   const files: Files = new Map();

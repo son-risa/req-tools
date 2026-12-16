@@ -149,24 +149,38 @@ test("generate writes the English text of a requirement detail, non-functional r
   assert.match(files.get("no-detail.md")!, /- A-002: Runs on an internal trigger\./);
 });
 
-test("with config.page set, each ID gets a Page line that links to its row on the seven-lists page, and without it none does", () => {
+test("with config.page set, each of the nine kinds of ID gets, right under its heading, a Page line with that kind's anchor; without it none does", () => {
   const page = "https://docs.example/sys/requirements/";
   const base = input();
-  const files = generate({ ...base, config: { ...base.config, page }, details: [{ id: "RD-1", from: ["A-001"], ja: "鍵" }] });
-  const all = [...files.entries()].filter(([p]) => p !== "answering.md");
-  const lines = all.flatMap(([, t]) => t.split("\n").filter((l) => l.startsWith("- Page: ")));
-  for (const [path, re] of [
-    ["permissions/keys.md", /## A-001 [^\n]*\n- Page: https:\/\/docs\.example\/sys\/requirements\/#op-A-001\n/],
-    ["details.md", /## RD-1\n- Page: https:\/\/docs\.example\/sys\/requirements\/#rd-RD-1\n/],
-    ["index.md", /- page: https:\/\/docs\.example\/sys\/requirements\//],
-  ] as const) assert.match(files.get(path)!, re, path);
-  for (const l of lines) assert.match(l, /^- Page: https:\/\/docs\.example\/sys\/requirements\/#(op|sc|st|x|xo|dm|rd|nf|tj)-[A-Z]+-[\w-]+$/, l);
-  assert.ok(lines.length >= 2);
-  for (const [path, text] of generate({ ...base, details: [{ id: "RD-1", from: ["A-001"], ja: "鍵" }] })) {
+  const extra = {
+    nonfunctional: [{ id: "NF-1", ja: "止まらない" }],
+    goals: [{ id: "T-01", goal: "鍵を回せる", steps: [{ id: "T-01-1", stage: "設定", who: "運用者", does: "env を置く" }] }] as unknown as Input["goals"],
+  };
+  const files = generate({ ...base, ...extra, config: { ...base.config, page } });
+  const under = (path: string, heading: RegExp): string => {
+    const lines = files.get(path)!.split("\n");
+    const at = lines.findIndex((l) => heading.test(l));
+    assert.ok(at >= 0, `${path}: no heading ${heading}`);
+    return lines[at + 1]!;
+  };
+  for (const [path, heading, anchor] of [
+    ["permissions/keys.md", /^## A-001 /, "op-A-001"],
+    ["screens/管理_admin.md", /^## SC-001 /, "sc-SC-001"],
+    ["settings/env.md", /^## ST-001 /, "st-ST-001"],
+    ["external/X-01.md", /^# External system: X-01 /, "x-X-01"],
+    ["external/X-01.md", /^### XO-001 /, "xo-XO-001"],
+    ["data/keys.md", /^# Data model: D-001 /, "dm-D-001"],
+    ["details.md", /^## RD-1$/, "rd-RD-1"],
+    ["nonfunctional.md", /^## NF-1/, "nf-NF-1"],
+    ["steps.md", /^## T-01 /, "tj-T-01"],
+  ] as const) assert.equal(under(path, heading), `- Page: ${page}#${anchor}`, path);
+  assert.match(files.get("index.md")!, /- page: https:\/\/docs\.example\/sys\/requirements\//);
+  for (const [path, text] of generate({ ...base, ...extra })) {
     if (path !== "answering.md") assert.doesNotMatch(text, /- Page: |- page: /, path);
   }
   assert.throws(() => generate({ ...base, config: { ...base.config, page: "https://docs.example/sys/requirements" } }), /ending with \//);
   assert.throws(() => generate({ ...base, config: { ...base.config, page: "http://docs.example/sys/" } }), /https URL/);
+  assert.throws(() => generate({ ...base, config: { ...base.config, page: "https://docs.example/sys/#x/" } }), /without #/);
 });
 
 test("generate refuses a row whose cells do not match the columns", () => {
