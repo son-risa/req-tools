@@ -149,6 +149,26 @@ test("generate writes the English text of a requirement detail, non-functional r
   assert.match(files.get("no-detail.md")!, /- A-002: Runs on an internal trigger\./);
 });
 
+test("with config.page set, each ID gets a Page line that links to its row on the seven-lists page, and without it none does", () => {
+  const page = "https://docs.example/sys/requirements/";
+  const base = input();
+  const files = generate({ ...base, config: { ...base.config, page }, details: [{ id: "RD-1", from: ["A-001"], ja: "鍵" }] });
+  const all = [...files.entries()].filter(([p]) => p !== "answering.md");
+  const lines = all.flatMap(([, t]) => t.split("\n").filter((l) => l.startsWith("- Page: ")));
+  for (const [path, re] of [
+    ["permissions/keys.md", /## A-001 [^\n]*\n- Page: https:\/\/docs\.example\/sys\/requirements\/#op-A-001\n/],
+    ["details.md", /## RD-1\n- Page: https:\/\/docs\.example\/sys\/requirements\/#rd-RD-1\n/],
+    ["index.md", /- page: https:\/\/docs\.example\/sys\/requirements\//],
+  ] as const) assert.match(files.get(path)!, re, path);
+  for (const l of lines) assert.match(l, /^- Page: https:\/\/docs\.example\/sys\/requirements\/#(op|sc|st|x|xo|dm|rd|nf|tj)-[A-Z]+-[\w-]+$/, l);
+  assert.ok(lines.length >= 2);
+  for (const [path, text] of generate({ ...base, details: [{ id: "RD-1", from: ["A-001"], ja: "鍵" }] })) {
+    if (path !== "answering.md") assert.doesNotMatch(text, /- Page: |- page: /, path);
+  }
+  assert.throws(() => generate({ ...base, config: { ...base.config, page: "https://docs.example/sys/requirements" } }), /ending with \//);
+  assert.throws(() => generate({ ...base, config: { ...base.config, page: "http://docs.example/sys/" } }), /https URL/);
+});
+
 test("generate refuses a row whose cells do not match the columns", () => {
   const l = lists();
   l.ROWS[0]!.cells = ["可"];
@@ -267,7 +287,7 @@ test("loadInput keys a --lists file by its path from --root, or by its place whe
   }
 });
 
-test("the legend explains every mark the rows use, and marks it does not know send the reader to 確かめていません", () => {
+test("the legend explains every mark the rows use, and marks it does not know tell the reader to answer that it has not been checked", () => {
   const l = lists();
   l.ROWS[0]!.cells = ["口無し", "可", "謎"];
   const legend = generate(input({ lists: l })).get("legend.md")!;

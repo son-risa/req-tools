@@ -706,7 +706,7 @@
     "find": "const root = args.root ?? process.cwd();"
    },
    "parent": null,
-   "reader": "qa/generate.ts:577"
+   "reader": "qa/generate.ts:590"
   },
   {
    "id": "ST-041",
@@ -723,7 +723,7 @@
     "find": "const parts = args.lists ?? [join(args.data, \"lists.json\")];"
    },
    "parent": null,
-   "reader": "qa/generate.ts:561"
+   "reader": "qa/generate.ts:574"
   }
  ],
  "SCL": {

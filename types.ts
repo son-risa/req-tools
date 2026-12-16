@@ -229,6 +229,8 @@ export type Config = {
   system: string;
   /** 頁の title */
   title: string;
+  /** URL of the published seven-lists page (ends with /). When set, each ID in the QA files gets a "Page:" line that links to its row there */
+  page?: string;
   actors: Actor[];
   peopleActor?: string;
   /** 物との関係の列。name は凡例、title は列の見出しに指を置いたときの文（無ければ name） */
