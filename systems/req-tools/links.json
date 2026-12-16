@@ -29,7 +29,7 @@
       "name": "外部システム",
       "items": "XS[]",
       "ops": [{ "field": "parents" }],
-      "places": ["XS[].exits[].at", "XO.dynamic[].at"]
+      "places": ["XS[].exits[].at", "XS[].outside[].at", "XO.dynamic[].at"]
     },
     { "name": "外部の物×処理", "items": "XOR[]", "ops": [{ "field": "a_ops" }], "places": ["XOR[].tool"] },
     {
