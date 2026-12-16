@@ -22,7 +22,7 @@
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
-  "text_sha256": "0dffa0531f0c59d1f2c24de940771b051a966b85f7c90842561690d72adbf2b0"
+  "text_sha256": "7706fde2173dc230672939fc55b3685c8bc92ad04475e9b2f09767945b22b148"
  },
  "PRM-2": {
   "detail": "RD-2",
@@ -42,7 +42,7 @@
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
-  "text_sha256": "a6511546c7add140b486cd91d6774e5fe301cc3df9c2f09bbb196022b1abd65c"
+  "text_sha256": "80b2db3c6602657aff4000987241939a5ebd9013ee475c01eab87c35eea4a53d"
  },
  "PRM-3": {
   "detail": "RD-3",
@@ -61,7 +61,7 @@
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
-  "text_sha256": "c48165cd58d09031fff006c672147731576d7730910f584bda70d344215386b8"
+  "text_sha256": "fbf5b7e5a05e2123870d1af85996be5ff3b87bc8bd1df56a4b89362ad2160e28"
  },
  "PRM-4": {
   "detail": "RD-4",
@@ -80,7 +80,7 @@
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
-  "text_sha256": "0d7f9df1e9e538a009e9cb7d6c03b62eb9f113486108a744b3e4458011198c01"
+  "text_sha256": "f1534a8b472ec940ca0b5c85b28ebadd4b895ebb4dca0e700e2a20b01c9f4db5"
  },
  "PRM-5": {
   "detail": "RD-5",
@@ -99,7 +99,7 @@
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
-  "text_sha256": "5068fcace8267c4697292831b23da28a43591717aabd00dcbe157de6470a7c6d"
+  "text_sha256": "239c7657256c0fdba023f0aba9a0a146fc3bd6ec762f62d8adcd8929c97af315"
  },
  "PRM-6": {
   "detail": "RD-6",
@@ -118,7 +118,7 @@
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
-  "text_sha256": "9df3562672d8f50f8ea5162d3a191a6a3405558a8b4962438cebba7723a0a26b"
+  "text_sha256": "f15d3fda0dba1c4a8197d4bdb181d782c7a7caca150afe439688a3d250cee75c"
  },
  "PRM-7": {
   "detail": "RD-7",
@@ -138,7 +138,7 @@
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
-  "text_sha256": "066d28829e9f1ee6bed19af38a3381c3183af4f006dae15fbd03e66b25ae382e"
+  "text_sha256": "b6b6e7ae4e43d9e38ff081af0175738a908ea8839432a4d4b5e18f1455b10c94"
  },
  "PRM-8": {
   "detail": "RD-8",
@@ -158,7 +158,7 @@
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
-  "text_sha256": "24cde8fd3d701d281d4654964121ad28d33377781b7fd567c9455ba85c201413"
+  "text_sha256": "248c960079d454ab1db55816351231b52698691639acc8723baa5614e35d6979"
  },
  "PRM-9": {
   "detail": "RD-9",
@@ -179,7 +179,7 @@
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
-  "text_sha256": "72d75f1aee51db2d52c09c88d758eb726c6e359980de059e84301d88a9d4a629"
+  "text_sha256": "da9cc8d9b579a83db4c3eecb1e2a46e0e855c332085b82cc7671622b53aa5f1c"
  },
  "PRM-10": {
   "detail": "RD-10",
@@ -198,7 +198,7 @@
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
-  "text_sha256": "a20787285eb5d72cd0a1e4e705f3cfe7279880add18ffcb264589b7747a56e8d"
+  "text_sha256": "8370ba2afeab958eddac513ddf3337f8cc96afdcb188ec87d5dff0fa433d5287"
  },
  "PRM-12": {
   "detail": "RD-12",
@@ -217,7 +217,7 @@
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
-  "text_sha256": "f9f292c741a97bb05b5b11470fb8fdd1f54d7f46154fc16da53c780077c27dbb"
+  "text_sha256": "16ece75820dbab753e92bfb9b4b014c6246bb9e145d957d5977663071d9c587f"
  },
  "PRM-13": {
   "detail": "RD-13",
@@ -237,7 +237,7 @@
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
-  "text_sha256": "822a6db1cdf2eb44977d583ce1dbc7891c6b68d4e7d9b5abd74d93dd7ae2ab99"
+  "text_sha256": "de0b69835bff2eb4241a23c78b9df2dde5721b5c0dc699cb22ab80a41f38e98a"
  },
  "PRM-14": {
   "detail": "RD-14",
@@ -257,7 +257,7 @@
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
-  "text_sha256": "87c0d956b4bb34f917abc03eb20f0fae1a30375a2c7646d1a5cc0f4ffec03276"
+  "text_sha256": "d175d1d41b5ffa28a7b0fe00111739677bb02647730bfd2a3f7936b5ddc7f417"
  },
  "PRM-15": {
   "detail": "RD-15",
@@ -276,7 +276,7 @@
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
-  "text_sha256": "407aadabe606155c6e6ca8610f2dfa33b21ca02a889486a44f9e41597c1580a2"
+  "text_sha256": "243291bdab2054abf87fb53b87300e3af301f2ea3794ada1f52a25a0146d7180"
  },
  "PRM-16": {
   "detail": "RD-16",
@@ -296,7 +296,7 @@
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
-  "text_sha256": "1660ef226fa03c1b8fc36bc2c06eb6a01ce42f295ebf469aea42da8a25101859"
+  "text_sha256": "e187f878e27030724bdaef1c8f6066e6377c73ec1eb3f2efeffe8c1a3663f4a3"
  },
  "PRM-17": {
   "detail": "RD-17",
@@ -316,7 +316,7 @@
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
-  "text_sha256": "2524def03e4e956771c15e8489bc67645645ec967cf0472949dbe4ec779624db"
+  "text_sha256": "f1cc8ac77c14b28ab61695d6846b2ea83183bbb754070fec96551db84f2162a2"
  },
  "PRM-18": {
   "detail": "RD-18",
@@ -335,7 +335,7 @@
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
-  "text_sha256": "2cb99d7a557073e78ff645d53433d240ef93851fe33b87dc11040c4acc7c2626"
+  "text_sha256": "e046d3d8d091ca2e5c04dd809b0d98c50d6bb3593a36612fba0254eec7fb5d24"
  },
  "PRM-19": {
   "detail": "RD-19",
@@ -355,7 +355,7 @@
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
-  "text_sha256": "3dd2aabab13c7c0e423c524be814d21a441e649ed226f05a6b4e18276b009bec"
+  "text_sha256": "4ce8cabe6e42a01018a8eb2d0c27376477ca5f18aec8315edef6f6ff2314b8a2"
  },
  "PRM-20": {
   "detail": "RD-20",
@@ -375,7 +375,7 @@
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
-  "text_sha256": "f2570ee8644c74d6294405db1d74014b3bf5b11057cf5fb9be4be11add94ec38"
+  "text_sha256": "162fdf8a39d7e1a4feadefa989c5b1bdc04322122d2f80c76b02793b110c9da5"
  },
  "PRM-21": {
   "detail": "RD-21",
@@ -394,7 +394,7 @@
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
-  "text_sha256": "03e263ea65bbea2ac3cd7d94eb3a3ff8aa0fb4bc3f114247d9be93b79a9ea549"
+  "text_sha256": "367355bc4f69e7b8ab832cad2acfda08466434618d244122548d566fc9ea5d44"
  },
  "PRM-22": {
   "detail": "RD-22",
@@ -413,7 +413,7 @@
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
-  "text_sha256": "44777867f7a065bc08abfade0a1338d484ba5fccac6d54b058916124e2ff2d0e"
+  "text_sha256": "667aea1957e669eed49e57377184a1b5b44227c85292da65aea198c1f08e79c5"
  },
  "PRM-23": {
   "detail": "RD-23",
@@ -432,7 +432,7 @@
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
-  "text_sha256": "f1454240e0cfd8a4dadc686824fd78605ab635fc1af5f66b50d336de13bc45ca"
+  "text_sha256": "61fec48fea4b20d1cf6697474ba323701fe0bff6438bea66e0d72f6a1c5ccb7a"
  },
  "PRM-24": {
   "detail": "RD-24",
@@ -451,7 +451,7 @@
    "date": "2026-12-12",
    "subject": "run.sh は台帳をそのまま渡す（写しをやめる）"
   },
-  "text_sha256": "e9d28bdb14c6381d324751ff7e0e34aed4f8563e5842e64eb92727baf2b4a45f"
+  "text_sha256": "ab2afa15aceea58f32e7acc01c6d3271a55b041500941f9a1db3b2a77a218363"
  },
  "PRM-25": {
   "detail": "RD-25",
@@ -470,7 +470,7 @@
    "date": "2026-12-12",
    "subject": "run.sh は台帳をそのまま渡す（写しをやめる）"
   },
-  "text_sha256": "178a02777033753051392b777c1d31441bd38464117bd226c884a7dc1ad73d59"
+  "text_sha256": "6c33845605ceba9d834ccea33cd03e4ad54be2fa32f361eee93a76424615adab"
  },
  "PRM-26": {
   "detail": "RD-26",
@@ -489,7 +489,7 @@
    "date": "2026-12-15",
    "subject": "Merge pull request #10 from son-risa/readme-switch-args"
   },
-  "text_sha256": "5947f9bf06b3635c8242fdaaf7b355591fbdbd8adb5d60f592100d027836399f"
+  "text_sha256": "9d8f289a81d2f0729540a2519d10ce88e8925093c9bb272a932249807c79b5f1"
  },
  "PRM-27": {
   "detail": "RD-27",
@@ -508,7 +508,7 @@
    "date": "2026-12-15",
    "subject": "Merge pull request #10 from son-risa/readme-switch-args"
   },
-  "text_sha256": "2a5ff2f31baf3db8b1386d25abe237a42432d3a8a50c4d16aacd5e19bb97fb37"
+  "text_sha256": "4d4e46891a6fb2b6c14eaca207845bc8d7cbd31167eb2720fd3b00598c593719"
  },
  "PRM-28": {
   "detail": "RD-28",
@@ -528,6 +528,6 @@
    "date": "2026-12-15",
    "subject": "Merge pull request #10 from son-risa/readme-switch-args"
   },
-  "text_sha256": "ba0c4cc14250f575abdbd652fd896b30d6004a32c12128161315aea5f4d0fbab"
+  "text_sha256": "01803a4e8e1e1a0693b4221777dbe9dd6d909967a8f3e5ff3ddaebdc9bb32505"
  }
 }
