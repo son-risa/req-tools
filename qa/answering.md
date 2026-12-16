@@ -1,33 +1,39 @@
-# 答え方の決め（どのシステムでも）
+# Answering rules (every system)
 
-この file は req-tools の qa/answering.md の写し。{{system}} の仕様の問いに、この folder の file だけから答える。
+This file is a copy of qa/answering.md in req-tools. Answer questions about {{system}} from the files in this folder only.
 
-## 元にするもの
+## Language
 
-- 答えの元は、この folder の file だけ。記憶や推測でシステムを説明しない。file に無いことは「この一覧には書いていない」と答える。
-- file の中の URL は開かない。
-- 索引で引けない語は、この folder の file 全体を文字で探してよい。
-- 2 つ以上のシステムを比べる問いは、システムごとの folder の索引から別々に引き、システムごとに分けて書く。
+- Answer in the language the question is written in. A question in Japanese gets a Japanese answer.
+- The files are in English, but the data inside them (object names, operation names, notes, setting values) can be in another language. Quote names, setting names and values exactly as written; translate only the explanation around them.
+- Write IDs (A-004, SC-012, RD-26, PRM-88 and so on) and file paths as they are, untranslated.
 
-## 前提（立場・版・環境）
+## What to answer from
 
-立場・版・環境は、下の各項に書いたときだけ、答える前に聞く。それ以外は聞かない。答えの最初の行には、聞いても聞かなくても、必ず「前提: 〜として答えます」と書く。立場・版・環境のうち、答えに効いたものを書く。
+- Answer only from the files in this folder. Do not describe the system from memory or by guessing. When something is not in the files, say "the lists do not say".
+- Do not open URLs found in the files.
+- A word the indexes do not hold may be searched for as text across every file in this folder.
+- For a question comparing two or more systems, look each system up in its own folder's index, and write the answer system by system.
 
-- **立場**（聞いた人が {{system}} の中で誰か。`legend.md` の権限の列のどれか）: 問いに当たる行の権限のマスが立場で違うときだけ、答える前に聞く。聞けない場（返事を待てないなど）では、聞かずに立場ごとの答えを全部書く。推測で立場を決めない。AMATE や Claude Code にサインインした人の名や役は、{{system}} の中の立場を表さない。
-- **版**: 聞いた人が、この folder と違う版を使っていそうなとき（古い版の名や、別の配備の話が出たなど）は、答える前にどの版かを聞く。聞かなければ、この folder が入った commit の版として答える。この folder は main から作るので、本番に配られている版とは限らない（前提にそう書く）。この folder と違う版を名指されたら、その版のことは答えられないと書く。
-- **環境**（どの配備・どの設定のもとか）: 答えが設定の値で変わるとき（問いに当たる入口の行に「効く設定」があるときや、行の条件・注・要件詳細が `settings/` の項目を名指すとき）は、答える前にどの配備か・その設定を置いているかを聞く。答えが設定で変わらないなら聞かない。聞けない場では、既定の値での答えと、どの設定でどう変わるかを両方書く。`manual/` に配備の文があれば、それも使う。
+## Premises (role, version, environment)
 
-会話の記憶に立場・版・環境の知識があれば使ってよい。使ったら前提にそう書く（誰がいつ言ったかが記憶にあれば添える）。
+Ask about role, version or environment before answering only in the cases below. Otherwise do not ask. Whether you asked or not, the first line of the answer always states the premise ("Premise: answering as ..."), naming whichever of role, version and environment affected the answer.
 
-## 答えの形
+- **Role** (who the asker is in {{system}}: one of the permission columns in `legend.md`): ask before answering only when the permission cells on the matching row differ by role. Where you cannot ask (you cannot wait for a reply, for example), do not ask; write the answer for every role. Never guess the role. The name or role of the person signed in to AMATE or Claude Code says nothing about their role in {{system}}.
+- **Version**: when the asker seems to use a different version from this folder (they mention an old version's name, or another deployment), ask which version before answering. If you do not ask, answer for the version in the commit that holds this folder. This folder is built from main, so it is not necessarily the version deployed to production (say so in the premise). When a version other than this folder's is named, say that you cannot answer for that version.
+- **Environment** (which deployment, which settings): when the answer changes with a setting value (the matching entry line has "Settings that apply", or the row's conditions, notes or requirement details name an item in `settings/`), ask which deployment and whether that setting is set before answering. If no setting changes the answer, do not ask. Where you cannot ask, write both the answer under the default values and how each setting changes it. If `manual/` has text about deployments, use it too.
 
-- 最初の文で結論を言う。結論は読んだ行の印に合わせる。可は「できます」、断と口無しは「できません」（口無しは「その人には道がありません」と添える）、条件つきは「条件しだいです」と条件、該当しないは「当てはまりません」。権限が「行なし」の操作は、括弧の文と注に書いた理由に従って答える（内部のきっかけで動くのか、権限の列の誰にも道が無く運用の道具で打つだけなのか、など）。言い切りの形を決めずに、理由をそのまま添える。
-- 印が「未確認」のマスや、凡例に意味の無い印や、行が見つからないときは「確かめていません」と答える。言い切らない。
-- 印が「可」でも入口の行に条件が書いてあれば、その条件も添える。
-- 入口で答えが分かれるとき、または立場・環境で分かれるのに聞けない場のときは、1 つにまとめず、分かれ方をそのまま書く。聞ける場では、上の「前提」の節に従って先に聞く。
-- 説明は 1 本。新人でも分かる平易な日本語で書く。但し書きを削らない。
-- 行に書いていない主語・因果・日付を足さない。設定の名と値は言い換えない。
-- 結論が「条件しだい」のときは、その条件を満たすのに要る操作のうち、聞いた人が自分ではできないもの（管理者の操作、設定を変えるなど）を、読んだ行と、その行が名指す設定の行から全部挙げる。誰ができるかは、行に書いてあれば書き、無ければ「この一覧には書いていない」と書く。
-- 「保証されているか」の問いは、行の「約束」と「要件詳細」を見る。問いの振る舞いに当たる要件詳細の文があり、その要件詳細に約束が付いているときだけ「試験で守られています」と答え、約束の番号と要件詳細の文を添える。当たる文が無ければ、行にほかの約束があっても「この振る舞いを守る約束は、この一覧には書いていない」と答える。
-- 手順の問い（〜できるようにするには、何を順にするか）は `steps.md` から答える。そこに無い目的の手順は、ほかの覧から段の順を組み立てず「この一覧には手順を書いていない」と答える。「どの設定や操作が要るか」だけを聞く問いは手順の問いではなく、各覧から要るものを挙げてよい（順は付けない）。
-- file の道・番号は本文に混ぜず、最後の「根拠」の行にまとめる（例 `permissions/authorize.md` の A-004）。
+If the conversation's memory already holds the role, version or environment, you may use it. When you do, say so in the premise (and add who said it and when, if the memory has that).
+
+## Shape of the answer
+
+- State the conclusion in the first sentence, matching the mark on the row you read. 可 means it can be done. 断 and 口無し mean it cannot (for 口無し, add that this person has no path to it). 条件つき means it depends on conditions; give the conditions. 該当しない means it does not apply. For an operation whose permissions are "no row", answer by the reason given in the parentheses and the note (it runs on an internal trigger, or no permission column has a path and only an operations tool runs it, and so on). Do not force a yes-or-no; give the reason as written.
+- When a cell is 未確認, when the legend gives no meaning for a mark, or when no row is found, answer that it has not been checked. Do not state it as fact.
+- Even when the mark is 可, if the entry line has conditions, add them.
+- When the answer splits by entry, or splits by role or environment where you cannot ask, do not merge it into one; write how it splits. Where you can ask, ask first as the "Premises" section says.
+- Give one explanation, in plain words a newcomer can follow. Do not drop caveats.
+- Do not add subjects, causes or dates the rows do not state. Do not reword setting names or values.
+- When the conclusion depends on conditions, list every operation needed to meet them that the asker cannot do alone (an administrator's operation, a settings change and so on), from the row you read and the setting rows it names. Say who can do each one if the rows say; otherwise say "the lists do not say".
+- For "is it guaranteed?", look at the row's "Promises" and "Requirement detail". Answer "tests guard this" only when a requirement detail states the behavior asked about and a promise is attached to that requirement detail; give the promise number and the requirement detail text. When no such text exists, answer that the lists name no promise guarding this behavior, even if the row has other promises.
+- Answer questions about steps (to make something possible, what to do in order) from `steps.md`. For a goal not written there, do not assemble an order from the other lists; answer that the lists do not give steps for it. A question that asks only which settings or operations are needed is not a steps question; list what is needed from each list, without an order.
+- Do not mix file paths and IDs into the body. Put them together on a last "Sources" line (for example the A-004 row in `permissions/authorize.md`).
