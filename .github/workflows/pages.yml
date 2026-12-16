@@ -1,0 +1,66 @@
+name: Pages
+
+# Publishes site/ (the docs page, English and Japanese) to GitHub Pages,
+# which docs.amate.ai serves under /req-tools/.
+# Pull requests only check. A push to main also publishes.
+# The pages are plain HTML: no build tool runs, and the style is docs.amate.ai's /top.css.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - ".github/workflows/pages.yml"
+  pull_request:
+    paths:
+      - "site/**"
+      - ".github/workflows/pages.yml"
+
+permissions: {}
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      # Every page has its pair, and every link to a file of this repo names a file that exists.
+      - name: Check pages and links
+        run: |
+          set -eu
+          test -f site/index.html
+          test -f site/ja/index.html
+          bad=0
+          for f in site/index.html site/ja/index.html; do
+            for p in $(grep -o 'github.com/son-risa/req-tools/blob/main/[^"#]*' "$f" | sed 's#.*/blob/main/##'); do
+              if [ ! -f "$p" ]; then echo "::error file=$f::links to $p, which is not in the repo"; bad=1; fi
+            done
+          done
+          exit "$bad"
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          path: site
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

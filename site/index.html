@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>req-tools — docs.amate.ai</title>
+<meta name="description" content="Rules and small tools to write a system's requirements down, tie them to tests as promises, and check every day that nothing drifted.">
+<link rel="canonical" href="https://docs.amate.ai/req-tools/">
+<link rel="alternate" hreflang="en" href="https://docs.amate.ai/req-tools/">
+<link rel="alternate" hreflang="ja" href="https://docs.amate.ai/req-tools/ja/">
+<link rel="stylesheet" href="/top.css">
+</head>
+<body>
+<main>
+  <header class="hero">
+    <p class="eyebrow"><a href="/">docs.amate.ai</a> · req-tools <a class="lang" href="/req-tools/ja/" hreflang="ja" lang="ja">日本語</a></p>
+    <h1>Keep a system's requirements as promises you can check</h1>
+    <p class="lead">When upstream code or the AI model is updated, or a system is moved or rebuilt, requirements break without anyone noticing. req-tools is a set of rules and small tools: write the requirements down, tie each one to the tests that keep it, and check every day that nothing drifted.</p>
+  </header>
+
+  <section>
+    <h2>What you write</h2>
+    <p>Everything is written in the system's own repository, next to its code. req-tools holds only the rules and the tools.</p>
+    <div class="grid">
+      <article class="card"><h3>Seven requirement lists</h3><p>Object × operation × permission, screens, settings, external systems, external object × operation, data model and procedures. Laid out as a grid, they show code that differs from the rules, permission gaps above all.</p></article>
+      <article class="card"><h3>Non-functional requirements</h3><p>Levels, lists and assurances. Each item of a public standard (IPA Non-Functional Requirements Grade 2018) is sorted into the seven lists, a level, a list, an assurance, or out of scope.</p></article>
+      <article class="card"><h3>Requirement details</h3><p>Rules fine enough that a test can turn red, in English and Japanese.</p></article>
+      <article class="card"><h3>Promise ledger</h3><p>Each requirement detail becomes a promise, tied to the tests that keep it and to spots that break it on purpose. One small shared format for every repository.</p></article>
+    </div>
+  </section>
+
+  <section>
+    <h2>What the tools check</h2>
+    <ul class="list">
+      <li><strong>Links</strong>: which rows of the lists have no promise yet, and why the ones that never will were decided so.</li>
+      <li><strong>Drift</strong>: the ledger against the code. A promise whose test was renamed, whose spot moved, or whose text changed without the ledger is a mismatch, and the check turns red. New tests and code that no promise reaches are listed, not failed.</li>
+      <li><strong>Places</strong>: where each row is implemented, as file and line, built from markers instead of written by hand.</li>
+      <li><strong>Answers</strong>: from the lists and the ledger, a set of files an AI assistant reads to answer questions about the system's requirements, with the source of each answer.</li>
+      <li><strong>Ledger shape</strong>: how far a ledger is from the shared format. A gap is counted, never failed.</li>
+    </ul>
+    <p>Each system's CI pins one version of req-tools. req-tools itself checks the public systems every day.</p>
+  </section>
+
+  <section>
+    <h2>Where it is used</h2>
+    <div class="grid">
+      <article class="card"><h3>rust-idp</h3><p>A single-organization OpenID Connect provider with passkeys.</p><p class="links"><a href="/idp/requirements/">Requirements</a><a href="/idp/">Docs</a></p></article>
+      <article class="card"><h3>AMATE app</h3><p>iPhone and Mac apps for the AMATE assistant.</p><p class="links"><a href="/apple/requirements/">Requirements</a><a href="/apple/">Docs</a></p></article>
+    </div>
+  </section>
+
+  <section>
+    <h2>What it does not do</h2>
+    <ul class="list">
+      <li>It does not write the requirements for you. People decide what must hold; the tools check that what was written still holds.</li>
+      <li>A green check shows only that the promises written down are still kept, not that the system has no other faults.</li>
+      <li>Many messages of the tools are still in Japanese.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Read more</h2>
+    <p class="actions"><a class="button primary" href="https://github.com/son-risa/req-tools#readme">README (tools and settings)</a> <a class="button" href="https://github.com/son-risa/req-tools/blob/main/rules/rules.md">The seven lists</a> <a class="button" href="https://github.com/son-risa/req-tools/blob/main/rules/nonfunctional.md">Non-functional</a> <a class="button" href="https://github.com/son-risa/req-tools/blob/main/placement.md">Where things go</a> <a class="button" href="https://github.com/son-risa/req-tools/blob/main/ledger.md">Ledger format</a></p>
+    <p class="actions"><a class="button" href="/">Back to the top</a></p>
+  </section>
+</main>
+</body>
+</html>

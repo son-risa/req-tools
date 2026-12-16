@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>req-tools — docs.amate.ai</title>
+<meta name="description" content="システムの要件を書き出し、守る試験と「約束」として結び、毎日ずれが無いかを確かめるための決まりと小さな道具。">
+<link rel="canonical" href="https://docs.amate.ai/req-tools/ja/">
+<link rel="alternate" hreflang="en" href="https://docs.amate.ai/req-tools/">
+<link rel="alternate" hreflang="ja" href="https://docs.amate.ai/req-tools/ja/">
+<link rel="stylesheet" href="/top.css">
+</head>
+<body>
+<main>
+  <header class="hero">
+    <p class="eyebrow"><a href="/ja/">docs.amate.ai</a> · req-tools <a class="lang" href="/req-tools/" hreflang="en" lang="en">English</a></p>
+    <h1>システムの要件を、確かめられる「約束」として保つ</h1>
+    <p class="lead">上流のコードや AI のモデルが更新されたり、システムを移したり作り直したりすると、要件は誰にも気づかれずに壊れます。req-tools は、そのための決まりと小さな道具です。要件を書き出し、1 つずつ守る試験と結び、ずれが無いかを毎日確かめます。</p>
+  </header>
+
+  <section>
+    <h2>書くもの</h2>
+    <p>どれも、そのシステム自身の repo に、コードの隣に書きます。req-tools が持つのは、決まりと道具だけです。</p>
+    <div class="grid">
+      <article class="card"><h3>要件の 7 覧</h3><p>物×処理×権限の表、画面、設定項目、外部システム、外部の物×処理、データモデル、手順。表に並べると、決まりと違う実装、とくに権限の漏れが見つかります。</p></article>
+      <article class="card"><h3>非機能要件</h3><p>水準・一覧・保証の行。公開の標準（IPA 非機能要求グレード 2018）の項目を 1 つずつ、7 覧・水準・一覧・保証・対象外のどれかに振り分けます。</p></article>
+      <article class="card"><h3>要件詳細</h3><p>試験が赤にできる細かさの決まり。英語と日本語で書きます。</p></article>
+      <article class="card"><h3>約束の台帳</h3><p>要件詳細の 1 つずつが約束になり、守る試験と、わざと壊す場所に結ばれます。台帳の形は、どの repo でも共通の小さな書式です。</p></article>
+    </div>
+  </section>
+
+  <section>
+    <h2>道具が確かめること</h2>
+    <ul class="list">
+      <li><strong>結び</strong>: 7 覧のどの行に、まだ約束が無いか。約束にしないと決めた行は、その理由と一緒に分けて出します。</li>
+      <li><strong>ずれ</strong>: 台帳とコードを照らします。試験の名前が変わった、壊す場所が動いた、台帳を通さずに文が変わった、といった約束は食い違いとして赤にします。新しい試験や、どの約束も届かないコードは一覧に出すだけで、赤にはしません。</li>
+      <li><strong>在りか</strong>: 各行がどこで実装されているかを、手で書かずに、印から file と行として作ります。</li>
+      <li><strong>答え</strong>: 7 覧と台帳から、AI の助手が要件についての問いに答えるための file の一式を作ります。答えには出どころが付きます。</li>
+      <li><strong>台帳の形</strong>: 台帳が共通の書式からどれだけ離れているかを数えます。数えるだけで、赤にはしません。</li>
+    </ul>
+    <p>各システムの CI は、req-tools の版を 1 つに固定して使います。req-tools 自身も、公開のシステムを毎日確かめています。</p>
+  </section>
+
+  <section>
+    <h2>使っているシステム</h2>
+    <div class="grid">
+      <article class="card"><h3>rust-idp</h3><p>パスキーで入る、1 組織向けの OpenID Connect の提供者。</p><p class="links"><a href="/idp/requirements/">要件（英語）</a><a href="/idp/ja/">説明</a></p></article>
+      <article class="card"><h3>AMATE アプリ</h3><p>AMATE の助手を手元に呼ぶ iPhone と Mac のアプリ。</p><p class="links"><a href="/apple/requirements/">要件（英語）</a><a href="/apple/ja/">説明</a></p></article>
+    </div>
+  </section>
+
+  <section>
+    <h2>しないこと</h2>
+    <ul class="list">
+      <li>要件を代わりに書くことはしません。何を守るかは人が決め、道具は書いたことが今も守られているかを確かめます。</li>
+      <li>確かめが緑でも、書いた約束が今も守られていることが分かるだけです。ほかに欠陥が無いことまでは示せません。</li>
+      <li>道具が出す言葉の多くは、まだ日本語です。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>詳しく読む</h2>
+    <p class="actions"><a class="button primary" href="https://github.com/son-risa/req-tools/blob/main/README_ja.md">README（道具と設定）</a> <a class="button" href="https://github.com/son-risa/req-tools/blob/main/rules/rules_ja.md">7 覧の決まり</a> <a class="button" href="https://github.com/son-risa/req-tools/blob/main/rules/nonfunctional_ja.md">非機能要件</a> <a class="button" href="https://github.com/son-risa/req-tools/blob/main/placement_ja.md">置き場の決まり</a> <a class="button" href="https://github.com/son-risa/req-tools/blob/main/ledger_ja.md">台帳の書式</a></p>
+    <p class="actions"><a class="button" href="/ja/">トップへ戻る</a></p>
+  </section>
+</main>
+</body>
+</html>
