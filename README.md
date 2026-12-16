@@ -1,81 +1,81 @@
 # req-tools
 
-要件 7 覧と非機能要件リストの、決まりと道具。どのシステムにも使える汎用の部分と、公開のシステムの照らしの設定を置く。
+Rules and tools for the seven requirement lists and the non-functional requirements list. This repo holds the general parts that work for any system, and the check settings for the public systems.
 
-システムごとの要件・要件詳細・台帳は、各システムの repo に置く（台帳は `.vicara/ledger/`）。この repo は、それらをシステムの木から読んで照らす。置き場の決まりは `placement.md`。
+Each system's requirements, requirement details and ledger live in that system's repo (the ledger in `.vicara/ledger/`). This repo reads them from the system's tree and checks them. The rules for where things go are in `placement.md`.
 
-公開しない値・表・写しは、別の非公開の repo（req-tools-private）に置く。この repo の CI はそれを読まない。
+Values, tables and copies that are not made public go in a separate private repo (req-tools-private). This repo's CI does not read it.
 
-| 道 | 中身 |
+| Path | Contents |
 |---|---|
-| `rules/rules.md` | 要件 7 覧の定義と決まり（例は EC-CUBE 4.3.1） |
-| `rules/nonfunctional.md` | 非機能要件リストの定義と決まり、規格の項目の振り分け |
-| `placement.md` | 要件・約束・文書をどの repo に置くかの決まり |
-| `rules/build.ts` | 決まりの Markdown から読む頁の HTML を作る |
-| `build.ts`・`page.html`・`types.ts` | 7 覧の頁を、雛形とデータから作る |
-| `links.ts` | 要件・約束・非機能の結びを数え、穴を出す。設定の `settled` に挙げた file の行（約束を付けないと決めた行。`rules/rules.md` の共通の決まり 2）は穴に数えず、別の表に理由とともに出す。`node links.ts --config <links.json> --root <システムの木> [--json] [--places]` |
-| `drift.ts` | 台帳（ratchet の形）とシステムの木の食い違いを照らし、台帳にまだ結ばれていないものを並べる。下の「drift.ts の使い方」 |
-| `places.ts` | 7 覧の file の目印（`<欄>_mark` の `{file, find}`。find は file にちょうど 1 回）から、実装の在処（`<欄>` の file:行）を作る。在処を手で書かないため。`--check` は書かずに合うかだけを見て、合わなければ 1。`node places.ts --config <links.json> --root <システムの木> [--check]`（直すのは links.json の `data.lists` の file） |
-| `nf-sort.ts` | 規格（IPA 非機能要求グレード 2018）の項目の振り分けの表を照らし、読む表を作る。表の結びと NF の項番の両向きの一致も見る。`node nf-sort.ts <システムの木> --name <名> --table <表> [--data <道>] [--out <md>]` |
-| `qa/generate.ts`・`qa/SKILL.template.md`・`qa/answering.md` | 7 覧・要件詳細・約束の台帳から、問いに答えるスキル（QA の資料）をシステムの repo の `requirements/qa/` に作る。AMATE と Claude Code はその folder をスキルとして読む。`manual/` は人が書く場所で触らない（`manual/rules.md` はそのシステムだけの答え方の決めとして SKILL.md に入る）。12-16 に名を英語にした（`データ/` → `data/`、`手書き/決め.md` → `manual/rules.md` など）。古い名の資料を持つシステムは、版を上げる PR で、道具を流す前に `git mv requirements/qa/手書き requirements/qa/manual` と `git mv requirements/qa/manual/決め.md requirements/qa/manual/rules.md` を打つ（打たないと、道具が `手書き/` を作らなくなった file として消し、そのシステムだけの決めが SKILL.md から落ちる）。決めの本文が古い名（`答え方.md` など）や古い欄の名（「元の行:」など。12-16 に資料の見出しと欄の名も英語になり、いまは "From rows:" など）を書いていれば直す。古い名の手書きが残っていると、道具は止まる。道具を流した後、空になった古い folder（`データ/`・`権限/` など。道具は file だけを消す）は `find requirements/qa -type d -empty -delete` で消す（git は空の folder を追わないので、commit には出ない）。`config.json` に `page`（公開の 7 覧の頁の URL、`/` で終わる）を置くと、資料の各 ID の見出しの下に `- Page: <URL>#op-A-001` などの行が入り、答えの出典に頁の行へのリンクが付く。rd-（要件詳細）と nf-（非機能）の飛び先は page.html ではなくシステムの頁の部品（rust-idp・amate-apple の `site/requirements/details.ts`・`nonfunctional.ts`）が付けるので、その部品を持たないシステムは要件詳細や非機能を持つうちは `page` を置かない。`--check` は書かずに比べ、違えば 1。`node qa/generate.ts --data <7 覧の folder> --out <requirements/qa> --repo <owner/name> [--ledger <.vicara/ledger>] [--lists <まとめた 7 覧の file>] [--check]` をシステムの repo の根で走らせる（`source.json` の道は今いる folder から書く）。版は書かない（commit ごとに中身が変わるため）。`source.json` に元の file の sha256 を書く。システムの CI は req-tools の版（commit）を固定して使う。`source.json` に道具の file の sha256 が入るので、道具の側の直しは、出力が変わらなくても、各システムの `--check` を赤にする。版を上げる PR で作り直す |
-| `systems/<名>/links.json` | links.ts のシステムごとの設定（いまは rust-idp と amate-apple） |
-| `systems/<名>/drift.json` | drift.ts のシステムごとの設定。7 覧の file・要件詳細・経路は、`links` で指す links.json から読む |
-| `systems/<名>/run.sh` | システムの木の `.vicara/ledger/` をそのまま `--ledger` で渡し、vicara の run-mutation で変異を当てる |
-| `.github/workflows/systems.yml` | 毎日、公開のシステムの main を取り出し、links.ts（amate-apple は drift.ts も）で照らす |
-| `.github/workflows/rust-idp-drift.yml` | 毎週月曜に、rust-idp の `.vicara/ledger/` と rust-idp の main を drift.ts で照らし、結ばれていないものを job の summary とログに出す。週 1 と手で起こした run では、issue「rust-idp の台帳にまだ結ばれていないもの（req-tools）」に書く |
-| `requirements/`・`.vicara/` | req-tools 自身の要件 7 覧・非機能・要件詳細（`requirements/README.md`）と台帳。走らせ役は `.vicara/node-tap.sh`、照らしの設定は `systems/req-tools/` |
-| `test/` | `npm test`（node 24） |
+| `rules/rules.md` | Definitions and rules of the seven requirement lists (the example is EC-CUBE 4.3.1) |
+| `rules/nonfunctional.md` | Definitions and rules of the non-functional requirements list, and how standard items are sorted |
+| `placement.md` | Rules on which repo holds requirements, promises and documents |
+| `rules/build.ts` | Builds the HTML page to read from the rules' Markdown |
+| `build.ts`・`page.html`・`types.ts` | Builds the page of the seven lists from the template and the data |
+| `links.ts` | Counts the links between requirements, promises and non-functional rows, and reports the holes. Rows in the files listed under `settled` in the settings (rows decided to get no promise; common rule 2 of `rules/rules.md`) are not counted as holes; they are shown in a separate table with their reasons. `node links.ts --config <links.json> --root <システムの木> [--json] [--places]` |
+| `drift.ts` | Checks the ledger (in the ratchet form) against the system's tree for mismatches, and lists what is not yet linked to the ledger. See "Using drift.ts" below |
+| `places.ts` | From the markers in the seven lists' files (`{file, find}` in `<欄>_mark`; find occurs exactly once in the file), builds where each thing is implemented (`<欄>` as file:line), so that locations are not written by hand. `--check` writes nothing and only checks that they match, exiting 1 if not. `node places.ts --config <links.json> --root <システムの木> [--check]` (it fixes the files in `data.lists` of links.json) |
+| `nf-sort.ts` | Checks the table that sorts the items of the standard (IPA Non-Functional Requirements Grade 2018), and builds a table to read. It also checks that the table's links and the NF rows' item numbers agree in both directions. `node nf-sort.ts <システムの木> --name <名> --table <表> [--data <道>] [--out <md>]` |
+| `qa/generate.ts`・`qa/SKILL.template.md`・`qa/answering.md` | From the seven lists, the requirement details and the promise ledger, builds a skill that answers questions (the QA files) in the system repo's `requirements/qa/`. AMATE and Claude Code read that folder as a skill. `manual/` is where people write, and the tool does not touch it (`manual/rules.md` goes into SKILL.md as that system's own answering rules). On 12-16 the names were changed to English (`データ/` → `data/`, `手書き/決め.md` → `manual/rules.md`, and so on). A system whose files still have the old names runs `git mv requirements/qa/手書き requirements/qa/manual` and `git mv requirements/qa/manual/決め.md requirements/qa/manual/rules.md` in the PR that bumps the version, before running the tool (otherwise the tool deletes `手書き/` as a file it no longer makes, and that system's own rules drop out of SKILL.md). If the body of the rules names old file names (such as `答え方.md`) or old field names (such as "元の行:"; on 12-16 the headings and field names of the files also became English, and are now "From rows:" and so on), fix them. If manual files with old names remain, the tool stops. After running the tool, delete the old folders left empty (`データ/`, `権限/` and so on; the tool deletes only files) with `find requirements/qa -type d -empty -delete` (git does not track empty folders, so this does not show up in the commit). If `config.json` has `page` (the URL of the public page of the seven lists, ending in `/`), a line such as `- Page: <URL>#op-A-001` goes under each ID heading in the files, and the source of an answer gets a link to the row on the page. The link targets for rd- (requirement details) and nf- (non-functional) are added not by page.html but by the system's page parts (`site/requirements/details.ts` and `nonfunctional.ts` in rust-idp and amate-apple), so a system without those parts does not set `page` while it has requirement details or non-functional rows. `--check` writes nothing and compares, exiting 1 if they differ. Run `node qa/generate.ts --data <7 覧の folder> --out <requirements/qa> --repo <owner/name> [--ledger <.vicara/ledger>] [--lists <まとめた 7 覧の file>] [--check]` at the root of the system's repo (the paths in `source.json` are written from the current folder). It writes no version (because the contents change with every commit). It writes the sha256 of the source files to `source.json`. The system's CI pins a version (commit) of req-tools. Because `source.json` holds the sha256 of the tool's files, a fix on the tool side turns each system's `--check` red even when the output does not change. Rebuild in the PR that bumps the version |
+| `systems/<名>/links.json` | Per-system settings for links.ts (currently rust-idp and amate-apple) |
+| `systems/<名>/drift.json` | Per-system settings for drift.ts. The seven lists' files, the requirement details and the routes are read from the links.json named in `links` |
+| `systems/<名>/run.sh` | Passes the system tree's `.vicara/ledger/` as is with `--ledger`, and applies mutations with vicara's run-mutation |
+| `.github/workflows/systems.yml` | Every day, checks out main of the public systems and checks them with links.ts (and drift.ts for amate-apple) |
+| `.github/workflows/rust-idp-drift.yml` | Every Monday, checks rust-idp's `.vicara/ledger/` against rust-idp's main with drift.ts, and writes what is not yet linked to the job summary and the log. On the weekly run and on runs started by hand, it writes to the issue 「rust-idp の台帳にまだ結ばれていないもの（req-tools）」 ("What is not yet linked to the rust-idp ledger (req-tools)") |
+| `requirements/`・`.vicara/` | req-tools' own seven lists, non-functional requirements and requirement details (`requirements/README.md`), and its ledger. The runner is `.vicara/node-tap.sh`; the check settings are in `systems/req-tools/` |
+| `test/` | `npm test` (node 24) |
 
-## drift.ts の使い方
+## Using drift.ts
 
 ```
 node drift.ts --config systems/rust-idp/drift.json --root <rust-idp の作業木> --ledger <rust-idp の作業木>/.vicara/ledger [--new-out <file>]
 node drift.ts --config systems/rust-idp/drift.json --root <rust-idp の作業木> --ledger <rust-idp の作業木>/.vicara/ledger --hashes
 ```
 
-木は全部の履歴で取る（synced の後の commit を並べるため）。
+Fetch the tree with its full history (to list the commits after synced).
 
-- 標準出力に、食い違いを `種類\t場所\t文` の行で出し、末尾に `# 約束 N・試験 N・的 N を照らした。食い違い N 件` を出す。
-- 台帳にまだ結ばれていないもの（新しい試験・約束からたどれない経路・synced の後に `code` を変えた commit）を Markdown で、`--new-out` の file か、無ければ標準出力の末尾へ出す。
-- 終わりの値は、食い違い無しで 0、有りで 1。使い方の誤り・`drift.json` の欄の欠けや形の違い・一覧の命令が落ちた・一覧が空・file が読めない・7 覧の id や経路が 1 つも読めないときは 2。
+- Mismatches go to standard output as lines of the form `種類\t場所\t文` (kind, place, text), followed at the end by `# 約束 N・試験 N・的 N を照らした。食い違い N 件` (checked N promises, N tests, N targets; N mismatches).
+- What is not yet linked to the ledger (new tests, routes that no promise reaches, and commits after synced that changed `code`) is written as Markdown to the `--new-out` file, or, if not given, to the end of standard output.
+- The exit value is 0 with no mismatches and 1 with mismatches. It is 2 on a usage error, a missing or malformed field in `drift.json`, a failed list command, an empty list, an unreadable file, or when not a single id of the seven lists or route can be read.
 
-照らすものは (a) 的の find が file にちょうど 1 回在る (b) 試験の名前が runner の一覧に在り、回らない試験でない (c) 台帳の中の番号の指し先が在り、引退した約束を指さない (d) 約束の from が 7 覧の行に在る (e) unbound.json で外したものが在り、synced が木の履歴に在る (f) 約束と要件詳細が 1 対 1 で、from が同じ。約束が `text_sha256` を持つなら、要件詳細の `ja` の hash と同じ。
+It checks that (a) a target's find occurs exactly once in its file, (b) a test's name is in the runner's list and is not a test that does not run, (c) numbers referenced inside the ledger exist and do not point to a retired promise, (d) a promise's from is a row of the seven lists, (e) what unbound.json excludes exists, and synced is in the tree's history, (f) promises and requirement details are one to one, with the same from. If a promise has `text_sha256`, it equals the hash of the requirement detail's `ja`.
 
-### 文の hash（`text_sha256`）
+### The text hash (`text_sha256`)
 
-要件詳細の文が、台帳を通さずに書き換わったことを見つけるため、有効な約束は要件詳細の `ja` の sha256（16 進 64 字）を `text_sha256` に持てる。
+To find a requirement detail's text that was rewritten without going through the ledger, an active promise can hold the sha256 (64 hex characters) of the requirement detail's `ja` in `text_sha256`.
 
-- 何を hash するか: 要件詳細の `ja`（約束の文の原本。`run.sh` が変異の札に入れる文と同じ）。改行を LF にそろえ、前後の空白を除いてから取る。中の空白・句読点・`en` は除かない（`en` は照らさない）
-- 誰がいつ書くか: 台帳を書く人が、約束を足すときと文を変えるときに、システムの repo の同じ PR で書く。値は `node drift.ts --config <drift.json> --root <システムの木> --ledger <台帳の dir> --hashes` が、有効な約束ごとに JSON で出す（試験の一覧の命令は走らせない）。照らしの道具は台帳を書き換えない
-- 食い違ったとき: `文\tPRM-<数>\tRD-<数> の ja が台帳の text_sha256 と違う（台帳 …・いま …）: <いまの文>` を食い違いに出し、1 で終わる。文を変えたのが意図どおりなら、`text_sha256` を `--hashes` の値に直す（台帳の変更なので、門の決まりに従う）
-- `text_sha256` を持たない有効な約束は照らさず、その数を標準出力の `# 文の hash（text_sha256）の無い約束 N 件は、…` の行と Markdown に出す。赤にはしない
+- What is hashed: the requirement detail's `ja` (the master text of the promise; the same text `run.sh` puts on the mutation card). Line ends are normalized to LF and leading and trailing whitespace is removed before hashing. Inner whitespace, punctuation and `en` are not removed (`en` is not checked)
+- Who writes it and when: the person who writes the ledger, when adding a promise or changing its text, in the same PR in the system's repo. `node drift.ts --config <drift.json> --root <システムの木> --ledger <台帳の dir> --hashes` prints the values as JSON for each active promise (it does not run the test list commands). The check tools do not rewrite the ledger
+- On a mismatch: it reports `文\tPRM-<数>\tRD-<数> の ja が台帳の text_sha256 と違う（台帳 …・いま …）: <いまの文>` (the ja of RD-n differs from the ledger's text_sha256 (ledger …, now …): current text) as a mismatch and exits 1. If the text change was intended, set `text_sha256` to the value from `--hashes` (this is a change to the ledger, so follow the gate's rules)
+- Active promises without `text_sha256` are not checked; their count is shown in the standard output line `# 文の hash（text_sha256）の無い約束 N 件は、…` (N promises without a text hash …) and in the Markdown. It does not turn red
 
-`drift.json` の欄（`newRoutes` のほかはどれも要る。走り始めに型を確かめ、欠けや形の違いは欄の名前を出して 2 で終わる）:
+Fields of `drift.json` (all are required except `newRoutes`. Types are checked at start; a missing or malformed field exits 2 with the field's name):
 
-| 欄 | 中身 |
+| Field | Contents |
 |---|---|
-| `name` | 出力に出すシステムの名前 |
-| `links` | links.ts の設定の道（この file から）。`data.lists`・`data.steps` を 7 覧、`promises` を要件詳細、`routes` を経路として読む |
-| `runners` | 台帳の runners.json の名前ごとに、試験の一覧を出す命令 `list`、回らない試験の一覧を出す命令 `ignored`、行から名前を取る正規表現 `line`（1 つ目の組）。命令は木の根で、shell を通さずに走らせる |
-| `skipped` | 回らない試験の呼び名（文に出る） |
-| `ledgerOnly` | 台帳の from にだけ書き、要件詳細の from には書かない由来の頭（rust-idp は Kani の harness の `kani:`） |
-| `code` | synced の後の commit を並べる道。空でない文字列か、その配列（道ごとに木に在ること。無ければ 2）。1 つなら file の名前からその道を除いて出し、配列なら木の根からの道で出す |
-| `howto` | Markdown に出す、結ばれていないものの直し方の在りか |
-| `newRoutes`（無くてよい） | 約束からたどれない経路の出し方。`{"show": "all"}`（既定）は 1 行ずつ並べる。`{"show": "count"}` は件数だけ出し、結ばれていないものの合計（issue を閉じる目安）に入れない。経路のほとんどが約束を持たないシステム（外部の物×処理の道ごとの行など）に使う |
+| `name` | The system name shown in the output |
+| `links` | Path to the links.ts settings (relative to this file). `data.lists` and `data.steps` are read as the seven lists, `promises` as requirement details, and `routes` as routes |
+| `runners` | For each name in the ledger's runners.json: the command `list` that prints the list of tests, the command `ignored` that prints the tests that do not run, and the regular expression `line` that takes the name from a line (first group). Commands run at the tree's root, without a shell |
+| `skipped` | What tests that do not run are called (appears in the text) |
+| `ledgerOnly` | Prefixes of sources written only in the ledger's from, not in the requirement details' from (for rust-idp, `kani:` for Kani harnesses) |
+| `code` | Paths for listing commits after synced. A non-empty string, or an array of them (each path must exist in the tree; if not, 2). With one, it is shown with that path removed from the file names; with an array, as paths from the tree's root |
+| `howto` | Where to find how to fix things not yet linked, shown in the Markdown |
+| `newRoutes` (optional) | How to show routes that no promise reaches. `{"show": "all"}` (default) lists them one per line. `{"show": "count"}` shows only the count, and leaves it out of the total of things not yet linked (the guide for closing the issue). Use it for systems where most routes have no promise (such as a row per path in the external object × operation list) |
 
-## 結ばれていないものの直し方
+## Fixing things not yet linked
 
-要件が変わってコードや試験が足されても、食い違いの検めは赤になりません（台帳が指すものは壊れていないため）。そこで `drift.ts` は、台帳にまだ結ばれていないものを 3 種類並べます。赤にはしません。
+When requirements change and code or tests are added, the mismatch check does not turn red (because what the ledger points to is not broken). So `drift.ts` lists three kinds of things not yet linked to the ledger. It does not turn them red.
 
-- (1) 新しい試験: runner の一覧に在り、`tests.json` の `name` に無い試験（回らない試験は除く）
-- (2) 約束からたどれない経路: 経路の一覧のうち、それを持つ 7 覧の行が、引退していないどの約束の `from` にも無いもの。画面や外部の行を通した間接のたどりは見ない
-- (3) synced の後に変わったコード: `target.json` の `synced.commit` の後に、`code` の道を変えた commit（merge を除く）
+- (1) New tests: tests in the runner's list that are not a `name` in `tests.json` (tests that do not run are excluded)
+- (2) Routes that no promise reaches: routes in the route list whose row in the seven lists is not in the `from` of any promise that is not retired. Indirect paths through screen or external rows are not followed
+- (3) Code changed after synced: commits after `synced.commit` in `target.json` that changed a `code` path (merges excluded)
 
-一覧に出たら、1 件ずつ次のどれかにします。書く順は、システムの repo の要件詳細の PR が先、台帳が後（台帳は要件詳細を番号で引くので、先に台帳を変えると (f) が食い違いを出す）。
+When something appears in the list, handle each item in one of the following ways. Order of writing: the requirement details PR in the system's repo first, the ledger after (the ledger refers to requirement details by number, so changing the ledger first makes (f) report a mismatch).
 
-1. 約束を足す: 新しいコードが、まだ台帳に無い約束を持つなら、`promises.json` にカードを足し（`from` に 7 覧の行の id）、守る試験を `tests.json` に結び、壊す的を `mutations.json` に足して `run.sh --baseline` で赤を確かめる。経路の行が約束の `from` に入れば、(2) から消える
-2. 既存の約束に試験を結ぶ: 新しい試験が既存の約束を守るなら、`tests.json` に `TST-<次の数>` を足して `promises` にその約束を書く。(1) から消える。経路の行が既存の約束に当たるなら、その約束の `from` に行の id を足す
-3. 「約束にしない」と理由を付けて外す: 約束を言い表さない試験（文言・表示・道具の試験など）や、約束を持たない経路（トップ頁など）は、`unbound.json` に書く。次の照らしから一覧に出ない
+1. Add a promise: if the new code carries a promise not yet in the ledger, add a card to `promises.json` (with a row id of the seven lists in `from`), link the tests that protect it in `tests.json`, add targets that break it to `mutations.json`, and confirm red with `run.sh --baseline`. Once the route's row is in the promise's `from`, it drops out of (2)
+2. Link a test to an existing promise: if a new test protects an existing promise, add `TST-<次の数>` to `tests.json` and write that promise in `promises`. It drops out of (1). If a route's row belongs to an existing promise, add the row id to that promise's `from`
+3. Exclude with the reason "not made a promise": tests that state no promise (tests of wording, display, tools and so on) and routes with no promise (such as the top page) are written in `unbound.json`. They do not appear in the list from the next check on
 
    ```json
    "tests": {
@@ -86,14 +86,14 @@ node drift.ts --config systems/rust-idp/drift.json --root <rust-idp の作業木
    }
    ```
 
-   試験の鍵は全体の名。`::` で終わる鍵は、その名で始まる試験をまとめて外す。経路の鍵は一覧の表の書き方のまま（rust-idp は `置き場 method path`、amate-apple は道）。外したものが木から消えたら食い違い（赤）になるので、鍵を直すか消す
-4. synced を進める: (3) の commit を読み、1〜3 を済ませたら（または台帳に足すものが無いと決めたら）、`target.json` の `synced` を、読んだ範囲の最後の main の commit にする（`commit` は全体の sha、`date`・`subject` も書く）
+   A test's key is its full name. A key ending in `::` excludes all tests whose names start with it. A route's key is written as in the list's table (rust-idp: `置き場 method path` (place, method, path); amate-apple: the path). If something excluded disappears from the tree, that is a mismatch (red), so fix or remove the key
+4. Move synced forward: read the commits in (3), and after doing 1–3 (or deciding there is nothing to add to the ledger), set `synced` in `target.json` to the last main commit in the range read (`commit` is the full sha; also write `date` and `subject`)
 
-## 変異を当てる
+## Applying mutations
 
 ```
 systems/rust-idp/run.sh <rust-idp の作業木> [run-mutation の引数 …]
 systems/amate-apple/run.sh <amate-apple の木> [run-mutation の引数 …]
 ```
 
-vicara の道は `VICARA_DIR`（無ければ `~/.claude/plugins/local/vicara`）。台帳は木の `.vicara/ledger/` をそのまま run-mutation に `--ledger` で渡し、書き換えない。有効な約束は文（`text`）を持たず、run-mutation は `detail`（RD-n）だけの札を通す（vicara #408 から）。runners.json の `cmd` は、各システムの repo の `.vicara/` の script を指す。
+The path to vicara is `VICARA_DIR` (if unset, `~/.claude/plugins/local/vicara`). The ledger in the tree's `.vicara/ledger/` is passed as is to run-mutation with `--ledger`, and is not rewritten. Active promises hold no text (`text`), and run-mutation accepts cards with only `detail` (RD-n) (since vicara #408). `cmd` in runners.json points to the scripts in `.vicara/` of each system's repo.

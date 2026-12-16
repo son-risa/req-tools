@@ -1,13 +1,13 @@
-# 入口の一覧（経路）
+# List of entry points (routes)
 
-CLI の道具の入口を、links.ts と drift.ts の「経路」として並べる。元は `requirements/inventory.sh` の「1. 入口」。
+The entry points of the CLI tool, listed as "routes" for links.ts and drift.ts. The source is "1. 入口" (1. Entry points) in `requirements/inventory.sh`.
 
-- `cli`: 直に走らせる命令。出すものの型を変える引数（`--new-out`・`--hashes`・`--json`・`--places`・`--out`・`--check`）は別の入口にし、入力を渡すだけの引数（`--config`・`--root` など）は分けない
-- `sh`: 台本
-- `job`: workflow の job の中で道具を呼ぶ段。1 つの job が道具を 2 度呼ぶときは段ごとに分ける
-- 入れないもの: `test.yml#test`（この repo の試験を回すだけ。非機能要件の確かめ方）
+- `cli`: commands run directly. Arguments that change the type of output (`--new-out`, `--hashes`, `--json`, `--places`, `--out`, `--check`) are separate entry points; arguments that only pass input (`--config`, `--root` and so on) are not split
+- `sh`: scripts
+- `job`: steps inside a workflow job that call a tool. When one job calls a tool twice, each step is separate
+- Not included: `test.yml#test` (it only runs this repo's tests; it is how a non-functional requirement is verified)
 
-| 入口 |
+| Entry point |
 |---|
 | `cli drift.ts` |
 | `cli drift.ts --new-out` |
