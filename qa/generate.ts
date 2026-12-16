@@ -252,7 +252,7 @@ function screenFiles(lists: SevenLists, ix: Index, files: Files): Map<string, st
 
 /** 設定の file。名の頭（env: など）で分け、60 を超える頭は頭文字でさらに分ける。 */
 export function settingFile(name: string, counts: Map<string, number>): string {
-  const head = name.includes(":") ? name.slice(0, name.indexOf(":")) : "その他";
+  const head = name.includes(":") ? name.slice(0, name.indexOf(":")) : "other";
   if ((counts.get(head) ?? 0) <= 60) return `settings/${slug(head)}.md`;
   const first = name.slice(head.length + 1).trim().charAt(0).toUpperCase() || "_";
   return `settings/${slug(head)}-${slug(first)}.md`;
@@ -261,7 +261,7 @@ export function settingFile(name: string, counts: Map<string, number>): string {
 function settingFiles(lists: SevenLists, ix: Index, files: Files): Map<string, string> {
   const counts = new Map<string, number>();
   for (const s of lists.ST) {
-    const head = s.name.includes(":") ? s.name.slice(0, s.name.indexOf(":")) : "その他";
+    const head = s.name.includes(":") ? s.name.slice(0, s.name.indexOf(":")) : "other";
     counts.set(head, (counts.get(head) ?? 0) + 1);
   }
   const fileOf = new Map<string, string>();
@@ -569,7 +569,7 @@ export function loadInput(args: { data: string; ledger?: string; out: string; re
         .filter((f) => f.endsWith(".md") && statSync(join(handDir, f)).isFile())
         .sort()
     : [];
-  const handRules = hand.includes("決め.md") ? readFileSync(join(handDir, "決め.md"), "utf8") : undefined;
+  const handRules = hand.includes("rules.md") ? readFileSync(join(handDir, "rules.md"), "utf8") : undefined;
   const root = args.root ?? process.cwd();
   const outsideTree = (p: string): boolean => {
     const r = relative(root, p);
@@ -598,7 +598,7 @@ export function loadInput(args: { data: string; ledger?: string; out: string; re
     noDetail: arrayIn<NoDetail>(join(args.data, "no_detail.json"), "ND"),
     promises,
     source: { repo: args.repo, data: rel(args.data), ledger: args.ledger === undefined ? undefined : rel(args.ledger), inputs },
-    hand: hand.filter((f) => f !== "決め.md"),
+    hand: hand.filter((f) => f !== "rules.md"),
     handRules,
   };
 }

@@ -89,7 +89,7 @@ test("cellNames splits an actor with relations into one column per relation", ()
 test("settingFile splits a head into first letters only past 60 settings", () => {
   assert.equal(settingFile("env:KEY", new Map([["env", 60]])), "settings/env.md");
   assert.equal(settingFile("env:key", new Map([["env", 61]])), "settings/env-K.md");
-  assert.equal(settingFile("plain", new Map()), "settings/その他.md");
+  assert.equal(settingFile("plain", new Map()), "settings/other.md");
 });
 
 test("indexLinks keeps active and current promises, skips retired ones and the ledger's _ keys", () => {
@@ -114,6 +114,7 @@ test("generate writes one file per object, surface, setting head, external syste
   assert.match(ops, /  - 根拠: `src\/a.rs:1`/);
   assert.match(ops, /## A-002[^\n]*\n[^\n]*\n- 状態: 内部のきっかけで動く\n- 権限: 行なし（内部で動く）/);
   assert.match(files.get("settings/env.md")!, /- 約束: PRM-3\n/);
+  assert.match(files.get("settings/env.md")!, /^# 設定: env\n/);
   assert.match(files.get("external/X-01.md")!, /### XO-001 鍵 × 署名する/);
   assert.ok(files.has("screens/管理_admin.md"));
   assert.ok(files.has("data/keys.md"));
@@ -140,7 +141,7 @@ test("sync rewrites only the files that differ, removes files it no longer makes
   const dir = mkdtempSync(join(tmpdir(), "qa-"));
   try {
     mkdirSync(join(dir, HAND));
-    writeFileSync(join(dir, HAND, "決め.md"), "人の文");
+    writeFileSync(join(dir, HAND, "rules.md"), "人の文");
     writeFileSync(join(dir, "古い.md"), "x");
     writeFileSync(join(dir, "c.md"), "C");
     writeFileSync(join(dir, "d.md"), "古い中身");
@@ -152,7 +153,7 @@ test("sync rewrites only the files that differ, removes files it no longer makes
     assert.equal(readFileSync(join(dir, "d.md"), "utf8"), "D");
     assert.equal(statSync(join(dir, "c.md")).mtimeMs, old.getTime());
     assert.ok(!existsSync(join(dir, "古い.md")));
-    assert.equal(readFileSync(join(dir, HAND, "決め.md"), "utf8"), "人の文");
+    assert.equal(readFileSync(join(dir, HAND, "rules.md"), "utf8"), "人の文");
   } finally {
     rmSync(dir, { recursive: true });
   }
@@ -212,14 +213,14 @@ test("loadInput keys a --lists file by its path from --root, or by its place whe
     writeFileSync(join(data, "details.json"), JSON.stringify({ RD: [{ id: "RD-1", from: ["A-001"] }] }));
     const qa = join(root, "qa");
     mkdirSync(join(qa, HAND), { recursive: true });
-    writeFileSync(join(qa, HAND, "決め.md"), "社外の人は匿名と同じ");
+    writeFileSync(join(qa, HAND, "rules.md"), "社外の人は匿名と同じ");
     writeFileSync(join(qa, HAND, "とは.md"), "概要");
     const got = loadInput({ data, out: qa, repo: "o/s", root, lists: [join(outside, "a.json"), join(data, "b.json")] });
     assert.equal(got.lists.ROWS.length, 2);
     assert.equal(got.lists.XS.length, 1);
     assert.deepEqual(got.hand, ["とは.md"]);
     assert.equal(got.handRules, "社外の人は匿名と同じ");
-    assert.deepEqual(Object.keys(got.source.inputs).sort(), ["data/b.json", "data/config.json", "data/details.json", "qa/manual/とは.md", "qa/manual/決め.md", "（木の外）lists[0]"].sort());
+    assert.deepEqual(Object.keys(got.source.inputs).sort(), ["data/b.json", "data/config.json", "data/details.json", "qa/manual/とは.md", "qa/manual/rules.md", "（木の外）lists[0]"].sort());
     assert.match(generate(got).get("SKILL.md")!, /社外の人は匿名と同じ[\s\S]*`manual\/とは.md`/);
     assert.throws(() => loadInput({ data, out: qa, repo: "o/s", root }), /lists.json が無い/);
     assert.throws(() => loadInput({ data, out: qa, repo: "o/s", root, lists: [join(data, "b.json"), join(data, "b.json")] }), /inputs の鍵が重なる: data\/b.json/);
