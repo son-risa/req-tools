@@ -1,4 +1,4 @@
-<!-- source: README.md@678458d7c62d -->
+<!-- source: README.md@7ded458be428 -->
 # req-tools 自身の要件
 
 req-tools（この repo の道具）の要件 7 覧・非機能要件・要件詳細。置き場は `placement.md` の「システムの repo の形」に従う。決まりは `rules/rules.md`・`rules/nonfunctional.md`。
