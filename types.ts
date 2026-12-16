@@ -323,4 +323,6 @@ export type DriftConfig = {
   howto: string;
   /** 約束からたどれない経路の出し方。count は件数だけ出し、結ばれていないものの合計に入れない。既定は all */
   newRoutes?: { show: "all" | "count" };
+  /** text_sha256 を取る要件詳細の欄。どれか 1 つと合えば同じとみなす。--hashes は先頭の欄で出す。既定は ["ja"]。英語を元にする移りの間は ["en", "ja"] */
+  textLang?: ("ja" | "en")[];
 };

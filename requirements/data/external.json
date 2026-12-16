@@ -196,7 +196,7 @@
       "file": "drift.ts",
       "find": "const git = (root: string, ...args: string[]) => spawnSync(\"git\""
      },
-     "at": "drift.ts:143"
+     "at": "drift.ts:147"
     }
    ],
    "outside": [],

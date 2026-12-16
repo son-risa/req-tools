@@ -39,18 +39,18 @@ Fetch the tree with its full history (to list the commits after synced).
 - What is not yet linked to the ledger (new tests, routes that no promise reaches, and commits after synced that changed `code`) is written as Markdown to the `--new-out` file, or, if not given, to the end of standard output.
 - The exit value is 0 with no mismatches and 1 with mismatches. It is 2 on a usage error, a missing or malformed field in `drift.json`, a failed list command, an empty list, an unreadable file, or when not a single id of the seven lists or route can be read.
 
-It checks that (a) a target's find occurs exactly once in its file, (b) a test's name is in the runner's list and is not a test that does not run, (c) numbers referenced inside the ledger exist and do not point to a retired promise, (d) a promise's from is a row of the seven lists, (e) what unbound.json excludes exists, and synced is in the tree's history, (f) promises and requirement details are one to one, with the same from. If a promise has `text_sha256`, it equals the hash of the requirement detail's `ja`.
+It checks that (a) a target's find occurs exactly once in its file, (b) a test's name is in the runner's list and is not a test that does not run, (c) numbers referenced inside the ledger exist and do not point to a retired promise, (d) a promise's from is a row of the seven lists, (e) what unbound.json excludes exists, and synced is in the tree's history, (f) promises and requirement details are one to one, with the same from. If a promise has `text_sha256`, it equals the hash of the requirement detail's text in a field named by `textLang` (default `ja`).
 
 ### The text hash (`text_sha256`)
 
-To find a requirement detail's text that was rewritten without going through the ledger, an active promise can hold the sha256 (64 hex characters) of the requirement detail's `ja` in `text_sha256`.
+To find a requirement detail's text that was rewritten without going through the ledger, an active promise can hold the sha256 (64 hex characters) of the requirement detail's text in `text_sha256`.
 
-- What is hashed: the requirement detail's `ja` (the master text of the promise; the same text `run.sh` puts on the mutation card). Line ends are normalized to LF and leading and trailing whitespace is removed before hashing. Inner whitespace, punctuation and `en` are not removed (`en` is not checked)
-- Who writes it and when: the person who writes the ledger, when adding a promise or changing its text, in the same PR in the system's repo. `node drift.ts --config <drift.json> --root <システムの木> --ledger <台帳の dir> --hashes` prints the values as JSON for each active promise (it does not run the test list commands). The check tools do not rewrite the ledger
-- On a mismatch: it reports `文\tPRM-<数>\tRD-<数> の ja が台帳の text_sha256 と違う（台帳 …・いま …）: <いまの文>` (the ja of RD-n differs from the ledger's text_sha256 (ledger …, now …): current text) as a mismatch and exits 1. If the text change was intended, set `text_sha256` to the value from `--hashes` (this is a change to the ledger, so follow the gate's rules)
+- What is hashed: the requirement detail's field named by `textLang` in `drift.json` (`ja` or `en`; default `["ja"]`). Line ends are normalized to LF and leading and trailing whitespace is removed before hashing. Inner whitespace and punctuation are not removed. When `textLang` lists two fields (`["en", "ja"]`, while a ledger moves its hashes from Japanese to English), a hash that matches either field is accepted
+- Who writes it and when: the person who writes the ledger, when adding a promise or changing its text, in the same PR in the system's repo. `node drift.ts --config <drift.json> --root <システムの木> --ledger <台帳の dir> --hashes` prints the values as JSON for each active promise, from the first field of `textLang`; a promise whose detail lacks that field is left out (it does not run the test list commands). The check tools do not rewrite the ledger
+- On a mismatch: it reports `文\tPRM-<数>\tRD-<数> の ja が台帳の text_sha256 と違う（台帳 …・いま …）: <いまの文>` (the ja of RD-n differs from the ledger's text_sha256 (ledger …, now …): current text; with two fields, `の en か ja が` and the text of the first field) as a mismatch and exits 1. If the text change was intended, set `text_sha256` to the value from `--hashes` (this is a change to the ledger, so follow the gate's rules)
 - Active promises without `text_sha256` are not checked; their count is shown in the standard output line `# 文の hash（text_sha256）の無い約束 N 件は、…` (N promises without a text hash …) and in the Markdown. It does not turn red
 
-Fields of `drift.json` (all are required except `newRoutes`. Types are checked at start; a missing or malformed field exits 2 with the field's name):
+Fields of `drift.json` (all are required except `newRoutes` and `textLang`. Types are checked at start; a missing or malformed field exits 2 with the field's name):
 
 | Field | Contents |
 |---|---|
@@ -61,6 +61,7 @@ Fields of `drift.json` (all are required except `newRoutes`. Types are checked a
 | `ledgerOnly` | Prefixes of sources written only in the ledger's from, not in the requirement details' from (for rust-idp, `kani:` for Kani harnesses) |
 | `code` | Paths for listing commits after synced. A non-empty string, or an array of them (each path must exist in the tree; if not, 2). With one, it is shown with that path removed from the file names; with an array, as paths from the tree's root |
 | `howto` | Where to find how to fix things not yet linked, shown in the Markdown |
+| `textLang` (optional) | The requirement-detail fields that `text_sha256` is checked against: a non-empty array of `ja` and `en` without repeats. Default `["ja"]`. Any listed field may match; `--hashes` uses the first |
 | `newRoutes` (optional) | How to show routes that no promise reaches. `{"show": "all"}` (default) lists them one per line. `{"show": "count"}` shows only the count, and leaves it out of the total of things not yet linked (the guide for closing the issue). Use it for systems where most routes have no promise (such as a row per path in the external object × operation list) |
 
 ## Fixing things not yet linked

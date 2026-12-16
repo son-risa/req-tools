@@ -57,12 +57,12 @@
  {
   "promise": "PRM-6",
   "file": "drift.ts",
-  "find": "} else if (textHash(ja) !== v.text_sha256) {",
+  "find": "} else if (!texts.some((t) => textHash(t) === v.text_sha256)) {",
   "replace": "} else if (false) {",
   "expect_red": [
    "TST-11"
   ],
-  "why": "要件詳細の ja が text_sha256 と違っても食い違いに出さなくなる",
+  "why": "要件詳細の文が text_sha256 と違っても食い違いに出さなくなる",
   "by": "ledger-2026-12-11"
  },
  {
