@@ -271,7 +271,7 @@
   "expect_red": [
    "TST-36"
   ],
-  "why": "手書き/ の file を作らなくなった file とみなして消す",
+  "why": "manual/ の file を作らなくなった file とみなして消す",
   "by": "ledger-2026-12-16"
  },
  {
