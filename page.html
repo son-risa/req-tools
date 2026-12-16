@@ -887,11 +887,32 @@
       views[name] = { el, prefix, prep };
     }
 
-    function start(def) {
+    // 住所の # で開いたとき、頁を読み終えて画面を描いてから飛ぶ。読み込みの途中（字体の取り寄せなど、まだ描かれていない間）に
+    // 点滅を付けると、描かれる前に消える。同じ頁で # だけを変えたときも飛ぶ。
+    function hashTarget() {
       const h = decodeURIComponent(location.hash.slice(1));
       const hv = h && (views[h] ? h : viewOf(h));
+      return { h, hv };
+    }
+
+    function jumpAfterPaint(hv, h) {
+      const jump = () => requestAnimationFrame(() => requestAnimationFrame(() => go(hv, h)));
+      if (document.readyState === "complete") jump();
+      else window.addEventListener("load", jump, { once: true });
+    }
+
+    function start(def) {
+      const { h, hv } = hashTarget();
       show(hv || def);
-      if (hv && h !== hv) setTimeout(() => go(hv, h), 50);
+      if (hv && h !== hv) jumpAfterPaint(hv, h);
+      window.addEventListener("hashchange", () => {
+        const t = hashTarget();
+        if (!t.hv) return;
+        if (t.h === t.hv) {
+          show(t.hv);
+          window.scrollTo(0, 0);
+        } else go(t.hv, t.h);
+      });
       document.addEventListener(
         "click",
         (e) => {
