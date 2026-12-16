@@ -1,39 +1,39 @@
-# req-tools 自身の要件
+# req-tools' own requirements
 
-req-tools（この repo の道具）の要件 7 覧・非機能要件・要件詳細。置き場は `placement.md` の「システムの repo の形」に従う。決まりは `rules/rules.md`・`rules/nonfunctional.md`。
+The seven requirement lists, non-functional requirements and requirement details of req-tools (the tools in this repo). The placement follows "Shape of a system's repo" in `placement.md`. The rules are `rules/rules.md` and `rules/nonfunctional.md`.
 
-元にした版は `rows.json` の `_source`（repo と commit）。
+The version this is based on is `_source` in `rows.json` (repo and commit).
 
-## システムの型と、決まりの当て方
+## The system's type, and how the rules are applied
 
-req-tools は CLI の道具（命令・台本・workflow の定期の run）。`rules/rules.md` の「CLI の道具での作り方」の節は、ここで決めたことを元にしている（2026-12-11）。次のように当てた。
+req-tools is a CLI tool (commands, scripts and scheduled workflow runs). The section "Building for CLI tools" in `rules/rules.md` is based on what was decided here (2026-12-11). The rules were applied as follows.
 
-- 入口: 直に走らせる命令は、出すものの型を変える引数（`--new-out`・`--hashes`・`--json`・`--places`・`--out`・`--check`）ごとに分け、入力を渡すだけの引数は分けない。台本（`systems/<名>/run.sh`）と、workflow の job の中で道具を呼ぶ段も入口にする。入口の一覧は `routes.md`
-- 権限の列: 「運用者」（命令を打つ人）と「仕組み」（GitHub Actions の run）の 2 つ。どちらも物との関係で割らない。認可の処理は無く、命令を打てる人は誰でも呼べる。仕組みの列は、workflow に段のある操作だけが可
-- 画面一覧: 置かない。理由は `systems/req-tools/links.json` の `_screens`
-- データモデル: DB を持たないので、道具が書く file と一時 file を行にする（データモデルの決まり 17）。読むだけのシステムの木と台帳は載せない
-- 設定項目: 設定 file（`drift.json`・`links.json`・build の `config.json`・workflow の定まった値）の欄、既定を持つ引数、台本が読む環境変数、配備の形。出すものの型を変える `default: false` の切り替え引数（`--check` など）は設定の行にせず、入口を分けて受ける（型を変えない切り替えは、既定を持つ引数として設定の行にする。`rules/rules.md` の「CLI の道具での作り方」と同じ）。目録は `default:` で書いた既定だけを拾うので、`??` で書いた既定（`qa/generate.ts` の `--root`・`--lists`）は、目録に出なくても手で設定の行にする
+- Entry points: commands run directly are split by arguments that change the type of output (`--new-out`, `--hashes`, `--json`, `--places`, `--out`, `--check`); arguments that only pass input are not split. Scripts (`systems/<名>/run.sh`) and steps inside workflow jobs that call a tool are also entry points. The list of entry points is `routes.md`
+- Permission columns: two, 「運用者」 (operator: the person who types the command) and 「仕組み」 (mechanism: a GitHub Actions run). Neither is divided by relationship to objects. There is no authorization; anyone who can type the command can call it. The mechanism column is allowed only for operations that have a step in a workflow
+- Screen list: none. The reason is `_screens` in `systems/req-tools/links.json`
+- Data model: there is no DB, so the files and temporary files the tools write are the rows (rule 17 of the data model). The system trees and ledgers, which are only read, are not listed
+- Settings: fields of settings files (`drift.json`, `links.json`, build's `config.json`, fixed values in workflows), arguments with defaults, environment variables read by scripts, and the shape of deployment. `default: false` switch arguments that change the type of output (such as `--check`) are not made setting rows; they are taken as separate entry points (switches that do not change the type are made setting rows as arguments with defaults; the same as the section "Building for CLI tools" in `rules/rules.md`). The inventory picks up only defaults written with `default:`, so defaults written with `??` (`--root` and `--lists` of `qa/generate.ts`) are made setting rows by hand even though they do not appear in the inventory
 
-## file
+## Files
 
-| file | 中身 |
+| File | Contents |
 |---|---|
-| `data/rows.json` | 物×処理×権限（`ROWS`）と表の外の入口（`outside`） |
-| `data/settings.json` | 設定項目（`ST`）・効き先（`SCL`）・①入口の結び（`GATE`・`GN`）・同じ置き場の 2 つの口（`SP`）・読めなかったもの（`UR`） |
-| `data/external.json` | 外部システム（`XS`）・一覧に載らない出口（`XO`）・外と話さない部品（`parts`） |
-| `data/xops.json` | 外部の物×処理（`XOR`）。外部の相手だけ |
-| `data/dmodel.json` | データモデル（`DMR`）と使う操作（`DMOP`） |
-| `data/steps.json` | 手順（`T-`） |
-| `data/details.json` | 要件詳細（`RD`）。英日。`from` に 7 覧の行の id |
-| `data/nonfunctional.json` | 非機能要件リスト（`NF`）。`ipa` は振り分けの表（非公開の側）を作るときに入れる |
-| `data/no_detail.json` | 要件詳細を付けないと決めた行と理由（`ND`） |
-| `routes.md` | 入口の一覧。links.ts と drift.ts が経路として読む |
-| `inventory.sh` | 段 1 の目録を命令で出す。7 覧は、目録の全部がちょうど 1 回どこかに載るように書く |
-| `places.ts`（repo の根の道具） | 7 覧の目印（`<欄>_mark` の `{file, find}`）から在処（`<欄>` の file:行）を作る。`--check` は書かずに合うかだけを見る |
+| `data/rows.json` | Object × operation × permission (`ROWS`) and entry points outside the table (`outside`) |
+| `data/settings.json` | Settings (`ST`), where they take effect (`SCL`), links to ① entry points (`GATE`, `GN`), two gates to the same store (`SP`), and what could not be read (`UR`) |
+| `data/external.json` | External systems (`XS`), exits not in the list (`XO`), and parts that do not talk to the outside (`parts`) |
+| `data/xops.json` | External object × operation (`XOR`). External counterparts only |
+| `data/dmodel.json` | Data model (`DMR`) and the operations used (`DMOP`) |
+| `data/steps.json` | Procedures (`T-`) |
+| `data/details.json` | Requirement details (`RD`). English and Japanese. Row ids of the seven lists in `from` |
+| `data/nonfunctional.json` | The non-functional requirements list (`NF`). `ipa` is filled in when making the sorting table (on the private side) |
+| `data/no_detail.json` | Rows decided to get no requirement detail, and the reasons (`ND`) |
+| `routes.md` | The list of entry points. links.ts and drift.ts read it as routes |
+| `inventory.sh` | Prints the stage 1 inventory by command. The seven lists are written so that every item of the inventory appears somewhere exactly once |
+| `places.ts` (tool at the repo root) | Builds locations (`<欄>` as file:line) from the markers of the seven lists (`{file, find}` in `<欄>_mark`). `--check` writes nothing and only checks that they match |
 
-在処（`at`・`reader`・`tool`・`e`）は手で書かず、目印を直して `node places.ts --config systems/req-tools/links.json --root .` を流す。
+Locations (`at`, `reader`, `tool`, `e`) are not written by hand; fix the markers and run `node places.ts --config systems/req-tools/links.json --root .`.
 
-## 照らし
+## Checks
 
 ```
 requirements/inventory.sh

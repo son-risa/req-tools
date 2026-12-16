@@ -1,256 +1,256 @@
-# 要件 7 覧の定義と決まり
+# Definitions and rules for the seven requirement lists
 
-この文書は、要件 7 覧の定義と決まりです。7 覧は、物×処理×権限・画面一覧・設定項目・外部システム・外部の物×処理・データモデル・手順です。中心は物×処理×権限の表で、画面からデータモデルまでの 5 つは表の操作の id を指して表に結びます。手順だけが順番を持ち、目的ごとに、誰が何を順にするかを、ほかの 6 つの行の id を名指して書きます。外部の物×処理は、外部システムの 1 行を物と処理に割ったもので、物×処理×権限と同じ形をしています。
+This document gives the definitions and rules for the seven requirement lists (要件 7 覧). The seven lists are: object × operation × permission, screens, settings, external systems, external object × operation, data model, and procedures. At the center is the object × operation × permission table; the five lists from screens to data model link to the table by pointing at the ids of its operations. Only procedures have an order: for each goal, a procedure states who does what, in order, by naming the ids of rows in the other six lists. External object × operation splits one row of the external systems list into objects and operations, and has the same shape as object × operation × permission.
 
-どのシステムにも通じる決まりだけを書いています。例には、公開の OSS の EC-CUBE（4.3.1）を使います。
+Only rules that hold for any system are written here. The examples use EC-CUBE (4.3.1), a public OSS.
 
-## すべての一覧に共通の決まり
+## Rules common to all lists
 
-1. 一覧の数（行数・本数）は、作る台本が出す。文書や頁に手で書かない。
-2. 約束の文と id は一覧に載せない。約束の正本は台帳（promises.json）だけに置く。一覧には行ごとに約束の印を 1 列だけ置き、台本が台帳から付ける。
-   - 印は「あり（直）」「あり（親を通して）」「なし」「要らない」の 4 つとする。あり（直）はその行を名指す約束があるもの、あり（親を通して）は結んだ表の操作に約束があるもの、要らないは約束にする中身が無いものとする。物×処理×権限の表では、約束の文の語が当たっただけの結びは数えない。
-   - 約束の台帳をまだ持たないシステムでは、約束の印の列を置かない。
-   - 「要らない」と決めた行は、行の id と理由（英日）を 1 つの file に並べて閉じる（例: rust-idp の `site/requirements/data/no_detail.json`）。行は一覧からも頁からも消さず、結びの穴に数えない。まだ手を付けていない行（穴）とは分けて出す。非機能要件の行も同じ file に載せてよい。載せた行に約束が付いたら食い違いとして赤にし、約束を足す変更でその file から外す。
-3. 結びの確かさを分ける。コードで鎖を辿れたものは「確か」、名や型から推したものは「見込み」とする。頁では、見込みを点線の札で示す。
-4. 想定問答は答えの正本として一覧と別に書かない。一覧の 1 行が答えの正本になり、聞かれ方に合わせた言い換えは LLM がする。外れていないかは試験で測る。
-   - 一覧の行 id を引く「試しの問」（人に見せるときの問・試験の問）は、一覧と別の file に置いてよい。問の答えは行 id と根拠の file:行 で書き、行の中身を写さない。問が引く行 id の実在は台本が確かめる。
-5. 検算のための数（つながりの数など）は台本の中に持ち、頁には出さない。
-6. 約束の印は、試験が操作の入口を呼ぶ約束に加えて、一覧の行の id を名指す要件に結ぶ current の約束からも付ける。外部の物×処理の行も同じ読み方とする。台帳で current でなくなった約束は印から外す。
-7. 「十分だと確かめる」決まり（表 20・設定 14・外部 14・データ 15）の道具には、陰性対照として、欠け（1 つ消す）・重なり（2 か所に載せる）・範囲の外（持ち主の外の行が引く）・取り違えうる引用（同じ名の file のどちらか決まらない）の 4 つを入れる。変異が入ったことを数えてから走らせ、赤のときは終わりの値を 1 にする。
-8. 「6 覧」と書くのは、手順を除く 6 つを指すときだけとする。7 つ全体は「7 覧」と書く。
-9. 一覧には、元にした版（repo と commit の sha）を持たせる。元が変わって要件化が変わったら、一覧も、一覧から作った写しも作り直す。
-10. 1 つの配備の中に分離の単位（組織・テナントなど）を持つシステムでは、「全体」を広さで分けて書く。分離の単位の中のすべてを「<単位>の全体」、単位をまたぐものを「配備の全体」とする。
-11. 表の印は本番の構えで判定する。構え（分離の単位の数など）によって値が変わる行やマスは、マスの値を割らず、条件の文にその構えを書く。構えそのものは設定項目の配備の形の行に置く（設定の決まり 20）。
+1. The counts of a list (rows, entries) are produced by the script that builds it. Do not write them by hand in documents or pages.
+2. Do not put promise texts or promise ids in a list. The source of truth for promises is the ledger (promises.json) alone. A list has a single promise-mark column per row, which the script fills in from the ledger.
+   - The mark is one of four: "あり（直）" (yes, direct), "あり（親を通して）" (yes, through the parent), "なし" (none), "要らない" (not needed). "あり（直）" means a promise names that row; "あり（親を通して）" means the linked table operation has a promise; "要らない" means there is nothing to make into a promise. In the object × operation × permission table, a link where only words of the promise text happened to match is not counted.
+   - A system that has no promise ledger yet does not have the promise-mark column.
+   - Rows decided as "要らない" are closed by listing each row id and its reason (English and Japanese) in one file (example: rust-idp's `site/requirements/data/no_detail.json`). The rows are not removed from the list or the page, and are not counted as link gaps. They are reported apart from rows not yet worked on (gaps). Non-functional requirement rows may go in the same file. If a listed row gets a promise, it turns red as a mismatch, and the change that adds the promise removes the row from that file.
+3. Separate links by certainty. A link traced as a chain through the code is "確か" (confirmed); a link inferred from names or types is "見込み" (inferred). On the page, inferred links are shown as dotted tags.
+4. Do not write expected Q&A as a separate source of truth for answers. One row of a list is the source of truth for the answer, and an LLM rephrases it to fit how the question is asked. Tests measure whether answers go wrong.
+   - "Trial questions" that look up list row ids (questions shown to people, questions for tests) may be kept in a file separate from the lists. A question's answer is written as row ids and the evidence file:line, without copying the row's contents. A script checks that the row ids a question cites exist.
+5. Numbers kept for cross-checking (such as link counts) stay inside the script and are not shown on the page.
+6. Promise marks come not only from promises whose tests call an operation's entry point, but also from current promises linked to requirements that name a list row's id. External object × operation rows are read the same way. Promises that are no longer current in the ledger are removed from the marks.
+7. Tools for the rules that "check that a list is sufficient" (table 20, settings 14, external 14, data 15) include four negative controls: missing (remove one), overlap (list it in two places), out of scope (a row outside the owner cites it), and ambiguous citation (it cannot be decided which of two files with the same name is meant). Count that the mutations went in before running, and on red set the exit value to 1.
+8. Write "the six lists" (6 覧) only when meaning the six lists other than procedures. Write "the seven lists" (7 覧) for all seven.
+9. A list records the version it was based on (repo and commit sha). When the source changes and the requirements change with it, rebuild the list and any copies made from the list.
+10. In a system that has isolation units (organizations, tenants, etc.) inside one deployment, split "the whole" by breadth. Everything inside one isolation unit is "<単位>の全体" (the whole of the <unit>); what spans units is "配備の全体" (the whole deployment).
+11. Table marks are judged under the production setup. For rows or cells whose value depends on the setup (such as the number of isolation units), do not split the cell value; write the setup in the condition text. The setup itself goes in the deployment-shape row of the settings list (settings rule 20).
 
-## 物×処理×権限の表
+## Object × operation × permission table
 
-1. 要件は 1 つの表で書く。行（親）は本体の操作 1 つ、その下（子）にその操作を呼ぶ入口を並べる。
-2. 親の行は「物と辿り元の組」と「処理」を持つ。辿り元は親・尋ねた人・範囲・全体・直接のどれか。分離の単位を持つシステムでは、全体を「<単位>の全体」と「配備の全体」に分ける（共通の決まり 10）。
-3. 処理は、物の何が変わるかで決め、6 パターン（一覧・追加・取得・置換・更新・削除）か残す動詞で書く。
-4. 欄を変えるだけで逆の操作で戻せるものは更新、何も変えないものは取得とする。
-5. 2 つの物を結ぶもの（中間の物）は独立した行に置き、結ぶ・外すはその行の追加・削除とする。
-6. 動詞は、ほかの物を作る・外へ出す・取り消せない・できる人が更新と違う・複数の段の手続き、のどれかに当たるものだけ残す。語は汎用の 9 語と製品で足す語で、元の言い方を下に添える。
-7. 1 つしかない物（id を持たない物）は、一覧と追加を「該当しない」とする。
-8. 入口は、本体が呼ばれる口の種類で分け（例: API の道・AI の道具・部品の画面・運用の道具（CLI）・内部のきっかけ）、子の行に「呼ぶ先」を書く。画面は、呼ぶ先の操作の下に置く。運用の道具は、配備の運用者が打つ命令を指す。
-9. 入口の無い操作には札を付ける。札は設定の marks から選び、marks が無ければ「実装なし（機能の欠け）」か「内部のきっかけで動く（時間・起動・AI の回の中・すべての道にかかる門）」とする。札が無く添え文（status）だけの行は、台本が止める。
-10. 権限の列は「誰」と「物との関係」の組。誰と関係は、そのシステムの実際の立場で決め、意味を凡例に書く（例: EC-CUBE の誰はシステム管理者・店舗オーナー・会員・非会員）。
-    - 物との関係を持たない誰（内部のきっかけで動く仕組み・配備の運用者など）は、関係で割らない 1 列とする。
-    - 代理（なりすまし）中の管理者は「代理される人」として数え、管理者の列に入れない。管理者の列は、管理者が自分として呼ぶときの判定とする。代理で届く道は、その行の条件の文に書く。ある面の身分が別の面の判定を変えるもの（代理・管理者のまま店頭を見るなど）も、同じくその行の条件の文に書く。
-11. 人に頼まれて動く誰（AI など）は、頼んだ人の関係を借りるかどうかを書く。
-12. 関係は、中間の物と物の欄から決める。表で名指せない関係の列は作らない。
-13. マスの値は「可」「断」「条件つき」「該当しない」「口無し」「未確認」のどれかとし、空欄にしない。
-    - 「該当しない」はその誰にとって操作に意味が無いとき、「口無し」は意味はあるのに、その誰が呼べる道が無いとき（例: ログインしていない買い物客が自分の注文を見る）とする。決まり 9 の「実装なし」は操作のすべての誰に道が無いとき、「口無し」は一部の誰の列だけに道が無いときに使う。
-14. 条件つきは、設定の名か物の欄の値で書く。
-15. 断るときは、見えない（一覧に出ない）か、見えるが断るかを分けて書く。
-16. 権限は親の行に書く。入口によって違うときだけ、親に「入口で違う」と書き、違う子に値を出す。
-17. 後から関係を足せる物（共有・招待・メンバーの追加）は、足す操作の行で、誰が足してよいかを書く。
-18. すべての行にかかる門（凍結・許可の一覧など）は、表の外に 1 つ書き、効く行に印を付ける。門が効かない行は名指す。
-19. 欠けは、物ごとに OAS の 6 パターンと多対多の 9 パターンを当てて洗い、既出・新しい欠け・表の漏れ・当てはまらない、に分ける。
-20. 本体のすべての入口（API の道・AI の道具など）が子にちょうど 1 回、すべての操作が親にちょうど 1 回載り、可と断のそれぞれが本体の認可の処理（file:行）か試験に結ばれていることで、表が十分だと確かめる。死活の確認・外からの受け口・中継だけの道は表の外に一覧する。
-21. 親の行に「約束」の印を置く（共通の決まり 2）。
-22. 親の行に「画面から」を置き、その操作を呼ぶ画面・メニューの id を書く。どの画面からも呼ばれない操作は空にする。この欄は画面一覧の「呼ぶ操作」と「行き先」から台本が作り、手で書かない。
-23. 子の行に「効く設定」を置く。設定項目で効き先が ①入口 の設定のうち、その道を通すか断るかを変えるものの id を書く。マスの値は、設定が既定のときの値とする。札には、設定の名・効くとき・前→後・確か／見込み・根拠を持たせる。親の行には出さない。
-    - 表の印は本番の構えで判定し、そのほかの設定は既定の値とする。
-24. 子の行の入口の欄に、その道が呼ぶ外部システムを、外部システムの一覧の id で添える。
-25. 権限を決める鍵（URL の前置き・道の名・役など）が業務の単位と違う形の製品では、親の行に「塞ぐ鍵」の列を置き、その行がどの鍵で断になるかを書く。鍵の当て方（前置き・正規表現・完全一致）は表の外に 1 回書く。業務の名と鍵がずれる行（例: 受注の操作なのに出荷の前置きの下にある道）は名指す。
-26. 状態の欄の更新で別の物が動くもの（在庫・ポイントなどの副作用）は、更新の行とは別に、誰の列が「仕組み」の行を置く。どの遷移で何が動き、どの遷移で戻るかを遷移ごとに書き、引き起こす操作の行から結ぶ。遷移や副作用が設定 file に書かれているときは、その file:行 を根拠にする。決まり 4 の「逆の操作で戻せる」は、戻すと別の物が動くものには当てない。
-27. 拡張の差し込み口（イベントの名・差し替えの口など、外の code が本体に動きを足す所）は入口に数えず、表の外に一覧する。差し込み口ごとに発火する所の file:行 を書き、本体が発火しないものは名指す。差し込み口で足された動きは表の外にあることを、表の頭に書く。
+1. Requirements are written in one table. A row (parent) is one operation of the core system; beneath it (children) are the entry points that call that operation.
+2. A parent row has "the pair of the object and where it is reached from" and "the operation". Where it is reached from is one of "親" (parent), "尋ねた人" (requester), "範囲" (scope), "全体" (whole), or "直接" (direct). In a system with isolation units, the whole is split into "<単位>の全体" and "配備の全体" (common rule 10).
+3. The operation is decided by what changes on the object, and is written as one of the six patterns ("一覧" list, "追加" add, "取得" get, "置換" replace, "更新" update, "削除" delete) or as a kept verb.
+4. Something that can be undone by the reverse operation just by changing fields is an update; something that changes nothing is a get.
+5. Something that links two objects (an intermediate object) gets its own row; linking and unlinking are the add and delete of that row.
+6. Keep a verb only when it fits one of these: it creates another object, sends something outside, cannot be undone, is allowed to different people than update, or is a procedure of several steps. The words are 9 general words plus words the product adds, with the original wording written beneath.
+7. For an object of which there is only one (an object without an id), list and add are "該当しない" (not applicable).
+8. Entry points are divided by the kind of door through which the core is called (examples: API routes, AI tools, component screens, operations tools (CLI), internal triggers), and each child row states "呼ぶ先" (what it calls). A screen is placed under the operation it calls. Operations tools means the commands typed by the deployment's operators.
+9. An operation with no entry point gets a tag. Choose the tag from the settings' marks; if there are no marks, use "実装なし（機能の欠け）" (not implemented: missing feature) or "内部のきっかけで動く（時間・起動・AI の回の中・すべての道にかかる門）" (runs on an internal trigger: time, startup, inside an AI turn, a gate over all routes). The script stops on a row that has no tag and only a note (status).
+10. The permission columns are pairs of "who" and "relationship to the object". Decide who and relationship from the actual roles of the system, and write their meanings in the legend (example: in EC-CUBE, who is system administrator, store owner, member, or non-member).
+    - A who with no relationship to objects (mechanisms that run on internal triggers, deployment operators, etc.) gets a single column not split by relationship.
+    - An administrator acting on behalf of someone (impersonation) is counted as "the person acted for", not in the administrator column. The administrator column is the judgment for calls the administrator makes as themselves. Routes reached by acting on behalf are written in that row's condition text. Likewise, cases where identity on one surface changes the judgment on another (acting on behalf, an administrator viewing the storefront while still an administrator, etc.) are written in that row's condition text.
+11. For a who that acts at someone's request (an AI, etc.), write whether it borrows the requester's relationship.
+12. Relationships are decided from intermediate objects and object fields. Do not make a relationship column that the table cannot name.
+13. A cell value is one of "可" (allowed), "断" (refused), "条件つき" (conditional), "該当しない" (not applicable), "口無し" (no door), or "未確認" (unconfirmed), and is never blank.
+    - "該当しない" is when the operation has no meaning for that who; "口無し" is when it has meaning but there is no route by which that who can call it (example: a shopper who is not signed in viewing their own order). Rule 9's "実装なし" is used when no who has a route to the operation; "口無し" is used when only some who columns have no route.
+14. "条件つき" is written as a setting name or an object field value.
+15. When refusing, write separately whether it is invisible (does not appear in lists) or visible but refused.
+16. Permissions are written on the parent row. Only when they differ by entry point, write "入口で違う" (differs by entry point) on the parent, and give values on the children that differ.
+17. For objects to which relationships can be added later (sharing, invitations, adding members), the row of the adding operation states who may add.
+18. A gate over all rows (freezes, allow lists, etc.) is written once outside the table, with marks on the rows it applies to. Name the rows the gate does not apply to.
+19. Find gaps by applying the six OAS patterns and the nine many-to-many patterns to each object, and sort them into: already present, new gap, missed in the table, not applicable.
+20. The table is checked as sufficient when every entry point of the core (API routes, AI tools, etc.) appears exactly once as a child, every operation appears exactly once as a parent, and each "可" and "断" is linked to the core's authorization code (file:line) or to a test. Health checks, receivers for calls from outside, and relay-only routes are listed outside the table.
+21. A parent row has the "約束" (promise) mark (common rule 2).
+22. A parent row has "画面から" (from screens), holding the ids of the screens and menus that call the operation. An operation no screen calls leaves it empty. The script builds this column from the screen list's "呼ぶ操作" (operations called) and "行き先" (destination); it is not written by hand.
+23. A child row has "効く設定" (settings that apply). Write the ids of the settings whose target in the settings list is "①入口" (entry) and which change whether that route is let through or refused. Cell values are the values when settings are at their defaults. Each tag carries the setting name, when it applies, before → after, "確か"/"見込み", and evidence. Do not show this on parent rows.
+    - Table marks are judged under the production setup; other settings take their default values.
+24. In a child row's entry point column, add the external systems that route calls, by their ids in the external systems list.
+25. In a product where the key that decides permission (URL prefix, route name, role, etc.) has a different shape from the business unit, parent rows get a "塞ぐ鍵" (blocking key) column stating which key makes that row refused. How keys are matched (prefix, regular expression, exact match) is written once outside the table. Name the rows where the business name and the key diverge (example: a route that is an order operation but sits under the shipping prefix).
+26. When updating a state field moves another object (side effects on stock, points, etc.), add, apart from the update row, a row whose who column is "仕組み" (mechanism). Write for each transition what moves on which transition and on which transition it is restored, and link it from the rows of the operations that cause it. When transitions or side effects are written in a settings file, use that file:line as evidence. Rule 4's "can be undone by the reverse operation" does not apply when undoing moves another object.
+27. Extension points (event names, replacement hooks, and other places where outside code adds behavior to the core) are not counted as entry points; list them outside the table. For each extension point, write the file:line where it fires, and name those the core never fires. State at the head of the table that behavior added through extension points lies outside the table.
 
-## 画面一覧
+## Screen list
 
-表との違い: 表は 2 つの軸（物×処理）で組むので、空いたマスがそのまま欠けの候補になる。画面一覧は 1 つの軸（画面）の木なので、欠けは「どの画面からも呼ばれない操作」と「どこからも辿れない画面」で見つける。
+How it differs from the table: the table is built on two axes (object × operation), so an empty cell is directly a candidate gap. The screen list is a tree on one axis (screens), so gaps are found as "operations no screen calls" and "screens that cannot be reached from anywhere".
 
-1. 1 行は、画面 1 つかメニューの項目 1 つとする。
-2. 行は面ごとに分ける（例: 利用者の画面・管理画面・入口とサインインの画面・チャット・メール・AI の文）。
-3. 画面は木で書く。メニューの項目には、並ぶ画面（親）と行き先（決まり 13）を書く。
-4. 画面の行には、その画面が呼ぶ本体の操作を表の id で書く。
-5. 4 は、表の「部品の画面」の入口から作り、表と画面一覧で同じものを 2 度数えない。
-6. 画面が出る条件（役・機能の旗）は、旗の名か物の欄の値で書く。
-7. 誰が操作してよいかは画面に写さず、表の権限を引く。
-8. 画面は出るのに操作が断られる所と、操作は可なのに画面が無い所を、表と突き合わせて名指す。
-9. 本体を呼ばない画面だけの操作は、表の「呼ぶ先 未確認」と対にして書く。
-10. 人が使う面の操作は、どれかの画面の行に出る。出ないものは「AI だけ」「API だけ」の理由を書く。
-11. すべての画面は、メニューから辿れる。辿れない画面は「リンクで直接開く」と札を付ける。
-12. 文言の言葉（訳）は別の決まりに任せ、ここでは書かない。
-13. メニューの行には「行き先」を書く。行き先は次の 4 つのどれかとする。
-    - 移る: 開く画面の id
-    - 操作: 呼ぶ本体の操作の id（表の親）
-    - 画面の中だけ: 本体に要求を出さず、画面の中で開く・写す・手元に保存するだけ
-    - 表に無い: 押すと本体が動くのに、表にその操作の行が無い。何が起きるかを 1 文で書き、根拠の file:行 を添える
-14. 木は 3 段とする。1 段目は面の入口（一番外側の枠）、2 段目は画面とメニュー、3 段目はメニューだけとする。3 段目に画面は置かない。
-15. メニューの項目は、押すと画面が移るか、本体の操作が動くか、画面の中が変わる所とする。左のナビだけでなく、右クリックの項目・カードのボタン・絞りのタブも含める。画面の中のボタンの多くはメニューの行にせず、画面の行の「呼ぶ操作」に載せる。
-16. 行き先が「表に無い」のメニューは、表に行を足すか、表の外に置く理由を書くかを決めるまで残す。
+1. A row is one screen or one menu item.
+2. Rows are divided by surface (example: user screens, admin screens, entry and sign-in screens, chat, email, AI text).
+3. Screens are written as a tree. A menu item states the screen it sits in (parent) and its destination (rule 13).
+4. A screen row states the core operations that the screen calls, by table id.
+5. Rule 4 is built from the table's "component screen" entry points, so the table and the screen list do not count the same thing twice.
+6. Conditions for a screen to appear (roles, feature flags) are written as a flag name or an object field value.
+7. Who may operate is not copied to screens; refer to the table's permissions.
+8. Compare with the table, and name places where a screen appears but the operation is refused, and places where the operation is allowed but there is no screen.
+9. Screen-only operations that do not call the core are written paired with the table's "呼ぶ先 未確認" (callee unconfirmed).
+10. Operations on surfaces people use appear on some screen row. Those that do not get a reason, "AI だけ" (AI only) or "API だけ" (API only).
+11. Every screen can be reached from a menu. A screen that cannot be reached gets the tag "リンクで直接開く" (opened directly by link).
+12. Wording (translation) is left to other rules and is not written here.
+13. A menu row states "行き先" (destination). The destination is one of these four.
+    - 移る (go to): the id of the screen it opens
+    - 操作 (operation): the id of the core operation it calls (a table parent)
+    - 画面の中だけ (within the screen only): sends no request to the core; only opens, copies, or saves locally within the screen
+    - 表に無い (not in the table): pressing it makes the core act, but the table has no row for that operation. Write in one sentence what happens and add the evidence file:line
+14. The tree has three levels. Level 1 is the surface's entry (the outermost frame), level 2 is screens and menus, and level 3 is menus only. Do not put screens at level 3.
+15. A menu item is a place where pressing it moves to another screen, runs a core operation, or changes something within the screen. Include not only the left navigation but also right-click items, card buttons, and filter tabs. Most buttons inside a screen are not made menu rows but are put in the screen row's "呼ぶ操作" (operations called).
+16. A menu whose destination is "表に無い" stays until it is decided either to add a row to the table or to write the reason for keeping it outside the table.
 
-## 設定項目の一覧
+## Settings list
 
-表との違い: 表は 2 つの軸（物×処理）で組むので、空いたマスがそのまま欠けの候補になる。設定項目の一覧は 1 つの軸（設定）の並びで、置き場・範囲・誰が変えるかは行ごとにほぼ 1 つに決まる（環境なら配備全体と運用者、管理画面の設定なら組織の管理者）ので、欠けは「変える口が無い設定」と「優先を名指せない重なり」で見つける。
+How it differs from the table: the table is built on two axes (object × operation), so an empty cell is directly a candidate gap. The settings list is a sequence on one axis (settings), and location, scope, and who changes it are mostly fixed per row (for the environment, the whole deployment and the operator; for admin-screen settings, the organization's administrator), so gaps are found as "settings with no way to change them" and "overlaps whose priority cannot be named".
 
-1. 1 行は、設定 1 つ（環境変数 1 つ・設定 file の欄 1 つ・DB の設定 1 つ）とする。
-2. 行は、名・置き場・種類・効く範囲・誰が変えるか・変える口・既定・読む所・効き目の欄を持つ。加えて、約束（共通の決まり 2）・効き先（決まり 15）・効く所（決まり 16・17）・外部（決まり 19）・親の欄を持つ。
-3. 置き場は環境・設定 file・DB のどれかとし、DB の設定にはどこから来たか（管理画面の設定・機能の旗・本人の設定・表の物など）を添える。端末で動くアプリでは、端末（UserDefaults などの端末の設定・OS の設定・OS の許可・起動の引数）を足す（「端末で動くアプリでの作り方」）。フックで動く門では、plugin の file（配る物に入った設定。組み込む製品が差し替える）を足す（「フックで動く門での作り方」）。
-4. 効く範囲は配備全体・組織・範囲・個人のどれかとし、範囲のときは組織の値との合わせ方（下限・上限・上書き・どちらかが on）を書く。端末に置く設定の範囲は「端末」とする。フックで動く門では、範囲を「入れた先の全体」「repo（木）」「1 つの会話」のどれかとする。
-5. 誰が変えるかは運用者・組織の管理者・本人・変えられないのどれかとし、DB の設定は表の権限（変える操作の親の行）から引く。物×処理×権限の表の誰の列に本人が無い（本人がサインインの前後などで列に分かれる）システムでは、本人と書かず、変える操作が可になる列の名で書く。可になる列が複数あるとき（サインインの前後のどちらでも変えられるなど）は、列の名をすべて「・」で並べて書く（例: サインイン前の人・サインインした利用者）。手順の照らし（手順の決まり 9）は段の誰と設定の誰を名で突き合わせ、並べた名のどれかに当たれば通す。まとめた語（「どちらでも」など）を作らないのは、名で突き合わせられなくなるため。フックで動く門では、誰を「人」「組み込む製品」「変えられない」のどれかとし、AI が変えられない設定（AI の命令が門の process に届かない環境変数など）はそう書く。AI が変えられる設定は、守りが AI の手で外れるので、「AI が外せる」の札を付けて名指す。札は、AI の道具が変えられる本人の設定（フックで動く門でない製品の設定）にも付けてよい。
-6. 変える口は管理画面・利用者の画面・API の道を表の親の id で書き、口の無い設定には「無し（env を直して立て直す）」のように直し方を書く。
-7. 既定は読み口の行に書かれた値を書き、行に無いときは「読み口の行に無し」と書く。
-8. 読む所は今の木の file:行 を書き、別の木から借りた行は使わない。
-9. 効き目は何が変わるかを 1 文で書き、秘密の値は書かない。
-10. 同じ意味の設定が 2 つ以上の置き場に在るものは重なりとして 1 組にまとめ、優先の順（DB が勝つ・環境が勝つ・両方要る・並んで効く）と根拠の file:行 を書く。
-11. 設定 file の欄から別の道具が環境変数を作るものは重なりに入れ、優先を「設定 file から作る」と書く。
-12. 同じ置き場に 2 つ以上の道で書くものは、重なりと分けて名指す。
-13. 名を実行時に決める読み口と、開けない場所の読み口は「読めなかったもの」に一覧する。
-14. そのシステムの設定のすべての読み口（環境変数・設定 file の欄・DB の設定）が一覧にちょうど 1 回載り、変える口に書いた親の id がすべて表に在ることで、一覧が十分だと確かめる。
-15. 「効き先」は次の 4 つのどれか 1 つとし、確か／見込みを添える。
-    - ①入口: 表の道を通すか断るかを変える
-    - ②結果: 道は通したまま、動いた結果（大きさ・待ち時間・中身など）を変える
-    - ③つなぎ先: 外部システムの宛先・鍵・資格情報
-    - ④土台: 本体を動かす土台（URL の道・中継先・起動の仕方など）
-    - ①入口 と書く前に、道の側（本体の判定）で効くかを読み口で確かめる。画面の部品を出し入れするだけで道は開いたままの設定は、①入口 にせず「見た目だけ」の札を付け、開いたままの道の id を「効く所」に書く。
-16. ①入口の設定は、「効く所」に、絞る表の道（子の行）の id と、効くとき・前→後・根拠を書く。表の側には、同じ結びを「効く設定」として出す（表の決まり 23）。どの道も絞らない ①入口 の設定には、絞らない理由を書く。
-17. ②結果の設定は、「効く所」に効く所を 1 文で書く。③と④は「効く所」を空にする。③は外部システムの一覧の「有効にする設定」で結ぶ。
-18. 約束は 1 行に 1 本ずつ書かない。欄（既定・効き目・優先・誰が変えるか）ごとに全行をなめる表の約束で覆い、1 行の既定を変える・優先を逆にする変異で赤を取る。
-19. 「外部」の欄には、その設定が効く外部システムを、外部システムの一覧の id で書く。
-20. 「配備の形」（OS・言語と枠組みの版・動かし方・台の数）を設定の行に置く。脆弱性が当たるかは道でなくこの行で決まることがあるので、要件として答えられるようにする。置き場は「配備」（決まり 3 の環境・設定 file・DB に足す 4 つ目で、この行だけに使う）、効き先は ④土台 とする。配備の手順（migration・カナリア・リリースの進め方）は、この行にせず要件の木の枝に置く（「一覧の外に置くもの」の 1 つ目）。
+1. A row is one setting (one environment variable, one settings-file field, one DB setting).
+2. A row has the columns name, location, kind, scope, who changes it, way to change it, default, where it is read, and effect. In addition it has the columns promise (common rule 2), target (rule 15), where it applies (rules 16 and 17), external (rule 19), and parent.
+3. Location is one of "環境" (environment), "設定 file" (settings file), or "DB"; for a DB setting, add where it comes from (admin-screen setting, feature flag, personal setting, table object, etc.). In apps that run on a device, add "端末" (device: device settings such as UserDefaults, OS settings, OS permissions, launch arguments) ("Building for apps that run on a device"). In hook-driven gates, add "plugin の file" (plugin file: settings included in the shipped package, which the embedding product replaces) ("Building for hook-driven gates").
+4. Scope is one of "配備全体" (whole deployment), "組織" (organization), "範囲" (scope), or "個人" (individual); for "範囲", write how it combines with the organization's value (floor, ceiling, override, on if either is on). The scope of a setting stored on the device is "端末" (device). In hook-driven gates, scope is one of "入れた先の全体" (everything it is installed into), "repo（木）" (repo (tree)), or "1 つの会話" (one conversation).
+5. Who changes it is one of "運用者" (operator), "組織の管理者" (organization administrator), "本人" (the person themselves), or "変えられない" (cannot be changed); for a DB setting, take it from the table's permissions (the parent row of the operation that changes it). In a system where the who columns of the object × operation × permission table have no "本人" (because the person is split into columns, such as before and after sign-in), do not write "本人"; write the name of the column where the changing operation is allowed. When several columns are allowed (it can be changed both before and after sign-in, etc.), write all the column names joined with "・" (example: サインイン前の人・サインインした利用者, i.e. person before sign-in and signed-in user). The procedure check (procedure rule 9) matches a step's who against the setting's who by name, and passes if any of the listed names matches. Grouping words (such as "どちらでも" (either)) are not made, because they could no longer be matched by name. In hook-driven gates, who is one of "人" (person), "組み込む製品" (embedding product), or "変えられない" (cannot be changed), and a setting the AI cannot change (such as an environment variable that the AI's commands cannot reach in the gate's process) is written as such. A setting the AI can change is named with the tag "AI が外せる" (the AI can remove it), because the protection can be removed by the AI's hand. The tag may also be put on personal settings that the AI's tools can change (settings of products that are not hook-driven gates).
+6. Way to change it is written as admin screen, user screen, or API route, by table parent id; for a setting with no way to change it, write how to change it, such as "無し（env を直して立て直す）" (none: fix the env and redeploy).
+7. Default is the value written on the line that reads the setting; if that line has none, write "読み口の行に無し" (not on the reading line).
+8. Where it is read is a file:line in the current tree; do not use lines borrowed from another tree.
+9. Effect states in one sentence what changes; do not write secret values.
+10. Settings with the same meaning in two or more locations are grouped as one overlap, with the priority order ("DB が勝つ" DB wins, "環境が勝つ" environment wins, "両方要る" both needed, "並んで効く" both apply side by side) and the evidence file:line.
+11. When another tool makes environment variables from settings-file fields, include it in the overlaps and write the priority as "設定 file から作る" (made from the settings file).
+12. Things written to the same location by two or more routes are named apart from overlaps.
+13. Readers whose name is decided at run time and readers in places that cannot be opened are listed under "読めなかったもの" (could not be read).
+14. The list is checked as sufficient when every reader of the system's settings (environment variables, settings-file fields, DB settings) appears in the list exactly once, and every parent id written in way to change it exists in the table.
+15. "効き先" (target) is exactly one of the following four, with "確か"/"見込み" added.
+    - ①入口 (entry): changes whether a table route is let through or refused
+    - ②結果 (result): leaves the route open and changes the result of what ran (size, wait time, content, etc.)
+    - ③つなぎ先 (connection): an external system's destination, key, or credentials
+    - ④土台 (foundation): the base the core runs on (URL routes, relay targets, how it starts, etc.)
+    - Before writing ①入口, confirm at the reader that it takes effect on the route side (the core's judgment). A setting that only shows or hides screen components while the route stays open is not ①入口; give it the tag "見た目だけ" (appearance only) and write the ids of the routes left open in "効く所" (where it applies).
+16. For a ①入口 setting, "効く所" holds the ids of the table routes (child rows) it narrows, with when it applies, before → after, and evidence. On the table side, the same link appears as "効く設定" (table rule 23). A ①入口 setting that narrows no route gets the reason it narrows none.
+17. For a ②結果 setting, "効く所" states in one sentence where it applies. For ③ and ④, "効く所" is left empty. ③ is linked through the external systems list's "有効にする設定" (enabling settings).
+18. Promises are not written one per row. Cover each column (default, effect, priority, who changes it) with a table-wide promise that goes over all rows, and get red from mutations that change one row's default or reverse a priority.
+19. The "外部" (external) column states the external systems the setting applies to, by their ids in the external systems list.
+20. Put the "配備の形" (deployment shape: OS, language and framework versions, how it runs, number of instances) in a settings row. Whether a vulnerability applies is sometimes decided by this row rather than by routes, so make it answerable as a requirement. Its location is "配備" (deployment: a fourth location added to rule 3's environment, settings file, and DB, used only for this row), and its target is ④土台. Deployment procedures (migration, canary, how releases proceed) are not made this row but are placed as a branch of the requirement tree (the first item in "Things kept outside the lists").
 
-## 外部システムの一覧
+## External systems list
 
-表との違い: 表は本体の操作を行にする。外部システムの一覧は外の相手を行にし、表の親の id を指して結ぶ。系統×システムの表にすると名の重なりが多く、マスの多くが「－」になるので、システム 1 つを 1 行にする。
+How it differs from the table: the table has core operations as rows. The external systems list has outside counterparts as rows, and links to the table by pointing at parent ids. A category × system table would have many overlapping names and most of its cells would be "－", so each system is one row.
 
-1. 1 行は外部システム 1 つとし、系統（AI の提供元・本人の連携・受け口など）は行の中の「用途」に書く。
-2. システムは、鍵と設定の束を別に持つ相手のサービスで分け、同じ会社でも束が違えば別の行とする。
-3. 種別は「外部の相手」か「基盤」とし、本体の記録・配備・計測などを支えるものを基盤とする。
-4. 向きは「出る」「受ける」「両方」のどれかとし、受けるものには確かめ方（署名）を書く。
-5. 認証の形は OAuth・鍵・署名・なしから選び、用途で違うときは並べて書く。
-6. 誰の権限で呼ぶかは、組織（会社の鍵）・本人（本人の接続）・配備（環境の鍵）のどれかで書く。どこの費用・利用枠・記録に付くかは、この欄で決まる。
-7. 有効にする設定は設定の名で書き、設定の節と同じ名を使う。
-8. 呼ぶ本体の操作は表の親の id で書き、すべての操作が通るもの（DB・誤りの報告など）は「すべての親（横断）」とする。
-9. 中継の道は本体から外へ出る所を file:行で書き、本体の外（開発の道具・配りの scripts など）だけにある出口は「本体の外」として別に名指す。
-10. 止まったときの見え方は「断」「待つ」「黙って落ちる」で書き、黙って落ちるものには握りつぶす所（file:行）を添える。
-11. 本体の中から外への通信を絞る門があるときは、表の外の門（表の決まり 18）として 1 つ書き、システムの行には置かない。
-12. 宛先が設定や引数で決まる出口は、宛先を決める設定の名と一緒にどれかの行に載せ、載せられないものは「結べない」と名指す。
-13. 外と話さない依存（画面の部品・構文の部品など）は一覧に載せず、部品の一覧に分ける。
-14. 本体の外向きの口がすべて、システムの行・部品・本体の外のどれかにちょうど 1 回載り、宛先が値の出口を全数で当て、結んだ親の id がすべて表に在ることで、一覧が十分だと確かめる。
+1. A row is one external system; its category (AI provider, personal connection, receiver, etc.) is written in the row's "用途" (purpose).
+2. Systems are divided by the counterpart service that holds its own set of keys and settings; even within the same company, a different set is a different row.
+3. Kind is "外部の相手" (external counterpart) or "基盤" (infrastructure); what supports the core's records, deployment, metrics, etc. is "基盤".
+4. Direction is one of "出る" (outbound), "受ける" (inbound), or "両方" (both); for inbound, write how it is verified (signature).
+5. The authentication form is chosen from OAuth, key, signature, and none; when it differs by purpose, list them side by side.
+6. On whose authority it is called is written as one of "組織" (organization: the company's key), "本人" (the person: their own connection), or "配備" (deployment: the environment's key). This column decides whose costs, usage quota, and records the calls fall on.
+7. Enabling settings are written by setting name, using the same names as the settings section.
+8. Core operations that call it are written by table parent id; for things every operation passes through (DB, error reporting, etc.), write "すべての親（横断）" (all parents (cross-cutting)).
+9. Relay routes are written as the file:line where they leave the core for the outside; exits that exist only outside the core (development tools, distribution scripts, etc.) are named separately as "本体の外" (outside the core).
+10. How it looks when the counterpart stops is written as "断" (refused), "待つ" (waits), or "黙って落ちる" (fails silently); for those that fail silently, add where the failure is swallowed (file:line).
+11. When there is a gate inside the core that narrows outbound communication, write it once as a gate outside the table (table rule 18), not on system rows.
+12. An exit whose destination is decided by a setting or argument is put on some row together with the name of the setting that decides the destination; one that cannot be put on a row is named "結べない" (cannot be linked).
+13. Dependencies that do not talk to the outside (screen components, parsing components, etc.) are not put on this list but on a separate component list.
+14. The list is checked as sufficient when every outward door of the core appears exactly once among system rows, components, and outside the core; every exit whose destination is a value is matched in full; and every linked parent id exists in the table.
 
-## 外部の物×処理の一覧
+## External object × operation list
 
-外部システムの一覧は、システム 1 つを 1 行にしている。そのため、本体が外部の何を読み・作り・消すかと、それを誰の権限で行うかまでは書けない。この表は外部システムの一覧を 1 段細かくし、外部システムがどう働くかを聞かれたときの答えの正本にする。答えるのは本体が外部に何をするかで、外部のサービスの中の動きは扱わない。
+The external systems list has one system per row. So it cannot state what the core reads, creates, or deletes in the external system, or under whose authority. This table refines the external systems list by one level, and is the source of truth for answering questions about how an external system works. What it answers is what the core does to the external system; it does not cover behavior inside the external service.
 
-1. 1 行は、外部の物 1 つ（メールのメッセージ・カレンダーの予定・チャットのメッセージ・issue など）× 処理 1 つ（一覧・取得・追加・更新・削除・送る・受けるなど）とする。
-2. 行は、外部システム（外部システムの一覧の id）・外部の物・処理・呼ぶ道具・本体の関門・外部の関門・持ち込み先・確か／見込みの欄を持つ。
-3. 呼ぶ道具は、本体の側の入口（AI の道具名・API の道・cron・webhook の受け口）を file:行 で書く。
-4. 本体の関門は、その呼び出しを許す・止める判定（権限・設定・役）を書き、表の親の id に結ぶ。
-5. 外部の関門は、誰のトークンで呼ぶか（組織の鍵・本人の OAuth・仕組み）・求める scope・外部側で要る権限を書く。
-6. 持ち込み先は、結果が入る本体の物と、そこでの共有の範囲（本人だけ・参加者・組織など）を書く。入らないものは「入らない」と書く。
-7. 道具が実行時に決まる相手（MCP サーバなど）は、物を並べられないので 1 行にし、本体の関門と外部の関門だけを書く。
-8. 約束にするのは、本体の関門・誰のトークンか・持ち込み先と共有の範囲とする。外部の関門の scope と外部側の権限は、外部を呼ばないと確かめられないので、説明として載せて「見込み」の印を付ける。
-9. 範囲は外部の相手（外部システムの一覧の種別が「外部の相手」の行）とし、基盤は後に回す。
-10. 外部システムの一覧の各行から、その相手の行だけに絞った外部の物×処理へ移れるようにし、外部の物×処理の行からは外部システムのその行へ戻れるようにする。
+1. A row is one external object (an email message, a calendar event, a chat message, an issue, etc.) × one operation (list, get, add, update, delete, send, receive, etc.).
+2. A row has the columns external system (an id in the external systems list), external object, operation, calling tool, core gate, external gate, destination, and "確か"/"見込み".
+3. Calling tool is the core-side entry point (AI tool name, API route, cron, webhook receiver), written as file:line.
+4. Core gate states the judgment that allows or stops the call (permission, setting, role), linked to a table parent id.
+5. External gate states whose token is used for the call (organization key, the person's OAuth, mechanism), the scopes required, and the permissions needed on the external side.
+6. Destination states the core object the result goes into and the sharing scope there (the person only, participants, organization, etc.). If the result goes nowhere, write "入らない" (not stored).
+7. A counterpart decided at run time by the tool (an MCP server, etc.) cannot have its objects listed, so it gets one row with only the core gate and the external gate.
+8. What becomes promises is the core gate, whose token, and the destination with its sharing scope. External gate scopes and external-side permissions cannot be checked without calling the external system, so they are included as description and marked "見込み".
+9. The scope is external counterparts (rows whose kind in the external systems list is "外部の相手"); infrastructure comes later.
+10. From each row of the external systems list, one can move to the external object × operation list filtered to that counterpart's rows, and from an external object × operation row, one can go back to that row of the external systems list.
 
-## データモデルの一覧
+## Data model list
 
-ほかの一覧との違い: ほかの一覧は本体が何をするかを行にする。データモデルは本体が何を記録するかを、DB の表 1 つを 1 行にして書く。行の中身はデータモデルの記法（決まり 5〜12 で決める書き方）で書き、頁では表の欄に割り、元の記法の行は行ごとに開いて読めるようにする。
+How it differs from the other lists: the other lists have what the core does as rows. The data model writes what the core records, one DB table per row. A row's contents are written in the data model notation (the way of writing set by rules 5–12); on the page they are split into table columns, and each row's original notation lines can be opened and read row by row.
 
-1. 1 行は DB の表 1 つとする。本番の木の DB の目録から台本で書き起こし、手で行を足さない。
-   - 行の id は D-001 の形の連番とする。表の名と番号は台帳で固定し、表が増えたら次の番号を足し、消えた表の番号は使い回さない。ほかの一覧からはこの id で指す。記法の行は表の名のままとする。
-2. 表の種類は、そのシステムの DB の形で決める（例: 列を持つ表・鍵と JSON の値だけを持つ表・DB に表が無いが id が指す相手の「外の物」）。
-3. 表の名は DB の表の名のまま（英語・複数形のまま）とする。日本語名を付けるときは、単数と複数を言い分けない簡単な語にする（「会話たち」でなく「会話」）。
-4. 日本語名を付けていない表は、`?{表の名}` の印で「名が無い」と示す。名が無い表の数は台本が出す。
-5. 表どうしの関係は 3 つの記号で書く。`--` は親が消えると一緒に消える（DB の CASCADE）、`->` は指している間は相手を消せない、`~>` は指すが DB は縛らない。
-6. 関係の確かさを分ける。DB に外部キーがあるものは「宣言」、外部キーは無いがコードが id を突き合わせているのを確かめたものは「コード」（`<logical code>`）とする。名や型から推しただけのもの（`<logical guess>`）は載せない。
-7. id を持つが関係にしない列は、理由を 1 行添えて「関係にしない列」として名指す（2 種の値が混ざる列・書く所が無い列など）。黙って落とさない。
-8. 相手の表が決まらない id（値によって、外の物のどれかを指す列）は `{a|b via 列}` で相手を並べる。
-9. 整数で持つ日時（ミリ秒）は `datetime(ms)` と書き、JSON の中の鍵も同じにする。
-10. JSON の中の鍵からの参照は `via 列.鍵`、主キーでない列の組を指す参照は `via (..) to (..)` で書く。`to` の組は、参照先の `@unique` のどれかと同じか、参照先の主キーを全部含む組にする。
-11. 索引の名前・降順・方法・CHECK の名前・記法に無い型・表の設定などの物理の性質は、論理の行と分けて末尾の `@pg` の行に書く。頁では「物理」の欄に数だけ出す。
-12. 記法で書けない物（読んでいない JSON の鍵・型の別名・extends・次元の無い vector など）は、表の行に「書けない物」として残し、種類ごとの数は台本が出す。
-13. 物×処理×権限の親の行に「記録する表」の列を置き、その操作が入口から辿って読む・書く表を D の id の札で並べる。データモデルの行には逆向きの「使う操作」の列を置く。入口から表に触る関数まで、helper を 2 段まで挟んで file:行 で辿れたものを確か（実線）、名前が合うだけのものを見込み（点線）とする。共通の前置き（認可の配線など）だけで届くものと、失敗の時だけ通る道は、札にせず数だけ出す。
-14. 監査・誤りの記録・認可の名簿・版の確かめのように多くの操作が通る表は「横断」とし、本表の札には出さない。どの操作にも結ばない表は、「内部の仕組み」「非同期の境の先」「辿り切れなかった」のどれかの理由を付けて名指す。辿り切れなかったものと内部の仕組みは混ぜない。
-15. 目録の表がすべてちょうど 1 行になり、関係の相手がすべて行に在り、`@pg` の行がすべてどれかの表に結べることで、一覧が十分だと確かめる。
-16. DB の表のほかに、DB の外に持つ業務の物（画面から書き換える雛形の file・画面が書く .env・上げた file など）を「DB の外の持ち物」として行にし、置き場と、書く操作の id を書く。移行やバックアップの範囲を行で答えるためで、決まり 1 の「手で行を足さない」は DB の表の行にだけ当てる。
-17. DB を持たないシステム（端末で動くアプリなど）は、決まり 16 の DB の外の持ち物だけで一覧を作る。端末の秘密の入れ物（Keychain の項目など）・file・使い終わると消す一時 file も行にし、置き場・保護の級・backup に入るか・消す時を書く。小さな値の設定（UserDefaults など）と OS の許可は、この一覧でなく設定項目の行にする。決まり 1・15 の DB の目録との照らしは当てない。持ち物が無いときは、一覧を置かず、置かないことを理由とともに links.json に書く。黙って置かないと、作り忘れと区別できないため。
+1. A row is one DB table. It is generated by a script from the DB catalog of the production tree; rows are not added by hand.
+   - Row ids are sequential numbers of the form D-001. Table names and numbers are fixed in the ledger; when a table is added, the next number is added, and the numbers of removed tables are not reused. Other lists point to rows by this id. Notation lines keep the table name.
+2. Table kinds are decided by the shape of the system's DB (example: tables with columns, tables holding only a key and a JSON value, and "外の物" (outside objects) that have no table in the DB but are pointed to by ids).
+3. A table's name stays as the DB table name (English, plural as is). When giving it a Japanese name, use a simple word that does not distinguish singular and plural ("会話" (conversation) rather than "会話たち" (conversations)).
+4. A table without a Japanese name is shown as "no name" with the mark `?{表の名}` (表の名 = table name). The script produces the count of tables without a name.
+5. Relationships between tables are written with three symbols. `--` means it is deleted together when the parent is deleted (DB CASCADE), `->` means the target cannot be deleted while it is pointed at, and `~>` means it points but the DB does not enforce it.
+6. Separate relationships by certainty. One with a foreign key in the DB is "宣言" (declared); one with no foreign key but where the code was confirmed to match ids is "コード" (code) (`<logical code>`). One only inferred from names or types (`<logical guess>`) is not included.
+7. Columns that hold ids but are not made relationships are named as "関係にしない列" (columns not made relationships), with a one-line reason (a column mixing two kinds of values, a column with nowhere that writes it, etc.). Do not drop them silently.
+8. An id whose target table is not fixed (a column that points to one of several outside objects depending on its value) lists the targets as `{a|b via 列}` (列 = column).
+9. Datetimes held as integers (milliseconds) are written `datetime(ms)`, and keys inside JSON are written the same way.
+10. A reference from a key inside JSON is written `via 列.鍵` (column.key), and a reference to a set of non-primary-key columns is written `via (..) to (..)`. The `to` set must be the same as one of the target's `@unique` sets, or contain the target's whole primary key.
+11. Physical properties such as index names, descending order, index method, CHECK names, types not in the notation, and table settings are written apart from the logical lines, on `@pg` lines at the end. On the page, only their count is shown in the "物理" (physical) column.
+12. Things the notation cannot express (unread JSON keys, type aliases, extends, vectors without dimensions, etc.) stay on the table's row as "書けない物" (cannot be written), and the script produces the counts per kind.
+13. Parent rows of object × operation × permission get a "記録する表" (tables recorded) column listing, as D-id tags, the tables the operation reads or writes as traced from the entry point. Data model rows get the reverse "使う操作" (operations using it) column. What was traced by file:line from the entry point to the function that touches the table, through at most two levels of helpers, is "確か" (solid line); a match by name only is "見込み" (dotted line). Tables reached only through a common prefix (authorization wiring, etc.) and routes taken only on failure are not made tags; only their counts are shown.
+14. Tables that many operations pass through, such as audit, error records, authorization lists, and version checks, are "横断" (cross-cutting) and are not shown as tags in the main table. A table linked to no operation is named with one of the reasons "内部の仕組み" (internal mechanism), "非同期の境の先" (beyond an asynchronous boundary), or "辿り切れなかった" (could not be traced to the end). Do not mix "could not be traced" with "internal mechanism".
+15. The list is checked as sufficient when every table in the catalog is exactly one row, every relationship target is a row, and every `@pg` line links to some table.
+16. Besides DB tables, business objects kept outside the DB (template files edited from screens, .env written by screens, uploaded files, etc.) are made rows as "DB の外の持ち物" (holdings outside the DB), with their location and the ids of the operations that write them. This is so that the scope of migrations and backups can be answered by row; rule 1's "rows are not added by hand" applies only to DB table rows.
+17. A system without a DB (an app that runs on a device, etc.) builds the list only from rule 16's holdings outside the DB. Device secret stores (Keychain items, etc.), files, and temporary files deleted after use are also rows, with location, protection class, whether they are included in backups, and when they are deleted. Small-value settings (UserDefaults, etc.) and OS permissions are rows of the settings list, not this list. Rules 1 and 15's check against the DB catalog does not apply. When there are no holdings, do not create the list, and write in links.json that it is not created, with the reason. Leaving it out silently cannot be told apart from forgetting to create it.
 
-## 手順の一覧
+## Procedure list
 
-ほかの一覧との違い: ほかの 6 つは部品（誰がどの操作をできるか・どの画面と設定があるか）を持つが、段の順と、本体の外（外の提供元）の準備は持たない。手順は「〜できるようにするには、誰に何を頼み、自分は何を順にするか」の問いに答える正本で、段ごとに 6 覧の行を名指す。
+How it differs from the other lists: the other six lists hold the parts (who can do which operation, which screens and settings exist), but not the order of steps or the preparation outside the core (outside providers). Procedures are the source of truth for answering "to make X possible, whom do I ask for what, and what do I do myself, in what order", and each step names rows of the six lists.
 
-1. 1 行は目的 1 つとし、id は T-00 の形の連番とする。目的の下に段を並べ、段の id は T-01-1 の形とする。1 つの段が提供元ごとに分かれるときは T-01-1a〜1d の枝にする。
-2. 目的は、ほかの目的を前提にするときに「前提」の欄でその id を名指す。T-00 は、どの手順も前提にする配備の土台（運用者が触る、多くの操作に効く設定）とする。
-3. 段は、段の種類・誰が・関わり・提供元・すること・確かめ・6 覧の行の欄を持つ。
-4. 段の種類は「外部の準備」「配備の設定」「組織の設定」「本人の準備」「物×処理」の 5 つのどれかとする。
-5. 誰がは、物×処理×権限の権限の列の誰から選ぶ。配備の運用者のように物との関係を持たない誰も、表の決まり 10 の関係で割らない 1 列を持つ。
-6. 関わりは、物との関係を名指したいときだけ書く。書かないときは、その誰がのどれかの関係で許されていればよい。
-7. 確かめは「本番で通した」「画面の案内文から」「無し」「AI の選び次第」のどれかとする。本番で通した段は、確かめた日と提供元を目的の行に書く。「AI の選び次第」は、AI がその回にどの道具を選ぶかで段が変わるものに付ける。
-8. 6 覧の行の欄には、段が触る操作（A-）・画面・設定・外部システム（X-）・外部の物×処理・データモデル（D-）の id を書く。提供元の画面の項目の名は、提供元の画面のとおりに写す。
-9. 台本が頁を作るときに、手順を 6 覧に照らす。次のどれかに当たると、頁を作らずに止める。
-   - 名指した id が 6 覧に無い
-   - 名指した操作が、段の「誰が」（関わりを書いたらその列）で可でも条件つきでもない
-   - 関係で割らない誰（配備の運用者・仕組みなど）の段が、その誰の変える設定でない設定を名指す。例えば、運用者が build のときに決めた設定（既定の接続先など）を利用者の段に名指すと止まる
-   - 前提に書いた目的が無い、段の id が 2 度出る、種類・誰が・関わり・確かめが決めた語でない
-10. 手順は台帳にせず、約束にもしない。手順が古くなったことは、9 の照らしで止めて知らせる。
-11. 手順が名指す操作のうち、約束の印が「なし」「未確認」のものを、約束化の先頭に置く。
-12. 答えるときは、書いてある目的の手順だけを答える。書いていない目的は「この一覧には手順を書いていない」と答え、6 覧の部品から順を推して組み立てない。書いてある目的の中でも、書いていないとした段は 6 覧で埋めない。
-13. 目的の候補は、物×処理×権限で書く操作を持つ物から挙げ、順に足す。
-14. 手順のデータは 1 つの file に置き、台本が頁の手順のタブを作る。写しを作るときは、その file から作る。
+1. A row is one goal, with ids as sequential numbers of the form T-00. Steps are listed under the goal, with step ids of the form T-01-1. When one step splits by provider, use the branches T-01-1a to 1d.
+2. When a goal presupposes other goals, name their ids in the "前提" (prerequisites) column. T-00 is the deployment base that every procedure presupposes (settings the operator touches that apply to many operations).
+3. A step has the columns step kind, who, relationship, provider, what to do, confirmation, and six-list rows.
+4. Step kind is one of five: "外部の準備" (external preparation), "配備の設定" (deployment setting), "組織の設定" (organization setting), "本人の準備" (personal preparation), or "物×処理" (object × operation).
+5. Who is chosen from the who of the permission columns of object × operation × permission. A who with no relationship to objects, such as the deployment operator, also has a single column not split by relationship, per table rule 10.
+6. Relationship is written only when you want to name the relationship to the object. When it is not written, it is enough that the who is allowed through one of its relationships.
+7. Confirmation is one of "本番で通した" (passed in production), "画面の案内文から" (from on-screen guidance), "無し" (none), or "AI の選び次第" (depends on the AI's choice). For steps passed in production, write the date confirmed and the provider on the goal row. "AI の選び次第" is for steps that change depending on which tool the AI picks in that turn.
+8. The six-list rows column holds the ids of what the step touches: operations (A-), screens, settings, external systems (X-), external object × operation, and data model (D-). Names of items on a provider's screen are copied exactly as they appear on that screen.
+9. When the script builds the page, it checks the procedures against the six lists. If any of the following holds, it stops without building the page.
+   - A named id is not in the six lists
+   - A named operation is neither "可" nor "条件つき" for the step's "who" (or for that column, if a relationship is written)
+   - A step for a who not split by relationship (deployment operator, mechanism, etc.) names a setting that is not one that who changes. For example, naming a setting the operator decided at build time (such as the default connection target) in a user's step makes it stop
+   - A goal written as a prerequisite does not exist, a step id appears twice, or the kind, who, relationship, or confirmation is not one of the set words
+10. Procedures are not put in the ledger and are not made promises. A procedure going stale is reported by stopping at the check in rule 9.
+11. Among the operations a procedure names, those whose promise mark is "なし" or "未確認" go first in making promises.
+12. When answering, answer only with the procedures of written goals. For a goal that is not written, answer "この一覧には手順を書いていない" (this list has no procedure for it), and do not infer and assemble an order from parts of the six lists. Even within a written goal, steps declared as not written are not filled in from the six lists.
+13. Goal candidates are drawn from objects that have write operations in object × operation × permission, and are added one by one.
+14. The procedure data is kept in one file, and the script builds the page's procedure tab. Copies are made from that file.
 
-## マスターを持つシステムでの作り方
+## Building for systems with masters
 
-EC-CUBE 4.3.1 のコードで確かめた作り方です。
+How-to confirmed in the EC-CUBE 4.3.1 code.
 
-- マスターとは、管理者が営業の前に登録し、利用者の道を変える表のこと（商品・配送方法・支払方法・宿・部屋タイプ・プランなど）。店や予約のシステムには有る。
-- データモデルの覧で、マスターの表に印を付ける。
-- マスターの表ごとに「型の欄」を挙げる。型の欄とは、コードの分岐（検査・画面の出し分け・振り分け）が読んでいる欄のこと。たとえば EC-CUBE の商品では、規格の数・在庫を数えない・販売の上限数・販売種別が型の欄になる。値そのもの（個々の商品）は挙げない。
-- 型どうしの鎖を書く。EC-CUBE では、販売種別が配送方法を絞り、配送方法が支払方法を絞る。途中で 0 件になると買えない。
-- 升の軸は「店の摘み × マスターの型」の 2 つにする。行に並べるのは、型の組み合わせのうち道が変わるものだけ。鎖の上で 0 件になる組み合わせも含める。
-- 質問の例も、マスターの型ごとに作る。
-- 権限の段は、管理者と一般を基本にする。管理者が運営者と、拠点ごとの管理者（予約のシステムなら宿ごと）に分かれることがある。一般も会員とゲストに分かれることがある。「自分の拠点」「自分の予約」は、物×処理×権限の表の関わりの列で書く。
-- 外部システムが要件の大きな部分を占めるとき（予約のシステムの OTA など）は、覧を作る前に聞き取る。聞くのは、相手の数と名前、直接かサイトコントローラ経由か、物ごとにどちらを正にするか、知らせの届き方、二重予約の扱い、仕様書・試しの環境・契約の有無。答えで外部の 2 つの覧の行数と見積もりが大きく変わる。
+- A master is a table that the administrator registers before business starts and that changes users' routes (products, delivery methods, payment methods, inns, room types, plans, etc.). Store and reservation systems have them.
+- In the data model list, mark the master tables.
+- For each master table, list its "型の欄" (type fields). A type field is a field that code branches read (validation, switching what screens show, routing). For example, for EC-CUBE products, the number of variants, not counting stock, the sales limit, and the sale type are type fields. The values themselves (individual products) are not listed.
+- Write the chains between types. In EC-CUBE, sale type narrows delivery methods, and delivery method narrows payment methods. If the choices reach zero along the way, the item cannot be bought.
+- The grid has two axes: "店の摘み × マスターの型" (store knobs × master types). The rows list only the combinations of types that change the route. Include combinations that reach zero along the chain.
+- Example questions are also made per master type.
+- Permission levels are based on administrator and general user. Administrators may split into the operator and per-site administrators (per inn in a reservation system). General users may also split into members and guests. "自分の拠点" (my own site) and "自分の予約" (my own reservation) are written in the relationship columns of the object × operation × permission table.
+- When external systems make up a large part of the requirements (OTAs in a reservation system, etc.), interview before making the lists. Ask about: the number and names of counterparts, direct or via a site controller, which side is authoritative for each object, how notices arrive, how double bookings are handled, and whether there are specifications, test environments, and contracts. The answers greatly change the row counts and estimates of the two external lists.
 
-## 端末で動くアプリでの作り方
+## Building for apps that run on a device
 
-本体の API を呼ぶ側のアプリ（iPhone のアプリなど）で確かめた作り方です（例: amate-apple。2026-12-07）。
+How-to confirmed with apps that call a core's API (iPhone apps, etc.) (example: amate-apple, 2026-12-07).
 
-- 呼ぶ先の本体は、外部システムの 1 行にする（例: 本体の portal を X-01）。アプリの行は、アプリが呼ぶ道（`/api/...`）で書き、本体の 7 覧の id は公開の行に書かない。本体の行との対応は、公開しない側に別の表として置き、本体の 7 覧が変わったら対応だけを作り直す。
-- アプリの要件詳細が本体のサーバの振る舞いに頼るときは、その線を本体の経路名（本体の経路の目録の行の形 `METHOD /path`）で、公開しない側に置く（形は `{"RD-xx": ["METHOD /path"]}`）。本体の id（A-xxx）は振り直されることがあるので、機械で作る経路名で指す。いまは links.ts がこの線を読まないので、本体の経路が消えても穴にも食い違いにも出ない。本体の経路の目録と照らして、消えた経路を頼る要件詳細を赤にするかは別に決める。
-- 物×処理×権限の表の行は、端末の中の物（Keychain の項目・file・端末の設定・OS の許可・OS の通話など）を読む・変える操作だけにする。本体に出す要求は、外部の物×処理の行にする。OS が受け持つ部品（CallKit の通話など）は、外へ出ないなら外部システムにせず、端末の物の行にする。
-- 誰の列は、アプリの状態で分ける（例: サインイン前の人・サインインした利用者・仕組み（通知や 401 の答えなど、OS や本体が渡すきっかけで動くアプリの中の処理））。build して配る人・UI 試験のように表の操作を持たない誰は、列にせず設定の誰にだけ書く。
-- 外部の物×処理は、method をコードから決めきれないとき、道ごとに 1 行にする。全部の行に共通の値は 1 回だけ書き、台本が行に広げる。行は目録の道から台本が作るので、道が増えると番号が振り直される。要件詳細の from には外部の物×処理の行を名指さず、外部システムの行か操作の行を名指す。
-- 本体が返す身元の欄（権限など）で画面を出し分けるのは、アプリの側では「見た目だけ」で、守るのは本体とする。設定項目にせず、画面の出る条件に書く。
-- OS の許可を確かめずに OS が止める形（カメラなど）は、効き先を ①入口（見込み）とする。設定の決まり 15 の、道の側で効くかを読み口で確かめることはできない。
-- 上流の写しにパッチを当てて build するときは、在処を commit された上流の写しの行で書く。パッチが変える（消す・置き換える）上流の行は build されるコードとずれるので指さず、パッチが足した行はパッチの file の行を在処にする。台本は、パッチを当てる前と後の差の古い側の行に在処が当たると止める。
-- 端末だけの要件は、本体の要件からは拾えない。次の 6 つの拾い口を、build される木での grep の目録にし、行ごとに要件詳細・非機能要件・どちらにもしないを決める。目録の数と在処は公開しない側に置く。
-  1. OS への申告（用途の文・entitlements・privacy manifest・background の動き・URL scheme）
-  2. 端末の秘密（Keychain の属性・消す時）
-  3. 端末の持ち物（file の保護の級・backup から外す・消す時）
-  4. 外から呼ばれる口（URL scheme・universal link・通知を開く）
-  5. 端末から直接出る先（本体を通さない外の service・画像・push）
-  6. 通信の構え（ATS の例外・https だけ・redirect・cookie と cache・401 で sign out）
-- OS への申告のうち、振る舞いを持つもの（用途の文・background・URL scheme）は要件詳細、申告だけのもの（暗号の申告・privacy manifest）は非機能要件の一覧の行にする。CI の門で守るもの（訳の床・英語の上限・上流の写しの扱い・要件の照らし）は非機能要件の保証にする。
+- The core being called is one row of external systems (example: the core's portal as X-01). The app's rows are written by the routes the app calls (`/api/...`), and the core's seven-list ids are not written in public rows. The mapping to the core's rows is kept as a separate table on the non-public side, and when the core's seven lists change, only the mapping is rebuilt.
+- When the app's requirement details rely on the behavior of the core's server, that link is kept on the non-public side by the core's route name (the form of a row in the core's route catalog, `METHOD /path`) (form: `{"RD-xx": ["METHOD /path"]}`). Core ids (A-xxx) may be renumbered, so point by the machine-made route names. links.ts does not read this link now, so if a core route disappears, it appears neither as a gap nor as a mismatch. Whether to check against the core's route catalog and turn red the requirement details that rely on removed routes is decided separately.
+- Rows of the object × operation × permission table are limited to operations that read or change objects inside the device (Keychain items, files, device settings, OS permissions, OS calls, etc.). Requests sent to the core are rows of external object × operation. Components the OS handles (CallKit calls, etc.) are not external systems if they do not go outside; they are rows of device objects.
+- Who columns are split by the app's state (example: "サインイン前の人" (person before sign-in), "サインインした利用者" (signed-in user), "仕組み" (mechanism: processing inside the app that runs on triggers handed over by the OS or the core, such as notifications or 401 responses)). A who with no table operations, such as the person who builds and distributes, or UI tests, is not made a column and is written only as the who of settings.
+- When the method cannot be determined from the code, external object × operation has one row per route. Values common to all rows are written once, and the script expands them into the rows. The rows are built by the script from the catalog's routes, so adding a route renumbers them. A requirement detail's from does not name external object × operation rows; it names external system rows or operation rows.
+- Switching screens by identity fields that the core returns (permissions, etc.) is "見た目だけ" (appearance only) on the app side, and the core is what protects. Do not make it a setting; write it in the screen's display conditions.
+- Where the OS blocks without the app checking the OS permission (camera, etc.), the target is ①入口 (見込み). Settings rule 15's confirmation at the reader that it takes effect on the route side cannot be done.
+- When building with patches applied to an upstream copy, locations are written as lines of the committed upstream copy. Upstream lines that a patch changes (removes, replaces) diverge from the code that is built, so do not point at them; for lines that a patch adds, the location is a line of the patch file. The script stops if a location hits a line on the old side of the diff between before and after applying the patches.
+- Device-only requirements cannot be picked up from the core's requirements. Make the following six sources into a grep catalog over the tree that is built, and for each row decide whether it becomes a requirement detail, a non-functional requirement, or neither. The catalog's counts and locations are kept on the non-public side.
+  1. Declarations to the OS (usage strings, entitlements, privacy manifest, background behavior, URL schemes)
+  2. Device secrets (Keychain attributes, when deleted)
+  3. Device holdings (file protection class, excluded from backup, when deleted)
+  4. Doors called from outside (URL schemes, universal links, opening notifications)
+  5. Destinations reached directly from the device (outside services not going through the core, images, push)
+  6. Network posture (ATS exceptions, https only, redirects, cookies and cache, sign out on 401)
+- Among declarations to the OS, those with behavior (usage strings, background, URL schemes) become requirement details, and declaration-only ones (encryption declaration, privacy manifest) become rows of the non-functional requirements list. What CI gates guard (translation floor, English upper limit, handling of upstream copies, requirement checks) becomes non-functional requirement assurances.
 
-## フックで動く門での作り方
+## Building for hook-driven gates
 
-AI の道具の前後や返事の終わりに、ハーネス（Claude Code など）のフックで走る門の集まりで確かめた作り方です（2026-12-07）。ふつうのシステムと違い、守れることはハーネスがフックに見せる物・フックに打てる手・走る時機の上に成り立つので、その土台から書く。
+How-to confirmed with a set of gates that a harness (Claude Code, etc.) runs through hooks before and after AI tools and at the end of replies (2026-12-07). Unlike ordinary systems, what can be protected rests on what the harness shows the hooks, what the hooks can do, and when they run, so write from that foundation.
 
-- **前提の一覧**を 7 覧の外に置く。1 行はハーネスの性質 1 つで、種類（見える物・打てる手・時機・体の仕組み・届かない所・壊れたとき）・根拠（文書・観察・試験・コードの註。文書で読んでいないものはそう書く）・頼る門・崩れたら何が起きるかを持つ。要件詳細の from は門と前提を名指す。ハーネスの版上げで崩れた前提から、影響する要件と門を引けるようにするため。
-- **仕組みの表**（行事 × 道具 × 門、体 × 持てる道具）を、配線の file から台本で作る（共通の決まり 1）。受け口が行事を訳して別の行事の門で走らせるとき（道具の失敗を道具の後として扱うなど）は、受け口のコードからその訳しも読む。読まないと、走っている門を「0 本」と書く。
-- **物×処理×権限の表の代わりに判定の表**を置く。1 行は門 1 本の条件 1 つで、処理の欄は判定（止める・知らせる・通す・記録だけ）、権限の列は通る道を開けられる者（人の一言・AI が書ける語・子の体・別の会話・誰も開けられない）とする。**AI が書ける語で開く道は、人の一言で開く道と必ず分ける**。説明の文で 1 つにまとめると、守りの強さの違いが消える。
-- 判じられないとき（読めない・道具が無い・時間切れ）に通すか止めるかは、条件ごとに判定の行にする。受け口全体が落ちたときの扱いは、前提の「壊れたとき」に書く。
-- **画面一覧は置かない**（要らない行の file に理由を書く）。データモデルは、門が残す状態の file を、データモデルの決まり 17 の形で行にする。
-- **届かない所**（門が見ない抜け道。別の道具・殻の中の文字・人の手など）は、前提の「届かない所」に書き、門ごとの頁にも出す。隠さないのは、門が守れる範囲の一部だから。
-- **ほかと違う所を疑う**: 仕組みの表と判定の表を見比べ、行事ごとの門の数・主の会話の終わりと子の体の終わりの差・門ごとの道具の集合・開け手の偏り・要件詳細の数の偏りを並べる。違う所は、わざとか漏れかを 1 つずつコードで確かめ、わざとならコードの註か表に理由を書く。理由の無い違いは漏れの候補とする。
-- 表どうしとコードの照らし（仕組みの表が配線のとおり・どの門にも判定の行がある・名指す id と file が在る）は試験にし、陰性対照（共通の決まり 7）を入れる。
+- Put a **list of assumptions** outside the seven lists. A row is one property of the harness, with kind ("見える物" visible things, "打てる手" available actions, "時機" timing, "体の仕組み" agent mechanics, "届かない所" unreachable places, "壊れたとき" when broken), evidence (documentation, observation, test, code comment; if not read in documentation, say so), the gates that rely on it, and what happens if it breaks. A requirement detail's from names gates and assumptions. This is so that, from an assumption broken by a harness upgrade, the affected requirements and gates can be found.
+- **Mechanism tables** (event × tool × gate, agent × tools it may hold) are built by script from the wiring file (common rule 1). When the receiver translates an event and runs it under another event's gates (treating a tool failure as after-tool, etc.), read that translation in the receiver code too. Otherwise, gates that do run get written as "0".
+- **Instead of the object × operation × permission table, put a judgment table.** A row is one condition of one gate; the operation column is the judgment ("止める" stop, "知らせる" notify, "通す" pass, "記録だけ" record only), and the permission columns are who can open a way through ("人の一言" a word from a person, "AI が書ける語" a word the AI can write, "子の体" a child agent, "別の会話" another conversation, "誰も開けられない" no one can open). **Always keep a way opened by a word the AI can write separate from a way opened by a word from a person.** Merging them into one in explanatory text erases the difference in the strength of protection.
+- Whether to pass or stop when it cannot judge (cannot read, no tool, timeout) is a judgment row for each condition. Handling when the whole receiver fails is written in the assumption kind "壊れたとき".
+- **No screen list** (write the reason in the file of not-needed rows). For the data model, the state files that gates leave are rows in the form of data model rule 17.
+- **Unreachable places** (escape routes the gates do not see: other tools, characters inside the shell, a person's hands, etc.) are written in the assumption kind "届かない所", and are also shown on each gate's page. They are not hidden, because they are part of the range a gate can protect.
+- **Suspect what differs from the rest**: compare the mechanism tables and the judgment table, and line up the number of gates per event, the difference between the end of the main conversation and the end of a child agent, the set of tools per gate, bias in who can open, and bias in the number of requirement details. Check each difference in the code one by one to see whether it is intentional or an omission; if intentional, write the reason in a code comment or in the table. Differences without a reason are candidate omissions.
+- The checks between tables and against the code (the mechanism tables match the wiring, every gate has judgment rows, named ids and files exist) are made tests, with negative controls (common rule 7).
 
-## CLI の道具での作り方
+## Building for CLI tools
 
-命令・台本・定期の run（CI の workflow）だけで動き、人が操作する画面も DB も持たない道具で確かめた作り方です（例: req-tools。2026-12-11）。
+How-to confirmed with a tool that runs only as commands, scripts, and scheduled runs (CI workflows), with no screens for people to operate and no DB (example: req-tools, 2026-12-11).
 
-- 入口は、直に走らせる命令を、出すものの型を変える引数（出力の file を書く・JSON で出す・照らしだけをするなど）ごとに分ける。入力を渡すだけの引数（設定の道・木の道など）では分けない。命令を包む台本と、workflow の job の中で道具を呼ぶ段も入口にし、1 つの job が道具を 2 度呼ぶときは段ごとに分ける。入口の一覧を経路の file（例: `routes.md`）に置き、links.ts と drift.ts の経路として読ませる。道具の試験を回すだけの job は入口にせず、非機能要件の確かめ方にする。
-- 誰の列は「運用者」（命令を打つ人）と「仕組み」（CI の run）の 2 つとし、どちらも物との関係で割らない（表の決まり 10）。認可の処理が無い道具では、命令を打てる人は誰でも呼べると表の外に 1 回書く。仕組みの列は、workflow に段のある操作だけを可にする。
-- 画面一覧は置かない。道具が作る頁は、読むだけの出力としてデータモデルの行にする。links.ts は空の一覧で 1 で終わるので、画面の file を一覧に入れず、置かない理由を links.json に書く（黙って置かないと、作り忘れと区別できないため）。
-- データモデルは、データモデルの決まり 17（DB を持たない）の形で、道具が書く file と一時 file を行にする。道具が読むだけの相手の木や台帳は載せない。
-- 設定項目は、設定 file の欄・既定を持つ引数・台本が読む環境変数・workflow に書いた定まった値・配備の形（node の版など）とする。
-- 実装の在処（file:行）は手で書かず、目印（`<欄>_mark` の `{file, find}`）から `places.ts` で作る。コードの行がずれても目印から作り直せ、目印が当たらなくなれば `--check` が赤にする。
+- Entry points split commands run directly by the arguments that change the type of output (writing an output file, emitting JSON, only checking, etc.). They are not split by arguments that only pass input (settings path, tree path, etc.). Scripts that wrap commands, and steps that call the tool inside a workflow job, are also entry points; when one job calls the tool twice, split by step. Put the list of entry points in a route file (example: `routes.md`), and have links.ts and drift.ts read it as routes. Jobs that only run the tool's tests are not entry points; they are how non-functional requirements are confirmed.
+- The who columns are two: "運用者" (operator: the person who types commands) and "仕組み" (mechanism: the CI run), and neither is split by relationship to objects (table rule 10). For a tool without authorization code, write once outside the table that anyone who can type the command can call it. The mechanism column allows only operations that have a step in a workflow.
+- No screen list. Pages the tool makes are data model rows, as read-only output. links.ts exits with 1 on an empty list, so do not put a screen file in the list; write the reason for not having it in links.json (leaving it out silently cannot be told apart from forgetting to create it).
+- The data model, in the form of data model rule 17 (no DB), has as rows the files and temporary files the tool writes. Other trees and ledgers that the tool only reads are not included.
+- Settings are settings-file fields, arguments with defaults, environment variables that scripts read, fixed values written in workflows, and the deployment shape (node version, etc.).
+- Implementation locations (file:line) are not written by hand but are made by `places.ts` from markers (`{file, find}` in `<欄>_mark`, where 欄 = column). Even when code lines shift, they can be rebuilt from the markers, and when a marker no longer matches, `--check` turns red.
 
-## 一覧の外に置くもの
+## Things kept outside the lists
 
-- 運用と配備の手順（migration・カナリア・リリースの進め方など）は、新しい一覧にしない。要件の木に 1 本の枝として足し、shell の検査をそこへ結ぶ。ただし、動いている配備の形（OS・版・動かし方・台の数）は、設定項目の決まり 20 で設定の行にする。枝に置くのは配備の手順、行にするのは配備の形と分ける。
-- すべての一覧にまたがる横の決まりは、新しい一覧にせず、横の決まりとして別に持つ。
-- 非機能（値・程度の目標・並びで答えるもの・守れていることの裏付け）は、7 覧の行にせず、7 覧の決まりの外にある別の一覧、非機能要件リストに置く。要件一覧は、要件 7 覧と非機能要件リストからなる（「要件 8 覧」とは呼ばない）。定義と、規格・雛形の項目の振り分け方は nonfunctional.md にある。
+- Operations and deployment procedures (migration, canary, how releases proceed, etc.) are not made a new list. Add them as one branch of the requirement tree, and link shell checks to it. However, the running deployment shape (OS, versions, how it runs, number of instances) is a settings row per settings rule 20. The branch holds deployment procedures; the row holds the deployment shape.
+- Cross-cutting rules that span all lists are not made a new list; keep them separately as cross-cutting rules.
+- Non-functional matters (targets for values and levels, things answered as an enumeration, evidence that something is upheld) are not rows of the seven lists; they go in a separate list outside the rules of the seven lists, the non-functional requirements list. The requirement lists consist of the seven requirement lists and the non-functional requirements list (they are not called "eight requirement lists" (要件 8 覧)). The definitions, and how to sort the items of standards and templates, are in nonfunctional.md.

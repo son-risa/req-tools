@@ -1,78 +1,78 @@
-# 要件・約束・文書の置き場と結び
+# Where requirements, promises and documents go, and how they link
 
-この文書は、システムの要件・約束・文書を、どの repo に、どの形で置くかの決まりです。要件化・約束化・ドキュメント化の手順と雛形はこの repo（req-tools）に置き、この決まりはそのすべてにかかります。置き場は 2026-12-10 の決め（台帳は各システムの repo に置いて公開する）に合わせた。
+This document gives the rules on which repo holds a system's requirements, promises and documents, and in what form. The procedures and templates for turning a system into requirements, promises and documents live in this repo (req-tools), and these rules apply to all of them. The placement follows the decision of 2026-12-10 (the ledger goes in each system's repo and is made public).
 
-## 置き場
+## Placement
 
-| 置くもの | 置き場 | 公開 |
+| What | Where | Public |
 |---|---|---|
-| 変異試験の仕組み（器・点検） | vicara（台帳は各システムの repo から読む） | 非公開 |
-| 要件化・約束化・ドキュメント化の仕組み（手順・道具・雛形・何を書くか・システム間の関連の書き方） | req-tools の頭（`rules/`・`build.ts`・`links.ts`・`drift.ts`・`nf-sort.ts` など） | 公開 |
-| 照らしの設定と、台帳とシステムの木の照らし（毎日と週 1 の CI） | req-tools の `systems/<システム>/` と `.github/workflows/` | 公開 |
-| システムごとの要件（7 覧・非機能）・約束の文・要件の結び・文書 | そのシステムの repo | repo に従う |
-| 約束と試験の結び（試験・壊し方・確かめ方・変異の的・走らせ役・引退）＝台帳 | そのシステムの repo の `.vicara/ledger/`（走らせ役の script は `.vicara/`） | repo に従う |
-| 公開しない値・表・写し（監視のしきい値、規格の振り分けの表、非公開の相手の写しなど） | 非公開の repo（req-tools-private など） | 非公開 |
-| 秘密を使う試験（適合試験・ZAP）の道具 | そのシステムの repo | repo に従う |
+| The mutation testing machinery (harness and checks) | vicara (it reads the ledger from each system's repo) | Private |
+| The machinery for turning systems into requirements, promises and documents (procedures, tools, templates, what to write, how to write links between systems) | The top of req-tools (`rules/`, `build.ts`, `links.ts`, `drift.ts`, `nf-sort.ts` and so on) | Public |
+| Check settings, and the checks of the ledger against the system's tree (daily and weekly CI) | req-tools' `systems/<システム>/` and `.github/workflows/` | Public |
+| Each system's requirements (seven lists, non-functional), promise texts, requirement links and documents | That system's repo | As the repo |
+| Links between promises and tests (tests, ways to break, how to confirm, mutation targets, runners, retirement) = the ledger | `.vicara/ledger/` in that system's repo (runner scripts in `.vicara/`) | As the repo |
+| Values, tables and copies that are not made public (monitoring thresholds, the standard's sorting table, copies of private counterparts and so on) | A private repo (req-tools-private and so on) | Private |
+| Tools for tests that use secrets (conformance tests, ZAP) | That system's repo | As the repo |
 
-公開の repo を持つシステムでは、要件・約束の文・要件の結び・文書・台帳を、公開の repo に置く。公開してよい水準で書く。公開しない値は台帳にも書かず、非公開の側に置く。
+For a system with a public repo, put the requirements, promise texts, requirement links, documents and ledger in the public repo. Write them at a level that may be made public. Values that are not made public are not written even in the ledger; they go on the private side.
 
-公開の repo での呼び名は、システムごとに読み替えてよい。例えば rust-idp は、約束の文を「要件詳細」（RD）と呼ぶ。
+Names used in a public repo may be adapted per system. For example, rust-idp calls promise texts "requirement details" (RD).
 
-## 三つ組
+## The three parts
 
-要件も約束も、台帳・文書・結びの 3 つを持つ。
+Requirements and promises each have three parts: the ledger, documents and links.
 
-| | 台帳 | 保存する結び | 導く結び（道具が作る） | 置き場 |
+| | Ledger | Stored links | Derived links (made by tools) | Where |
 |---|---|---|---|---|
-| 要件（7 覧の行） | 行の id と文 | 実装の在処（経路・画面の file・表・設定の名） | その行を守る約束の一覧 | システムの repo |
-| 非機能 | id・文・元にした規格の項番 | 非機能の確かめ方（CI の job・文書の道）と `links`（7 覧の行・約束・ほかの非機能） | ― | システムの repo |
-| 約束 | id と文 | `from`（7 覧の行・前提など、システムの台帳の id） | ― | システムの repo |
-| 約束と試験 | ― | 約束の試験・壊し方・的・走らせ役 | ― | システムの repo の `.vicara/ledger/` |
-| システム間 | 外部システムの覧の行 | 相手のシステムの名・相手の 7 覧の行の id・参照した相手の sha | 相手から見た呼ばれ方の一覧 | 呼ぶ側の repo |
+| Requirements (seven-list rows) | Row id and text | Where it is implemented (routes, screen files, tables, setting names) | The list of promises protecting the row | The system's repo |
+| Non-functional | id, text, item numbers of the standard it is based on | How the non-functional row is verified (CI jobs, document paths) and `links` (seven-list rows, promises, other non-functional rows) | ― | The system's repo |
+| Promises | id and text | `from` (ids in the system's ledger, such as seven-list rows and premises) | ― | The system's repo |
+| Promises and tests | ― | The promise's tests, ways to break, targets, runners | ― | `.vicara/ledger/` in the system's repo |
+| Between systems | The row in the external systems list | The other system's name, the id of the other system's seven-list row, the sha of the other system that was referred to | The list of how the other side is called, as seen from it | The calling side's repo |
 
-1. 1 つの事実は 1 か所にだけ保存する。逆向きの結びは道具が作り、手で書かない。要件から約束への結びは、約束の `from` から導く。
-2. 7 覧の表・約束の一覧・行ごとの約束・構成の図は、台帳から作る。手で直さない。
-3. 「非機能の確かめ方」は要件の結びで、「約束の試験」は台帳の約束と試験の結びである。2 つを同じ語で呼ばない。
+1. Store each fact in one place only. Reverse links are made by tools, not written by hand. Links from requirements to promises are derived from the promises' `from`.
+2. The tables of the seven lists, the list of promises, the promises per row and the architecture diagram are made from the ledger. Do not fix them by hand.
+3. "How the non-functional row is verified" is a requirement link, and "the promise's tests" is a link between a promise and tests in the ledger. Do not call the two by the same word.
 
-## システムの repo の形
+## Shape of a system's repo
 
-- `requirements/data/` に、7 覧・非機能・約束の文を置く。
-- 台帳から作った表と一覧は、`requirements/generated/` に保存しても、CI の出力に出すだけでもよい。
-- 生成の台本は、システムの repo に置く（公開してよい水準で書く）。置けないあいだは、生成物が台帳と合うかを req-tools の CI で照らす。
-- `docs/` に、人が書く文書を置く。
-- CI で要件の照合をする（次の節）。job を分けても、既存の job の段にしてもよい。
+- Put the seven lists, non-functional rows and promise texts in `requirements/data/`.
+- Tables and lists made from the ledger may be saved in `requirements/generated/`, or only shown in the CI output.
+- The generation scripts go in the system's repo (written at a level that may be made public). While they cannot be put there, req-tools' CI checks that the generated output matches the ledger.
+- Put documents written by people in `docs/`.
+- Check the requirements in CI (next section). It may be a separate job, or a step of an existing job.
 
-すでに別の道に置いているシステムは、道を読み替えてよい（例: rust-idp は `site/requirements/data/`、約束の文は `details.json`）。
+A system that already uses other paths may adapt the paths (for example, rust-idp uses `site/requirements/data/`, and the promise texts are `details.json`).
 
-## 照合
+## Checks
 
-| 照合 | 何を見る | 置き場 |
+| Check | What it looks at | Where |
 |---|---|---|
-| 要件の照合 | 台帳の形・id の実在・`from` と `links` の指し先・実装の在処（file:行）の実在・外部の参照・生成物が台帳と合うか | システムの repo の CI |
-| 結びの照合 | 試験の名の実在・的の文字列が file にちょうど 1 回あるか・引退した約束を指していないか | req-tools の `drift.ts`（req-tools の CI） |
+| Requirements check | The ledger's form, that ids exist, the targets of `from` and `links`, that implementation locations (file:line) exist, external references, that generated output matches the ledger | The system repo's CI |
+| Links check | That test names exist, that a target string occurs exactly once in its file, that nothing points to a retired promise | req-tools' `drift.ts` (req-tools' CI) |
 
-覆いの穴は、最初は数えるだけにする。件数を見てから、赤にするかを repo ごとに決める。
-- 7 覧の行は、約束が直接指すか、行が結ぶ操作に約束があるか、確かめ方の有る非機能が指すかのどれかで覆われる。どれにも当たらない行を穴とする。行から操作を引く欄は、システムの設定に一覧ごとに書く。実装の在処を書く欄（file:行を持つ欄）も、システムの設定に一覧ごとに並べ、照合の道具はその欄だけを読む。在処は在処の欄に書き、理由や注などの文の欄に書いた道は照らさない。
-- 経路は「7 覧に行の無い経路」と「行はあるが約束の無い経路」を数える。経路の読み口はシステムごとに差し替える。
-- 非機能は「確かめ方の無いもの」と「確かめ方が手だけのもの」を分けて数える。
+Holes in coverage are only counted at first. After looking at the counts, each repo decides whether to make them red.
+- A seven-list row is covered if a promise points to it directly, if an operation the row links to has a promise, or if a non-functional row with a verification points to it. A row matching none of these is a hole. The fields used to get operations from a row are written per list in the system's settings. The fields that hold implementation locations (fields with file:line) are also listed per list in the system's settings, and the check tool reads only those fields. Locations are written in location fields; paths written in text fields such as reasons or notes are not checked.
+- For routes, count "routes with no row in the seven lists" and "routes with a row but no promise". How routes are read is swapped per system.
+- For non-functional rows, count "those with no verification" and "those verified only by hand" separately.
 
 
-## 文書に必ず書くこと
+## What documents must contain
 
-1. 概要: 何のためのシステムか、誰が使うか。
-2. 構成と外部システム: 部品と、外部システムとのつながりの図。図は外部システムの覧から作る。
-3. 要件: 7 覧の表と非機能。台帳から作る。
-4. 約束（公開側の呼び名で）: 約束の一覧と、行ごとの約束。台帳から作る。
-5. 運用: 立て方・配備・監視・戻し方。
-6. 用語。
+1. Overview: what the system is for and who uses it.
+2. Architecture and external systems: a diagram of the parts and the connections to external systems. The diagram is made from the external systems list.
+3. Requirements: the tables of the seven lists and the non-functional rows. Made from the ledger.
+4. Promises (under the public side's name): the list of promises and the promises per row. Made from the ledger.
+5. Operations: setting up, deploying, monitoring and rolling back.
+6. Glossary.
 
-## システム間の関連の書き方
+## How to write links between systems
 
-1. 呼ぶ側の外部システムの覧の行に、相手のシステムの名・相手の 7 覧の行の id・参照した相手の sha を持たせる。
-2. 照合の道具は、相手の repo をその sha で読み、行が在るかを確かめる。相手が非公開なら、非公開の側に置いた相手の写しで確かめる。
-3. 相手の行が変わったか消えたら赤にする。相手を読み直したら sha を進める。
-4. 公開の repo に書いてよいのは、相手の 7 覧の行の id と、その行の文の範囲まで。相手の約束の中身と公開しない値は書かない。
+1. The row in the calling side's external systems list holds the other system's name, the id of the other system's seven-list row, and the sha of the other system that was referred to.
+2. The check tool reads the other repo at that sha and confirms the row exists. If the other side is private, it confirms with a copy of the other side kept on the private side.
+3. If the other side's row changed or disappeared, make it red. After reading the other side again, move the sha forward.
+4. A public repo may contain only the id of the other side's seven-list row and the text of that row. Do not write the contents of the other side's promises or values that are not made public.
 
-## 公開の前の点検
+## Check before publishing
 
-公開の repo に push や PR を出す前に、公開しない語の一覧と照らす。語の一覧は repo の外に置く。
+Before pushing to or opening a PR on a public repo, check against the list of words that are not made public. The word list is kept outside the repo.

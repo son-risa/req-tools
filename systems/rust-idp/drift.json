@@ -21,5 +21,5 @@
   "skipped": "#[ignore]",
   "ledgerOnly": ["kani:"],
   "code": "src/",
-  "howto": "req-tools の `README.md` の「結ばれていないものの直し方」"
+  "howto": "the section \"Fixing things not yet linked\" of req-tools `README.md`"
 }
