@@ -100,3 +100,7 @@ systems/amate-apple/run.sh <amate-apple の木> [run-mutation の引数 …]
 ```
 
 The path to vicara is `VICARA_DIR` (if unset, `~/.claude/plugins/local/vicara`). The ledger in the tree's `.vicara/ledger/` is passed as is to run-mutation with `--ledger`, and is not rewritten. Active promises hold no text (`text`), and run-mutation accepts cards with only `detail` (RD-n) (since vicara #408). `cmd` in runners.json points to the scripts in `.vicara/` of each system's repo.
+
+## License
+
+MIT (see [`LICENSE`](LICENSE)).

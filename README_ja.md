@@ -1,4 +1,4 @@
-<!-- source: README.md@d72014bbf13a -->
+<!-- source: README.md@deb0785e937b -->
 # req-tools
 
 要件 7 覧と非機能要件リストの、決まりと道具。どのシステムにも使える汎用の部分と、公開のシステムの照らしの設定を置く。
@@ -101,3 +101,7 @@ systems/amate-apple/run.sh <amate-apple の木> [run-mutation の引数 …]
 ```
 
 vicara の道は `VICARA_DIR`（無ければ `~/.claude/plugins/local/vicara`）。台帳は木の `.vicara/ledger/` をそのまま run-mutation に `--ledger` で渡し、書き換えない。有効な約束は文（`text`）を持たず、run-mutation は `detail`（RD-n）だけの札を通す（vicara #408 から）。runners.json の `cmd` は、各システムの repo の `.vicara/` の script を指す。
+
+## ライセンス
+
+MIT（[`LICENSE`](LICENSE) を見る）。
