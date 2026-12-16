@@ -980,7 +980,7 @@
     "file": ".github/workflows/pages.yml",
     "find": "- name: Check pages and links"
    },
-   "at": ".github/workflows/pages.yml:41"
+   "at": ".github/workflows/pages.yml:42"
   },
   {
    "entry": "job pages.yml#deploy（説明のページの公開）",
@@ -989,7 +989,7 @@
     "file": ".github/workflows/pages.yml",
     "find": "uses: actions/deploy-pages@"
    },
-   "at": ".github/workflows/pages.yml:76"
+   "at": ".github/workflows/pages.yml:77"
   }
  ]
 }

@@ -6,7 +6,8 @@ name: Pages
 # Markdown changes also run the check, since the pages link to the repo's .md files.
 # The pages are plain HTML: no build tool runs. The style and the light/dark switch are
 # docs.amate.ai's /top.css and /top.js, and the bar at the top is copied from bar() in
-# son-risa/docs-amate-ai tools/build.py (change it there first, then copy it here).
+# son-risa/docs-amate-ai tools/build.py (change it there first, then copy it here, with the
+# ?v= stamps that build.py puts on /top.css and /top.js).
 
 on:
   push:
@@ -46,7 +47,7 @@ jobs:
           test -f site/404.html
           for f in site/index.html site/ja/index.html site/404.html; do
             grep -q '<!--gen:bar-->' "$f" || { echo "::error file=$f::no bar at the top"; exit 1; }
-            grep -q '<script src="/top.js"></script>' "$f" || { echo "::error file=$f::does not load /top.js"; exit 1; }
+            grep -Eq '<script src="/top\.js(\?v=[0-9a-f]+)?"></script>' "$f" || { echo "::error file=$f::does not load /top.js"; exit 1; }
           done
           bad=0
           for f in site/index.html site/ja/index.html; do
