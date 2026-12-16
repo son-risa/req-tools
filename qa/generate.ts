@@ -180,6 +180,25 @@ export function checkPage(config: Config): void {
   if (!/^https:\/\/[^\s#]+\/$/.test(config.page)) throw new Error(`config.page must be an https URL ending with / and without #: ${config.page}`);
 }
 
+/** Stops on a config.fileNames value that is not a plain English file name (or ends in .md), on two objects (or two surfaces) with the same value, and on a key that names no object or screen surface. */
+export function checkFileNames(config: Config, lists: SevenLists): void {
+  const names = config.fileNames;
+  if (names === undefined) return;
+  const objects = new Set(lists.ROWS.map((r) => r.obj));
+  const surfaces = new Set(lists.SCREENS.map((s) => s.surface));
+  const seen = { objects: new Map<string, string>(), surfaces: new Map<string, string>() };
+  for (const [key, value] of Object.entries(names)) {
+    if (typeof value !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(value) || /\.md$/i.test(value)) throw new Error(`config.fileNames["${key}"] must be letters, digits, ".", "_" or "-": ${value}`);
+    if (!objects.has(key) && !surfaces.has(key)) throw new Error(`config.fileNames has a key that is no object or screen surface: ${key}`);
+    for (const [kind, set] of [["objects", objects], ["surfaces", surfaces]] as const) {
+      if (!set.has(key)) continue;
+      const other = seen[kind].get(value.toLowerCase());
+      if (other !== undefined) throw new Error(`config.fileNames gives ${key} and ${other} the same name: ${value}`);
+      seen[kind].set(value.toLowerCase(), key);
+    }
+  }
+}
+
 // ---- files for each list ----
 
 type Files = Map<string, string>;
@@ -199,10 +218,15 @@ function opsFiles(input: Input, lists: SevenLists, ix: Index, files: Files): Map
   const groups = new Map<string, Operation[]>();
   for (const row of lists.ROWS) groups.set(row.obj, [...(groups.get(row.obj) ?? []), row]);
   const fileOf = new Map<string, string>();
-  const used = new Set<string>();
+  // Names set in config.fileNames are taken first, so a name made for another object never moves them.
+  const givenNames = [...groups.keys()].flatMap((obj) => config.fileNames?.[obj] ?? []);
+  const taken = new Set(givenNames.map((v) => v.toLowerCase()));
+  const used = new Set<string>(givenNames);
   for (const obj of groups.keys()) {
-    let name = slug(obj);
-    for (let n = 2; used.has(name); n++) name = `${slug(obj)}_${n}`;
+    const given = config.fileNames?.[obj];
+    if (given === undefined && taken.has(slug(obj).toLowerCase())) throw new Error(`config.fileNames gives another object the file name of ${obj}: ${slug(obj)}`);
+    let name = given ?? slug(obj);
+    if (given === undefined) for (let n = 2; used.has(name) || taken.has(name.toLowerCase()); n++) name = `${slug(obj)}_${n}`;
     used.add(name);
     fileOf.set(obj, `permissions/${name}.md`);
   }
@@ -251,7 +275,7 @@ function screenFiles(config: Config, lists: SevenLists, ix: Index, files: Files)
   for (const s of lists.SCREENS) groups.set(s.surface, [...(groups.get(s.surface) ?? []), s]);
   const fileOf = new Map<string, string>();
   for (const [surface, screens] of groups) {
-    const path = `screens/${slug(surface.replace(/[（）]/g, "_"))}.md`;
+    const path = `screens/${config.fileNames?.[surface] ?? slug(surface.replace(/[（）]/g, "_"))}.md`;
     fileOf.set(surface, path);
     const out = [`# Screens: ${surface}`, ""];
     for (const s of screens) {
@@ -526,6 +550,7 @@ function skillFile(input: Input, files: Files): void {
 export function generate(input: Input): Files {
   checkPage(input.config);
   const lists = complete(input.lists, input.config);
+  checkFileNames(input.config, lists);
   const ix = indexLinks(input);
   const files: Files = new Map();
   const maps = {
