@@ -159,6 +159,27 @@ function detailLines(ix: Index, row: string): string[] {
   return (ix.detailsOf.get(row) ?? []).map((d) => `- Requirement detail ${d}: ${ix.detailText.get(d) ?? ""}`);
 }
 
+// ---- page links ----
+
+/**
+ * The anchor prefix each kind of ID has on the seven-lists page. page.html gives op-, sc-, st-, x-, xo-, dm- and tj-.
+ * rd- and nf- come from the system's own page parts (site/requirements/details.ts and nonfunctional.ts in rust-idp and amate-apple):
+ * a system without them should not set config.page while it has details or non-functional requirements, or those links lead nowhere.
+ */
+export const ANCHOR: Record<string, string> = { op: "op-", sc: "sc-", st: "st-", x: "x-", xo: "xo-", dm: "dm-", rd: "rd-", nf: "nf-", tj: "tj-" };
+
+/** "- Page: <url>#<anchor>" for an ID, or nothing when config.page is not set. */
+export function pageLine(config: Config, kind: keyof typeof ANCHOR, id: string): string[] {
+  if (config.page === undefined) return [];
+  return [`- Page: ${config.page}#${ANCHOR[kind]}${encodeURIComponent(id)}`];
+}
+
+/** Stops on a config.page that is not an https URL ending with / and without #. */
+export function checkPage(config: Config): void {
+  if (config.page === undefined) return;
+  if (!/^https:\/\/[^\s#]+\/$/.test(config.page)) throw new Error(`config.page must be an https URL ending with / and without #: ${config.page}`);
+}
+
 // ---- files for each list ----
 
 type Files = Map<string, string>;
@@ -189,7 +210,7 @@ function opsFiles(input: Input, lists: SevenLists, ix: Index, files: Files): Map
   for (const [obj, rows] of groups) {
     const out = [`# Objects × operations × permissions: ${obj}`, ""];
     for (const row of rows) {
-      out.push(`## ${row.id} ${obj} × ${row.verb || row.type}`);
+      out.push(`## ${row.id} ${obj} × ${row.verb || row.type}`, ...pageLine(config, "op", row.id));
       out.push(`- Type: ${row.type}. Operation: ${row.verb || "(none)"}. Original name: ${row.orig || "(none)"}. Via: ${row.via || "(none)"}${row.mid ? `. Intermediate: ${row.mid}` : ""}`);
       const state = row.label ?? row.status;
       if (state) out.push(`- Status: ${state}`);
@@ -225,7 +246,7 @@ function opsFiles(input: Input, lists: SevenLists, ix: Index, files: Files): Map
   return fileOf;
 }
 
-function screenFiles(lists: SevenLists, ix: Index, files: Files): Map<string, string> {
+function screenFiles(config: Config, lists: SevenLists, ix: Index, files: Files): Map<string, string> {
   const groups = new Map<string, typeof lists.SCREENS>();
   for (const s of lists.SCREENS) groups.set(s.surface, [...(groups.get(s.surface) ?? []), s]);
   const fileOf = new Map<string, string>();
@@ -234,7 +255,7 @@ function screenFiles(lists: SevenLists, ix: Index, files: Files): Map<string, st
     fileOf.set(surface, path);
     const out = [`# Screens: ${surface}`, ""];
     for (const s of screens) {
-      out.push(`## ${s.id} ${s.name}`);
+      out.push(`## ${s.id} ${s.name}`, ...pageLine(config, "sc", s.id));
       out.push(`- Kind: ${s.kind}. Parent: ${s.parent ? `${s.parent} (${lists.SCN?.[s.parent] ?? ""})` : "none (root)"}`);
       if (s.reach) out.push(`- How to open: ${s.reach}`);
       if (s.show_when?.length) out.push(`- Shown when: ${s.show_when.join(", ")}`);
@@ -258,7 +279,7 @@ export function settingFile(name: string, counts: Map<string, number>): string {
   return `settings/${slug(head)}-${slug(first)}.md`;
 }
 
-function settingFiles(lists: SevenLists, ix: Index, files: Files): Map<string, string> {
+function settingFiles(config: Config, lists: SevenLists, ix: Index, files: Files): Map<string, string> {
   const counts = new Map<string, number>();
   for (const s of lists.ST) {
     const head = s.name.includes(":") ? s.name.slice(0, s.name.indexOf(":")) : "other";
@@ -272,7 +293,7 @@ function settingFiles(lists: SevenLists, ix: Index, files: Files): Map<string, s
     const sc = lists.SCL[s.id];
     const gn = lists.GN?.[s.id];
     const narrows = lists.GPID?.[s.id] ?? [];
-    const out = [`## ${s.id} ${s.name}`];
+    const out = [`## ${s.id} ${s.name}`, ...pageLine(config, "st", s.id)];
     out.push(`- Stored in: ${s.place}. Scope: ${s.scope}. Who can change it: ${s.who}. How to change it: ${s.entry}. Kind: ${s.kind}`);
     if (s.default) out.push(`- Default: ${s.default}`);
     if (s.effect) out.push(`- Effect: ${s.effect}`);
@@ -288,12 +309,13 @@ function settingFiles(lists: SevenLists, ix: Index, files: Files): Map<string, s
   return fileOf;
 }
 
-function externalFiles(lists: SevenLists, ix: Index, files: Files, system: string): Map<string, string> {
+function externalFiles(config: Config, lists: SevenLists, ix: Index, files: Files): Map<string, string> {
+  const { system } = config;
   const fileOf = new Map<string, string>();
   for (const x of lists.XS) {
     const path = `external/${slug(x.id)}.md`;
     fileOf.set(x.id, path);
-    const out = [`# External system: ${x.id} ${x.name}`, ""];
+    const out = [`# External system: ${x.id} ${x.name}`, ...pageLine(config, "x", x.id), ""];
     out.push(`- Kind: ${x.kind}. Direction: ${x.dir}`);
     out.push(`- Used for: ${list(x.uses)}`);
     out.push(`- Auth: ${list(x.auth)}. Called by: ${list(x.who)}`);
@@ -308,7 +330,7 @@ function externalFiles(lists: SevenLists, ix: Index, files: Files, system: strin
     if (ops.length > 0) {
       out.push("## External objects × operations", "");
       for (const o of ops) {
-        out.push(`### ${o.id} ${o.object} × ${o.verb}`);
+        out.push(`### ${o.id} ${o.object} × ${o.verb}`, ...pageLine(config, "xo", o.id));
         out.push(`- Called at: \`${o.tool}\``);
         out.push(`- ${system} gate: ${o.gate}`);
         out.push(`- External gate: ${o.external_gate}`);
@@ -323,13 +345,13 @@ function externalFiles(lists: SevenLists, ix: Index, files: Files, system: strin
   return fileOf;
 }
 
-function tableFiles(lists: SevenLists, ix: Index, files: Files): Map<string, string> {
+function tableFiles(config: Config, lists: SevenLists, ix: Index, files: Files): Map<string, string> {
   const fileOf = new Map<string, string>();
   for (const t of lists.DMR) {
     const path = `data/${slug(t.id)}.md`;
     fileOf.set(t.id, path);
     const use = lists.DMOP?.[t.id];
-    const out = [`# Data model: ${t.did} ${t.id}`, ""];
+    const out = [`# Data model: ${t.did} ${t.id}`, ...pageLine(config, "dm", t.did), ""];
     out.push(`- Kind: ${t.kind}. Columns: ${t.ncol}. Primary key: ${list(t.pk)}`);
     if (t.ms?.length) out.push(`- Unit notes: ${t.ms.join(", ")}`);
     for (const r of t.rels ?? []) out.push(`- Relation: ${r.sym} ${r.to} (${r.via})${r.why ? `. ${r.why}` : ""}${r.at ? ` (\`${r.at}\`)` : ""}`);
@@ -347,11 +369,11 @@ function tableFiles(lists: SevenLists, ix: Index, files: Files): Map<string, str
   return fileOf;
 }
 
-function stepsFile(goals: Goal[], files: Files): void {
+function stepsFile(config: Config, goals: Goal[], files: Files): void {
   if (goals.length === 0) return;
   const out = ["# Steps (to make something possible, who does what, in order)", ""];
   for (const g of goals) {
-    out.push(`## ${g.id} ${g.goal ?? ""}`);
+    out.push(`## ${g.id} ${g.goal ?? ""}`, ...pageLine(config, "tj", g.id));
     if (g.checked) out.push(`- Checked: ${g.checked}`);
     if (g.source) out.push(`- Source: ${g.source}`);
     if (g.needs?.length) out.push(`- Needed first: ${g.needs.join(", ")}`);
@@ -371,7 +393,7 @@ function requirementFiles(input: Input, ix: Index, files: Files): void {
     const promisesOfDetail = new Map<string, string[]>();
     for (const [p, d] of ix.promiseDetail) promisesOfDetail.set(d, [...(promisesOfDetail.get(d) ?? []), p]);
     for (const d of details) {
-      out.push(`## ${d.id}`);
+      out.push(`## ${d.id}`, ...pageLine(input.config, "rd", d.id));
       out.push(`- Text: ${d.en ?? d.ja ?? ""}`);
       out.push(`- From rows: ${list(d.from)}`);
       out.push(`- Promises: ${list(promisesOfDetail.get(d.id))}`, "");
@@ -382,7 +404,7 @@ function requirementFiles(input: Input, ix: Index, files: Files): void {
   if (nf.length > 0) {
     const out = ["# Non-functional requirements", ""];
     for (const n of nf) {
-      out.push(`## ${n.id}${n.kind ? ` (${n.kind})` : ""}`);
+      out.push(`## ${n.id}${n.kind ? ` (${n.kind})` : ""}`, ...pageLine(input.config, "nf", n.id));
       out.push(`- Text: ${n.en ?? n.ja ?? ""}`);
       out.push(promiseLine(ix, n.id), "");
     }
@@ -466,7 +488,7 @@ function indexFile(input: Input, lists: SevenLists, ix: Index, maps: Record<stri
   for (const x of lists.XS) out.push(`| ${x.id} | ${x.name} | \`${maps.external!.get(x.id)}\` |`);
   out.push("", "## Data model index", "", "| id | table | file |", "|---|---|---|");
   for (const t of lists.DMR) out.push(`| ${t.did} | ${t.id} | \`${maps.tables!.get(t.id)}\` |`);
-  out.push("", "## Source", "", `- repo: ${input.source.repo} (the version is the commit that holds this folder)`, `- seven-lists folder: ${input.source.data}`, `- promises: ${ix.active} active (${ix.retired} retired, ${ix.active + ix.retired} in all)`, "- Details are in `source.json`.");
+  out.push("", "## Source", "", `- repo: ${input.source.repo} (the version is the commit that holds this folder)`, `- seven-lists folder: ${input.source.data}`, ...(config.page === undefined ? [] : [`- page: ${config.page} (each ID's "Page:" line links to its row there)`]), `- promises: ${ix.active} active (${ix.retired} retired, ${ix.active + ix.retired} in all)`, "- Details are in `source.json`.");
   put(files, "index.md", `${out.join("\n")}\n`);
 }
 
@@ -502,17 +524,18 @@ function skillFile(input: Input, files: Files): void {
 // ---- whole ----
 
 export function generate(input: Input): Files {
+  checkPage(input.config);
   const lists = complete(input.lists, input.config);
   const ix = indexLinks(input);
   const files: Files = new Map();
   const maps = {
     ops: opsFiles(input, lists, ix, files),
-    screens: screenFiles(lists, ix, files),
-    settings: settingFiles(lists, ix, files),
-    external: externalFiles(lists, ix, files, input.config.system),
-    tables: tableFiles(lists, ix, files),
+    screens: screenFiles(input.config, lists, ix, files),
+    settings: settingFiles(input.config, lists, ix, files),
+    external: externalFiles(input.config, lists, ix, files),
+    tables: tableFiles(input.config, lists, ix, files),
   };
-  stepsFile(input.goals ?? lists.TJ ?? [], files);
+  stepsFile(input.config, input.goals ?? lists.TJ ?? [], files);
   requirementFiles(input, ix, files);
   legendFile(input, files);
   indexFile(input, lists, ix, maps, files);

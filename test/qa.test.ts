@@ -149,6 +149,40 @@ test("generate writes the English text of a requirement detail, non-functional r
   assert.match(files.get("no-detail.md")!, /- A-002: Runs on an internal trigger\./);
 });
 
+test("with config.page set, each of the nine kinds of ID gets, right under its heading, a Page line with that kind's anchor; without it none does", () => {
+  const page = "https://docs.example/sys/requirements/";
+  const base = input();
+  const extra = {
+    nonfunctional: [{ id: "NF-1", ja: "止まらない" }],
+    goals: [{ id: "T-01", goal: "鍵を回せる", steps: [{ id: "T-01-1", stage: "設定", who: "運用者", does: "env を置く" }] }] as unknown as Input["goals"],
+  };
+  const files = generate({ ...base, ...extra, config: { ...base.config, page } });
+  const under = (path: string, heading: RegExp): string => {
+    const lines = files.get(path)!.split("\n");
+    const at = lines.findIndex((l) => heading.test(l));
+    assert.ok(at >= 0, `${path}: no heading ${heading}`);
+    return lines[at + 1]!;
+  };
+  for (const [path, heading, anchor] of [
+    ["permissions/keys.md", /^## A-001 /, "op-A-001"],
+    ["screens/管理_admin.md", /^## SC-001 /, "sc-SC-001"],
+    ["settings/env.md", /^## ST-001 /, "st-ST-001"],
+    ["external/X-01.md", /^# External system: X-01 /, "x-X-01"],
+    ["external/X-01.md", /^### XO-001 /, "xo-XO-001"],
+    ["data/keys.md", /^# Data model: D-001 /, "dm-D-001"],
+    ["details.md", /^## RD-1$/, "rd-RD-1"],
+    ["nonfunctional.md", /^## NF-1/, "nf-NF-1"],
+    ["steps.md", /^## T-01 /, "tj-T-01"],
+  ] as const) assert.equal(under(path, heading), `- Page: ${page}#${anchor}`, path);
+  assert.match(files.get("index.md")!, /- page: https:\/\/docs\.example\/sys\/requirements\//);
+  for (const [path, text] of generate({ ...base, ...extra })) {
+    if (path !== "answering.md") assert.doesNotMatch(text, /- Page: |- page: /, path);
+  }
+  assert.throws(() => generate({ ...base, config: { ...base.config, page: "https://docs.example/sys/requirements" } }), /ending with \//);
+  assert.throws(() => generate({ ...base, config: { ...base.config, page: "http://docs.example/sys/" } }), /https URL/);
+  assert.throws(() => generate({ ...base, config: { ...base.config, page: "https://docs.example/sys/#x/" } }), /without #/);
+});
+
 test("generate refuses a row whose cells do not match the columns", () => {
   const l = lists();
   l.ROWS[0]!.cells = ["可"];
@@ -267,7 +301,7 @@ test("loadInput keys a --lists file by its path from --root, or by its place whe
   }
 });
 
-test("the legend explains every mark the rows use, and marks it does not know send the reader to 確かめていません", () => {
+test("the legend explains every mark the rows use, and marks it does not know tell the reader to answer that it has not been checked", () => {
   const l = lists();
   l.ROWS[0]!.cells = ["口無し", "可", "謎"];
   const legend = generate(input({ lists: l })).get("legend.md")!;
