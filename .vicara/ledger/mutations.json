@@ -332,7 +332,7 @@
  {
   "promise": "PRM-28",
   "file": "qa/generate.ts",
-  "find": "outsideTree(part) ? `（木の外）lists[${i}]` : rel(part)",
+  "find": "outsideTree(part) ? `(outside the tree) lists[${i}]` : rel(part)",
   "replace": "rel(part)",
   "expect_red": [
    "TST-38"

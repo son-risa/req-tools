@@ -1,22 +1,22 @@
 ---
 name: {{name}}
-description: {{system}}（repo {{repo}}）の機能・権限・画面・設定・外部システム・データ・手順・要件の仕様を聞かれたときに使う。「この立場の人はこの操作ができるか」「どの画面にあるか」「どの設定が効くか」「どの外部システムとつながるか」「どこに記録されるか」「この振る舞いは保証されているか」に、{{system}} の要件 7 覧と要件詳細と約束の台帳から答える。
+description: Use when asked about the functions, permissions, screens, settings, external systems, data, steps or requirements of {{system}} (repo {{repo}}). Answers "can someone in this role do this operation?", "which screen is it on?", "which setting applies?", "which outside systems does it connect to?", "where is it recorded?" and "is this behavior guaranteed?" from the {{system}} seven lists, requirement details and promise ledger.
 ---
 
-# {{system}} の仕様に答える
+# Answering questions about {{system}}
 
-この folder は、{{repo}} の要件 7 覧・要件詳細・約束の台帳から req-tools の台本（qa/generate.ts）が作った。手で直さない（直すと CI が赤になる）。人が書く文は `manual/` に置く。
+The req-tools script (qa/generate.ts) built this folder from the seven lists, requirement details and promise ledger of {{repo}}. Do not edit it by hand (CI turns red). Text written by people goes in `manual/`.
 
-## 読む順
+## Reading order
 
-1. `answering.md` を読む。答え方の決めは、どのシステムでも同じ。
-2. `index.md` を読み、問いに合う file をたどる。
-3. 下の「{{system}} だけの決め」に従う。
+1. Read `answering.md`. The answering rules are the same for every system.
+2. Read `index.md` and follow it to the files that fit the question.
+3. Follow "Rules for {{system}} alone" below.
 
-## {{system}} だけの決め
+## Rules for {{system}} alone
 
 {{own_rules}}
 
-## 人が書いた文
+## Written by people
 
 {{hand}}

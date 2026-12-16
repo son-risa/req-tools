@@ -1,9 +1,9 @@
-// 要件 7 覧・要件詳細・約束の台帳から、問いに答えるスキル（QA の資料）を作る。
-// 作ったものはシステムの repo の requirements/qa/ に置き、AMATE と Claude Code はそこをスキルとして読む。
-// node qa/generate.ts --data <7 覧の folder> --out <requirements/qa> --repo <owner/name> [--ledger <.vicara/ledger>] [--check]
-// 版は書かない（書くと commit ごとに中身が変わる）。source.json に元の file の sha256 を書き、版はこの folder が入った commit で決まる。
-// --data の folder には config.json と lists.json が要る（lists.json を commit しないシステムは、まとめた file を --lists で渡す。, で並べると鍵を順に重ねる）。details.json・steps.json・nonfunctional.json・no_detail.json は在れば読む。
-// --out の中の manual/ は人が書く場所で、触らない。ほかはすべてこの台本が書く。--check は書かずに比べ、違えば 1 を返す。
+// Builds a skill that answers questions (the QA files) from the seven lists, the requirement details and the promise ledger.
+// The output goes into the system repo's requirements/qa/; AMATE and Claude Code read that folder as a skill.
+// node qa/generate.ts --data <seven-lists folder> --out <requirements/qa> --repo <owner/name> [--ledger <.vicara/ledger>] [--check]
+// No version is written (it would change the content on every commit). source.json holds the sha256 of each input; the version is the commit that holds this folder.
+// --data needs config.json and lists.json (a system that does not commit lists.json passes the merged file with --lists; a comma list merges keys in order). details.json, steps.json, nonfunctional.json and no_detail.json are read when present.
+// manual/ under --out is where people write; it is never touched. Everything else is written here. --check compares without writing and returns 1 on any difference.
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative } from "node:path";
@@ -35,9 +35,9 @@ export type Input = {
   handRules?: string;
 };
 
-// ---- 文の部品 ----
+// ---- text parts ----
 
-/** 頁の凡例の HTML を、Markdown の平文にする。 */
+/** Turns the page legend HTML into plain Markdown. */
 export function plain(html: string): string {
   return html
     .replace(/<br\s*\/?>/gi, "\n")
@@ -56,14 +56,14 @@ export function plain(html: string): string {
     .trim();
 }
 
-/** file の名に使える形にする。 */
+/** Makes a name usable as a file name. */
 export function slug(name: string): string {
   const inner = /（([^（）]+)）\s*$/.exec(name)?.[1];
   const base = inner !== undefined && /^[\x20-\x7e]+$/.test(inner) ? inner : name;
   return base.replace(/[\\/:*?"<>|\s]+/g, "_").replace(/^_+|_+$/g, "") || "_";
 }
 
-/** 文字の符号の順で比べる。localeCompare は走らせる環境の言語で順が変わるので使わない。 */
+/** Compares by code unit order. localeCompare is not used: its order depends on the locale of the machine. */
 export const cmp = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 const byNumber = (a: string, b: string): number => {
@@ -72,31 +72,31 @@ const byNumber = (a: string, b: string): number => {
   return na - nb || cmp(a, b);
 };
 
-const list = (xs: readonly string[] | undefined): string => (xs === undefined || xs.length === 0 ? "無し" : xs.join("、"));
+const list = (xs: readonly string[] | undefined): string => (xs === undefined || xs.length === 0 ? "(none)" : xs.join(", "));
 
-/** 権限のマスの見出し。relations の誰は「誰（関係）」、そうでない誰は「誰」。 */
+/** Permission column names: "actor (relation)" for actors split by relation, otherwise "actor". */
 export function cellNames(config: Config): string[] {
   const names: string[] = [];
   for (const actor of config.actors) {
-    if (actor.relations) for (const r of config.relations) names.push(`${actor.label}（${r.title ?? r.k}）`);
+    if (actor.relations) for (const r of config.relations) names.push(`${actor.label} (${r.title ?? r.k})`);
     else names.push(actor.label);
   }
-  if (names.length !== cellLayout(config).count) throw new Error("権限の列の数が cellLayout と合わない");
+  if (names.length !== cellLayout(config).count) throw new Error("the number of permission columns does not match cellLayout");
   return names;
 }
 
 export function cellsText(names: string[], cells: readonly string[] | undefined): string {
   if (cells === undefined) return "";
-  if (cells.length !== names.length) throw new Error(`権限のマスが ${cells.length} 個で、列は ${names.length} 個`);
-  return cells.map((c, i) => `${names[i]} ${c}`).join("／");
+  if (cells.length !== names.length) throw new Error(`${cells.length} permission cells for ${names.length} columns`);
+  return cells.map((c, i) => `${names[i]} ${c}`).join(" / ");
 }
 
-// ---- 結び ----
+// ---- links ----
 
 type Index = {
-  /** 行の id → 結ぶ約束（有効なものだけ） */
+  /** row id -> promises bound to it (active only) */
   promisesOf: Map<string, string[]>;
-  /** 行の id → 要件詳細 */
+  /** row id -> requirement details */
   detailsOf: Map<string, string[]>;
   detailText: Map<string, string>;
   promiseDetail: Map<string, string>;
@@ -107,15 +107,15 @@ type Index = {
 const ACTIVE = new Set(["active", "current"]);
 const RETIRED = new Set(["retired"]);
 
-/** 権限の印の意味（types.ts の Cell）。CORE_MARKS は使っていなくても凡例に出す。 */
+/** Meaning of each permission mark (Cell in types.ts). CORE_MARKS go into the legend even when unused. */
 export const MARKS: Record<string, string> = {
-  可: "できる",
-  条件つき: "条件を満たせばできる（条件は入口の行）",
-  断: "できない（入口はあるが断る）",
-  口無し: "できない（この誰には入口の道が無い）",
-  該当しない: "この誰には当てはまらない",
-  未確認: "まだ確かめていない。「できない」ではない",
-  入口で違う: "入口ごとに値が違う。入口の行を読む",
+  可: "can",
+  条件つき: "can when the conditions are met (the conditions are on the entry line)",
+  断: "cannot (the entry exists but refuses)",
+  口無し: "cannot (this actor has no path to the entry)",
+  該当しない: "does not apply to this actor",
+  未確認: "not checked yet. This does not mean \"cannot\"",
+  入口で違う: "differs by entry. Read the entry lines",
 };
 const CORE_MARKS = new Set(["可", "条件つき", "断", "該当しない", "未確認"]);
 
@@ -130,14 +130,14 @@ export function indexLinks(input: Input): Index {
     m.set(k, xs);
   };
   for (const d of input.details ?? []) {
-    detailText.set(d.id, d.ja ?? d.en ?? "");
+    detailText.set(d.id, d.en ?? d.ja ?? "");
     for (const row of d.from ?? []) push(detailsOf, row, d.id);
   }
   let retired = 0;
   let active = 0;
   for (const [id, p] of Object.entries(input.promises ?? {}).sort(([a], [b]) => byNumber(a, b))) {
     if (id.startsWith("_")) continue;
-    if (!ACTIVE.has(p.state) && !RETIRED.has(p.state)) throw new Error(`${id} の state ${p.state} を知らない（active・current・retired のどれか）`);
+    if (!ACTIVE.has(p.state) && !RETIRED.has(p.state)) throw new Error(`${id} has an unknown state ${p.state} (expected active, current or retired)`);
     if (!ACTIVE.has(p.state)) {
       retired += 1;
       continue;
@@ -151,23 +151,23 @@ export function indexLinks(input: Input): Index {
 
 function promiseLine(ix: Index, row: string): string {
   const ps = ix.promisesOf.get(row) ?? [];
-  if (ps.length === 0) return "- 約束: なし";
-  return `- 約束: ${ps.map((p) => (ix.promiseDetail.has(p) ? `${p}（${ix.promiseDetail.get(p)}）` : p)).join("、")}`;
+  if (ps.length === 0) return "- Promises: none";
+  return `- Promises: ${ps.map((p) => (ix.promiseDetail.has(p) ? `${p} (${ix.promiseDetail.get(p)})` : p)).join(", ")}`;
 }
 
 function detailLines(ix: Index, row: string): string[] {
-  return (ix.detailsOf.get(row) ?? []).map((d) => `- 要件詳細 ${d}: ${ix.detailText.get(d) ?? ""}`);
+  return (ix.detailsOf.get(row) ?? []).map((d) => `- Requirement detail ${d}: ${ix.detailText.get(d) ?? ""}`);
 }
 
-// ---- 覧ごとの file ----
+// ---- files for each list ----
 
 type Files = Map<string, string>;
 
-/** file を 1 つ入れる。大小文字だけが違う道も同じ file とみなし、重なれば止める（macOS では同じ file になる）。 */
+/** Adds one file. Paths that differ only in case count as the same file and stop the run (macOS treats them as one). */
 export function put(files: Files, path: string, text: string): void {
   const low = path.toLowerCase();
   for (const have of files.keys()) {
-    if (have.toLowerCase() === low) throw new Error(`file の道が重なる: ${have} と ${path}（名を file 名に直すと同じになる）`);
+    if (have.toLowerCase() === low) throw new Error(`file paths collide: ${have} and ${path} (the names map to the same file name)`);
   }
   files.set(path, text);
 }
@@ -187,36 +187,36 @@ function opsFiles(input: Input, lists: SevenLists, ix: Index, files: Files): Map
   }
   const detailKeys = config.detail;
   for (const [obj, rows] of groups) {
-    const out = [`# 物×処理×権限: ${obj}`, ""];
+    const out = [`# Objects × operations × permissions: ${obj}`, ""];
     for (const row of rows) {
       out.push(`## ${row.id} ${obj} × ${row.verb || row.type}`);
-      out.push(`- 型: ${row.type}。処理: ${row.verb || "（無し）"}。元の名: ${row.orig || "（無し）"}。経由: ${row.via || "（無し）"}${row.mid ? `。中間: ${row.mid}` : ""}`);
+      out.push(`- Type: ${row.type}. Operation: ${row.verb || "(none)"}. Original name: ${row.orig || "(none)"}. Via: ${row.via || "(none)"}${row.mid ? `. Intermediate: ${row.mid}` : ""}`);
       const state = row.label ?? row.status;
-      if (state) out.push(`- 状態: ${state}`);
-      if (row.cells !== undefined) out.push(`- 権限: ${cellsText(names, row.cells)}`);
-      else out.push(`- 権限: 行なし（${row.label === undefined ? config.labels.closedMissing ?? "" : marksOf(config)[row.label]?.closed ?? config.labels.closedInternal ?? row.label}）`);
-      if (row.deny) out.push(`- 断るときの見え方: ${row.deny}`);
+      if (state) out.push(`- Status: ${state}`);
+      if (row.cells !== undefined) out.push(`- Permissions: ${cellsText(names, row.cells)}`);
+      else out.push(`- Permissions: no row (${row.label === undefined ? config.labels.closedMissing ?? "" : marksOf(config)[row.label]?.closed ?? config.labels.closedInternal ?? row.label})`);
+      if (row.deny) out.push(`- When refused: ${row.deny}`);
       const scr = lists.OPSCR?.[row.id] ?? [];
-      if (scr.length > 0) out.push(`- 画面: ${scr.map((s) => `${s}（${lists.SCN?.[s] ?? ""}）`).join("、")}`);
+      if (scr.length > 0) out.push(`- Screens: ${scr.map((s) => `${s} (${lists.SCN?.[s] ?? ""})`).join(", ")}`);
       const ext = lists.OPEXT?.[row.id] ?? [];
-      if (ext.length > 0) out.push(`- 外部システム: ${ext.map((x) => `${x}（${lists.XN?.[x] ?? ""}）`).join("、")}`);
+      if (ext.length > 0) out.push(`- External systems: ${ext.map((x) => `${x} (${lists.XN?.[x] ?? ""})`).join(", ")}`);
       const dm = lists.OPDM?.[row.id] ?? [];
-      if (dm.length > 0) out.push(`- 記録する表: ${dm.map(([d, t, sure]) => `${d} ${t}（${sure ? "確か" : "見込み"}）`).join("、")}`);
-      if (row.note) out.push(`- 注: ${row.note}`);
+      if (dm.length > 0) out.push(`- Tables written: ${dm.map(([d, t, sure]) => `${d} ${t} (${sure ? "sure" : "likely"})`).join(", ")}`);
+      if (row.note) out.push(`- Note: ${row.note}`);
       out.push(promiseLine(ix, row.id), ...detailLines(ix, row.id));
       row.children.forEach((e: Entry, i) => {
-        out.push(`- 入口 ${i + 1}: ${e.kind} \`${e.name}\``);
+        out.push(`- Entry ${i + 1}: ${e.kind} \`${e.name}\``);
         const same = e.cells !== undefined && row.cells !== undefined && e.cells.join() === row.cells.join();
-        if (e.cells !== undefined && !same) out.push(`  - 権限: ${cellsText(names, e.cells)}`);
-        if (e.deny && (e.deny !== row.deny || !same)) out.push(`  - 断るときの見え方: ${e.deny}`);
+        if (e.cells !== undefined && !same) out.push(`  - Permissions: ${cellsText(names, e.cells)}`);
+        if (e.deny && (e.deny !== row.deny || !same)) out.push(`  - When refused: ${e.deny}`);
         for (const d of detailKeys) {
           const v = e[d.k];
           if (v === undefined || v === "" || (Array.isArray(v) && v.length === 0)) continue;
-          const text = Array.isArray(v) ? v.join("、") : typeof v === "boolean" ? (d.yesNo ? d.yesNo[v ? 0 : 1] : String(v)) : String(v);
+          const text = Array.isArray(v) ? v.join(", ") : typeof v === "boolean" ? (d.yesNo ? d.yesNo[v ? 0 : 1] : String(v)) : String(v);
           out.push(`  - ${d.label}: ${d.code ? `\`${text}\`` : text}`);
         }
         const gates = lists.GATE?.[`${row.id}#${i + 1}`] ?? [];
-        if (gates.length > 0) out.push(`  - 効く設定: ${gates.map((g) => `${g}（${lists.GN?.[g]?.n ?? ""}）`).join("、")}`);
+        if (gates.length > 0) out.push(`  - Settings that apply: ${gates.map((g) => `${g} (${lists.GN?.[g]?.n ?? ""})`).join(", ")}`);
       });
       out.push("");
     }
@@ -232,17 +232,17 @@ function screenFiles(lists: SevenLists, ix: Index, files: Files): Map<string, st
   for (const [surface, screens] of groups) {
     const path = `screens/${slug(surface.replace(/[（）]/g, "_"))}.md`;
     fileOf.set(surface, path);
-    const out = [`# 画面: ${surface}`, ""];
+    const out = [`# Screens: ${surface}`, ""];
     for (const s of screens) {
       out.push(`## ${s.id} ${s.name}`);
-      out.push(`- 種類: ${s.kind}。親: ${s.parent ? `${s.parent}（${lists.SCN?.[s.parent] ?? ""}）` : "無し（根）"}`);
-      if (s.reach) out.push(`- 開き方: ${s.reach}`);
-      if (s.show_when?.length) out.push(`- 出るとき: ${s.show_when.join("、")}`);
-      if (s.opens?.length) out.push(`- 開く画面: ${s.opens.map((o) => `${o}（${lists.SCN?.[o] ?? ""}）`).join("、")}`);
-      if (s.ops?.length) out.push(`- できる操作: ${s.ops.map((o) => `${o}（${lists.OPN?.[o] ?? ""}）`).join("、")}`);
-      if (s.dest) out.push(`- 行き先: ${s.dest.t} ${s.dest.what}${s.dest.at ? `（${s.dest.at}）` : ""}`);
-      if (s.direct) out.push(`- 直に開く: ${s.direct}`);
-      if (s.file) out.push(`- 根拠: \`${s.file}\``);
+      out.push(`- Kind: ${s.kind}. Parent: ${s.parent ? `${s.parent} (${lists.SCN?.[s.parent] ?? ""})` : "none (root)"}`);
+      if (s.reach) out.push(`- How to open: ${s.reach}`);
+      if (s.show_when?.length) out.push(`- Shown when: ${s.show_when.join(", ")}`);
+      if (s.opens?.length) out.push(`- Opens: ${s.opens.map((o) => `${o} (${lists.SCN?.[o] ?? ""})`).join(", ")}`);
+      if (s.ops?.length) out.push(`- Operations: ${s.ops.map((o) => `${o} (${lists.OPN?.[o] ?? ""})`).join(", ")}`);
+      if (s.dest) out.push(`- Destination: ${s.dest.t} ${s.dest.what}${s.dest.at ? ` (${s.dest.at})` : ""}`);
+      if (s.direct) out.push(`- Direct link: ${s.direct}`);
+      if (s.file) out.push(`- Source: \`${s.file}\``);
       out.push(promiseLine(ix, s.id), ...detailLines(ix, s.id), "");
     }
     put(files, path, out.join("\n"));
@@ -250,7 +250,7 @@ function screenFiles(lists: SevenLists, ix: Index, files: Files): Map<string, st
   return fileOf;
 }
 
-/** 設定の file。名の頭（env: など）で分け、60 を超える頭は頭文字でさらに分ける。 */
+/** The settings file for a name: split by the name head (env: and so on), and by first letter for heads with more than 60 settings. */
 export function settingFile(name: string, counts: Map<string, number>): string {
   const head = name.includes(":") ? name.slice(0, name.indexOf(":")) : "other";
   if ((counts.get(head) ?? 0) <= 60) return `settings/${slug(head)}.md`;
@@ -273,18 +273,18 @@ function settingFiles(lists: SevenLists, ix: Index, files: Files): Map<string, s
     const gn = lists.GN?.[s.id];
     const narrows = lists.GPID?.[s.id] ?? [];
     const out = [`## ${s.id} ${s.name}`];
-    out.push(`- 置き場: ${s.place}。範囲: ${s.scope}。変えられる人: ${s.who}。変え方: ${s.entry}。種類: ${s.kind}`);
-    if (s.default) out.push(`- 既定: ${s.default}`);
-    if (s.effect) out.push(`- 効き方: ${s.effect}`);
-    if (sc) out.push(`- 効き先: ${sc.c}（${sc.s}）${sc.w ? `。${sc.w}` : ""}`);
-    if (gn) out.push(`- 入口への効き: ${gn.w ?? ""}${gn.b ? `。前→後: ${gn.b}` : ""}${gn.e ? `。根拠: \`${gn.e}\`` : ""}`);
-    if (narrows.length > 0) out.push(`- 絞る入口: ${narrows.join("、")}`);
-    if (s.parent) out.push(`- 親: ${s.parent}`);
-    if (s.reader) out.push(`- 読む所: \`${s.reader}\``);
+    out.push(`- Stored in: ${s.place}. Scope: ${s.scope}. Who can change it: ${s.who}. How to change it: ${s.entry}. Kind: ${s.kind}`);
+    if (s.default) out.push(`- Default: ${s.default}`);
+    if (s.effect) out.push(`- Effect: ${s.effect}`);
+    if (sc) out.push(`- Applies to: ${sc.c} (${sc.s})${sc.w ? `. ${sc.w}` : ""}`);
+    if (gn) out.push(`- Effect on entries: ${gn.w ?? ""}${gn.b ? `. Before -> after: ${gn.b}` : ""}${gn.e ? `. Source: \`${gn.e}\`` : ""}`);
+    if (narrows.length > 0) out.push(`- Entries it narrows: ${narrows.join(", ")}`);
+    if (s.parent) out.push(`- Parent: ${s.parent}`);
+    if (s.reader) out.push(`- Read at: \`${s.reader}\``);
     out.push(promiseLine(ix, s.id), ...detailLines(ix, s.id), "");
     groups.set(path, [...(groups.get(path) ?? []), out.join("\n")]);
   }
-  for (const [path, parts] of groups) put(files, path, [`# 設定: ${path.slice("settings/".length, -3)}`, "", ...parts].join("\n"));
+  for (const [path, parts] of groups) put(files, path, [`# Settings: ${path.slice("settings/".length, -3)}`, "", ...parts].join("\n"));
   return fileOf;
 }
 
@@ -293,28 +293,28 @@ function externalFiles(lists: SevenLists, ix: Index, files: Files, system: strin
   for (const x of lists.XS) {
     const path = `external/${slug(x.id)}.md`;
     fileOf.set(x.id, path);
-    const out = [`# 外部システム: ${x.id} ${x.name}`, ""];
-    out.push(`- 種類: ${x.kind}。向き: ${x.dir}`);
-    out.push(`- 使い道: ${list(x.uses)}`);
-    out.push(`- 認証: ${list(x.auth)}。呼ぶのは: ${list(x.who)}`);
-    out.push(`- 設定: ${list(x.settings)}`);
-    out.push(`- 呼ぶ操作: ${(x.parents ?? []).length ? (x.parents ?? []).map((p) => `${p}（${lists.OPN?.[p] ?? ""}）`).join("、") : "無し"}`);
-    if (x.fail) out.push(`- 落ちたとき: ${x.fail.look}。${x.fail.what}`);
-    for (const e of x.exits ?? []) out.push(`- 出口: ${e.entry}（\`${e.at}\`）`);
-    for (const e of x.outside ?? []) out.push(`- 一覧の外: ${e.entry}。${e.why}（\`${e.at}\`）`);
-    if (x.note) out.push(`- 注: ${x.note}`);
+    const out = [`# External system: ${x.id} ${x.name}`, ""];
+    out.push(`- Kind: ${x.kind}. Direction: ${x.dir}`);
+    out.push(`- Used for: ${list(x.uses)}`);
+    out.push(`- Auth: ${list(x.auth)}. Called by: ${list(x.who)}`);
+    out.push(`- Settings: ${list(x.settings)}`);
+    out.push(`- Operations that call it: ${(x.parents ?? []).length ? (x.parents ?? []).map((p) => `${p} (${lists.OPN?.[p] ?? ""})`).join(", ") : "(none)"}`);
+    if (x.fail) out.push(`- When it fails: ${x.fail.look}. ${x.fail.what}`);
+    for (const e of x.exits ?? []) out.push(`- Exit: ${e.entry} (\`${e.at}\`)`);
+    for (const e of x.outside ?? []) out.push(`- Outside the lists: ${e.entry}. ${e.why} (\`${e.at}\`)`);
+    if (x.note) out.push(`- Note: ${x.note}`);
     out.push(promiseLine(ix, x.id), ...detailLines(ix, x.id), "");
     const ops = lists.XOR.filter((o) => o.system === x.id);
     if (ops.length > 0) {
-      out.push("## 外部の物×処理", "");
+      out.push("## External objects × operations", "");
       for (const o of ops) {
         out.push(`### ${o.id} ${o.object} × ${o.verb}`);
-        out.push(`- 呼ぶ所: \`${o.tool}\``);
-        out.push(`- ${system} の関門: ${o.gate}`);
-        out.push(`- 外部の関門: ${o.external_gate}`);
-        out.push(`- 結果の行き先: ${o.destination}`);
-        out.push(`- 引き起こす操作: ${list(o.a_ops)}。確かさ: ${o.certainty}`);
-        if (o.note) out.push(`- 注: ${o.note}`);
+        out.push(`- Called at: \`${o.tool}\``);
+        out.push(`- ${system} gate: ${o.gate}`);
+        out.push(`- External gate: ${o.external_gate}`);
+        out.push(`- Result goes to: ${o.destination}`);
+        out.push(`- Operations it triggers: ${list(o.a_ops)}. Certainty: ${o.certainty}`);
+        if (o.note) out.push(`- Note: ${o.note}`);
         out.push(promiseLine(ix, o.id), ...detailLines(ix, o.id), "");
       }
     }
@@ -329,17 +329,17 @@ function tableFiles(lists: SevenLists, ix: Index, files: Files): Map<string, str
     const path = `data/${slug(t.id)}.md`;
     fileOf.set(t.id, path);
     const use = lists.DMOP?.[t.id];
-    const out = [`# データモデル: ${t.did} ${t.id}`, ""];
-    out.push(`- 種類: ${t.kind}。欄の数: ${t.ncol}。主キー: ${list(t.pk)}`);
-    if (t.ms?.length) out.push(`- 単位の注: ${t.ms.join("、")}`);
-    for (const r of t.rels ?? []) out.push(`- つながり: ${r.sym} ${r.to}（${r.via}）${r.why ? `。${r.why}` : ""}${r.at ? `（\`${r.at}\`）` : ""}`);
-    for (const s of t.skip ?? []) out.push(`- 結ばない欄: ${s}`);
-    for (const s of t.src ?? []) out.push(`- 形: \`${s}\``);
-    for (const s of t.gap ?? []) out.push(`- 食い違い: ${s}`);
+    const out = [`# Data model: ${t.did} ${t.id}`, ""];
+    out.push(`- Kind: ${t.kind}. Columns: ${t.ncol}. Primary key: ${list(t.pk)}`);
+    if (t.ms?.length) out.push(`- Unit notes: ${t.ms.join(", ")}`);
+    for (const r of t.rels ?? []) out.push(`- Relation: ${r.sym} ${r.to} (${r.via})${r.why ? `. ${r.why}` : ""}${r.at ? ` (\`${r.at}\`)` : ""}`);
+    for (const s of t.skip ?? []) out.push(`- Unlinked column: ${s}`);
+    for (const s of t.src ?? []) out.push(`- Shape: \`${s}\``);
+    for (const s of t.gap ?? []) out.push(`- Mismatch: ${s}`);
     if (use) {
-      if (use.o.length) out.push(`- 読み書きする操作（確か）: ${use.o.map((o) => `${o}（${lists.OPN?.[o] ?? ""}）`).join("、")}`);
-      if (use.m.length) out.push(`- 読み書きする操作（見込み）: ${use.m.map((o) => `${o}（${lists.OPN?.[o] ?? ""}）`).join("、")}`);
-      if (use.x) out.push(`- 横断の表（多くの操作が通る）${use.u ? `: ${use.u}` : ""}`);
+      if (use.o.length) out.push(`- Operations that read or write it (sure): ${use.o.map((o) => `${o} (${lists.OPN?.[o] ?? ""})`).join(", ")}`);
+      if (use.m.length) out.push(`- Operations that read or write it (likely): ${use.m.map((o) => `${o} (${lists.OPN?.[o] ?? ""})`).join(", ")}`);
+      if (use.x) out.push(`- Cross-cutting table (many operations pass through it)${use.u ? `: ${use.u}` : ""}`);
     }
     out.push(promiseLine(ix, t.did), ...detailLines(ix, t.did), "");
     put(files, path, out.join("\n"));
@@ -349,15 +349,15 @@ function tableFiles(lists: SevenLists, ix: Index, files: Files): Map<string, str
 
 function stepsFile(goals: Goal[], files: Files): void {
   if (goals.length === 0) return;
-  const out = ["# 手順（〜できるようにするには、誰が何を順にするか）", ""];
+  const out = ["# Steps (to make something possible, who does what, in order)", ""];
   for (const g of goals) {
     out.push(`## ${g.id} ${g.goal ?? ""}`);
-    if (g.checked) out.push(`- 確かめ: ${g.checked}`);
-    if (g.source) out.push(`- 出所: ${g.source}`);
-    if (g.needs?.length) out.push(`- 先に要るもの: ${g.needs.join("、")}`);
+    if (g.checked) out.push(`- Checked: ${g.checked}`);
+    if (g.source) out.push(`- Source: ${g.source}`);
+    if (g.needs?.length) out.push(`- Needed first: ${g.needs.join(", ")}`);
     for (const s of g.steps) {
       const refs = (["ops", "screens", "settings", "ext", "xops", "dm"] as const).flatMap((k) => s[k] ?? []);
-      out.push(`- ${s.id}（${s.stage}・${s.who}${s.provider ? `・${s.provider}` : ""}）: ${s.does ?? ""}${refs.length ? `（${refs.join("、")}）` : ""}`);
+      out.push(`- ${s.id} (${s.stage}, ${s.who}${s.provider ? `, ${s.provider}` : ""}): ${s.does ?? ""}${refs.length ? ` (${refs.join(", ")})` : ""}`);
     }
     out.push("");
   }
@@ -367,51 +367,51 @@ function stepsFile(goals: Goal[], files: Files): void {
 function requirementFiles(input: Input, ix: Index, files: Files): void {
   const details = input.details ?? [];
   if (details.length > 0) {
-    const out = ["# 要件詳細（試験で赤にできる決まり）", ""];
+    const out = ["# Requirement details (rules a test can turn red)", ""];
     const promisesOfDetail = new Map<string, string[]>();
     for (const [p, d] of ix.promiseDetail) promisesOfDetail.set(d, [...(promisesOfDetail.get(d) ?? []), p]);
     for (const d of details) {
       out.push(`## ${d.id}`);
-      out.push(`- 文: ${d.ja ?? d.en ?? ""}`);
-      out.push(`- 元の行: ${list(d.from)}`);
-      out.push(`- 約束: ${list(promisesOfDetail.get(d.id))}`, "");
+      out.push(`- Text: ${d.en ?? d.ja ?? ""}`);
+      out.push(`- From rows: ${list(d.from)}`);
+      out.push(`- Promises: ${list(promisesOfDetail.get(d.id))}`, "");
     }
     put(files, "details.md", out.join("\n"));
   }
   const nf = input.nonfunctional ?? [];
   if (nf.length > 0) {
-    const out = ["# 非機能要件", ""];
+    const out = ["# Non-functional requirements", ""];
     for (const n of nf) {
-      out.push(`## ${n.id}${n.kind ? `（${n.kind}）` : ""}`);
-      out.push(`- 文: ${n.ja ?? n.en ?? ""}`);
+      out.push(`## ${n.id}${n.kind ? ` (${n.kind})` : ""}`);
+      out.push(`- Text: ${n.en ?? n.ja ?? ""}`);
       out.push(promiseLine(ix, n.id), "");
     }
     put(files, "nonfunctional.md", out.join("\n"));
   }
   const nd = input.noDetail ?? [];
   if (nd.length > 0) {
-    const out = ["# 要件詳細を置かない行と理由", ""];
-    for (const n of nd) out.push(`- ${n.id}: ${n.ja ?? n.en ?? ""}`);
+    const out = ["# Rows with no requirement detail, and why", ""];
+    for (const n of nd) out.push(`- ${n.id}: ${n.en ?? n.ja ?? ""}`);
     put(files, "no-detail.md", `${out.join("\n")}\n`);
   }
 }
 
 function legendFile(input: Input, files: Files): void {
   const { config } = input;
-  const out = [`# 凡例（${config.system} の 7 覧の頁の凡例の写し）`, ""];
-  out.push("## 権限の列", "");
-  for (const a of config.actors) out.push(`- **${a.label}**${a.relations ? "（物との関係で列を分ける）" : ""}: ${plain(a.legend)}`);
-  out.push("", "## 物との関係", "");
-  for (const r of config.relations) out.push(`- **${r.title ?? r.k}**（${r.k}）: ${r.name}`);
-  out.push("", "## 権限の印", "");
+  const out = [`# Legend (a copy of the legend on the ${config.system} seven-lists page)`, ""];
+  out.push("## Permission columns", "");
+  for (const a of config.actors) out.push(`- **${a.label}**${a.relations ? " (columns split by relation to the object)" : ""}: ${plain(a.legend)}`);
+  out.push("", "## Relations to the object", "");
+  for (const r of config.relations) out.push(`- **${r.title ?? r.k}** (${r.k}): ${r.name}`);
+  out.push("", "## Permission marks", "");
   const used = new Set<string>();
   for (const r of input.lists.ROWS) for (const c of [...(r.cells ?? []), ...r.children.flatMap((e) => e.cells ?? [])]) used.add(c);
   for (const [mark, meaning] of Object.entries(MARKS)) if (used.has(mark) || CORE_MARKS.has(mark)) out.push(`- ${mark}: ${meaning}`);
-  for (const mark of [...used].filter((m) => !Object.hasOwn(MARKS, m)).sort()) out.push(`- ${mark}: （意味を書いていない印。「確かめていません」と答える）`);
-  out.push("- 権限: 行なし: 権限の表にその操作の行が無い（どの列のマスも無い）。内部のきっかけで動く、運用の道具で打つだけ、など。括弧の文と注が理由");
-  out.push("", "## 入口の欄", "");
+  for (const mark of [...used].filter((m) => !Object.hasOwn(MARKS, m)).sort()) out.push(`- ${mark}: (a mark with no written meaning: answer that it has not been checked)`);
+  out.push("- Permissions: no row: the permission table has no row for the operation (no cell in any column). For example, it runs on an internal trigger, or only an operations tool runs it. The text in parentheses and the note give the reason");
+  out.push("", "## Entry fields", "");
   for (const d of config.detail) out.push(`- **${d.label}**`);
-  out.push("", "## 画面の語", "");
+  out.push("", "## Screen terms", "");
   for (const [k, v] of Object.entries(config.screens.gloss)) out.push(`- **${k}**: ${plain(v)}`);
   for (const [k, v] of Object.entries(config.text)) {
     const t = plain(v);
@@ -419,11 +419,11 @@ function legendFile(input: Input, files: Files): void {
   }
   out.push(
     "",
-    "## 約束",
+    "## Promises",
     "",
-    "行の「元の行」や「要件詳細」に、7 覧の外の番号（たとえば P- で始まる番号）が出ることがある。それはシステムの repo の別の文書の番号で、この folder には無い。",
+    "\"From rows\" and \"Requirement detail\" may show numbers from outside the seven lists (for example numbers starting with P-). They belong to other documents in the system repo and are not in this folder.",
     "",
-    "行の「約束」は、その行を元にした約束の台帳の約束（有効なものだけ）。括弧は約束が守る要件詳細の番号。約束は試験で守られる。変異試験で確かめたかどうかは、この folder には書いていない。「なし」は約束が無い行。1 つの行に、別々の振る舞いを守る約束が何本も付くことがある。",
+    "\"Promises\" on a row lists the promises in the ledger that came from that row (active only). The number in parentheses is the requirement detail the promise guards. Tests keep promises. Whether mutation tests checked them is not written in this folder. \"none\" means the row has no promise. One row can carry several promises, each guarding a different behavior.",
   );
   put(files, "legend.md", `${out.join("\n")}\n`);
 }
@@ -431,25 +431,25 @@ function legendFile(input: Input, files: Files): void {
 function indexFile(input: Input, lists: SevenLists, ix: Index, maps: Record<string, Map<string, string>>, files: Files): void {
   const { config } = input;
   const has = (p: string): boolean => files.has(p);
-  const out = [`# ${config.system} の索引`, ""];
+  const out = [`# ${config.system} index`, ""];
   out.push(
-    `この file と、ここから指す道は、どれもこの folder からの相対の道。答え方の決めは SKILL.md と answering.md にある。`,
+    `This file and every path it points to are relative to this folder. The answering rules are in SKILL.md and answering.md.`,
     "",
-    "## どの問いで、どの file を読むか",
+    "## Which file to read for which question",
     "",
-    `- \`permissions/<物>.md\`（操作 ${lists.ROWS.length} 行）: 物×処理×権限。「誰がこの操作をできるか」。下の「物の索引」で物を引く。権限の列は ${cellNames(config).join("・")}。`,
-    `- \`screens/<面>.md\`（${lists.SCREENS.length} 行）: 画面とメニュー。「どこから操作するか」。`,
-    `- \`settings/<名の頭>.md\`（${lists.ST.length} 行）: 設定。「この設定は何か」「既定値」「どの入口に効くか」。下の「設定の索引」で名を引く。`,
-    `- \`external/<id>.md\`（外部システム ${lists.XS.length}・外部の物×処理 ${lists.XOR.length}）: 「どの外部とつながるか」「外部で何をするか」「落ちたときどうなるか」。`,
-    `- \`data/<表>.md\`（${lists.DMR.length} 表）: 「どこに記録されるか」「どの操作がこの表を読み書きするか」。`,
+    `- \`permissions/<object>.md\` (${lists.ROWS.length} operations): objects × operations × permissions. "Who can do this operation?" Look the object up in "Object index" below. Permission columns: ${cellNames(config).join(", ")}.`,
+    `- \`screens/<surface>.md\` (${lists.SCREENS.length} rows): screens and menus. "Where do I do it from?"`,
+    `- \`settings/<name head>.md\` (${lists.ST.length} rows): settings. "What is this setting?", "What is the default?", "Which entries does it affect?" Look the name up in "Settings index" below.`,
+    `- \`external/<id>.md\` (${lists.XS.length} external systems, ${lists.XOR.length} external objects × operations): "Which outside systems does it connect to?", "What does it do there?", "What happens when one fails?"`,
+    `- \`data/<table>.md\` (${lists.DMR.length} tables): "Where is it recorded?", "Which operations read or write this table?"`,
   );
-  if (has("steps.md")) out.push("- `steps.md`: 「〜できるようにするには、誰が何を順にするか」。書いてある目的の手順だけを答える。");
-  if (has("details.md")) out.push("- `details.md`: 試験で赤にできる決まりと、それを守る約束。「この振る舞いは保証されているか」。");
-  if (has("nonfunctional.md")) out.push("- `nonfunctional.md`: 非機能要件（動かす時間・速さ・守りなど）。");
-  if (has("no-detail.md")) out.push("- `no-detail.md`: 要件詳細を置かないと決めた行と理由。");
-  out.push("- `legend.md`: 印や欄の意味に迷ったときだけ読む。");
-  for (const h of input.hand ?? []) out.push(`- \`${HAND}/${h}\`: 人が書いた文。`);
-  out.push("", "## 物の索引", "", "索引で引けない語（別の言い方・道の名・設定の値など）は、この folder の file 全体を文字で探してよい。", "", "| 物 | file | 操作 | 入口 |", "|---|---|---|---|");
+  if (has("steps.md")) out.push("- `steps.md`: \"To make something possible, who does what, in order?\" Answer only for the goals written there.");
+  if (has("details.md")) out.push("- `details.md`: rules a test can turn red, and the promises that guard them. \"Is this behavior guaranteed?\"");
+  if (has("nonfunctional.md")) out.push("- `nonfunctional.md`: non-functional requirements (uptime, speed, security and so on).");
+  if (has("no-detail.md")) out.push("- `no-detail.md`: rows decided to have no requirement detail, and why.");
+  out.push("- `legend.md`: read only when unsure what a mark or a field means.");
+  for (const h of input.hand ?? []) out.push(`- \`${HAND}/${h}\`: written by people.`);
+  out.push("", "## Object index", "", "A word the indexes do not hold (another wording, a path name, a setting value and so on) may be searched for as text across every file in this folder.", "", "| object | file | operations | entries |", "|---|---|---|---|");
   const objs = new Map<string, { ops: string[]; entries: string[] }>();
   for (const r of lists.ROWS) {
     const o = objs.get(r.obj) ?? { ops: [], entries: [] };
@@ -457,29 +457,29 @@ function indexFile(input: Input, lists: SevenLists, ix: Index, maps: Record<stri
     for (const e of r.children) o.entries.push(e.name.replaceAll("|", "\\|"));
     objs.set(r.obj, o);
   }
-  for (const [obj, o] of objs) out.push(`| ${obj} | \`${maps.ops!.get(obj)}\` | ${o.ops.join("、")} | ${o.entries.map((e) => `\`${e}\``).join("、")} |`);
-  out.push("", "## 画面の索引", "", "| 面 | file |", "|---|---|");
+  for (const [obj, o] of objs) out.push(`| ${obj} | \`${maps.ops!.get(obj)}\` | ${o.ops.join(", ")} | ${o.entries.map((e) => `\`${e}\``).join(", ")} |`);
+  out.push("", "## Screen index", "", "| surface | file |", "|---|---|");
   for (const [surface, path] of maps.screens!) out.push(`| ${surface} | \`${path}\` |`);
-  out.push("", "## 設定の索引", "", "| 設定 | 名 | file |", "|---|---|---|");
+  out.push("", "## Settings index", "", "| setting | name | file |", "|---|---|---|");
   for (const s of lists.ST) out.push(`| ${s.id} | ${s.name} | \`${maps.settings!.get(s.id)}\` |`);
-  out.push("", "## 外部システムの索引", "", "| id | 名 | file |", "|---|---|---|");
+  out.push("", "## External system index", "", "| id | name | file |", "|---|---|---|");
   for (const x of lists.XS) out.push(`| ${x.id} | ${x.name} | \`${maps.external!.get(x.id)}\` |`);
-  out.push("", "## データモデルの索引", "", "| id | 表 | file |", "|---|---|---|");
+  out.push("", "## Data model index", "", "| id | table | file |", "|---|---|---|");
   for (const t of lists.DMR) out.push(`| ${t.did} | ${t.id} | \`${maps.tables!.get(t.id)}\` |`);
-  out.push("", "## 元", "", `- repo: ${input.source.repo}（版は、この folder が入った commit）`, `- 7 覧の folder: ${input.source.data}`, `- 約束: 有効 ${ix.active}（引退 ${ix.retired}、計 ${ix.active + ix.retired}）`, "- 詳しくは `source.json`。");
+  out.push("", "## Source", "", `- repo: ${input.source.repo} (the version is the commit that holds this folder)`, `- seven-lists folder: ${input.source.data}`, `- promises: ${ix.active} active (${ix.retired} retired, ${ix.active + ix.retired} in all)`, "- Details are in `source.json`.");
   put(files, "index.md", `${out.join("\n")}\n`);
 }
 
 /**
- * スキルの名を repo の名から作る。システムの名（config.system）は repo の間で重なりうる（amate と amate-apple はどちらも「amate」）。
- * スキルの名に使える小文字・数字・1 つずつの「-」だけにし、64 字に収める。英数字が残らなければ止める。
+ * Makes the skill name from the repo name. The system name (config.system) can repeat across repos (amate and amate-apple are both "amate").
+ * Keeps only lower-case letters, digits and single "-", within 64 characters. Stops when no letter or digit is left.
  */
 export function skillName(repo: string): string {
   const base = (repo.split("/").pop() as string)
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
-  if (base === "") throw new Error(`repo の名 ${repo} から、スキルの名に使える文字（英小文字・数字）が残らない`);
+  if (base === "") throw new Error(`the repo name ${repo} leaves no character usable in a skill name (a-z, 0-9)`);
   return `spec-qa-${base}`.slice(0, 64).replace(/-+$/, "");
 }
 
@@ -487,8 +487,8 @@ function skillFile(input: Input, files: Files): void {
   const { config } = input;
   const name = skillName(input.source.repo);
   const template = readFileSync(SKILL_TEMPLATE, "utf8");
-  const own = input.handRules?.trim() ? input.handRules.trim() : "（このシステムだけの決めは無い）";
-  const hand = (input.hand ?? []).length ? (input.hand ?? []).map((h) => `- \`${HAND}/${h}\``).join("\n") : "（無い）";
+  const own = input.handRules?.trim() ? input.handRules.trim() : "(no rules for this system alone)";
+  const hand = (input.hand ?? []).length ? (input.hand ?? []).map((h) => `- \`${HAND}/${h}\``).join("\n") : "(none)";
   const text = template
     .replaceAll("{{name}}", name)
     .replaceAll("{{system}}", config.system)
@@ -499,7 +499,7 @@ function skillFile(input: Input, files: Files): void {
   put(files, "answering.md", readFileSync(RULES, "utf8").replaceAll("{{system}}", config.system));
 }
 
-// ---- 全体 ----
+// ---- whole ----
 
 export function generate(input: Input): Files {
   const lists = complete(input.lists, input.config);
@@ -527,7 +527,7 @@ export function generate(input: Input): Files {
     ledger: input.source.ledger ?? null,
     inputs: input.source.inputs,
     promises: { active: ix.active, retired: ix.retired },
-    // 道具の側が変わったときに、システムの CI が赤になった理由を辿れるように、道具の file の sha256 も書く
+    // The tool files' sha256 is written too, so a system CI that turns red after a tool change can tell why
     tool: Object.fromEntries(
       [
         ["qa/generate.ts", fileURLToPath(import.meta.url)],
@@ -543,11 +543,11 @@ export function generate(input: Input): Files {
 
 const readJson = <T>(path: string): T | undefined => (existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as T) : undefined);
 
-/** file が無ければ undefined。在るのに鍵が配列でなければ止める（形の違いを黙って読み飛ばさない）。 */
+/** undefined when the file is missing. Stops when the file exists but the key is not an array (a wrong shape is never skipped silently). */
 export function arrayIn<T>(path: string, key: string): T[] | undefined {
   const raw = readJson<Record<string, unknown>>(path);
   if (raw === undefined) return undefined;
-  if (!Array.isArray(raw[key])) throw new Error(`${path} に配列の ${key} が無い`);
+  if (!Array.isArray(raw[key])) throw new Error(`${path} has no array ${key}`);
   return raw[key] as T[];
 }
 
@@ -557,13 +557,13 @@ export function loadInput(args: { data: string; ledger?: string; out: string; re
     if (existsSync(old)) throw new Error(`hand-written file under its old name: ${old} (git mv it to manual/rules.md as README says)`);
   }
   const config = readJson<Config>(join(args.data, "config.json"));
-  if (config === undefined) throw new Error(`${args.data} に config.json が要る`);
+  if (config === undefined) throw new Error(`${args.data} needs config.json`);
   const parts = args.lists ?? [join(args.data, "lists.json")];
-  if (parts.length === 0) throw new Error("--lists に file が 1 つも無い");
+  if (parts.length === 0) throw new Error("--lists names no file");
   const merged: Record<string, unknown> = {};
   for (const part of parts) {
     const one = readJson<Record<string, unknown>>(part);
-    if (one === undefined) throw new Error(`${part} が無い`);
+    if (one === undefined) throw new Error(`${part} is missing`);
     Object.assign(merged, one);
   }
   const lists = merged as SevenLists;
@@ -583,16 +583,16 @@ export function loadInput(args: { data: string; ledger?: string; out: string; re
   const inputs: Record<string, string> = {};
   const hashOf = (path: string, key = rel(path)): void => {
     if (!existsSync(path)) return;
-    if (Object.hasOwn(inputs, key)) throw new Error(`source.json の inputs の鍵が重なる: ${key}`);
+    if (Object.hasOwn(inputs, key)) throw new Error(`two inputs in source.json share the key ${key}`);
     inputs[key] = createHash("sha256").update(readFileSync(path)).digest("hex");
   };
   for (const f of ["config.json", "details.json", "steps.json", "nonfunctional.json", "no_detail.json"]) hashOf(join(args.data, f));
-  // 木の外の file（CI の一時置き場など）は道でなく --lists の何番目かで書く。手元と CI で同じ中身にするため
-  parts.forEach((part, i) => hashOf(part, outsideTree(part) ? `（木の外）lists[${i}]` : rel(part)));
+  // A file outside the tree (such as a CI temp folder) is keyed by its place in --lists, not its path, so local and CI output match
+  parts.forEach((part, i) => hashOf(part, outsideTree(part) ? `(outside the tree) lists[${i}]` : rel(part)));
   if (args.ledger !== undefined) hashOf(join(args.ledger, "promises.json"));
   for (const f of hand) hashOf(join(handDir, f));
   const promises = args.ledger === undefined ? undefined : readJson<Record<string, LedgerPromise>>(join(args.ledger, "promises.json"));
-  if (args.ledger !== undefined && promises === undefined) throw new Error(`${args.ledger} に promises.json が無い`);
+  if (args.ledger !== undefined && promises === undefined) throw new Error(`${args.ledger} has no promises.json`);
   return {
     config,
     lists,
@@ -607,7 +607,7 @@ export function loadInput(args: { data: string; ledger?: string; out: string; re
   };
 }
 
-/** out の中の、manual/ を除く file を相対の道で並べる。 */
+/** Lists the files under out, except manual/, as relative paths. */
 export function ownedFiles(out: string): string[] {
   if (!existsSync(out)) return [];
   const found: string[] = [];
@@ -624,14 +624,14 @@ export function ownedFiles(out: string): string[] {
   return found.sort();
 }
 
-/** 書く。check なら書かずに違いを返す。 */
+/** Writes the files. With check, writes nothing and returns the differences. */
 export function sync(out: string, files: Files, check: boolean): string[] {
   const diffs: string[] = [];
   const have = new Set(ownedFiles(out));
   for (const [rel, text] of files) {
     const path = join(out, rel);
     const old = existsSync(path) ? readFileSync(path, "utf8") : undefined;
-    if (old !== text) diffs.push(old === undefined ? `無い: ${rel}` : `違う: ${rel}`);
+    if (old !== text) diffs.push(old === undefined ? `missing: ${rel}` : `differs: ${rel}`);
     if (!check && old !== text) {
       mkdirSync(dirname(path), { recursive: true });
       writeFileSync(path, text);
@@ -639,7 +639,7 @@ export function sync(out: string, files: Files, check: boolean): string[] {
     have.delete(rel);
   }
   for (const rel of have) {
-    diffs.push(`余分: ${rel}`);
+    diffs.push(`extra: ${rel}`);
     if (!check) rmSync(join(out, rel));
   }
   return diffs;
@@ -659,7 +659,7 @@ function main(): number {
   });
   if (!values.data || !values.out || !values.repo) {
     process.stderr.write(
-      "usage: node qa/generate.ts --data <7 覧の folder> --out <requirements/qa> --repo <owner/name> [--ledger <.vicara/ledger>] [--root <システムの木>] [--lists <まとめた 7 覧の file,...>] [--check]\n",
+      "usage: node qa/generate.ts --data <seven-lists folder> --out <requirements/qa> --repo <owner/name> [--ledger <.vicara/ledger>] [--root <system tree>] [--lists <merged seven-lists file,...>] [--check]\n",
     );
     return 2;
   }
@@ -667,7 +667,7 @@ function main(): number {
   const files = generate(input);
   const diffs = sync(values.out, files, values.check);
   for (const d of diffs) process.stdout.write(`${d}\n`);
-  process.stdout.write(`# ${files.size} file。違い ${diffs.length} 件${values.check ? "（書いていない）" : ""}\n`);
+  process.stdout.write(`# ${files.size} files. ${diffs.length} differences${values.check ? " (nothing written)" : ""}\n`);
   return values.check && diffs.length > 0 ? 1 : 0;
 }
 
