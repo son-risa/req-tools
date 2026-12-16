@@ -552,6 +552,10 @@ export function arrayIn<T>(path: string, key: string): T[] | undefined {
 }
 
 export function loadInput(args: { data: string; ledger?: string; out: string; repo: string; root?: string; lists?: string[] }): Input {
+  // The QA names became English on 2026-12-16. A hand-written folder left under its old name would be dropped silently, so stop.
+  for (const old of [join(args.out, "手書き"), join(args.out, HAND, "決め.md")]) {
+    if (existsSync(old)) throw new Error(`hand-written file under its old name: ${old} (git mv it to manual/rules.md as README says)`);
+  }
   const config = readJson<Config>(join(args.data, "config.json"));
   if (config === undefined) throw new Error(`${args.data} に config.json が要る`);
   const parts = args.lists ?? [join(args.data, "lists.json")];

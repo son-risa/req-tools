@@ -199,6 +199,23 @@ test("the files the generator makes for the same input are the same every time",
   assert.deepEqual([...generate(input()).entries()], [...generate(input()).entries()]);
 });
 
+test("loadInput stops while a hand-written file still has its old name", async () => {
+  const { loadInput } = await import("../qa/generate.ts");
+  for (const old of [["手書き", "決め.md"], ["manual", "決め.md"]]) {
+    const dir = mkdtempSync(join(tmpdir(), "qa-old-"));
+    try {
+      const data = join(dir, "data");
+      const qa = join(dir, "qa");
+      mkdirSync(data);
+      mkdirSync(join(qa, ...old.slice(0, 1)), { recursive: true });
+      writeFileSync(join(qa, ...old), "決め");
+      assert.throws(() => loadInput({ data, out: qa, repo: "o/s" }), /hand-written file under its old name/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+});
+
 test("loadInput keys a --lists file by its path from --root, or by its place when outside the tree, and stops on a key collision, an empty --lists or a missing lists.json", async () => {
   const { loadInput } = await import("../qa/generate.ts");
   const root = mkdtempSync(join(tmpdir(), "qa-root-"));
