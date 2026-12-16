@@ -12,7 +12,7 @@ This document gives the rules on which repo holds a system's requirements, promi
 | Each system's requirements (seven lists, non-functional), promise texts, requirement links and documents | That system's repo | As the repo |
 | Links between promises and tests (tests, ways to break, how to confirm, mutation targets, runners, retirement) = the ledger | `.vicara/ledger/` in that system's repo (runner scripts in `.vicara/`) | As the repo |
 | Values, tables and copies that are not made public (monitoring thresholds, the standard's sorting table, copies of private counterparts and so on) | A private repo (req-tools-private and so on) | Private |
-| Tools for tests that use secrets (conformance tests, ZAP) | That system's repo | As the repo |
+| Tools and workflows for tests that use secrets (conformance tests, ZAP) | That system's repo; the private requirements repo when their tables list weaknesses not yet fixed or known failures | As the repo; private in the private repo |
 
 For a system with a public repo, put the requirements, promise texts, requirement links, documents and ledger in the public repo. Write them at a level that may be made public. Values that are not made public are not written even in the ledger; they go on the private side.
 
