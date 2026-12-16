@@ -564,6 +564,12 @@ test("textLang picks the detail field(s) text_sha256 is checked against; any lis
     "PRM-1",
     "RD-1 が en を持たない",
   );
+  one(
+    check({ ledger: { "promises.json": hashed(en) }, system: { "data/details.json": details(rd1, rd3) }, config: { textLang: ["en", "ja"] } }),
+    "文",
+    "PRM-1",
+    "RD-1 が en も ja も持たない",
+  );
 
   // --hashes は先頭の欄から。その欄を持たない約束は出さない
   const hs = (textLang: string[]) =>

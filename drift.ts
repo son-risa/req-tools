@@ -311,7 +311,7 @@ export function checkDrift(
     if (typeof v.text_sha256 !== "string" || !/^[0-9a-f]{64}$/.test(v.text_sha256)) {
       bad("文", k, `text_sha256 が sha256 の 16 進 64 字でない: ${py(v.text_sha256)}`);
     } else if (!texts.length) {
-      bad("文", k, `${want} が ${langs.join(" も ")} を持たない`);
+      bad("文", k, `${want} が ${langs.length > 1 ? langs.map((l) => `${l} も`).join(" ") : langs[0] + " を"}持たない`);
     } else if (!texts.some((t) => textHash(t) === v.text_sha256)) {
       bad("文", k, `${want} の ${langs.join(" か ")} が台帳の text_sha256 と違う（台帳 ${v.text_sha256.slice(0, 12)}・いま ${textHash(texts[0]).slice(0, 12)}）: ${texts[0]}`);
     }
