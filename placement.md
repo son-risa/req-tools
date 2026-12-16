@@ -73,6 +73,18 @@ Holes in coverage are only counted at first. After looking at the counts, each r
 3. If the other side's row changed or disappeared, make it red. After reading the other side again, move the sha forward.
 4. A public repo may contain only the id of the other side's seven-list row and the text of that row. Do not write the contents of the other side's promises or values that are not made public.
 
+## Languages
+
+English is the source and Japanese is a translation (decided by the owner on 2026-12-16, so that the systems can be used as open source anywhere).
+
+1. Requirement texts hold both `en` and `ja`: the names and texts of seven-list rows, requirement details, non-functional rows, and the reasons in the "not needed" file. `en` is the source, and `ja` translates it.
+2. The ledger's `text_sha256` is the hash of the `en` text, and the system's `drift.json` in req-tools sets `"textLang": ["en"]`. A ledger that still hashes the `ja` text keeps the default `["ja"]` and moves in three PRs: set `["en", "ja"]` in req-tools; rewrite the hashes in the system's ledger (this changes the ledger, so it needs the owner's permission); set `["en"]`.
+3. New file and folder names, ids and field names are English. Names that come from Japanese row names (for example the QA files named after objects) move when the tools can take the name from the `en` text.
+4. A document `X.md` is written in English, and its translation is `X_ja.md`. The first line of `X_ja.md` is `<!-- source: X.md@<hash> -->`, where `<hash>` is the first 12 hex digits of the sha256 of `X.md` (line ends changed to LF, leading and trailing whitespace removed). A PR that changes `X.md` updates `X_ja.md` and its first line.
+5. Answers to people (such as the QA skill's answers) are in the language of the person who asks. Row ids, file names and paths are quoted as they are.
+6. A translation does not carry what the source may not carry: values that are not made public, people's names, monitoring thresholds.
+7. Code comments, commit messages and skill texts are not requirements, and are not covered here. They follow the shared manners of each repo.
+
 ## Check before publishing
 
 Before pushing to or opening a PR on a public repo, check against the list of words that are not made public. The word list is kept outside the repo.
