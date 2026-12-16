@@ -1,4 +1,4 @@
-// Counts how far a ledger (.vicara/ledger) is from the core in ledger.md. It reports; it never fails a build.
+// Counts how far a ledger (.vicara/ledger) is from the core in ledger.md. A gap never fails a build; a broken file ends with 2.
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
