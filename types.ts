@@ -231,7 +231,7 @@ export type Config = {
   title: string;
   /** URL of the published seven-lists page (ends with /). When set, each ID in the QA files gets a "Page:" line that links to its row there */
   page?: string;
-  /** English names (without .md) for the QA files of objects (permissions/) and screen surfaces (screens/) whose own names would make a non-English file name. Two keys may not share a value, and a value may not be another object's own file name. The key is the object or surface name as written in the lists */
+  /** English names (without .md) for the QA files of objects (permissions/) and screen surfaces (screens/) whose own names would make a non-English file name. Two objects (or two surfaces) may not share a value, and a value may not be another object's own file name. The key is the object or surface name as written in the lists */
   fileNames?: Record<string, string>;
   actors: Actor[];
   peopleActor?: string;

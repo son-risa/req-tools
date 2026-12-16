@@ -82,13 +82,19 @@ test("config.fileNames names the QA files of objects and screen surfaces in Engl
   assert.throws(() => generate({ ...base, config: { ...base.config, fileNames: { "無い物": "none" } } }), /no object or screen surface: 無い物/);
   assert.throws(() => generate({ ...base, config: { ...base.config, fileNames: { "鍵（keys）": "x.md" } } }), /must be letters, digits/);
   assert.throws(() => generate({ ...base, config: { ...base.config, fileNames: { "鍵（keys）": null as unknown as string } } }), /must be letters, digits/);
-  assert.throws(() => generate({ ...base, config: { ...base.config, fileNames: { "鍵（keys）": "same", "管理（admin）": "Same" } } }), /the same name: Same/);
   const two = input();
   two.lists.ROWS.push({ ...two.lists.ROWS[1]!, id: "A-003", obj: "会話" });
+  assert.throws(() => generate({ ...two, config: { ...two.config, fileNames: { "鍵（keys）": "same", "会話": "Same" } } }), /the same name: Same/);
   assert.throws(() => generate({ ...two, config: { ...two.config, fileNames: { "会話": "keys" } } }), /gives another object the file name of 鍵（keys）: keys/);
   const back = input();
   back.lists.ROWS.unshift({ ...back.lists.ROWS[1]!, id: "A-003", obj: "会話" });
   assert.throws(() => generate({ ...back, config: { ...back.config, fileNames: { "会話": "keys" } } }), /gives another object the file name of 鍵（keys）: keys/);
+  const twin = input();
+  twin.lists.ROWS.unshift({ ...twin.lists.ROWS[1]!, id: "A-003", obj: "錠（keys）" }, { ...twin.lists.ROWS[1]!, id: "A-004", obj: "会話" });
+  const kept = generate({ ...twin, config: { ...twin.config, fileNames: { "会話": "keys_2" } } });
+  assert.ok(kept.has("permissions/keys_2.md") && kept.has("permissions/keys.md") && kept.has("permissions/keys_3.md"));
+  const shared = generate({ ...base, config: { ...base.config, fileNames: { "鍵（keys）": "mail", "管理（admin）": "mail" } } });
+  assert.ok(shared.has("permissions/mail.md") && shared.has("screens/mail.md"));
 });
 
 test("slug takes the ASCII name in the last brackets, else the whole name, with unsafe characters replaced", () => {
