@@ -441,6 +441,7 @@ test("a drift.json with a missing or malformed field exits 2 and names the field
   bad({ code: [] }, /code（空でない文字列か、その空でない配列）/);
   bad({ code: ["src/", ""] }, /code（空でない文字列か、その空でない配列）/);
   bad({ newRoutes: { show: "none" } }, /newRoutes（show が all か count の object）/);
+  for (const textLang of ["en", [], ["fr"], ["en", "en"]]) bad({ textLang }, /textLang（ja・en を重ねずに並べた、空でない配列）/);
 });
 
 test("a code path that is not in the tree, or that git log refuses, exits 2 instead of listing no commits", () => {
@@ -535,4 +536,50 @@ test("--hashes prints text_sha256 of every active promise from the ja of its det
     "PRM-1": textHash("一"),
     "PRM-3": "a4c3313deb180960469d0e79a770b9deee47fdeed74fe0f74d0bf51006fcc4f0",
   });
+});
+
+test("textLang picks the detail field(s) text_sha256 is checked against; any listed field may match, and --hashes uses the first", () => {
+  const ja = "認可コードは 1 度だけ token に換えられる";
+  const en = "An authorization code can be exchanged for a token only once";
+  const prm1 = (ledger()["promises.json"] as Record<string, object>)["PRM-1"];
+  const hashed = (text: string) => promisesOf({ "PRM-1": { ...prm1, text_sha256: textHash(text) } });
+  const sys = { "data/details.json": details({ ...rd1, ja, en }, rd3) };
+  const run = (text: string, textLang?: string[]) =>
+    check({ ledger: { "promises.json": hashed(text) }, system: sys, ...(textLang ? { config: { textLang } } : {}) });
+
+  // 既定は ja だけ: en の hash は食い違い
+  assert.deepEqual(driftLines(run(ja)), []);
+  one(run(en), "文", "PRM-1", `RD-1 の ja が台帳の text_sha256 と違う（台帳 ${textHash(en).slice(0, 12)}・いま ${textHash(ja).slice(0, 12)}）: ${ja}`);
+  // en だけ: ja の hash は食い違い、いまの文は en で出す
+  assert.deepEqual(driftLines(run(en, ["en"])), []);
+  one(run(ja, ["en"]), "文", "PRM-1", `RD-1 の en が台帳の text_sha256 と違う（台帳 ${textHash(ja).slice(0, 12)}・いま ${textHash(en).slice(0, 12)}）: ${en}`);
+  // 移りの間: どちらでも合う。どちらとも違えば、並べた欄の名と先頭の欄の文を出す
+  assert.deepEqual(driftLines(run(en, ["en", "ja"])), []);
+  assert.deepEqual(driftLines(run(ja, ["en", "ja"])), []);
+  one(run("x", ["en", "ja"]), "文", "PRM-1", `RD-1 の en か ja が台帳の text_sha256 と違う（台帳 ${textHash("x").slice(0, 12)}・いま ${textHash(en).slice(0, 12)}）: ${en}`);
+  // 並べた欄をどれも持たない
+  one(
+    check({ ledger: { "promises.json": hashed(en) }, system: { "data/details.json": details({ ...rd1, ja }, rd3) }, config: { textLang: ["en"] } }),
+    "文",
+    "PRM-1",
+    "RD-1 が en を持たない",
+  );
+  one(
+    check({ ledger: { "promises.json": hashed(en) }, system: { "data/details.json": details(rd1, rd3) }, config: { textLang: ["en", "ja"] } }),
+    "文",
+    "PRM-1",
+    "RD-1 が en も ja も持たない",
+  );
+
+  // --hashes は先頭の欄から。その欄を持たない約束は出さない
+  const hs = (textLang: string[]) =>
+    JSON.parse(
+      check({
+        hashes: true,
+        config: { textLang },
+        system: { "data/details.json": details({ ...rd1, ja: "一", en: "one" }, { ...rd3, ja: "三" }), "lists/r1.txt": "" },
+      }).out,
+    );
+  assert.deepEqual(hs(["en", "ja"]), { "PRM-1": textHash("one") });
+  assert.deepEqual(hs(["ja", "en"]), { "PRM-1": textHash("一"), "PRM-3": textHash("三") });
 });

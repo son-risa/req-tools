@@ -16,7 +16,7 @@
     "find": "for (const k of [\"name\", \"links\", \"skipped\", \"howto\"])"
    },
    "parent": null,
-   "reader": "drift.ts:421"
+   "reader": "drift.ts:426"
   },
   {
    "id": "ST-002",
@@ -33,7 +33,7 @@
     "find": "const links = readJson(resolve(dirname(values.config), config.links)) as LinksConfig;"
    },
    "parent": null,
-   "reader": "drift.ts:486"
+   "reader": "drift.ts:497"
   },
   {
    "id": "ST-003",
@@ -70,7 +70,7 @@
     "find": "で回っていない: ${t.name}`);"
    },
    "parent": null,
-   "reader": "drift.ts:185"
+   "reader": "drift.ts:189"
   },
   {
    "id": "ST-005",
@@ -87,7 +87,7 @@
     "find": "const skipFrom = [...links.promises.outside, ...config.ledgerOnly];"
    },
    "parent": null,
-   "reader": "drift.ts:212"
+   "reader": "drift.ts:216"
   },
   {
    "id": "ST-006",
@@ -107,7 +107,7 @@
    "ext": [
     "X-05"
    ],
-   "reader": "drift.ts:249"
+   "reader": "drift.ts:253"
   },
   {
    "id": "ST-007",
@@ -124,7 +124,7 @@
     "find": "直し方は ${config.howto}。"
    },
    "parent": null,
-   "reader": "drift.ts:346"
+   "reader": "drift.ts:351"
   },
   {
    "id": "ST-008",
@@ -141,7 +141,7 @@
     "find": "const routesCounted = (config.newRoutes?.show ?? \"all\") === \"all\";"
    },
    "parent": null,
-   "reader": "drift.ts:338"
+   "reader": "drift.ts:343"
   },
   {
    "id": "ST-009",

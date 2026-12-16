@@ -122,20 +122,24 @@ export function listRunners(root: string, config: DriftConfig): Map<string, List
   return out;
 }
 
-// 要件詳細の ja の hash。改行を LF にそろえ、前後の空白を除いてから sha256 の 16 進で取る
-export const textHash = (ja: string): string =>
-  createHash("sha256").update(ja.replace(/\r\n?/g, "\n").trim(), "utf8").digest("hex");
+// 要件詳細の文の hash。改行を LF にそろえ、前後の空白を除いてから sha256 の 16 進で取る
+export const textHash = (text: string): string =>
+  createHash("sha256").update(text.replace(/\r\n?/g, "\n").trim(), "utf8").digest("hex");
 
-/** 台帳に書く text_sha256 を、有効な約束ごとに要件詳細の ja から作る。要件詳細に無い約束は出さない（--hashes） */
-export function textHashes(root: string, ledger: string, links: LinksConfig): Record<string, string> {
+const LANGS = ["ja", "en"] as const;
+const textLangs = (config: Pick<DriftConfig, "textLang">): ("ja" | "en")[] => config.textLang ?? ["ja"];
+
+/** 台帳に書く text_sha256 を、有効な約束ごとに要件詳細の textLang の先頭の欄から作る。要件詳細に無い約束・その欄を持たない約束は出さない（--hashes） */
+export function textHashes(root: string, ledger: string, links: LinksConfig, config: Pick<DriftConfig, "textLang"> = {}): Record<string, string> {
+  const lang = textLangs(config)[0];
   const promises: Json = readJson(join(ledger, "promises.json"));
   const rd = new Map<string, Json>();
   for (const d of readJson(join(root, links.promises.file))[links.promises.key]) rd.set(d.id, d);
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(promises)) {
     if (!k.startsWith("PRM-") || v.state === "retired") continue;
-    const ja = rd.get(v.detail)?.ja;
-    if (typeof ja === "string") out[k] = textHash(ja);
+    const text = rd.get(v.detail)?.[lang];
+    if (typeof text === "string") out[k] = textHash(text);
   }
   return out;
 }
@@ -302,13 +306,14 @@ export function checkDrift(
       unhashed++;
       continue;
     }
-    const ja = rd.get(want)!.ja;
+    const langs = textLangs(config);
+    const texts = langs.map((l) => rd.get(want)![l]).filter((t): t is string => typeof t === "string");
     if (typeof v.text_sha256 !== "string" || !/^[0-9a-f]{64}$/.test(v.text_sha256)) {
       bad("文", k, `text_sha256 が sha256 の 16 進 64 字でない: ${py(v.text_sha256)}`);
-    } else if (typeof ja !== "string") {
-      bad("文", k, `${want} が ja を持たない`);
-    } else if (textHash(ja) !== v.text_sha256) {
-      bad("文", k, `${want} の ja が台帳の text_sha256 と違う（台帳 ${v.text_sha256.slice(0, 12)}・いま ${textHash(ja).slice(0, 12)}）: ${ja}`);
+    } else if (!texts.length) {
+      bad("文", k, `${want} が ${langs.length > 1 ? langs.map((l) => `${l} も`).join(" ") : langs[0] + " を"}持たない`);
+    } else if (!texts.some((t) => textHash(t) === v.text_sha256)) {
+      bad("文", k, `${want} の ${langs.join(" か ")} が台帳の text_sha256 と違う（台帳 ${v.text_sha256.slice(0, 12)}・いま ${textHash(texts[0]).slice(0, 12)}）: ${texts[0]}`);
     }
   }
   for (const r of rd.keys()) {
@@ -430,6 +435,12 @@ export function checkConfig(x: unknown, file: string): DriftConfig {
     }
   }
   if (!isStrings(c.ledgerOnly)) bad.push("ledgerOnly（文字列の配列）");
+  if (c.textLang !== undefined) {
+    const t = c.textLang;
+    if (!Array.isArray(t) || !t.length || !t.every((l) => (LANGS as readonly unknown[]).includes(l)) || new Set(t).size !== t.length) {
+      bad.push("textLang（ja・en を重ねずに並べた、空でない配列）");
+    }
+  }
   const runners = c.runners;
   if (!runners || typeof runners !== "object" || Array.isArray(runners) || !Object.keys(runners).length) {
     bad.push("runners（1 つ以上の runner の object）");
@@ -486,7 +497,7 @@ export function main(argv: string[]): number {
     const links = readJson(resolve(dirname(values.config), config.links)) as LinksConfig;
     const root = resolve(values.root);
     if (values.hashes) {
-      process.stdout.write(JSON.stringify(textHashes(root, resolve(values.ledger), links), null, 1) + "\n");
+      process.stdout.write(JSON.stringify(textHashes(root, resolve(values.ledger), links, config), null, 1) + "\n");
       return 0;
     }
     result = checkDrift(root, resolve(values.ledger), config, links, listRunners(root, config));
