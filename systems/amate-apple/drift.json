@@ -36,6 +36,7 @@
       "line": "^(AmateMacTests/[A-Za-z0-9_]+/test[A-Za-z0-9_]+)$"
     }
   },
+  "textLang": ["en"],
   "skipped": "回らない印（まだ拾っていない）",
   "ledgerOnly": [],
   "code": [
