@@ -33,7 +33,7 @@
     <h2>What the tools check</h2>
     <ul class="list">
       <li><strong>Links</strong>: which rows of the lists have no promise yet, and why the ones that never will were decided so.</li>
-      <li><strong>Drift</strong>: the ledger against the code. A promise whose test was renamed, whose spot moved, or whose text changed without the ledger is a mismatch, and the check turns red. New tests and code that no promise reaches are listed, not failed.</li>
+      <li><strong>Drift</strong>: the ledger against the code. A promise whose test was renamed, whose spot moved, or whose text changed without the ledger (for promises that carry a text hash) is a mismatch, and the check turns red. New tests and code that no promise reaches are listed, not failed.</li>
       <li><strong>Places</strong>: where each row is implemented, as file and line, built from markers instead of written by hand.</li>
       <li><strong>Answers</strong>: from the lists and the ledger, a set of files an AI assistant reads to answer questions about the system's requirements, with the source of each answer.</li>
       <li><strong>Ledger shape</strong>: how far a ledger is from the shared format. A gap is counted, never failed.</li>
@@ -44,8 +44,8 @@
   <section>
     <h2>Where it is used</h2>
     <div class="grid">
-      <article class="card"><h3>rust-idp</h3><p>A single-organization OpenID Connect provider with passkeys.</p><p class="links"><a href="/idp/requirements/">Requirements</a><a href="/idp/">Docs</a></p></article>
-      <article class="card"><h3>AMATE app</h3><p>iPhone and Mac apps for the AMATE assistant.</p><p class="links"><a href="/apple/requirements/">Requirements</a><a href="/apple/">Docs</a></p></article>
+      <article class="card"><h3>rust-idp</h3><p>A single-organization OpenID Connect provider with passkeys.</p><p class="links"><a href="/idp/requirements/">Requirements (mostly Japanese)</a><a href="/idp/">Docs</a></p></article>
+      <article class="card"><h3>AMATE app</h3><p>iPhone and Mac apps for the AMATE assistant.</p><p class="links"><a href="/apple/requirements/">Requirements (mostly Japanese)</a><a href="/apple/">Docs</a></p></article>
     </div>
   </section>
 

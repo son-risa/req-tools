@@ -33,7 +33,7 @@
     <h2>道具が確かめること</h2>
     <ul class="list">
       <li><strong>結び</strong>: 7 覧のどの行に、まだ約束が無いか。約束にしないと決めた行は、その理由と一緒に分けて出します。</li>
-      <li><strong>ずれ</strong>: 台帳とコードを照らします。試験の名前が変わった、壊す場所が動いた、台帳を通さずに文が変わった、といった約束は食い違いとして赤にします。新しい試験や、どの約束も届かないコードは一覧に出すだけで、赤にはしません。</li>
+      <li><strong>ずれ</strong>: 台帳とコードを照らします。試験の名前が変わった、壊す場所が動いた、台帳を通さずに文が変わった（文の hash を持つ約束のとき）、といった約束は食い違いとして赤にします。新しい試験や、どの約束も届かないコードは一覧に出すだけで、赤にはしません。</li>
       <li><strong>在りか</strong>: 各行がどこで実装されているかを、手で書かずに、印から file と行として作ります。</li>
       <li><strong>答え</strong>: 7 覧と台帳から、AI の助手が要件についての問いに答えるための file の一式を作ります。答えには出どころが付きます。</li>
       <li><strong>台帳の形</strong>: 台帳が共通の書式からどれだけ離れているかを数えます。数えるだけで、赤にはしません。</li>
@@ -44,8 +44,8 @@
   <section>
     <h2>使っているシステム</h2>
     <div class="grid">
-      <article class="card"><h3>rust-idp</h3><p>パスキーで入る、1 組織向けの OpenID Connect の提供者。</p><p class="links"><a href="/idp/requirements/">要件（英語）</a><a href="/idp/ja/">説明</a></p></article>
-      <article class="card"><h3>AMATE アプリ</h3><p>AMATE の助手を手元に呼ぶ iPhone と Mac のアプリ。</p><p class="links"><a href="/apple/requirements/">要件（英語）</a><a href="/apple/ja/">説明</a></p></article>
+      <article class="card"><h3>rust-idp</h3><p>パスキーで入る、1 組織向けの OpenID Connect の提供者。</p><p class="links"><a href="/idp/requirements/">要件</a><a href="/idp/ja/">説明</a></p></article>
+      <article class="card"><h3>AMATE アプリ</h3><p>AMATE の助手を手元に呼ぶ iPhone と Mac のアプリ。</p><p class="links"><a href="/apple/requirements/">要件</a><a href="/apple/ja/">説明</a></p></article>
     </div>
   </section>
 

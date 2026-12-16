@@ -80,17 +80,23 @@
    "id": "NF-5",
    "kind": "assurance",
    "ipa": [],
-   "en": "Least privilege in CI: workflows read contents only, and only the job that writes the issue may write issues. Actions are pinned to a commit.",
-   "ja": "CI の権限は最小にする: workflow は contents を読むだけで、issue を書く job だけが issues を書ける。action は commit で固定する。",
+   "en": "Least privilege in CI: workflows read contents only; only the job that writes the issue may write issues, and only the job that publishes the docs page may write Pages and get an id-token. Actions are pinned to a commit.",
+   "ja": "CI の権限は最小にする: workflow は contents を読むだけで、issue を書く job だけが issues を書き、説明のページを載せる job だけが Pages を書いて id-token を得る。action は commit で固定する。",
    "verify": [
     {
      "how": "manual",
      "ref": ".github/workflows/rust-idp-drift.yml"
+    },
+    {
+     "how": "manual",
+     "ref": ".github/workflows/pages.yml"
     }
    ],
    "links": [
     "ST-036",
-    "X-03"
+    "X-03",
+    "ST-042",
+    "X-06"
    ]
   },
   {

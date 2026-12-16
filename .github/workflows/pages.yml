@@ -3,6 +3,7 @@ name: Pages
 # Publishes site/ (the docs page, English and Japanese) to GitHub Pages,
 # which docs.amate.ai serves under /req-tools/.
 # Pull requests only check. A push to main also publishes.
+# Markdown changes also run the check, since the pages link to the repo's .md files.
 # The pages are plain HTML: no build tool runs, and the style is docs.amate.ai's /top.css.
 
 on:
@@ -10,10 +11,12 @@ on:
     branches: [main]
     paths:
       - "site/**"
+      - "**.md"
       - ".github/workflows/pages.yml"
   pull_request:
     paths:
       - "site/**"
+      - "**.md"
       - ".github/workflows/pages.yml"
 
 permissions: {}
@@ -38,6 +41,7 @@ jobs:
           set -eu
           test -f site/index.html
           test -f site/ja/index.html
+          test -f site/404.html
           bad=0
           for f in site/index.html site/ja/index.html; do
             for p in $(grep -o 'github.com/son-risa/req-tools/blob/main/[^"#]*' "$f" | sed 's#.*/blob/main/##'); do

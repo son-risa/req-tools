@@ -972,6 +972,24 @@
     "find": "set -uo pipefail"
    },
    "at": ".vicara/node-tap.sh:5"
+  },
+  {
+   "entry": "job pages.yml#check（説明のページの確かめ）",
+   "why": "説明のページの 2 枚と、この repo の file へのリンクを確かめるだけで、道具の操作を呼ばない",
+   "at_mark": {
+    "file": ".github/workflows/pages.yml",
+    "find": "- name: Check pages and links"
+   },
+   "at": ".github/workflows/pages.yml:39"
+  },
+  {
+   "entry": "job pages.yml#deploy（説明のページの公開）",
+   "why": "site/ を GitHub Pages に載せるだけで、道具の操作を呼ばない。外への口は X-06 に載せた",
+   "at_mark": {
+    "file": ".github/workflows/pages.yml",
+    "find": "uses: actions/deploy-pages@"
+   },
+   "at": ".github/workflows/pages.yml:70"
   }
  ]
 }
