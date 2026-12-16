@@ -180,6 +180,17 @@ export function checkPage(config: Config): void {
   if (!/^https:\/\/[^\s#]+\/$/.test(config.page)) throw new Error(`config.page must be an https URL ending with / and without #: ${config.page}`);
 }
 
+/** Stops on a config.fileNames value that is not a plain English file name, and on a key that names no object or screen surface. */
+export function checkFileNames(config: Config, lists: SevenLists): void {
+  const names = config.fileNames;
+  if (names === undefined) return;
+  const known = new Set<string>([...lists.ROWS.map((r) => r.obj), ...lists.SCREENS.map((s) => s.surface)]);
+  for (const [key, value] of Object.entries(names)) {
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(value)) throw new Error(`config.fileNames["${key}"] must be letters, digits, ".", "_" or "-": ${value}`);
+    if (!known.has(key)) throw new Error(`config.fileNames has a key that is no object or screen surface: ${key}`);
+  }
+}
+
 // ---- files for each list ----
 
 type Files = Map<string, string>;
@@ -201,8 +212,9 @@ function opsFiles(input: Input, lists: SevenLists, ix: Index, files: Files): Map
   const fileOf = new Map<string, string>();
   const used = new Set<string>();
   for (const obj of groups.keys()) {
-    let name = slug(obj);
-    for (let n = 2; used.has(name); n++) name = `${slug(obj)}_${n}`;
+    const base = config.fileNames?.[obj] ?? slug(obj);
+    let name = base;
+    for (let n = 2; used.has(name); n++) name = `${base}_${n}`;
     used.add(name);
     fileOf.set(obj, `permissions/${name}.md`);
   }
@@ -251,7 +263,7 @@ function screenFiles(config: Config, lists: SevenLists, ix: Index, files: Files)
   for (const s of lists.SCREENS) groups.set(s.surface, [...(groups.get(s.surface) ?? []), s]);
   const fileOf = new Map<string, string>();
   for (const [surface, screens] of groups) {
-    const path = `screens/${slug(surface.replace(/[（）]/g, "_"))}.md`;
+    const path = `screens/${config.fileNames?.[surface] ?? slug(surface.replace(/[（）]/g, "_"))}.md`;
     fileOf.set(surface, path);
     const out = [`# Screens: ${surface}`, ""];
     for (const s of screens) {
@@ -526,6 +538,7 @@ function skillFile(input: Input, files: Files): void {
 export function generate(input: Input): Files {
   checkPage(input.config);
   const lists = complete(input.lists, input.config);
+  checkFileNames(input.config, lists);
   const ix = indexLinks(input);
   const files: Files = new Map();
   const maps = {

@@ -70,6 +70,18 @@ const input = (over: Partial<Input> = {}): Input => ({
   ...over,
 });
 
+test("config.fileNames names the QA files of objects and screen surfaces in English, and stops on a bad name or an unknown key", () => {
+  const base = input();
+  const files = generate({ ...base, config: { ...base.config, fileNames: { "鍵（keys）": "signing-keys", "管理（admin）": "admin-console" } } });
+  assert.ok(files.has("permissions/signing-keys.md"));
+  assert.ok(!files.has("permissions/keys.md"));
+  assert.ok(files.has("screens/admin-console.md"));
+  assert.ok(!files.has("screens/管理_admin.md"));
+  assert.match(files.get("index.md")!, /`permissions\/signing-keys.md`/);
+  assert.throws(() => generate({ ...base, config: { ...base.config, fileNames: { "鍵（keys）": "鍵" } } }), /must be letters, digits/);
+  assert.throws(() => generate({ ...base, config: { ...base.config, fileNames: { "無い物": "none" } } }), /no object or screen surface: 無い物/);
+});
+
 test("slug takes the ASCII name in the last brackets, else the whole name, with unsafe characters replaced", () => {
   assert.equal(slug("鍵（keys）"), "keys");
   assert.equal(slug("会話（sessions/background）"), "sessions_background");

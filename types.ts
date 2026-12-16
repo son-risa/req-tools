@@ -231,6 +231,8 @@ export type Config = {
   title: string;
   /** URL of the published seven-lists page (ends with /). When set, each ID in the QA files gets a "Page:" line that links to its row there */
   page?: string;
+  /** English names (without .md) for the QA files of objects (permissions/) and screen surfaces (screens/) whose own names would make a non-English file name. The key is the object or surface name as written in the lists */
+  fileNames?: Record<string, string>;
   actors: Actor[];
   peopleActor?: string;
   /** 物との関係の列。name は凡例、title は列の見出しに指を置いたときの文（無ければ name） */
