@@ -33,7 +33,7 @@ git grep -ohE '\$\{?[A-Z][A-Z0-9_]+' -- '*.sh' '.github/workflows/*.yml' | sed '
 echo "## 2. 設定の読み口: 既定の値を持つ引数"
 git grep -nE 'default: ' -- '*.ts' ':!test/*' | sed 's/^/- /'
 echo "## 2. 設定の読み口: workflow の定まった値（cron・node の版・permissions）"
-git grep -nE 'cron:|node-version:|toolchain:|^ *(contents|issues): ' -- '.github/workflows/*.yml' | sed 's/^/- /'
+git grep -nE 'cron:|node-version:|toolchain:|^ *(contents|issues|pages|id-token): ' -- '.github/workflows/*.yml' | sed 's/^/- /'
 
 echo "## 3. 外向きの口: 別の process・外の repo・action"
 git grep -nE 'spawnSync\(|run\(r\.(list|ignored)|git\(root|\bgh (issue|api)|^node "|python3 ' -- '*.ts' '*.sh' '.github/workflows/*.yml' ':!test/*' | sed 's/^/- /'

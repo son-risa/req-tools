@@ -724,6 +724,26 @@
    },
    "parent": null,
    "reader": "qa/generate.ts:609"
+  },
+  {
+   "id": "ST-042",
+   "name": "pages.yml:permissions.pages",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（workflow を直す人）",
+   "entry": "無し（workflow の file を直して PR で入れる）",
+   "kind": "config",
+   "default": "write と id-token: write（deploy の job だけ）",
+   "effect": "GitHub Pages に説明のページを載せる権限。check の job は contents: read だけ",
+   "reader_mark": {
+    "file": ".github/workflows/pages.yml",
+    "find": "pages: write"
+   },
+   "parent": null,
+   "ext": [
+    "X-06"
+   ],
+   "reader": ".github/workflows/pages.yml:63"
   }
  ],
  "SCL": {
@@ -889,6 +909,10 @@
   },
   "ST-041": {
    "c": "④土台",
+   "s": "確か"
+  },
+  "ST-042": {
+   "c": "③つなぎ先",
    "s": "確か"
   }
  },

@@ -201,6 +201,42 @@
    ],
    "outside": [],
    "note": "宛先（走らせる命令）は drift.json の runners が決める"
+  },
+  {
+   "id": "X-06",
+   "name": "GitHub Pages（この repo の説明のページ）",
+   "kind": "外部の相手",
+   "dir": "出る",
+   "uses": [
+    "main への push で site/ を載せる。docs.amate.ai/req-tools/ として出る"
+   ],
+   "auth": [
+    "鍵（deploy の job だけの id-token と pages: write）"
+   ],
+   "who": [
+    "配備"
+   ],
+   "settings": [
+    "pages.yml:permissions.pages"
+   ],
+   "parents": [],
+   "fail": {
+    "look": "断",
+    "what": "載せる段が落ちると、前の版のページが出たまま。道具の照らしには関わらない"
+   },
+   "exits": [],
+   "outside": [
+    {
+     "entry": "actions/deploy-pages",
+     "why": "job pages.yml#deploy だけが使う口で、道具の操作から呼ばれない",
+     "at_mark": {
+      "file": ".github/workflows/pages.yml",
+      "find": "uses: actions/deploy-pages@"
+     },
+     "at": ".github/workflows/pages.yml:70"
+    }
+   ],
+   "note": "本体の外だけにある口。親の操作は無い"
   }
  ],
  "XO": {
