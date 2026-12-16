@@ -5,12 +5,12 @@ description: {{system}}（repo {{repo}}）の機能・権限・画面・設定�
 
 # {{system}} の仕様に答える
 
-この folder は、{{repo}} の要件 7 覧・要件詳細・約束の台帳から req-tools の台本（qa/generate.ts）が作った。手で直さない（直すと CI が赤になる）。人が書く文は `手書き/` に置く。
+この folder は、{{repo}} の要件 7 覧・要件詳細・約束の台帳から req-tools の台本（qa/generate.ts）が作った。手で直さない（直すと CI が赤になる）。人が書く文は `manual/` に置く。
 
 ## 読む順
 
-1. `答え方.md` を読む。答え方の決めは、どのシステムでも同じ。
-2. `索引.md` を読み、問いに合う file をたどる。
+1. `answering.md` を読む。答え方の決めは、どのシステムでも同じ。
+2. `index.md` を読み、問いに合う file をたどる。
 3. 下の「{{system}} だけの決め」に従う。
 
 ## {{system}} だけの決め

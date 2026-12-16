@@ -24,7 +24,7 @@
     "places.ts",
     "qa/generate.ts",
     "qa/SKILL.template.md",
-    "qa/答え方.md",
+    "qa/answering.md",
     "types.ts",
     "page.html",
     "rules/build.ts",

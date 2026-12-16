@@ -146,7 +146,7 @@
    "rels": [],
    "skip": [],
    "src": [
-    "qa-files: qa/generate.ts が --out に書く QA の資料。手書き/ の外の file 全部（権限/・画面/・設定/・外部/・データ/ の file、凡例・索引・手順・要件詳細・非機能・要件詳細を置かない行の md、SKILL.md・答え方.md・源.json）。作らなくなった file は消す。手書き/ は読むだけで含めない"
+    "qa-files: qa/generate.ts が --out に書く QA の資料。manual/ の外の file 全部（permissions/・screens/・settings/・external/・data/ の file、凡例・索引・手順・要件詳細・非機能・no-detail.md、SKILL.md・answering.md・source.json）。作らなくなった file は消す。manual/ は読むだけで含めない"
    ],
    "pg": [],
    "gap": [],

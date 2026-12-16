@@ -1,9 +1,9 @@
 // 要件 7 覧・要件詳細・約束の台帳から、問いに答えるスキル（QA の資料）を作る。
 // 作ったものはシステムの repo の requirements/qa/ に置き、AMATE と Claude Code はそこをスキルとして読む。
 // node qa/generate.ts --data <7 覧の folder> --out <requirements/qa> --repo <owner/name> [--ledger <.vicara/ledger>] [--check]
-// 版は書かない（書くと commit ごとに中身が変わる）。源.json に元の file の sha256 を書き、版はこの folder が入った commit で決まる。
+// 版は書かない（書くと commit ごとに中身が変わる）。source.json に元の file の sha256 を書き、版はこの folder が入った commit で決まる。
 // --data の folder には config.json と lists.json が要る（lists.json を commit しないシステムは、まとめた file を --lists で渡す。, で並べると鍵を順に重ねる）。details.json・steps.json・nonfunctional.json・no_detail.json は在れば読む。
-// --out の中の 手書き/ は人が書く場所で、触らない。ほかはすべてこの台本が書く。--check は書かずに比べ、違えば 1 を返す。
+// --out の中の manual/ は人が書く場所で、触らない。ほかはすべてこの台本が書く。--check は書かずに比べ、違えば 1 を返す。
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative } from "node:path";
@@ -12,10 +12,10 @@ import { parseArgs } from "node:util";
 import { cellLayout, complete, marksOf } from "../build.ts";
 import type { Config, Entry, Goal, Operation, SevenLists } from "../types.ts";
 
-export const HAND = "手書き";
+export const HAND = "manual";
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const SKILL_TEMPLATE = join(HERE, "SKILL.template.md");
-export const RULES = join(HERE, "答え方.md");
+export const RULES = join(HERE, "answering.md");
 
 export type Detail = { id: string; from?: string[]; ja?: string; en?: string; [k: string]: unknown };
 export type Nonfunctional = { id: string; kind?: string; ja?: string; en?: string; verify?: unknown[]; [k: string]: unknown };
@@ -183,7 +183,7 @@ function opsFiles(input: Input, lists: SevenLists, ix: Index, files: Files): Map
     let name = slug(obj);
     for (let n = 2; used.has(name); n++) name = `${slug(obj)}_${n}`;
     used.add(name);
-    fileOf.set(obj, `権限/${name}.md`);
+    fileOf.set(obj, `permissions/${name}.md`);
   }
   const detailKeys = config.detail;
   for (const [obj, rows] of groups) {
@@ -230,7 +230,7 @@ function screenFiles(lists: SevenLists, ix: Index, files: Files): Map<string, st
   for (const s of lists.SCREENS) groups.set(s.surface, [...(groups.get(s.surface) ?? []), s]);
   const fileOf = new Map<string, string>();
   for (const [surface, screens] of groups) {
-    const path = `画面/${slug(surface.replace(/[（）]/g, "_"))}.md`;
+    const path = `screens/${slug(surface.replace(/[（）]/g, "_"))}.md`;
     fileOf.set(surface, path);
     const out = [`# 画面: ${surface}`, ""];
     for (const s of screens) {
@@ -253,9 +253,9 @@ function screenFiles(lists: SevenLists, ix: Index, files: Files): Map<string, st
 /** 設定の file。名の頭（env: など）で分け、60 を超える頭は頭文字でさらに分ける。 */
 export function settingFile(name: string, counts: Map<string, number>): string {
   const head = name.includes(":") ? name.slice(0, name.indexOf(":")) : "その他";
-  if ((counts.get(head) ?? 0) <= 60) return `設定/${slug(head)}.md`;
+  if ((counts.get(head) ?? 0) <= 60) return `settings/${slug(head)}.md`;
   const first = name.slice(head.length + 1).trim().charAt(0).toUpperCase() || "_";
-  return `設定/${slug(head)}-${slug(first)}.md`;
+  return `settings/${slug(head)}-${slug(first)}.md`;
 }
 
 function settingFiles(lists: SevenLists, ix: Index, files: Files): Map<string, string> {
@@ -284,14 +284,14 @@ function settingFiles(lists: SevenLists, ix: Index, files: Files): Map<string, s
     out.push(promiseLine(ix, s.id), ...detailLines(ix, s.id), "");
     groups.set(path, [...(groups.get(path) ?? []), out.join("\n")]);
   }
-  for (const [path, parts] of groups) put(files, path, [`# 設定: ${path.slice(3, -3)}`, "", ...parts].join("\n"));
+  for (const [path, parts] of groups) put(files, path, [`# 設定: ${path.slice("settings/".length, -3)}`, "", ...parts].join("\n"));
   return fileOf;
 }
 
 function externalFiles(lists: SevenLists, ix: Index, files: Files, system: string): Map<string, string> {
   const fileOf = new Map<string, string>();
   for (const x of lists.XS) {
-    const path = `外部/${slug(x.id)}.md`;
+    const path = `external/${slug(x.id)}.md`;
     fileOf.set(x.id, path);
     const out = [`# 外部システム: ${x.id} ${x.name}`, ""];
     out.push(`- 種類: ${x.kind}。向き: ${x.dir}`);
@@ -326,7 +326,7 @@ function externalFiles(lists: SevenLists, ix: Index, files: Files, system: strin
 function tableFiles(lists: SevenLists, ix: Index, files: Files): Map<string, string> {
   const fileOf = new Map<string, string>();
   for (const t of lists.DMR) {
-    const path = `データ/${slug(t.id)}.md`;
+    const path = `data/${slug(t.id)}.md`;
     fileOf.set(t.id, path);
     const use = lists.DMOP?.[t.id];
     const out = [`# データモデル: ${t.did} ${t.id}`, ""];
@@ -361,7 +361,7 @@ function stepsFile(goals: Goal[], files: Files): void {
     }
     out.push("");
   }
-  put(files, "手順.md", out.join("\n"));
+  put(files, "steps.md", out.join("\n"));
 }
 
 function requirementFiles(input: Input, ix: Index, files: Files): void {
@@ -376,7 +376,7 @@ function requirementFiles(input: Input, ix: Index, files: Files): void {
       out.push(`- 元の行: ${list(d.from)}`);
       out.push(`- 約束: ${list(promisesOfDetail.get(d.id))}`, "");
     }
-    put(files, "要件詳細.md", out.join("\n"));
+    put(files, "details.md", out.join("\n"));
   }
   const nf = input.nonfunctional ?? [];
   if (nf.length > 0) {
@@ -386,13 +386,13 @@ function requirementFiles(input: Input, ix: Index, files: Files): void {
       out.push(`- 文: ${n.ja ?? n.en ?? ""}`);
       out.push(promiseLine(ix, n.id), "");
     }
-    put(files, "非機能.md", out.join("\n"));
+    put(files, "nonfunctional.md", out.join("\n"));
   }
   const nd = input.noDetail ?? [];
   if (nd.length > 0) {
     const out = ["# 要件詳細を置かない行と理由", ""];
     for (const n of nd) out.push(`- ${n.id}: ${n.ja ?? n.en ?? ""}`);
-    put(files, "要件詳細を置かない行.md", `${out.join("\n")}\n`);
+    put(files, "no-detail.md", `${out.join("\n")}\n`);
   }
 }
 
@@ -425,7 +425,7 @@ function legendFile(input: Input, files: Files): void {
     "",
     "行の「約束」は、その行を元にした約束の台帳の約束（有効なものだけ）。括弧は約束が守る要件詳細の番号。約束は試験で守られる。変異試験で確かめたかどうかは、この folder には書いていない。「なし」は約束が無い行。1 つの行に、別々の振る舞いを守る約束が何本も付くことがある。",
   );
-  put(files, "凡例.md", `${out.join("\n")}\n`);
+  put(files, "legend.md", `${out.join("\n")}\n`);
 }
 
 function indexFile(input: Input, lists: SevenLists, ix: Index, maps: Record<string, Map<string, string>>, files: Files): void {
@@ -433,21 +433,21 @@ function indexFile(input: Input, lists: SevenLists, ix: Index, maps: Record<stri
   const has = (p: string): boolean => files.has(p);
   const out = [`# ${config.system} の索引`, ""];
   out.push(
-    `この file と、ここから指す道は、どれもこの folder からの相対の道。答え方の決めは SKILL.md と 答え方.md にある。`,
+    `この file と、ここから指す道は、どれもこの folder からの相対の道。答え方の決めは SKILL.md と answering.md にある。`,
     "",
     "## どの問いで、どの file を読むか",
     "",
-    `- \`権限/<物>.md\`（操作 ${lists.ROWS.length} 行）: 物×処理×権限。「誰がこの操作をできるか」。下の「物の索引」で物を引く。権限の列は ${cellNames(config).join("・")}。`,
-    `- \`画面/<面>.md\`（${lists.SCREENS.length} 行）: 画面とメニュー。「どこから操作するか」。`,
-    `- \`設定/<名の頭>.md\`（${lists.ST.length} 行）: 設定。「この設定は何か」「既定値」「どの入口に効くか」。下の「設定の索引」で名を引く。`,
-    `- \`外部/<id>.md\`（外部システム ${lists.XS.length}・外部の物×処理 ${lists.XOR.length}）: 「どの外部とつながるか」「外部で何をするか」「落ちたときどうなるか」。`,
-    `- \`データ/<表>.md\`（${lists.DMR.length} 表）: 「どこに記録されるか」「どの操作がこの表を読み書きするか」。`,
+    `- \`permissions/<物>.md\`（操作 ${lists.ROWS.length} 行）: 物×処理×権限。「誰がこの操作をできるか」。下の「物の索引」で物を引く。権限の列は ${cellNames(config).join("・")}。`,
+    `- \`screens/<面>.md\`（${lists.SCREENS.length} 行）: 画面とメニュー。「どこから操作するか」。`,
+    `- \`settings/<名の頭>.md\`（${lists.ST.length} 行）: 設定。「この設定は何か」「既定値」「どの入口に効くか」。下の「設定の索引」で名を引く。`,
+    `- \`external/<id>.md\`（外部システム ${lists.XS.length}・外部の物×処理 ${lists.XOR.length}）: 「どの外部とつながるか」「外部で何をするか」「落ちたときどうなるか」。`,
+    `- \`data/<表>.md\`（${lists.DMR.length} 表）: 「どこに記録されるか」「どの操作がこの表を読み書きするか」。`,
   );
-  if (has("手順.md")) out.push("- `手順.md`: 「〜できるようにするには、誰が何を順にするか」。書いてある目的の手順だけを答える。");
-  if (has("要件詳細.md")) out.push("- `要件詳細.md`: 試験で赤にできる決まりと、それを守る約束。「この振る舞いは保証されているか」。");
-  if (has("非機能.md")) out.push("- `非機能.md`: 非機能要件（動かす時間・速さ・守りなど）。");
-  if (has("要件詳細を置かない行.md")) out.push("- `要件詳細を置かない行.md`: 要件詳細を置かないと決めた行と理由。");
-  out.push("- `凡例.md`: 印や欄の意味に迷ったときだけ読む。");
+  if (has("steps.md")) out.push("- `steps.md`: 「〜できるようにするには、誰が何を順にするか」。書いてある目的の手順だけを答える。");
+  if (has("details.md")) out.push("- `details.md`: 試験で赤にできる決まりと、それを守る約束。「この振る舞いは保証されているか」。");
+  if (has("nonfunctional.md")) out.push("- `nonfunctional.md`: 非機能要件（動かす時間・速さ・守りなど）。");
+  if (has("no-detail.md")) out.push("- `no-detail.md`: 要件詳細を置かないと決めた行と理由。");
+  out.push("- `legend.md`: 印や欄の意味に迷ったときだけ読む。");
   for (const h of input.hand ?? []) out.push(`- \`${HAND}/${h}\`: 人が書いた文。`);
   out.push("", "## 物の索引", "", "索引で引けない語（別の言い方・道の名・設定の値など）は、この folder の file 全体を文字で探してよい。", "", "| 物 | file | 操作 | 入口 |", "|---|---|---|---|");
   const objs = new Map<string, { ops: string[]; entries: string[] }>();
@@ -466,8 +466,8 @@ function indexFile(input: Input, lists: SevenLists, ix: Index, maps: Record<stri
   for (const x of lists.XS) out.push(`| ${x.id} | ${x.name} | \`${maps.external!.get(x.id)}\` |`);
   out.push("", "## データモデルの索引", "", "| id | 表 | file |", "|---|---|---|");
   for (const t of lists.DMR) out.push(`| ${t.did} | ${t.id} | \`${maps.tables!.get(t.id)}\` |`);
-  out.push("", "## 元", "", `- repo: ${input.source.repo}（版は、この folder が入った commit）`, `- 7 覧の folder: ${input.source.data}`, `- 約束: 有効 ${ix.active}（引退 ${ix.retired}、計 ${ix.active + ix.retired}）`, "- 詳しくは `源.json`。");
-  put(files, "索引.md", `${out.join("\n")}\n`);
+  out.push("", "## 元", "", `- repo: ${input.source.repo}（版は、この folder が入った commit）`, `- 7 覧の folder: ${input.source.data}`, `- 約束: 有効 ${ix.active}（引退 ${ix.retired}、計 ${ix.active + ix.retired}）`, "- 詳しくは `source.json`。");
+  put(files, "index.md", `${out.join("\n")}\n`);
 }
 
 /**
@@ -496,7 +496,7 @@ function skillFile(input: Input, files: Files): void {
     .replaceAll("{{own_rules}}", own)
     .replaceAll("{{hand}}", hand);
   put(files, "SKILL.md", text);
-  put(files, "答え方.md", readFileSync(RULES, "utf8").replaceAll("{{system}}", config.system));
+  put(files, "answering.md", readFileSync(RULES, "utf8").replaceAll("{{system}}", config.system));
 }
 
 // ---- 全体 ----
@@ -532,12 +532,12 @@ export function generate(input: Input): Files {
       [
         ["qa/generate.ts", fileURLToPath(import.meta.url)],
         ["qa/SKILL.template.md", SKILL_TEMPLATE],
-        ["qa/答え方.md", RULES],
+        ["qa/answering.md", RULES],
       ].map(([k, path]) => [k, createHash("sha256").update(readFileSync(path!)).digest("hex")]),
     ),
     files: sums,
   };
-  put(files, "源.json", `${JSON.stringify(source, null, 1)}\n`);
+  put(files, "source.json", `${JSON.stringify(source, null, 1)}\n`);
   return files;
 }
 
@@ -579,7 +579,7 @@ export function loadInput(args: { data: string; ledger?: string; out: string; re
   const inputs: Record<string, string> = {};
   const hashOf = (path: string, key = rel(path)): void => {
     if (!existsSync(path)) return;
-    if (Object.hasOwn(inputs, key)) throw new Error(`源.json の inputs の鍵が重なる: ${key}`);
+    if (Object.hasOwn(inputs, key)) throw new Error(`source.json の inputs の鍵が重なる: ${key}`);
     inputs[key] = createHash("sha256").update(readFileSync(path)).digest("hex");
   };
   for (const f of ["config.json", "details.json", "steps.json", "nonfunctional.json", "no_detail.json"]) hashOf(join(args.data, f));
@@ -603,7 +603,7 @@ export function loadInput(args: { data: string; ledger?: string; out: string; re
   };
 }
 
-/** out の中の、手書き/ を除く file を相対の道で並べる。 */
+/** out の中の、manual/ を除く file を相対の道で並べる。 */
 export function ownedFiles(out: string): string[] {
   if (!existsSync(out)) return [];
   const found: string[] = [];
