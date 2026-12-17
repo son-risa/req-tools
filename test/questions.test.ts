@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { questionFailures, shapeProblems, type Question } from "../qa/questions-check.ts";
+import { hasId, questionFailures, shapeProblems, type Question } from "../qa/questions-check.ts";
 
 const files: Record<string, string> = {
   "index.md": "- `permissions/passkey.md`\n",
@@ -60,6 +60,40 @@ test("the command exits 0 when all pass and 1 when one fails", () => {
     const bad = run([q({ must_contain: ["上限 20"] })]);
     assert.equal(bad.status, 1);
     assert.match(bad.stdout, /1 questions\. 1 failures/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a row id is matched whole, not as the start of a longer id", () => {
+  assert.match(questionFailures(q({ rows: ["A-03"] }), read)[0], /lacks row A-03/);
+  assert.ok(hasId("## A-035 passkey", "A-035"));
+  assert.ok(!hasId("A-0351", "A-035"));
+  assert.ok(!hasId("RD-22", "D-22"));
+});
+
+test("an empty list and an unknown top key are refused", () => {
+  assert.ok(shapeProblems({ questions: [] }).some((s) => /questions is empty/.test(s)));
+  assert.ok(shapeProblems({ questions: [q()], qustions: [] }).some((s) => /unknown key qustions at the top/.test(s)));
+});
+
+test("a folder as the route, broken JSON and an unknown flag give a line, not a stack", () => {
+  assert.match(questionFailures(q({ route: "permissions" }), (rel) => (rel === "permissions" ? undefined : read(rel)))[0], /not a file/);
+  const dir = mkdtempSync(join(tmpdir(), "qcheck-"));
+  try {
+    mkdirSync(join(dir, "qa", "permissions"), { recursive: true });
+    for (const [k, v] of Object.entries(files)) writeFileSync(join(dir, "qa", k), v);
+    writeFileSync(join(dir, "q.json"), JSON.stringify({ questions: [q({ route: "permissions" })] }));
+    const folder = spawnSync(process.execPath, ["qa/questions-check.ts", "--qa", join(dir, "qa"), "--questions", join(dir, "q.json")], { encoding: "utf8" });
+    assert.equal(folder.status, 1);
+    assert.match(folder.stdout, /route permissions is not a file/);
+    writeFileSync(join(dir, "bad.json"), "{");
+    const broken = spawnSync(process.execPath, ["qa/questions-check.ts", "--qa", join(dir, "qa"), "--questions", join(dir, "bad.json")], { encoding: "utf8" });
+    assert.equal(broken.status, 1);
+    assert.match(broken.stdout, /cannot read/);
+    assert.doesNotMatch(broken.stderr, /at .*questions-check/);
+    const flag = spawnSync(process.execPath, ["qa/questions-check.ts", "--foo"], { encoding: "utf8" });
+    assert.equal(flag.status, 2);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

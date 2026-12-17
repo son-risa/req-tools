@@ -5,7 +5,7 @@
 // not taken from the seven lists, so a change to a value in the lists turns this red until the question is updated too.
 // Checks, per question: the route is a file in the QA folder; index.md names it in backticks (or it is index.md); every
 // must_contain string is in that file; no must_not_contain string is in it; every id in rows is in it. Exits 1 on any failure.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { isAbsolute, join, normalize } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
@@ -28,6 +28,8 @@ export function shapeProblems(data: unknown): string[] {
   if (!data || typeof data !== "object" || !Array.isArray((data as { questions?: unknown }).questions)) {
     return ['the file must be {"questions": [...]}'];
   }
+  for (const k of Object.keys(data)) if (k !== "questions") out.push(`unknown key ${k} at the top`);
+  if (!(data as { questions: unknown[] }).questions.length) out.push("questions is empty: a file with no questions checks nothing");
   const seen = new Set<string>();
   const strings = (v: unknown) => Array.isArray(v) && v.every((s) => typeof s === "string" && s.length > 0);
   (data as { questions: unknown[] }).questions.forEach((q, i) => {
@@ -60,17 +62,28 @@ export function questionFailures(q: Question, read: (rel: string) => string | un
   if (q.route !== "index.md" && !index.includes("`" + q.route + "`")) out.push(`${q.id}: index.md does not name \`${q.route}\``);
   for (const s of q.must_contain) if (!body.includes(s)) out.push(`${q.id}: ${q.route} lacks ${JSON.stringify(s)}`);
   for (const s of q.must_not_contain ?? []) if (body.includes(s)) out.push(`${q.id}: ${q.route} still has ${JSON.stringify(s)}`);
-  for (const id of q.rows ?? []) if (!body.includes(id)) out.push(`${q.id}: ${q.route} lacks row ${id}`);
+  for (const id of q.rows ?? []) if (!hasId(body, id)) out.push(`${q.id}: ${q.route} lacks row ${id}`);
   return out;
 }
 
+/** True when id appears as a whole id: not inside a longer one (A-03 is not found in A-034). */
+export function hasId(body: string, id: string): boolean {
+  const esc = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?<![A-Za-z0-9_-])${esc}(?![A-Za-z0-9_-])`).test(body);
+}
+
 export function run(qa: string, questionsPath: string): { ok: boolean; lines: string[] } {
-  const data: unknown = JSON.parse(readFileSync(questionsPath, "utf8"));
+  let data: unknown;
+  try {
+    data = JSON.parse(readFileSync(questionsPath, "utf8"));
+  } catch (e) {
+    return { ok: false, lines: [`cannot read ${questionsPath}: ${(e as Error).message}`] };
+  }
   const shape = shapeProblems(data);
   if (shape.length) return { ok: false, lines: shape.map((s) => `shape: ${s}`) };
   const read = (rel: string) => {
     const p = join(qa, rel);
-    return existsSync(p) ? readFileSync(p, "utf8") : undefined;
+    return existsSync(p) && statSync(p).isFile() ? readFileSync(p, "utf8") : undefined;
   };
   const qs = (data as { questions: Question[] }).questions;
   const lines = qs.flatMap((q) => questionFailures(q, read));
@@ -79,7 +92,12 @@ export function run(qa: string, questionsPath: string): { ok: boolean; lines: st
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  const { values } = parseArgs({ options: { qa: { type: "string" }, questions: { type: "string" } } });
+  let values: { qa?: string; questions?: string } = {};
+  try {
+    values = parseArgs({ options: { qa: { type: "string" }, questions: { type: "string" } } }).values;
+  } catch (e) {
+    console.error((e as Error).message);
+  }
   if (!values.qa || !values.questions) {
     console.error("usage: node qa/questions-check.ts --qa <requirements/qa> --questions <questions.json>");
     process.exit(2);
