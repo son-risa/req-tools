@@ -376,7 +376,7 @@ function tableFiles(config: Config, lists: SevenLists, ix: Index, files: Files):
     fileOf.set(t.id, path);
     const use = lists.DMOP?.[t.id];
     const out = [`# Data model: ${t.did} ${t.id}`, ...pageLine(config, "dm", t.did), ""];
-    out.push(`- Kind: ${t.kind}. Columns: ${t.ncol}. Primary key: ${list(t.pk)}`);
+    out.push(`- Kind: ${t.kind}. Columns besides the primary key: ${t.ncol}. Primary key: ${list(t.pk)}`);
     if (t.ms?.length) out.push(`- Unit notes: ${t.ms.join(", ")}`);
     for (const r of t.rels ?? []) out.push(`- Relation: ${r.sym} ${r.to} (${r.via})${r.why ? `. ${r.why}` : ""}${r.at ? ` (\`${r.at}\`)` : ""}`);
     for (const s of t.skip ?? []) out.push(`- Unlinked column: ${s}`);
