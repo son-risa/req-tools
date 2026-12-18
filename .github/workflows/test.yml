@@ -16,4 +16,6 @@ jobs:
         with:
           node-version: 24
       - run: npm test
+      - run: node placement-table.ts --check
+      - run: node source-check.ts
       - run: node ledger.ts --ledger .vicara/ledger
