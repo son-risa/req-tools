@@ -1,5 +1,5 @@
 // Checks that each translation X_ja.md names the current hash of its source X.md on its first line.
-// node source-check.ts [--root <dir>] [--write]
+// node source-check.ts [--root <dir>] [--write [--force]]
 //   First line: <!-- source: X.md@<hash> -->, <hash> = first 12 hex of sha256 of X.md
 //   (line ends changed to LF, leading and trailing whitespace removed). X.md is next to X_ja.md.
 //   Files are the *_ja.md tracked by git. --write rewrites a stale first line, but refuses a file whose body
@@ -64,7 +64,7 @@ function main(): number {
     });
     if (!r) continue;
     if (values.write && r.fix && !mayWrite(ja, headText(root, f), values.force!)) {
-      console.log(`${f}: ${r.problem}; not written: its translation is the same as in HEAD (update it first, or --force)`);
+      console.log(`${f}: ${r.problem}; not written: its translation is the same as in HEAD (update it first; if the updated translation is already committed, use --force)`);
       bad++;
     } else if (values.write && r.fix) {
       const lines = ja.split("\n");

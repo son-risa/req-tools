@@ -85,9 +85,13 @@ test("source-check: hash rule, stale and wrong lines", () => {
   assert.equal(h, sourceHash("# T\n\nbody"));
   const read = (n: string) => (n === "X.md" ? src : null);
   assert.equal(checkOne("X_ja.md", `<!-- source: X.md@${h} -->\n# 訳`, read), null);
-  assert.match(checkOne("X_ja.md", "<!-- source: X.md@000000000000 -->\n", read)!.problem, /X\.md changed/);
+  const stale = checkOne("X_ja.md", "<!-- source: X.md@000000000000 -->\n", read);
+  assert.ok(stale, "a stale hash must be reported");
+  assert.match(stale.problem, /X\.md changed/);
   assert.match(checkOne("X_ja.md", "# 訳\n", read)!.problem, /first line/);
-  assert.match(checkOne("X_ja.md", `<!-- source: Y.md@${h} -->\n`, read)!.problem, /expected X\.md/);
+  const other = checkOne("X_ja.md", `<!-- source: Y.md@${h} -->\n`, read);
+  assert.ok(other, "a line naming another file must be reported");
+  assert.match(other.problem, /expected X\.md/);
   assert.match(checkOne("Z_ja.md", "x", read)!.problem, /not next to it/);
   assert.equal(checkOne("X_ja.md", "<!-- source: X.md@000000000000 -->\n", read)!.fix, `<!-- source: X.md@${h} -->`);
 });
