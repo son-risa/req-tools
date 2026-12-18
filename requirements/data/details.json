@@ -258,8 +258,8 @@
     "A-015",
     "A-016"
    ],
-   "en": "A tool started through a symlink to its file does the same work as when started by the file's own path; it does not end with 0 having done nothing.",
-   "ja": "道具を、その file への symlink から走らせても、file の道から走らせたときと同じ仕事をする。何もせずに 0 で終わらない"
+   "en": "A tool started through a symlink to its file does the same work as when started by the file's own path; it does not end with 0 having done nothing. A path that does not exist, or no path, is not taken as the tool being run.",
+   "ja": "道具を、その file への symlink から走らせても、file の道から走らせたときと同じ仕事をする。何もせずに 0 で終わらない。在らない道や、道が無いときは、その道具が走らされたとは見ない"
   }
  ]
 }

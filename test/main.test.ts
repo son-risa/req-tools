@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
@@ -40,6 +40,27 @@ test("a tool started through a symlink does its work, as when started by its own
     const through = execFileSync(process.execPath, [link, ...args], { encoding: "utf8" });
     assert.ok(direct.trim().length > 0, "ledger.ts printed nothing when started directly");
     assert.equal(through, direct);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+const TOOLS = [
+  "build.ts", "drift.ts", "ledger.ts", "links.ts", "placement-check.ts", "placement-table.ts", "places.ts",
+  "qa/generate.ts", "qa/questions-check.ts", "rules/build.ts", "source-check.ts",
+];
+
+test("every tool started through a symlink answers an unknown flag instead of ending with 0 in silence", () => {
+  const dir = mkdtempSync(join(tmpdir(), "main-all-"));
+  try {
+    const silent: string[] = [];
+    for (const t of TOOLS) {
+      const link = join(dir, t.replace("/", "-"));
+      symlinkSync(join(ROOT, t), link);
+      const r = spawnSync(process.execPath, [link, "--no-such-flag-for-main-test"], { cwd: ROOT, encoding: "utf8" });
+      if (r.status === 0 || (r.stdout + r.stderr).trim() === "") silent.push(`${t} (rc ${r.status})`);
+    }
+    assert.deepEqual(silent, []);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

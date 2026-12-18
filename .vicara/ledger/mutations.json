@@ -488,24 +488,13 @@
  },
  {
   "promise": "PRM-31",
-  "file": "ledger.ts",
-  "find": "if (isMain(import.meta.url))",
-  "replace": "if (!isMain(import.meta.url))",
-  "expect_red": [
-   "TST-47"
-  ],
-  "why": "道具が、直に走らせても何もせずに終わる",
-  "by": "ledger-2026-12-19"
- },
- {
-  "promise": "PRM-31",
   "file": "links.ts",
-  "find": "if (isMain(import.meta.url)) {",
-  "replace": "if (import.meta.url === pathToFileURL(process.argv[1]).href) {",
+  "find": "import { isMain } from \"./main.ts\";",
+  "replace": "import { pathToFileURL } from \"node:url\";\nconst isMain = (u: string) => process.argv[1] !== undefined && u === pathToFileURL(process.argv[1]).href;",
   "expect_red": [
-   "TST-48"
+   "TST-49"
   ],
-  "why": "道具の 1 本が、打った道のまま比べる形に戻る",
+  "why": "道具の 1 本が、打った道のまま比べる形に戻り、symlink から走らせると何もせず 0 で終わる",
   "by": "ledger-2026-12-19"
  }
 ]

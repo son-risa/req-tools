@@ -337,5 +337,12 @@
   "promises": [
    "PRM-31"
   ]
+ },
+ "TST-49": {
+  "name": "main.test.ts > every tool started through a symlink answers an unknown flag instead of ending with 0 in silence",
+  "runner": "node",
+  "promises": [
+   "PRM-31"
+  ]
  }
 }
