@@ -6,13 +6,14 @@ This document gives the rules on which repo holds a system's requirements, promi
 
 | What | Where | Public |
 |---|---|---|
-| The mutation testing machinery (harness and checks) | vicara (it reads the ledger from each system's repo) | Private |
+| The mutation testing machinery (harness and checks) | vicara (son-risa/vicara; it reads the ledger from each system's repo) | Public |
 | The machinery for turning systems into requirements, promises and documents (procedures, tools, templates, what to write, how to write links between systems) | The top of req-tools (`rules/`, `build.ts`, `links.ts`, `drift.ts`, `nf-sort.ts` and so on) | Public |
-| Check settings, and the checks of the ledger against the system's tree (daily and weekly CI) | req-tools' `systems/<システム>/` and `.github/workflows/` | Public |
+| Check settings, and the checks of the ledger against the system's tree (daily and weekly CI) | req-tools' `systems/<system>/` and `.github/workflows/` | Public |
 | Each system's requirements (seven lists, non-functional), promise texts, requirement links and documents | That system's repo | As the repo |
 | Links between promises and tests (tests, ways to break, how to confirm, mutation targets, runners, retirement) = the ledger | `.vicara/ledger/` in that system's repo (runner scripts in `.vicara/`) | As the repo |
+| The QA files made from the requirements and the ledger (a skill that answers questions) | `requirements/qa/` in that system's repo, made by req-tools' `qa/generate.ts`; the fixed questions outside that folder (rust-idp: `requirements/fixed-questions.json`) | As the repo |
 | Values, tables and copies that are not made public (monitoring thresholds, the standard's sorting table, copies of private counterparts and so on) | A private repo (req-tools-private and so on) | Private |
-| Tools and workflows for tests that use secrets (conformance tests, ZAP) | That system's repo; the private requirements repo when their tables list weaknesses not yet fixed or known failures | As the repo; private in the private repo |
+| Tools and workflows for tests that use secrets (conformance tests, ZAP) | req-tools-private (`systems/<system>/` and `.github/workflows/`; rust-idp's are there). A system may keep them in its own repo only when their tables list no weakness not yet fixed and no known failure | Private; as the repo when in the system's repo |
 
 For a system with a public repo, put the requirements, promise texts, requirement links, documents and ledger in the public repo. Write them at a level that may be made public. Values that are not made public are not written even in the ledger; they go on the private side.
 
