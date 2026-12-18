@@ -244,6 +244,22 @@
    ],
    "en": "source-check.ts reports a translation X_ja.md whose first line is not <!-- source: X.md@<hash> -->, names another file, or names a hash other than the current hash of X.md; --write rewrites that line only when the translation's body changed since HEAD, the file is new, or --force is given.",
    "ja": "source-check.ts は、訳 X_ja.md の 1 行目が <!-- source: X.md@<hash> --> の形でないとき、別の file を指すとき、X.md の今の hash と違うときに食い違いを出す。--write は、訳の本文が HEAD から変わったとき・新しい file のとき・--force のときだけ、その行を書き直す"
+  },
+  {
+   "id": "RD-31",
+   "from": [
+    "A-001",
+    "A-004",
+    "A-006",
+    "A-008",
+    "A-010",
+    "A-012",
+    "A-014",
+    "A-015",
+    "A-016"
+   ],
+   "en": "A tool started through a symlink to its file does the same work as when started by the file's own path; it does not end with 0 having done nothing.",
+   "ja": "道具を、その file への symlink から走らせても、file の道から走らせたときと同じ仕事をする。何もせずに 0 で終わらない"
   }
  ]
 }

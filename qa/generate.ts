@@ -7,10 +7,11 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { cellLayout, complete, marksOf } from "../build.ts";
 import type { Config, Entry, Goal, Operation, SevenLists } from "../types.ts";
+import { isMain } from "../main.ts";
 
 export const HAND = "manual";
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -719,6 +720,6 @@ function main(): number {
   return values.check && diffs.length > 0 ? 1 : 0;
 }
 
-if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   process.exit(main());
 }

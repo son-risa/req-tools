@@ -2,8 +2,8 @@
 // node rules/build.ts <in.md> --out <out.html>
 // 読むのは # と ##・段落・番号の列・点の列（1 段の入れ子まで）・`code` だけ。
 import { readFileSync, writeFileSync } from "node:fs";
-import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import { isMain } from "../main.ts";
 
 type Item = { text: string; sub?: { ordered: boolean; items: string[] } };
 type Block =
@@ -145,6 +145,6 @@ function main(): number {
   return 0;
 }
 
-if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   process.exit(main());
 }

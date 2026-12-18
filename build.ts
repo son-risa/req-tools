@@ -2,9 +2,10 @@
 // node build.ts --config <config.json> --lists <lists.json> [--steps <steps.json>] [--promises <promises.json>] --out <dir>
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import type { Config, Goal, Label, Promises, SettingClassDef, SevenLists, StepRefs, Summary } from "./types.ts";
+import { isMain } from "./main.ts";
 
 export const TEMPLATE = join(dirname(fileURLToPath(import.meta.url)), "page.html");
 
@@ -432,6 +433,6 @@ function main(): number {
   return 0;
 }
 
-if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   process.exit(main());
 }

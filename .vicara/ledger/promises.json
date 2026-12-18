@@ -567,5 +567,32 @@
    "subject": "Merge pull request #34 from son-risa/placement-data"
   },
   "text_sha256": "8cf599caeaac456842ecbfba0f51874d8d569abe2e1ae439632212e69a112c33"
+ },
+ "PRM-31": {
+  "detail": "RD-31",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "main.ts",
+  "from": [
+   "A-001",
+   "A-004",
+   "A-006",
+   "A-008",
+   "A-010",
+   "A-012",
+   "A-014",
+   "A-015",
+   "A-016"
+  ],
+  "check": "main.test.ts > a tool started through a symlink does its work, as when started by its own path",
+  "break": "道具を symlink から走らせると、何もせずに 0 で終わる。CI がそう呼べば、確かめが走らないまま緑になる",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "2531f68",
+   "date": "2026-12-18",
+   "subject": "Merge pull request #35 from son-risa/placement-check-edges"
+  },
+  "text_sha256": "982aa966169f888a6d2bbb8edf7888009e8b40942e87a6cce21b88259f4a11ca"
  }
 }

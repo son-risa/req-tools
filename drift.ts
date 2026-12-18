@@ -2,10 +2,10 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
-import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { DataError, readRoutes, rowsOfRoutes } from "./links.ts";
 import type { DriftConfig, LinksConfig } from "./types.ts";
+import { isMain } from "./main.ts";
 
 // 台帳（ratchet の形の promises・tests・mutations・runners・target・unbound）が、システムの木と食い違っていないかを照らす。
 // 変異は当てない。照らすもの（食い違い。1 件でもあれば 1 で終わる）:
@@ -517,6 +517,6 @@ export function main(argv: string[]): number {
   return result.drift.length ? 1 : 0;
 }
 
-if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   process.exit(main(process.argv.slice(2)));
 }

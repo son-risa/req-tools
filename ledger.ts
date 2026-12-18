@@ -1,8 +1,8 @@
 // Counts how far a ledger (.vicara/ledger) is from the core in ledger.md. A gap never fails a build; a broken file ends with 2.
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import { isMain } from "./main.ts";
 
 type Json = Record<string, unknown>;
 
@@ -153,4 +153,4 @@ export function main(argv: string[]): number {
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) process.exitCode = main(process.argv.slice(2));
+if (isMain(import.meta.url)) process.exitCode = main(process.argv.slice(2));

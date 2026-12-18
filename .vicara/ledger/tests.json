@@ -316,5 +316,26 @@
   "promises": [
    "PRM-30"
   ]
+ },
+ "TST-46": {
+  "name": "main.test.ts > isMain: the real path and a symlink to it are main; another file and no argv[1] are not",
+  "runner": "node",
+  "promises": [
+   "PRM-31"
+  ]
+ },
+ "TST-47": {
+  "name": "main.test.ts > a tool started through a symlink does its work, as when started by its own path",
+  "runner": "node",
+  "promises": [
+   "PRM-31"
+  ]
+ },
+ "TST-48": {
+  "name": "main.test.ts > no tool decides it is main by comparing import.meta.url with argv[1] as typed",
+  "runner": "node",
+  "promises": [
+   "PRM-31"
+  ]
  }
 }

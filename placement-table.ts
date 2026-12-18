@@ -4,8 +4,8 @@
 //   --check: writes nothing; exits 1 if a document differs from what this tool would write.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import { isMain } from "./main.ts";
 
 export type Lang = "en" | "ja";
 export type Text = Record<Lang, string>;
@@ -67,7 +67,7 @@ function main(): number {
   return bad ? 1 : 0;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   try {
     process.exit(main());
   } catch (e) {

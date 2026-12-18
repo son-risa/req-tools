@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import type { LinkList, LinksConfig, OpsSource } from "./types.ts";
+import { isMain } from "./main.ts";
 
 type Json = Record<string, unknown>;
 type Picked = { value: unknown; where: string };
@@ -445,6 +445,6 @@ export function main(argv: string[]): number {
   return 0;
 }
 
-if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   process.exit(main(process.argv.slice(2)));
 }
