@@ -4,7 +4,7 @@ This document gives the rules on which repo holds a system's requirements, promi
 
 ## Placement
 
-The table below is made from `placement.json` by `placement-table.ts`; change the facts there, not here. `placement-check.ts` checks each row against GitHub in CI (the repo's visibility, and that the listed paths are on main), on each PR and every week.
+The table below is made from `placement.json` by `placement-table.ts`; change the facts there, not here. `placement-check.ts` checks each row against GitHub in CI (the repo's visibility, and that the listed paths are on main), on each PR and every week. The CI token cannot see the private repos: for a row in one, it only notes that the row was not checked. Such a row is confirmed by running the check by hand with a token that can see that repo.
 
 <!-- gen:placement -->
 | What | Where | Public |

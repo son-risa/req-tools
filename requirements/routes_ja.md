@@ -1,4 +1,4 @@
-<!-- source: routes.md@c8675a36962b -->
+<!-- source: routes.md@0c9ee7e63613 -->
 # 入口の一覧（経路）
 
 CLI の道具の入口を、links.ts と drift.ts の「経路」として並べる。元は `requirements/inventory.sh` の「1. 入口」。
@@ -24,6 +24,11 @@ CLI の道具の入口を、links.ts と drift.ts の「経路」として並べ
 | `cli places.ts --check` |
 | `cli qa/generate.ts` |
 | `cli qa/generate.ts --check` |
+| `cli placement-table.ts` |
+| `cli placement-table.ts --check` |
+| `cli placement-check.ts` |
+| `cli source-check.ts` |
+| `cli source-check.ts --write` |
 | `sh systems/rust-idp/run.sh` |
 | `sh systems/amate-apple/run.sh` |
 | `sh systems/req-tools/run.sh` |
@@ -38,3 +43,6 @@ CLI の道具の入口を、links.ts と drift.ts の「経路」として並べ
 | `job systems.yml#req-tools drift.ts --new-out` |
 | `job rust-idp-drift.yml#check drift.ts --new-out` |
 | `job rust-idp-drift.yml#check gh issue` |
+| `job test.yml#test placement-table.ts --check` |
+| `job test.yml#test source-check.ts` |
+| `job placement.yml#check placement-check.ts` |

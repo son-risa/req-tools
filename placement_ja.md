@@ -1,11 +1,11 @@
-<!-- source: placement.md@d10802e432da -->
+<!-- source: placement.md@9f90a1995fa3 -->
 # 要件・約束・文書の置き場と結び
 
 この文書は、システムの要件・約束・文書を、どの repo に、どの形で置くかの決まりです。要件化・約束化・ドキュメント化の手順と雛形はこの repo（req-tools）に置き、この決まりはそのすべてにかかります。置き場は 2026-12-10 の決め（台帳は各システムの repo に置いて公開する）に合わせた。
 
 ## 置き場
 
-下の表は、`placement.json` から `placement-table.ts` で作る。事実はそちらで直し、ここは手で直さない。`placement-check.ts` が、CI で各行を GitHub と照らす（repo の公開・非公開と、挙げた道が main にあるか）。PR ごとと、週 1 回走る。
+下の表は、`placement.json` から `placement-table.ts` で作る。事実はそちらで直し、ここは手で直さない。`placement-check.ts` が、CI で各行を GitHub と照らす（repo の公開・非公開と、挙げた道が main にあるか）。PR ごとと、週 1 回走る。CI の token からは非公開の repo が見えないので、その行は「確かめていない」と注記するだけになる。その行は、見える token を持つ人が手で走らせて確かめる。
 
 <!-- gen:placement -->
 | 置くもの | 置き場 | 公開 |
