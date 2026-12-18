@@ -228,6 +228,22 @@
    ],
    "en": "source.json keys a file given in --lists by its path from --root, or by its position in --lists when it is outside the tree, and stops when two keys collide; it also stops when --lists names no file, and, without --lists, reads <--data>/lists.json and stops when that file is missing.",
    "ja": "source.json は --lists の file を --root からの道で書き、木の外にあれば --lists の何番目かで書き、鍵が重なれば止める。--lists に file が 1 つも無くても止める。--lists が無ければ <--data>/lists.json を読み、無ければ止める"
+  },
+  {
+   "id": "RD-29",
+   "from": [
+    "A-015"
+   ],
+   "en": "placement-check.ts reports a problem when a row's repo is said public but is not found or is private, when it is said private but is public, when a listed path is not on the ref, and when GitHub answers anything other than 200 or 404; a repo said private that the token cannot see gives one note and no problem.",
+   "ja": "placement-check.ts は、公開と書いた repo が見つからないか非公開のとき、非公開と書いた repo が公開のとき、挙げた道が ref に無いとき、GitHub が 200 と 404 以外を返したときに食い違いを出す。非公開と書いて token から見えない repo は、注記を 1 つ出し、食い違いにしない"
+  },
+  {
+   "id": "RD-30",
+   "from": [
+    "A-016"
+   ],
+   "en": "source-check.ts reports a translation X_ja.md whose first line is not <!-- source: X.md@<hash> -->, names another file, or names a hash other than the current hash of X.md; --write rewrites that line only when the translation's body changed since HEAD, the file is new, or --force is given.",
+   "ja": "source-check.ts は、訳 X_ja.md の 1 行目が <!-- source: X.md@<hash> --> の形でないとき、別の file を指すとき、X.md の今の hash と違うときに食い違いを出す。--write は、訳の本文が HEAD から変わったとき・新しい file のとき・--force のときだけ、その行を書き直す"
   }
  ]
 }

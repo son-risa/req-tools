@@ -529,5 +529,43 @@
    "subject": "Merge pull request #10 from son-risa/readme-switch-args"
   },
   "text_sha256": "01803a4e8e1e1a0693b4221777dbe9dd6d909967a8f3e5ff3ddaebdc9bb32505"
+ },
+ "PRM-29": {
+  "detail": "RD-29",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "placement-check.ts",
+  "from": [
+   "A-015"
+  ],
+  "check": "placement.test.ts > checkAll: a repo said private that is public, a missing path, a public repo not found",
+  "break": "置き場の文書が repo の公開・非公開や main の道とずれても、照らしが緑のまま通る。または見えない非公開の行を、確かめていないと言わずに通す",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "beff0ae",
+   "date": "2026-12-18",
+   "subject": "Merge pull request #34 from son-risa/placement-data"
+  },
+  "text_sha256": "5184868974a07d106d6d3334fdb5f0c7bff35440e9a7e40a84b424b84fef3703"
+ },
+ "PRM-30": {
+  "detail": "RD-30",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "source-check.ts",
+  "from": [
+   "A-016"
+  ],
+  "check": "placement.test.ts > source-check: hash rule, stale and wrong lines",
+  "break": "元の文書が変わっても訳の元の印が古いまま通る。または訳を直さずに印だけ書き直して CI を緑にできる",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "beff0ae",
+   "date": "2026-12-18",
+   "subject": "Merge pull request #34 from son-risa/placement-data"
+  },
+  "text_sha256": "8cf599caeaac456842ecbfba0f51874d8d569abe2e1ae439632212e69a112c33"
  }
 }

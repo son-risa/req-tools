@@ -350,5 +350,117 @@
   ],
   "why": "--lists が空でも止まらず、7 覧が空のまま進む",
   "by": "ledger-2026-12-16"
+ },
+ {
+  "promise": "PRM-29",
+  "file": "placement-check.ts",
+  "find": "if (c.visibility === \"public\") problems.push(",
+  "replace": "if (false) problems.push(",
+  "expect_red": [
+   "TST-40"
+  ],
+  "why": "公開と書いた repo が見つからなくても食い違いに出さなくなる",
+  "by": "ledger-2026-12-18"
+ },
+ {
+  "promise": "PRM-29",
+  "file": "placement-check.ts",
+  "find": "if (priv !== (c.visibility === \"private\")) problems.push(",
+  "replace": "if (false) problems.push(",
+  "expect_red": [
+   "TST-40"
+  ],
+  "why": "公開・非公開が GitHub と違っても食い違いに出さなくなる",
+  "by": "ledger-2026-12-18"
+ },
+ {
+  "promise": "PRM-29",
+  "file": "placement-check.ts",
+  "find": "if (f.status === 404) problems.push(",
+  "replace": "if (false) problems.push(",
+  "expect_red": [
+   "TST-40",
+   "TST-41"
+  ],
+  "why": "main に無い道を食い違いに出さなくなる",
+  "by": "ledger-2026-12-18"
+ },
+ {
+  "promise": "PRM-29",
+  "file": "placement-check.ts",
+  "find": "problems.push(`${where}: GitHub answered ${r.status}",
+  "replace": "notes.push(`${where}: GitHub answered ${r.status}",
+  "expect_red": [
+   "TST-43"
+  ],
+  "why": "repo への答えが 200・404 以外（回数の上限など）でも、注記だけで緑になる",
+  "by": "ledger-2026-12-18"
+ },
+ {
+  "promise": "PRM-29",
+  "file": "placement-check.ts",
+  "find": "else if (f.status !== 200) problems.push(",
+  "replace": "else if (false) problems.push(",
+  "expect_red": [
+   "TST-43"
+  ],
+  "why": "道への答えが 200・404 以外でも黙って通す",
+  "by": "ledger-2026-12-18"
+ },
+ {
+  "promise": "PRM-29",
+  "file": "placement-check.ts",
+  "find": "else notes.push(`${where}: said private; not visible",
+  "replace": "else if (false) notes.push(`${where}: said private; not visible",
+  "expect_red": [
+   "TST-39",
+   "TST-42"
+  ],
+  "why": "見えない非公開の repo を、確かめていないと注記せずに黙って通す",
+  "by": "ledger-2026-12-18"
+ },
+ {
+  "promise": "PRM-30",
+  "file": "source-check.ts",
+  "find": "if (m[2] !== sourceHash(src)) return",
+  "replace": "if (false) return",
+  "expect_red": [
+   "TST-44"
+  ],
+  "why": "元の文書が変わっても、古い hash の印を食い違いに出さなくなる",
+  "by": "ledger-2026-12-18"
+ },
+ {
+  "promise": "PRM-30",
+  "file": "source-check.ts",
+  "find": "if (m[1] !== want) return",
+  "replace": "if (false) return",
+  "expect_red": [
+   "TST-44"
+  ],
+  "why": "別の file を指す印を食い違いに出さなくなる",
+  "by": "ledger-2026-12-18"
+ },
+ {
+  "promise": "PRM-30",
+  "file": "source-check.ts",
+  "find": "return force || inHead === null || body(now) !== body(inHead);",
+  "replace": "return true;",
+  "expect_red": [
+   "TST-45"
+  ],
+  "why": "訳の本文を直さなくても --write が印を書き直し、CI が緑になる",
+  "by": "ledger-2026-12-18"
+ },
+ {
+  "promise": "PRM-30",
+  "file": "source-check.ts",
+  "find": ".split(\"\\n\").slice(1).join(\"\\n\");",
+  "replace": ".split(\"\\n\").slice(0).join(\"\\n\");",
+  "expect_red": [
+   "TST-45"
+  ],
+  "why": "1 行目だけ違う訳を、本文が変わったと見て --write を許す",
+  "by": "ledger-2026-12-18"
  }
 ]

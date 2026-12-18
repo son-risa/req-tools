@@ -1,7 +1,8 @@
 // Checks the facts in placement.json against GitHub.
 // node placement-check.ts [--file placement.json] [--ref main]
 //   For each row's checks: the repo's visibility, and that each path exists on the ref.
-//   A repo the token cannot see (404) counts as private; its paths are then not checked (noted, not failed).
+//   A repo the token cannot see (404) counts as private; its visibility and paths are then not confirmed:
+//   each such check gives one note, not a problem. Confirm those rows with a token that can see the repo.
 //   Uses GITHUB_TOKEN when set. Exits 1 when a fact does not hold.
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -44,20 +45,18 @@ export async function checkAll(p: Placement, get: Get, ref = "main"): Promise<Re
       let visible: boolean;
       if (r.status === 404) {
         if (c.visibility === "public") problems.push(`${where}: said public, but not found (private or gone)`);
+        else notes.push(`${where}: said private; not visible to this token, so it and its paths (${(c.paths ?? []).length}) were not checked`);
         visible = false;
       } else if (r.status === 200) {
         const priv = (r.body as { private?: boolean }).private === true;
         if (priv !== (c.visibility === "private")) problems.push(`${where}: said ${c.visibility}, but GitHub says ${priv ? "private" : "public"}`);
         visible = true;
       } else {
-        problems.push(`${where}: GitHub answered ${r.status}`);
+        problems.push(`${where}: GitHub answered ${r.status}${r.status === 403 || r.status === 429 ? " (rate limit? set GITHUB_TOKEN)" : ""}`);
         continue;
       }
       for (const path of c.paths ?? []) {
-        if (!visible) {
-          notes.push(`${where}: ${path} not checked (repo not visible to this token)`);
-          continue;
-        }
+        if (!visible) continue;
         const enc = path.split("/").map(encodeURIComponent).join("/");
         const f = await get(`/repos/${c.repo}/contents/${enc}?ref=${encodeURIComponent(ref)}`);
         if (f.status === 404) problems.push(`${where}: ${path} is not on ${ref}`);

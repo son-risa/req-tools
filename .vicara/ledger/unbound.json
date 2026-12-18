@@ -3,5 +3,9 @@
   "drift.ts の「台帳にまだ結ばれていないもの」から外すもの。約束にしないと決めた試験・経路を、理由と日付を付けて書く"
  ],
  "tests": {},
- "routes": {}
+ "routes": {
+  "cli placement-table.ts": "2026-12-18: placement.json から文書の表を書くだけの道具。表が合っていることは CI の placement-table.ts --check と試験 the documents in this repo match placement.json が見る。事実が GitHub と合うことの約束は PRM-29 が持つ",
+  "cli placement-table.ts --check": "2026-12-18: 同上。CI の段として表と placement.json のずれを赤にする",
+  "job test.yml#test placement-table.ts --check": "2026-12-18: 同上。CI の段"
+ }
 }

@@ -267,5 +267,54 @@
   "promises": [
    "PRM-28"
   ]
+ },
+ "TST-39": {
+  "name": "placement.test.ts > checkAll: visibility and paths hold",
+  "runner": "node",
+  "promises": [
+   "PRM-29"
+  ]
+ },
+ "TST-40": {
+  "name": "placement.test.ts > checkAll: a repo said private that is public, a missing path, a public repo not found",
+  "runner": "node",
+  "promises": [
+   "PRM-29"
+  ]
+ },
+ "TST-41": {
+  "name": "placement.test.ts > checkAll: a private repo the token can see is checked for its paths",
+  "runner": "node",
+  "promises": [
+   "PRM-29"
+  ]
+ },
+ "TST-42": {
+  "name": "placement.test.ts > checkAll: a private repo the token cannot see gives exactly one note, with or without paths",
+  "runner": "node",
+  "promises": [
+   "PRM-29"
+  ]
+ },
+ "TST-43": {
+  "name": "placement.test.ts > checkAll: other answers from GitHub, a bad repo name and a bad visibility are problems",
+  "runner": "node",
+  "promises": [
+   "PRM-29"
+  ]
+ },
+ "TST-44": {
+  "name": "placement.test.ts > source-check: hash rule, stale and wrong lines",
+  "runner": "node",
+  "promises": [
+   "PRM-30"
+  ]
+ },
+ "TST-45": {
+  "name": "placement.test.ts > source-check --write: only when the translation changed since HEAD, the file is new, or --force",
+  "runner": "node",
+  "promises": [
+   "PRM-30"
+  ]
  }
 }

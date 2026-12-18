@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { END, splice, START, table, type Placement } from "../placement-table.ts";
 import { checkAll, type Get } from "../placement-check.ts";
-import { checkOne, sourceHash } from "../source-check.ts";
+import { checkOne, mayWrite, sourceHash } from "../source-check.ts";
 
 const row = (over = {}) => ({
   what: { en: "W", ja: "物" },
@@ -39,9 +39,11 @@ test("the documents in this repo match placement.json", () => {
   }
 });
 
-function fake(repos: Record<string, boolean | null>, paths: string[]): Get {
+function fake(repos: Record<string, boolean | null>, paths: string[], status: Record<string, number> = {}): Get {
   return async (path) => {
     const m = /^\/repos\/([^/]+\/[^/]+)(?:\/contents\/([^?]+))?/.exec(path)!;
+    const key = m[2] ? `${m[1]}:${decodeURIComponent(m[2])}` : m[1];
+    if (status[key] !== undefined) return { status: status[key], body: null };
     const priv = repos[m[1]];
     if (priv === undefined || priv === null) return { status: 404, body: null };
     if (!m[2]) return { status: 200, body: { private: priv } };
@@ -83,9 +85,49 @@ test("source-check: hash rule, stale and wrong lines", () => {
   assert.equal(h, sourceHash("# T\n\nbody"));
   const read = (n: string) => (n === "X.md" ? src : null);
   assert.equal(checkOne("X_ja.md", `<!-- source: X.md@${h} -->\n# 訳`, read), null);
-  assert.match(checkOne("X_ja.md", "<!-- source: X.md@000000000000 -->\n", read)!.problem, /X\.md changed/);
+  const stale = checkOne("X_ja.md", "<!-- source: X.md@000000000000 -->\n", read);
+  assert.ok(stale, "a stale hash must be reported");
+  assert.match(stale.problem, /X\.md changed/);
   assert.match(checkOne("X_ja.md", "# 訳\n", read)!.problem, /first line/);
-  assert.match(checkOne("X_ja.md", `<!-- source: Y.md@${h} -->\n`, read)!.problem, /expected X\.md/);
+  const other = checkOne("X_ja.md", `<!-- source: Y.md@${h} -->\n`, read);
+  assert.ok(other, "a line naming another file must be reported");
+  assert.match(other.problem, /expected X\.md/);
   assert.match(checkOne("Z_ja.md", "x", read)!.problem, /not next to it/);
   assert.equal(checkOne("X_ja.md", "<!-- source: X.md@000000000000 -->\n", read)!.fix, `<!-- source: X.md@${h} -->`);
+});
+
+test("checkAll: a private repo the token cannot see gives exactly one note, with or without paths", async () => {
+  for (const paths of [undefined, ["x", "y"]]) {
+    const p: Placement = { rows: [row({ checks: [{ repo: "o/sec", visibility: "private", ...(paths ? { paths } : {}) }] })] };
+    const r = await checkAll(p, fake({}, []));
+    assert.deepEqual(r.problems, []);
+    assert.equal(r.notes.length, 1);
+    assert.match(r.notes[0], /said private; not visible to this token/);
+  }
+});
+
+test("checkAll: other answers from GitHub, a bad repo name and a bad visibility are problems", async () => {
+  const p: Placement = {
+    rows: [
+      row({ checks: [{ repo: "o/limited", visibility: "public" }] }),
+      row({ checks: [{ repo: "o/pub", visibility: "public", paths: ["a.ts"] }] }),
+      row({ checks: [{ repo: "bad name", visibility: "public" }] }),
+      row({ checks: [{ repo: "o/pub", visibility: "Public" as "public" }] }),
+    ],
+  };
+  const r = await checkAll(p, fake({ "o/pub": false }, [], { "o/limited": 403, "o/pub:a.ts": 500 }));
+  assert.equal(r.problems.length, 4);
+  assert.match(r.problems[0], /GitHub answered 403 \(rate limit\?/);
+  assert.match(r.problems[1], /a\.ts: GitHub answered 500/);
+  assert.match(r.problems[2], /not owner\/name/);
+  assert.match(r.problems[3], /public or private/);
+});
+
+test("source-check --write: only when the translation changed since HEAD, the file is new, or --force", () => {
+  const head = "<!-- source: X.md@000000000000 -->\n# 訳\n本文\n";
+  assert.equal(mayWrite(head, head, false), false);
+  assert.equal(mayWrite("<!-- source: X.md@111111111111 -->\r\n# 訳\r\n本文\r\n", head, false), false);
+  assert.equal(mayWrite(head.replace("本文", "直した本文"), head, false), true);
+  assert.equal(mayWrite(head, null, false), true);
+  assert.equal(mayWrite(head, head, true), true);
 });

@@ -1,8 +1,9 @@
 // Checks that each translation X_ja.md names the current hash of its source X.md on its first line.
-// node source-check.ts [--root <dir>] [--write]
+// node source-check.ts [--root <dir>] [--write [--force]]
 //   First line: <!-- source: X.md@<hash> -->, <hash> = first 12 hex of sha256 of X.md
 //   (line ends changed to LF, leading and trailing whitespace removed). X.md is next to X_ja.md.
-//   Files are the *_ja.md tracked by git. --write rewrites a stale first line (only after the translation is updated).
+//   Files are the *_ja.md tracked by git. --write rewrites a stale first line, but refuses a file whose body
+//   (all but the first line) is the same as in HEAD: update the translation first. --force writes anyway.
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -18,6 +19,16 @@ const LINE = /^<!-- source: ([^@\s]+)@([0-9a-f]{12}) -->$/;
 
 export type Finding = { file: string; problem: string; fix?: string };
 
+/** The body of a translation: all but its first line. --write refuses when this equals the body in HEAD. */
+export function body(text: string): string {
+  return text.replace(/\r\n/g, "\n").split("\n").slice(1).join("\n");
+}
+
+/** Whether --write may rewrite the first line: the body changed since HEAD, the file is new to git, or --force. */
+export function mayWrite(now: string, inHead: string | null, force: boolean): boolean {
+  return force || inHead === null || body(now) !== body(inHead);
+}
+
 export function checkOne(jaPath: string, ja: string, readSource: (name: string) => string | null): Finding | null {
   const want = basename(jaPath).replace(/_ja\.md$/, ".md");
   const first = ja.split("\n", 1)[0].replace(/\r$/, "");
@@ -31,8 +42,16 @@ export function checkOne(jaPath: string, ja: string, readSource: (name: string) 
   return null;
 }
 
+function headText(root: string, f: string): string | null {
+  try {
+    return execFileSync("git", ["show", `HEAD:./${f}`], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  } catch {
+    return null;
+  }
+}
+
 function main(): number {
-  const { values } = parseArgs({ options: { root: { type: "string", default: "." }, write: { type: "boolean", default: false } } });
+  const { values } = parseArgs({ options: { root: { type: "string", default: "." }, write: { type: "boolean", default: false }, force: { type: "boolean", default: false } } });
   const root = values.root!;
   const files = execFileSync("git", ["ls-files", "*_ja.md"], { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean);
   let bad = 0;
@@ -44,7 +63,10 @@ function main(): number {
       return existsSync(p) ? readFileSync(p, "utf8") : null;
     });
     if (!r) continue;
-    if (values.write && r.fix) {
+    if (values.write && r.fix && !mayWrite(ja, headText(root, f), values.force!)) {
+      console.log(`${f}: ${r.problem}; not written: its translation is the same as in HEAD (update it first; if the updated translation is already committed, use --force)`);
+      bad++;
+    } else if (values.write && r.fix) {
       const lines = ja.split("\n");
       if (LINE.test(lines[0].replace(/\r$/, ""))) lines[0] = r.fix;
       else lines.unshift(r.fix);

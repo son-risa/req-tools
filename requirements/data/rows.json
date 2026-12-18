@@ -943,6 +943,255 @@
    "at": [
     "qa/generate.ts:683"
    ]
+  },
+  {
+   "id": "A-014",
+   "obj": "置き場の文書の表",
+   "type": "更新",
+   "verb": "作る",
+   "orig": "placement-table.ts",
+   "via": "直接",
+   "mid": "",
+   "status": "",
+   "at_mark": [
+    {
+     "file": "placement-table.ts",
+     "find": "export function splice("
+    }
+   ],
+   "cells": [
+    "可",
+    "可"
+   ],
+   "deny": "",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli placement-table.ts",
+     "route": {
+      "key": "cli placement-table.ts"
+     },
+     "at_mark": [
+      {
+       "file": "placement-table.ts",
+       "find": "writeFileSync(path, after);"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "placement-table.ts:62"
+     ]
+    },
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli placement-table.ts --check",
+     "route": {
+      "key": "cli placement-table.ts --check"
+     },
+     "at_mark": [
+      {
+       "file": "placement-table.ts",
+       "find": "console.log(`would change: ${file}`);"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "placement-table.ts:59"
+     ]
+    },
+    {
+     "kind": "内部のきっかけ（workflow）",
+     "name": "job test.yml#test placement-table.ts --check",
+     "route": {
+      "key": "job test.yml#test placement-table.ts --check"
+     },
+     "at_mark": [
+      {
+       "file": ".github/workflows/test.yml",
+       "find": "- run: node placement-table.ts --check"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      ".github/workflows/test.yml:19"
+     ]
+    }
+   ],
+   "note": "placement.json から placement.md と placement_ja.md の表（gen:placement の印の間）を書く。--check は書かずに比べ、違えば 1",
+   "at": [
+    "placement-table.ts:39"
+   ]
+  },
+  {
+   "id": "A-015",
+   "obj": "置き場の事実と GitHub の食い違い",
+   "type": "取得",
+   "verb": "照らす",
+   "orig": "placement-check.ts",
+   "via": "直接",
+   "mid": "",
+   "status": "",
+   "at_mark": [
+    {
+     "file": "placement-check.ts",
+     "find": "export async function checkAll("
+    }
+   ],
+   "cells": [
+    "可",
+    "可"
+   ],
+   "deny": "",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli placement-check.ts",
+     "route": {
+      "key": "cli placement-check.ts"
+     },
+     "at_mark": [
+      {
+       "file": "placement-check.ts",
+       "find": "console.log(`${p.rows.length} rows, ${problems.length} problems`);"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "placement-check.ts:76"
+     ]
+    },
+    {
+     "kind": "内部のきっかけ（workflow）",
+     "name": "job placement.yml#check placement-check.ts",
+     "route": {
+      "key": "job placement.yml#check placement-check.ts"
+     },
+     "at_mark": [
+      {
+       "file": ".github/workflows/placement.yml",
+       "find": "- run: node placement-check.ts"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      ".github/workflows/placement.yml:21"
+     ]
+    }
+   ],
+   "note": "placement.json の各行を GitHub の API で照らす（repo の公開・非公開、main に道があるか）。token から見えない repo は非公開と数え、確かめていないと注記する。何も書かない",
+   "at": [
+    "placement-check.ts:30"
+   ]
+  },
+  {
+   "id": "A-016",
+   "obj": "訳の元の印と元の文書の食い違い",
+   "type": "取得",
+   "verb": "照らす",
+   "orig": "source-check.ts",
+   "via": "直接",
+   "mid": "",
+   "status": "",
+   "at_mark": [
+    {
+     "file": "source-check.ts",
+     "find": "export function checkOne("
+    }
+   ],
+   "cells": [
+    "可",
+    "可"
+   ],
+   "deny": "",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli source-check.ts",
+     "route": {
+      "key": "cli source-check.ts"
+     },
+     "at_mark": [
+      {
+       "file": "source-check.ts",
+       "find": "console.log(`${files.length} translations, ${bad} problems`);"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "source-check.ts:80"
+     ]
+    },
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli source-check.ts --write",
+     "route": {
+      "key": "cli source-check.ts --write"
+     },
+     "at_mark": [
+      {
+       "file": "source-check.ts",
+       "find": "writeFileSync(path, lines.join(\"\\n\"));"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "source-check.ts:73"
+     ]
+    },
+    {
+     "kind": "内部のきっかけ（workflow）",
+     "name": "job test.yml#test source-check.ts",
+     "route": {
+      "key": "job test.yml#test source-check.ts"
+     },
+     "at_mark": [
+      {
+       "file": ".github/workflows/test.yml",
+       "find": "- run: node source-check.ts"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      ".github/workflows/test.yml:20"
+     ]
+    }
+   ],
+   "note": "git が追う各 X_ja.md の 1 行目が X.md の今の hash を指すかを照らす。--write は、訳の本文が HEAD から変わったときだけ 1 行目を書き直す",
+   "at": [
+    "source-check.ts:32"
+   ]
   }
  ],
  "outside": [
