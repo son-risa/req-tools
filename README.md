@@ -13,6 +13,7 @@ Values, tables and copies that are not made public go in a separate private repo
 | `placement.md` | Rules on which repo holds requirements, promises and documents |
 | `placement.json`・`placement-table.ts`・`placement-check.ts` | The facts of placement (what, which repo and paths, public or private). `node placement-table.ts [--check]` writes the table in `placement.md` and `placement_ja.md` from it. `node placement-check.ts` checks each row against GitHub (visibility; paths on main; a repo the token cannot see counts as private and its paths are not checked) |
 | `source-check.ts` | Checks that the first line of each `X_ja.md` names the current hash of `X.md`. `node source-check.ts [--write [--force]]`: `--write` rewrites the line only when the translation itself changed since HEAD |
+| `main.ts` | `isMain`: whether a module is the program node was asked to run, also when it was started through a symlink. Every tool uses it |
 | `rules/build.ts` | Builds the HTML page to read from the rules' Markdown |
 | `build.ts`・`page.html`・`types.ts` | Builds the page of the seven lists from the template and the data |
 | `links.ts` | Counts the links between requirements, promises and non-functional rows, and reports the holes. Rows in the files listed under `settled` in the settings (rows decided to get no promise; common rule 2 of `rules/rules.md`) are not counted as holes; they are shown in a separate table with their reasons. `node links.ts --config <links.json> --root <システムの木> [--json] [--places]` |

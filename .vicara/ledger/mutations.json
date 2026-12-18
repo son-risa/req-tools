@@ -462,5 +462,39 @@
   ],
   "why": "1 行目だけ違う訳を、本文が変わったと見て --write を許す",
   "by": "ledger-2026-12-18"
+ },
+ {
+  "promise": "PRM-31",
+  "file": "main.ts",
+  "find": "return realpathSync(fileURLToPath(moduleUrl)) === realpathSync(argv1);",
+  "replace": "return fileURLToPath(moduleUrl) === argv1;",
+  "expect_red": [
+   "TST-46",
+   "TST-47"
+  ],
+  "why": "道を実体にそろえずに比べ、symlink から走らせた道具を main でないと見る（直す前の形）",
+  "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-31",
+  "file": "main.ts",
+  "find": "  } catch {\n    return false;",
+  "replace": "  } catch {\n    return true;",
+  "expect_red": [
+   "TST-46"
+  ],
+  "why": "在らない道を渡されたとき、main と見て走り出す",
+  "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-31",
+  "file": "links.ts",
+  "find": "import { isMain } from \"./main.ts\";",
+  "replace": "import { pathToFileURL } from \"node:url\";\nconst isMain = (u: string) => process.argv[1] !== undefined && u === pathToFileURL(process.argv[1]).href;",
+  "expect_red": [
+   "TST-49"
+  ],
+  "why": "道具の 1 本が、打った道のまま比べる形に戻り、symlink から走らせると何もせず 0 で終わる",
+  "by": "ledger-2026-12-19"
  }
 ]

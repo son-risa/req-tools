@@ -515,13 +515,13 @@
      "doubt": "",
      "cond": "",
      "at": [
-      "build.ts:430"
+      "build.ts:431"
      ]
     }
    ],
    "note": "雛形 page.html に、7 覧のデータ・設定・台帳（渡したとき）を差し込んで、--out の dir に index.html を書く。手順を 6 覧に照らし、外れれば頁を作らずに止める",
    "at": [
-    "build.ts:357"
+    "build.ts:358"
    ]
   },
   {
@@ -887,13 +887,13 @@
      "doubt": "",
      "cond": "",
      "at": [
-      "qa/generate.ts:685"
+      "qa/generate.ts:686"
      ]
     }
    ],
    "note": "システムの 7 覧・要件詳細・約束の台帳を読み、問いに答えるスキルの file を --out に作る。違う file だけを書き、作らなくなった file は消す。manual/ は読むだけで触らない",
    "at": [
-    "qa/generate.ts:550"
+    "qa/generate.ts:551"
    ]
   },
   {
@@ -935,13 +935,13 @@
      "doubt": "",
      "cond": "",
      "at": [
-      "qa/generate.ts:716"
+      "qa/generate.ts:717"
      ]
     }
    ],
    "note": "--out の file を書かずに、作るはずの中身と比べる。無い・違う・余分の file を並べ、1 件でもあれば 1 で終わる。この repo の workflow には段が無い（各システムの CI が呼ぶ）",
    "at": [
-    "qa/generate.ts:683"
+    "qa/generate.ts:684"
    ]
   },
   {

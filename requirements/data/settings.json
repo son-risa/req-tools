@@ -294,7 +294,7 @@
     "find": "system: escapeHtml(config.system),"
    },
    "parent": null,
-   "reader": "build.ts:303"
+   "reader": "build.ts:304"
   },
   {
    "id": "ST-018",
@@ -311,7 +311,7 @@
     "find": "title: escapeHtml(config.title),"
    },
    "parent": null,
-   "reader": "build.ts:304"
+   "reader": "build.ts:305"
   },
   {
    "id": "ST-019",
@@ -328,7 +328,7 @@
     "find": "for (const actor of config.actors) {"
    },
    "parent": null,
-   "reader": "build.ts:80"
+   "reader": "build.ts:81"
   },
   {
    "id": "ST-020",
@@ -345,7 +345,7 @@
     "find": "is no actor`"
    },
    "parent": null,
-   "reader": "build.ts:277"
+   "reader": "build.ts:278"
   },
   {
    "id": "ST-021",
@@ -362,7 +362,7 @@
     "find": "count += actor.relations ? config.relations.length : 1;"
    },
    "parent": null,
-   "reader": "build.ts:82"
+   "reader": "build.ts:83"
   },
   {
    "id": "ST-022",
@@ -379,7 +379,7 @@
     "find": "const idPattern = config.promises ? new RegExp(config.promises.idPattern, \"g\") : undefined;"
    },
    "parent": null,
-   "reader": "build.ts:365"
+   "reader": "build.ts:366"
   },
   {
    "id": "ST-023",
@@ -396,7 +396,7 @@
     "find": "config.marks ?? {"
    },
    "parent": null,
-   "reader": "build.ts:170"
+   "reader": "build.ts:171"
   },
   {
    "id": "ST-024",
@@ -413,7 +413,7 @@
     "find": "config.settingClasses ?? ["
    },
    "parent": null,
-   "reader": "build.ts:179"
+   "reader": "build.ts:180"
   },
   {
    "id": "ST-025",
@@ -430,7 +430,7 @@
     "find": "detail: config.detail,"
    },
    "parent": null,
-   "reader": "build.ts:346"
+   "reader": "build.ts:347"
   },
   {
    "id": "ST-026",
@@ -447,7 +447,7 @@
     "find": "closed: config.labels.closedMissing"
    },
    "parent": null,
-   "reader": "build.ts:171"
+   "reader": "build.ts:172"
   },
   {
    "id": "ST-027",
@@ -464,7 +464,7 @@
     "find": "screens: { gloss: config.screens.gloss },"
    },
    "parent": null,
-   "reader": "build.ts:348"
+   "reader": "build.ts:349"
   },
   {
    "id": "ST-028",
@@ -481,7 +481,7 @@
     "find": "dm_kind_options: options(config.dmKinds),"
    },
    "parent": null,
-   "reader": "build.ts:329"
+   "reader": "build.ts:330"
   },
   {
    "id": "ST-029",
@@ -498,7 +498,7 @@
     "find": "const proofs = new Set(Object.keys(config.steps.proofs));"
    },
    "parent": null,
-   "reader": "build.ts:101"
+   "reader": "build.ts:102"
   },
   {
    "id": "ST-030",
@@ -515,7 +515,7 @@
     "find": "? config.text[key]"
    },
    "parent": null,
-   "reader": "build.ts:375"
+   "reader": "build.ts:376"
   },
   {
    "id": "ST-031",
@@ -706,7 +706,7 @@
     "find": "const root = args.root ?? process.cwd();"
    },
    "parent": null,
-   "reader": "qa/generate.ts:625"
+   "reader": "qa/generate.ts:626"
   },
   {
    "id": "ST-041",
@@ -723,7 +723,7 @@
     "find": "const parts = args.lists ?? [join(args.data, \"lists.json\")];"
    },
    "parent": null,
-   "reader": "qa/generate.ts:609"
+   "reader": "qa/generate.ts:610"
   },
   {
    "id": "ST-042",

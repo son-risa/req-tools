@@ -7,8 +7,8 @@
 // must_contain string is in that file; no must_not_contain string is in it; every id in rows is in it. Exits 1 on any failure.
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { isAbsolute, join, normalize } from "node:path";
-import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import { isMain } from "../main.ts";
 
 export type Question = {
   id: string;
@@ -91,7 +91,7 @@ export function run(qa: string, questionsPath: string): { ok: boolean; lines: st
   return { ok: lines.length === 1, lines };
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (isMain(import.meta.url)) {
   let values: { qa?: string; questions?: string } = {};
   try {
     values = parseArgs({ options: { qa: { type: "string" }, questions: { type: "string" } } }).values;

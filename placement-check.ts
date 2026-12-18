@@ -5,9 +5,9 @@
 //   each such check gives one note, not a problem. Confirm those rows with a token that can see the repo.
 //   Uses GITHUB_TOKEN when set. Exits 1 when a fact does not hold.
 import { readFileSync } from "node:fs";
-import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import type { Check, Placement } from "./placement-table.ts";
+import { isMain } from "./main.ts";
 
 export type Get = (path: string) => Promise<{ status: number; body: unknown }>;
 
@@ -77,7 +77,7 @@ async function main(): Promise<number> {
   return problems.length ? 1 : 0;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   main().then((rc) => process.exit(rc), (e) => {
     console.error((e as Error).message);
     process.exit(1);

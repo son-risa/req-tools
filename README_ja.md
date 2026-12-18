@@ -1,4 +1,4 @@
-<!-- source: README.md@50a75ee80ab5 -->
+<!-- source: README.md@ba91b1cc2b01 -->
 # req-tools
 
 要件 7 覧と非機能要件リストの、決まりと道具。どのシステムにも使える汎用の部分と、公開のシステムの照らしの設定を置く。
@@ -14,6 +14,7 @@
 | `placement.md` | 要件・約束・文書をどの repo に置くかの決まり |
 | `placement.json`・`placement-table.ts`・`placement-check.ts` | 置き場の事実（何を、どの repo のどの道に、公開か非公開か）。`node placement-table.ts [--check]` で、ここから `placement.md` と `placement_ja.md` の表を作る。`node placement-check.ts` で、各行を GitHub と照らす（公開・非公開、main に道があるか。token から見えない repo は非公開と数え、道は確かめない） |
 | `source-check.ts` | 各 `X_ja.md` の 1 行目が、`X.md` の今の hash を指すかを確かめる。`node source-check.ts [--write [--force]]`。`--write` は、訳そのものが HEAD から変わったときだけ 1 行目を書き直す |
+| `main.ts` | `isMain`: 道具が、node に走らせるよう頼まれた本人かを見る。symlink から走らせたときも本人と見る。道具はみなこれを使う |
 | `rules/build.ts` | 決まりの Markdown から読む頁の HTML を作る |
 | `build.ts`・`page.html`・`types.ts` | 7 覧の頁を、雛形とデータから作る |
 | `links.ts` | 要件・約束・非機能の結びを数え、穴を出す。設定の `settled` に挙げた file の行（約束を付けないと決めた行。`rules/rules.md` の共通の決まり 2）は穴に数えず、別の表に理由とともに出す。`node links.ts --config <links.json> --root <システムの木> [--json] [--places]` |
