@@ -1,10 +1,13 @@
-<!-- source: placement.md@59bc3f26c390 -->
+<!-- source: placement.md@d10802e432da -->
 # 要件・約束・文書の置き場と結び
 
 この文書は、システムの要件・約束・文書を、どの repo に、どの形で置くかの決まりです。要件化・約束化・ドキュメント化の手順と雛形はこの repo（req-tools）に置き、この決まりはそのすべてにかかります。置き場は 2026-12-10 の決め（台帳は各システムの repo に置いて公開する）に合わせた。
 
 ## 置き場
 
+下の表は、`placement.json` から `placement-table.ts` で作る。事実はそちらで直し、ここは手で直さない。`placement-check.ts` が、CI で各行を GitHub と照らす（repo の公開・非公開と、挙げた道が main にあるか）。PR ごとと、週 1 回走る。
+
+<!-- gen:placement -->
 | 置くもの | 置き場 | 公開 |
 |---|---|---|
 | 変異試験の仕組み（器・点検） | vicara（son-risa/vicara。台帳は各システムの repo から読む） | 公開 |
@@ -15,6 +18,7 @@
 | 要件と台帳から作る QA の file（問いに答える skill） | そのシステムの repo の `requirements/qa/`。req-tools の `qa/generate.ts` で作る。固定の問いはその folder の外（rust-idp は `requirements/fixed-questions.json`） | repo に従う |
 | 公開しない値・表・写し（監視のしきい値、規格の振り分けの表、非公開の相手の写しなど） | 非公開の repo（req-tools-private など） | 非公開 |
 | 秘密を使う試験（適合試験・ZAP）の道具と workflow | req-tools-private（`systems/<システム>/` と `.github/workflows/`。rust-idp のものはここ）。判定の表に、直していない弱点もわかっている赤も無いときに限り、そのシステムの repo に置いてよい | 非公開。システムの repo に置いたものは repo に従う |
+<!-- /gen:placement -->
 
 公開の repo を持つシステムでは、要件・約束の文・要件の結び・文書・台帳を、公開の repo に置く。公開してよい水準で書く。公開しない値は台帳にも書かず、非公開の側に置く。
 
@@ -82,7 +86,7 @@
 1. 要件詳細、非機能の行、「要らない」の file の理由は `en` と `ja` の両方を持つ。`en` が元で、`ja` はその訳。7 覧の行の名と文は、いまは日本語だけ（`rules/rules.md` も表に日本語の名を求めている）。7 覧と道具が両方を持てるようになったら `en` と `ja` に移す。
 2. 台帳の `text_sha256` は `en` の文の hash にし、req-tools のそのシステムの `drift.json` に `"textLang": ["en"]` を置く。まだ `ja` の文の hash の台帳は、既定の `["ja"]` のまま、次の 3 つの PR で移す。req-tools で `["en", "ja"]` にする。システムの台帳の hash を書き換える（台帳を変えるのでオーナーの許しが要る）。`["en"]` にする。`text_sha256` をまだ持たない台帳は、最初の hash を足す前に `["en"]` にする。
 3. 新しい file・folder の名、id、欄の名は英語にする。物や画面のまとまりの名から作る QA の file の名が英語にならないときは、システムの `config.json` の `fileNames` で英語の名を与える（README の `qa/generate.ts` を参照）。
-4. 文書 `X.md` は英語で書き、訳を `X_ja.md` に置く。`X_ja.md` の 1 行目は `<!-- source: X.md@<hash> -->` で、`<hash>` は `X.md` の sha256（改行を LF にそろえ、前後の空白を除いてから）の 16 進の頭 12 桁。`X.md` を変える PR で、`X_ja.md` とその 1 行目も直す。これを確かめる道具はまだ無く、手で守る。
+4. 文書 `X.md` は英語で書き、訳を `X_ja.md` に置く。`X_ja.md` の 1 行目は `<!-- source: X.md@<hash> -->` で、`<hash>` は `X.md` の sha256（改行を LF にそろえ、前後の空白を除いてから）の 16 進の頭 12 桁。`X.md` を変える PR で、`X_ja.md` とその 1 行目も直す。CI で `source-check.ts` が確かめる。訳を直した後、`node source-check.ts --write` で 1 行目を書き直せる。
 5. 人への答え（QA の skill の答えなど）は、問う人の言葉で返す。行の id・file の名・道はそのまま引く。
 6. 訳にも、元に書けないものは持ち込まない（公開しない値、人の名、監視のしきい値）。
 7. code の注釈・commit の書き方・skill の文は要件ではなく、ここでは扱わない。各 repo の共通の作法に従う。

@@ -1,0 +1,23 @@
+name: placement
+# Checks the facts in placement.json against GitHub: each repo's visibility, and that the listed paths are on main.
+# A repo this token cannot see counts as private; its paths are not checked.
+on:
+  pull_request:
+  schedule:
+    - cron: "41 21 * * 0"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - run: node placement-check.ts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

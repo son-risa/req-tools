@@ -4,6 +4,9 @@ This document gives the rules on which repo holds a system's requirements, promi
 
 ## Placement
 
+The table below is made from `placement.json` by `placement-table.ts`; change the facts there, not here. `placement-check.ts` checks each row against GitHub in CI (the repo's visibility, and that the listed paths are on main), on each PR and every week.
+
+<!-- gen:placement -->
 | What | Where | Public |
 |---|---|---|
 | The mutation testing machinery (harness and checks) | vicara (son-risa/vicara; it reads the ledger from each system's repo) | Public |
@@ -14,6 +17,7 @@ This document gives the rules on which repo holds a system's requirements, promi
 | The QA files made from the requirements and the ledger (a skill that answers questions) | `requirements/qa/` in that system's repo, made by req-tools' `qa/generate.ts`; the fixed questions outside that folder (rust-idp: `requirements/fixed-questions.json`) | As the repo |
 | Values, tables and copies that are not made public (monitoring thresholds, the standard's sorting table, copies of private counterparts and so on) | A private repo (req-tools-private and so on) | Private |
 | Tools and workflows for tests that use secrets (conformance tests, ZAP) | req-tools-private (`systems/<system>/` and `.github/workflows/`; rust-idp's are there). A system may keep them in its own repo only when their tables list no weakness not yet fixed and no known failure | Private; as the repo when in the system's repo |
+<!-- /gen:placement -->
 
 For a system with a public repo, put the requirements, promise texts, requirement links, documents and ledger in the public repo. Write them at a level that may be made public. Values that are not made public are not written even in the ledger; they go on the private side.
 
@@ -81,7 +85,7 @@ English is the source and Japanese is a translation (decided by the owner on 202
 1. Requirement details, non-functional rows and the reasons in the "not needed" file hold both `en` and `ja`. `en` is the source, and `ja` translates it. The names and texts of seven-list rows are still Japanese only (and `rules/rules.md` asks for Japanese table names); they move to `en` and `ja` when the lists and the tools can hold both.
 2. The ledger's `text_sha256` is the hash of the `en` text, and the system's `drift.json` in req-tools sets `"textLang": ["en"]`. A ledger that still hashes the `ja` text keeps the default `["ja"]` and moves in three PRs: set `["en", "ja"]` in req-tools; rewrite the hashes in the system's ledger (this changes the ledger, so it needs the owner's permission); set `["en"]`. A ledger with no `text_sha256` yet sets `["en"]` before it adds the first hash.
 3. New file and folder names, ids and field names are English. A QA file named after an object or a screen surface whose name would make a non-English file name gets its English name from `fileNames` in the system's `config.json` (see `qa/generate.ts` in the README).
-4. A document `X.md` is written in English, and its translation is `X_ja.md`. The first line of `X_ja.md` is `<!-- source: X.md@<hash> -->`, where `<hash>` is the first 12 hex digits of the sha256 of `X.md` (line ends changed to LF, leading and trailing whitespace removed). A PR that changes `X.md` updates `X_ja.md` and its first line. No tool checks this yet; it is kept by hand.
+4. A document `X.md` is written in English, and its translation is `X_ja.md`. The first line of `X_ja.md` is `<!-- source: X.md@<hash> -->`, where `<hash>` is the first 12 hex digits of the sha256 of `X.md` (line ends changed to LF, leading and trailing whitespace removed). A PR that changes `X.md` updates `X_ja.md` and its first line. `source-check.ts` checks this in CI; after updating the translation, `node source-check.ts --write` rewrites the first line.
 5. Answers to people (such as the QA skill's answers) are in the language of the person who asks. Row ids, file names and paths are quoted as they are.
 6. A translation does not carry what the source may not carry: values that are not made public, people's names, monitoring thresholds.
 7. Code comments, commit messages and skill texts are not requirements, and are not covered here. They follow the shared manners of each repo.

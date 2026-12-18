@@ -1,0 +1,63 @@
+{
+  "_about": "The facts of placement: what goes where, and whether it is public. placement-table.ts writes the table in placement.md and placement_ja.md from this file; placement-check.ts checks each row's `checks` against GitHub (visibility of the repo, and that the paths exist on main). Change a fact here, not in the documents.",
+  "rows": [
+    {
+      "what": { "en": "The mutation testing machinery (harness and checks)", "ja": "変異試験の仕組み（器・点検）" },
+      "where": { "en": "vicara (son-risa/vicara; it reads the ledger from each system's repo)", "ja": "vicara（son-risa/vicara。台帳は各システムの repo から読む）" },
+      "public": { "en": "Public", "ja": "公開" },
+      "checks": [{ "repo": "son-risa/vicara", "visibility": "public", "paths": ["packages/core/bin/run-mutation.ts"] }]
+    },
+    {
+      "what": { "en": "The machinery for turning systems into requirements, promises and documents (procedures, tools, templates, what to write, how to write links between systems)", "ja": "要件化・約束化・ドキュメント化の仕組み（手順・道具・雛形・何を書くか・システム間の関連の書き方）" },
+      "where": { "en": "The top of req-tools (`rules/`, `build.ts`, `links.ts`, `drift.ts`, `nf-sort.ts` and so on)", "ja": "req-tools の頭（`rules/`・`build.ts`・`links.ts`・`drift.ts`・`nf-sort.ts` など）" },
+      "public": { "en": "Public", "ja": "公開" },
+      "checks": [{ "repo": "son-risa/req-tools", "visibility": "public", "paths": ["rules", "build.ts", "links.ts", "drift.ts", "nf-sort.ts"] }]
+    },
+    {
+      "what": { "en": "Check settings, and the checks of the ledger against the system's tree (daily and weekly CI)", "ja": "照らしの設定と、台帳とシステムの木の照らし（毎日と週 1 の CI）" },
+      "where": { "en": "req-tools' `systems/<system>/` and `.github/workflows/`", "ja": "req-tools の `systems/<システム>/` と `.github/workflows/`" },
+      "public": { "en": "Public", "ja": "公開" },
+      "checks": [{ "repo": "son-risa/req-tools", "visibility": "public", "paths": ["systems/rust-idp/links.json", "systems/amate-apple/links.json", "systems/req-tools/links.json", ".github/workflows/systems.yml", ".github/workflows/rust-idp-drift.yml"] }]
+    },
+    {
+      "what": { "en": "Each system's requirements (seven lists, non-functional), promise texts, requirement links and documents", "ja": "システムごとの要件（7 覧・非機能）・約束の文・要件の結び・文書" },
+      "where": { "en": "That system's repo", "ja": "そのシステムの repo" },
+      "public": { "en": "As the repo", "ja": "repo に従う" },
+      "checks": [
+        { "repo": "son-risa/rust-idp", "visibility": "public", "paths": ["site/requirements/data/details.json"] },
+        { "repo": "son-risa/req-tools", "visibility": "public", "paths": ["requirements/README.md"] }
+      ]
+    },
+    {
+      "what": { "en": "Links between promises and tests (tests, ways to break, how to confirm, mutation targets, runners, retirement) = the ledger", "ja": "約束と試験の結び（試験・壊し方・確かめ方・変異の的・走らせ役・引退）＝台帳" },
+      "where": { "en": "`.vicara/ledger/` in that system's repo (runner scripts in `.vicara/`)", "ja": "そのシステムの repo の `.vicara/ledger/`（走らせ役の script は `.vicara/`）" },
+      "public": { "en": "As the repo", "ja": "repo に従う" },
+      "checks": [
+        { "repo": "son-risa/rust-idp", "visibility": "public", "paths": [".vicara/ledger/promises.json"] },
+        { "repo": "son-risa/amate-apple", "visibility": "public", "paths": [".vicara/ledger/promises.json"] },
+        { "repo": "son-risa/req-tools", "visibility": "public", "paths": [".vicara/ledger/promises.json"] }
+      ]
+    },
+    {
+      "what": { "en": "The QA files made from the requirements and the ledger (a skill that answers questions)", "ja": "要件と台帳から作る QA の file（問いに答える skill）" },
+      "where": { "en": "`requirements/qa/` in that system's repo, made by req-tools' `qa/generate.ts`; the fixed questions outside that folder (rust-idp: `requirements/fixed-questions.json`)", "ja": "そのシステムの repo の `requirements/qa/`。req-tools の `qa/generate.ts` で作る。固定の問いはその folder の外（rust-idp は `requirements/fixed-questions.json`）" },
+      "public": { "en": "As the repo", "ja": "repo に従う" },
+      "checks": [
+        { "repo": "son-risa/rust-idp", "visibility": "public", "paths": ["requirements/qa", "requirements/fixed-questions.json"] },
+        { "repo": "son-risa/req-tools", "visibility": "public", "paths": ["qa/generate.ts"] }
+      ]
+    },
+    {
+      "what": { "en": "Values, tables and copies that are not made public (monitoring thresholds, the standard's sorting table, copies of private counterparts and so on)", "ja": "公開しない値・表・写し（監視のしきい値、規格の振り分けの表、非公開の相手の写しなど）" },
+      "where": { "en": "A private repo (req-tools-private and so on)", "ja": "非公開の repo（req-tools-private など）" },
+      "public": { "en": "Private", "ja": "非公開" },
+      "checks": [{ "repo": "son-risa/req-tools-private", "visibility": "private" }]
+    },
+    {
+      "what": { "en": "Tools and workflows for tests that use secrets (conformance tests, ZAP)", "ja": "秘密を使う試験（適合試験・ZAP）の道具と workflow" },
+      "where": { "en": "req-tools-private (`systems/<system>/` and `.github/workflows/`; rust-idp's are there). A system may keep them in its own repo only when their tables list no weakness not yet fixed and no known failure", "ja": "req-tools-private（`systems/<システム>/` と `.github/workflows/`。rust-idp のものはここ）。判定の表に、直していない弱点もわかっている赤も無いときに限り、そのシステムの repo に置いてよい" },
+      "public": { "en": "Private; as the repo when in the system's repo", "ja": "非公開。システムの repo に置いたものは repo に従う" },
+      "checks": [{ "repo": "son-risa/req-tools-private", "visibility": "private", "paths": ["systems/rust-idp/conformance", "systems/rust-idp/zap", ".github/workflows/rust-idp-conformance.yml", ".github/workflows/rust-idp-zap.yml"] }]
+    }
+  ]
+}
