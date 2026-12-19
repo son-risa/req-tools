@@ -351,5 +351,40 @@
   "promises": [
    "PRM-31"
   ]
+ },
+ "TST-51": {
+  "name": "facts.test.ts > facts count this repo's promises, tests and mutations as the ledger does, and order promises by number",
+  "runner": "node",
+  "promises": [
+   "PRM-32"
+  ]
+ },
+ "TST-52": {
+  "name": "facts.test.ts > the same tree gives the same file, and the file names no commit or date",
+  "runner": "node",
+  "promises": [
+   "PRM-32"
+  ]
+ },
+ "TST-53": {
+  "name": "facts.test.ts > a promise takes its text from its requirement detail, or from its own en/name and ja/text, and current counts as active",
+  "runner": "node",
+  "promises": [
+   "PRM-32"
+  ]
+ },
+ "TST-54": {
+  "name": "facts.test.ts > an active promise whose requirement detail is missing stops the tool with 2 and names both",
+  "runner": "node",
+  "promises": [
+   "PRM-32"
+  ]
+ },
+ "TST-55": {
+  "name": "facts.test.ts > --check writes nothing, ends with 0 when the file matches, and 1 when it differs or is missing",
+  "runner": "node",
+  "promises": [
+   "PRM-33"
+  ]
  }
 }

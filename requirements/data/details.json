@@ -260,6 +260,22 @@
    ],
    "en": "A tool started through a symlink to its file does the same work as when started by the file's own path; it does not end with 0 having done nothing. A path that does not exist, or no path, is not taken as the tool being run.",
    "ja": "道具を、その file への symlink から走らせても、file の道から走らせたときと同じ仕事をする。何もせずに 0 で終わらない。在らない道や、道が無いときは、その道具が走らされたとは見ない"
+  },
+  {
+   "id": "RD-32",
+   "from": [
+    "A-017"
+   ],
+   "en": "facts.ts writes a file that depends only on the tree: the same seven lists, requirement details and ledger always give the same file, which names no commit or date. Each promise takes the text of its requirement detail, or its own text, and promises are ordered by number. An active promise whose requirement detail is missing stops the tool with 2, and nothing is written.",
+   "ja": "facts.ts が書く file は木だけで決まる。同じ 7 覧・要件詳細・台帳からはいつも同じ file になり、commit も日付も書かない。各約束は要件詳細の文か自分の文を持ち、番号の順に並ぶ。有効な約束の要件詳細が無ければ 2 で止まり、何も書かない"
+  },
+  {
+   "id": "RD-33",
+   "from": [
+    "A-018"
+   ],
+   "en": "facts.ts --check writes nothing, and ends with 1 when the file is missing or differs from what the tree gives, and with 0 when it matches.",
+   "ja": "facts.ts --check は何も書かず、file が無いか木から作る中身と違えば 1、合えば 0 で終わる"
   }
  ]
 }

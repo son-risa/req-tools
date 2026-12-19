@@ -155,6 +155,26 @@
     "find": "writeFileSync(path, text);"
    },
    "at": "qa/generate.ts:686"
+  },
+  {
+   "id": "facts-file",
+   "did": "D-009",
+   "kind": "DB の外の持ち物（file）",
+   "ncol": 0,
+   "pk": [],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [
+    "facts-file: facts.ts が --out に書く事実の file（JSON 1 つ）。format・repo・counts（約束の state ごとの数・試験・変異の的・要件詳細・非機能・経路・7 覧の覧ごとの行の数）・promises（約束ごとの id・state・detail・en・ja）。commit と日付は書かない"
+   ],
+   "pg": [],
+   "gap": [],
+   "at_mark": {
+    "file": "facts.ts",
+    "find": "writeFileSync(args.out, out);"
+   },
+   "at": "facts.ts:169"
   }
  ],
  "DMOP": {
@@ -232,6 +252,17 @@
    "o": [
     "A-012",
     "A-013"
+   ],
+   "m": [],
+   "c": 2,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "facts-file": {
+   "o": [
+    "A-017",
+    "A-018"
    ],
    "m": [],
    "c": 2,

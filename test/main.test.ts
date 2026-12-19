@@ -46,7 +46,7 @@ test("a tool started through a symlink does its work, as when started by its own
 });
 
 const TOOLS = [
-  "build.ts", "drift.ts", "ledger.ts", "links.ts", "placement-check.ts", "placement-table.ts", "places.ts",
+  "build.ts", "drift.ts", "facts.ts", "ledger.ts", "links.ts", "placement-check.ts", "placement-table.ts", "places.ts",
   "qa/generate.ts", "qa/questions-check.ts", "rules/build.ts", "source-check.ts",
 ];
 

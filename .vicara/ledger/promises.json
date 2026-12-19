@@ -594,5 +594,43 @@
    "subject": "Merge pull request #35 from son-risa/placement-check-edges"
   },
   "text_sha256": "4bcce949755f490aac35d8f5e78328b0d71c02e829695d3a7eef66e3b7040ea9"
+ },
+ "PRM-32": {
+  "detail": "RD-32",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "facts.ts",
+  "from": [
+   "A-017"
+  ],
+  "check": "facts.test.ts > the same tree gives the same file, and the file names no commit or date",
+  "break": "事実の file が木の外のもの（時刻・commit）や読む順で変わり、各システムの --check が毎回赤になる。または要件詳細の無い約束を、文の無いまま黙って書く",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "8a377cf",
+   "date": "2026-12-19",
+   "subject": "Merge pull request #40 from son-risa/drift-issue-author"
+  },
+  "text_sha256": "d98f537858d1fcda94ab7f297061e9e2a9c660d884ddc2f8526161583fb14ccc"
+ },
+ "PRM-33": {
+  "detail": "RD-33",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "facts.ts",
+  "from": [
+   "A-018"
+  ],
+  "check": "facts.test.ts > --check writes nothing, ends with 0 when the file matches, and 1 when it differs or is missing",
+  "break": "--check が食い違いを見つけても 0 で終わる、または照らすだけのはずが file を書き換える",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "8a377cf",
+   "date": "2026-12-19",
+   "subject": "Merge pull request #40 from son-risa/drift-issue-author"
+  },
+  "text_sha256": "10a2ca3a636f7af4dff123f1efd65dd5170a16102815166d24481ee61eb142bc"
  }
 }
