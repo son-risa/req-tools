@@ -508,5 +508,72 @@
   ],
   "why": "isMain を使う道具を足したのに、symlink から走らせる試験の一覧に足し忘れ、その道具は確かめられない",
   "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-32",
+  "file": "facts.ts",
+  "find": "    format: FORMAT,\n",
+  "replace": "    format: FORMAT,\n    written: new Date().toISOString(),\n",
+  "expect_red": [
+   "TST-52"
+  ],
+  "why": "書いた時刻を file に入れ、同じ木からでも毎回違う file になる",
+  "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-32",
+  "file": "facts.ts",
+  "find": "  promises.sort((a, b) => byNumber(a.id, b.id));\n",
+  "replace": "",
+  "expect_red": [
+   "TST-53"
+  ],
+  "why": "約束を台帳の書かれた順のまま並べ、番号の順にならない",
+  "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-32",
+  "file": "facts.ts",
+  "find": "fact.en = text(d.en);",
+  "replace": "fact.en = undefined;",
+  "expect_red": [
+   "TST-51",
+   "TST-53"
+  ],
+  "why": "要件詳細を指す約束に、要件詳細の英語の文を持たせない",
+  "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-32",
+  "file": "facts.ts",
+  "find": "if (state === \"active\") throw",
+  "replace": "if (state === \"never\") throw",
+  "expect_red": [
+   "TST-54"
+  ],
+  "why": "有効な約束の要件詳細が無くても止まらず、文の無い約束を書く",
+  "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-33",
+  "file": "facts.ts",
+  "find": "    return 1;\n  }\n  writeFileSync(args.out, out);",
+  "replace": "    return 0;\n  }\n  writeFileSync(args.out, out);",
+  "expect_red": [
+   "TST-55"
+  ],
+  "why": "--check が、file が無いか違うのを見つけても 0 で終わる",
+  "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-33",
+  "file": "facts.ts",
+  "find": "  if (check) {\n",
+  "replace": "  if (check) {\n    writeFileSync(args.out, out);\n",
+  "expect_red": [
+   "TST-55"
+  ],
+  "why": "--check が照らす前に file を書き直し、食い違いを消してしまう",
+  "by": "ledger-2026-12-19"
  }
 ]

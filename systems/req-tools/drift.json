@@ -19,6 +19,7 @@
   "code": [
     "build.ts",
     "drift.ts",
+    "facts.ts",
     "links.ts",
     "main.ts",
     "nf-sort.ts",

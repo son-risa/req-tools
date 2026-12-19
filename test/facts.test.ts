@@ -1,0 +1,114 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { buildFacts, render } from "../facts.ts";
+import { countLedger } from "../ledger.ts";
+import type { LinksConfig } from "../types.ts";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const CONFIG = join(ROOT, "systems", "req-tools", "links.json");
+const LEDGER = join(ROOT, "." + "vicara", "ledger");
+const config = (): LinksConfig => JSON.parse(readFileSync(CONFIG, "utf8"));
+const run = (args: string[]) => spawnSync(process.execPath, [join(ROOT, "facts.ts"), ...args], { cwd: ROOT, encoding: "utf8" });
+
+/** A copy of this repo's ledger whose promises.json is replaced, in a folder of its own. */
+const ledgerWith = (promises: unknown): string => {
+  const dir = mkdtempSync(join(tmpdir(), "facts-"));
+  const copy = join(dir, "ledger");
+  cpSync(LEDGER, copy, { recursive: true });
+  writeFileSync(join(copy, "promises.json"), JSON.stringify(promises));
+  return copy;
+};
+
+test("facts count this repo's promises, tests and mutations as the ledger does, and order promises by number", () => {
+  const f = buildFacts({ root: ROOT, ledger: LEDGER, config: config(), repo: "son-risa/req-tools" });
+  const ledger = countLedger(LEDGER);
+  const promises = Object.values(f.counts.promises).reduce((a, b) => a + b, 0);
+  assert.equal(promises, ledger.promises);
+  assert.equal(f.promises.length, ledger.promises);
+  const tests = Object.keys(JSON.parse(readFileSync(join(LEDGER, "tests.json"), "utf8"))).filter((k) => !k.startsWith("_"));
+  assert.equal(f.counts.tests, tests.length);
+  assert.equal(f.counts.mutations, JSON.parse(readFileSync(join(LEDGER, "mutations.json"), "utf8")).length);
+  const numbers = f.promises.map((p) => Number(p.id.replace("PRM-", "")));
+  assert.deepEqual(numbers, [...numbers].sort((a, b) => a - b));
+  assert.ok(f.promises.every((p) => p.state !== "active" || (p.en !== undefined && p.ja !== undefined)), "an active promise lacks its text");
+});
+
+test("the same tree gives the same file, and the file names no commit or date", () => {
+  const args = { root: ROOT, ledger: LEDGER, config: config(), repo: "son-risa/req-tools" };
+  const a = render(buildFacts(args));
+  assert.equal(render(buildFacts(args)), a);
+  assert.deepEqual(Object.keys(JSON.parse(a)), ["format", "repo", "counts", "promises"]);
+  assert.ok(a.endsWith("}\n"));
+});
+
+test("a promise takes its text from its requirement detail, or from its own en/name and ja/text, and current counts as active", () => {
+  const ledger = ledgerWith({
+    _note: "notes are skipped",
+    "PRM-10": { state: "current", detail: "RD-1" },
+    "PRM-2": { state: "active", en: "Inline English.", text: "日本語の文" },
+    "PRM-3": { state: "retired", detail: "RD-999", name: "old name" },
+  });
+  try {
+    const f = buildFacts({ root: ROOT, ledger, config: config(), repo: "son-risa/req-tools" });
+    const details = JSON.parse(readFileSync(join(ROOT, "requirements", "data", "details.json"), "utf8")).RD;
+    const rd1 = details.find((d: { id: string }) => d.id === "RD-1");
+    assert.deepEqual(f.promises, [
+      { id: "PRM-2", state: "active", en: "Inline English.", ja: "日本語の文" },
+      { id: "PRM-3", state: "retired", detail: "RD-999" },
+      { id: "PRM-10", state: "active", detail: "RD-1", en: rd1.en, ja: rd1.ja },
+    ]);
+    assert.deepEqual(f.counts.promises, { active: 2, retired: 1 });
+  } finally {
+    rmSync(dirname(ledger), { recursive: true, force: true });
+  }
+});
+
+test("an active promise whose requirement detail is missing stops the tool with 2 and names both", () => {
+  const ledger = ledgerWith({ "PRM-1": { state: "active", detail: "RD-999" } });
+  const dir = mkdtempSync(join(tmpdir(), "facts-out-"));
+  try {
+    const out = join(dir, "facts.json");
+    const r = run(["--config", CONFIG, "--root", ROOT, "--ledger", ledger, "--repo", "son-risa/req-tools", "--out", out]);
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /PRM-1 points to RD-999/);
+    assert.equal(existsSync(out), false);
+  } finally {
+    rmSync(dirname(ledger), { recursive: true, force: true });
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("--check writes nothing, ends with 0 when the file matches, and 1 when it differs or is missing", () => {
+  const dir = mkdtempSync(join(tmpdir(), "facts-check-"));
+  try {
+    const out = join(dir, "facts.json");
+    const args = ["--config", CONFIG, "--root", ROOT, "--ledger", LEDGER, "--repo", "son-risa/req-tools", "--out", out];
+    const missing = run([...args, "--check"]);
+    assert.equal(missing.status, 1);
+    assert.equal(existsSync(out), false);
+    assert.equal(run(args).status, 0);
+    const written = readFileSync(out, "utf8");
+    assert.equal(run([...args, "--check"]).status, 0);
+    writeFileSync(out, written.replace('"format": 1', '"format": 0'));
+    const differs = run([...args, "--check"]);
+    assert.equal(differs.status, 1);
+    assert.match(differs.stderr, /differs from the tree/);
+    assert.notEqual(readFileSync(out, "utf8"), written);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a missing or unknown argument and a repo that is not owner/name end with 2", () => {
+  const base = ["--config", CONFIG, "--root", ROOT, "--ledger", LEDGER, "--out", join(tmpdir(), "facts-never.json")];
+  assert.equal(run(base).status, 2);
+  assert.equal(run([...base, "--repo", "son-risa/req-tools", "--bogus"]).status, 2);
+  const bad = run([...base, "--repo", "not a repo"]);
+  assert.equal(bad.status, 2);
+  assert.match(bad.stderr, /owner\/name/);
+});

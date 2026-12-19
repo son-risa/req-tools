@@ -1192,6 +1192,102 @@
    "at": [
     "source-check.ts:32"
    ]
+  },
+  {
+   "id": "A-017",
+   "obj": "事実の file（システムの facts.json）",
+   "type": "置換",
+   "verb": "書き直す",
+   "orig": "facts.ts",
+   "via": "直接",
+   "mid": "",
+   "status": "",
+   "at_mark": [
+    {
+     "file": "facts.ts",
+     "find": "export function buildFacts("
+    }
+   ],
+   "cells": [
+    "可",
+    "口無し"
+   ],
+   "deny": "",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli facts.ts",
+     "route": {
+      "key": "cli facts.ts"
+     },
+     "at_mark": [
+      {
+       "file": "facts.ts",
+       "find": "writeFileSync(args.out, out);"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "facts.ts:169"
+     ]
+    }
+   ],
+   "note": "システムの 7 覧・要件詳細・約束の台帳を読み、約束の数と各約束の文を --out の 1 つの file に書く。commit も日付も書かないので、同じ木からはいつも同じ file になる。ほかの頁（docs.amate.ai のホーム）がこの file を読む",
+   "at": [
+    "facts.ts:70"
+   ]
+  },
+  {
+   "id": "A-018",
+   "obj": "事実の file と元の食い違い",
+   "type": "取得",
+   "verb": "照らす",
+   "orig": "facts.ts --check",
+   "via": "直接",
+   "mid": "",
+   "status": "",
+   "at_mark": [
+    {
+     "file": "facts.ts",
+     "find": "if (now === out) {"
+    }
+   ],
+   "cells": [
+    "可",
+    "口無し"
+   ],
+   "deny": "",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli facts.ts --check",
+     "route": {
+      "key": "cli facts.ts --check"
+     },
+     "at_mark": [
+      {
+       "file": "facts.ts",
+       "find": "if (check) {"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "facts.ts:160"
+     ]
+    }
+   ],
+   "note": "--out の file を書かずに、作るはずの中身と比べる。無いか違えば 1 で終わる。この repo の workflow には段が無い（各システムの CI が呼ぶ）",
+   "at": [
+    "facts.ts:162"
+   ]
   }
  ],
  "outside": [

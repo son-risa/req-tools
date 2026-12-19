@@ -23,6 +23,8 @@ The entry points of the CLI tool, listed as "routes" for links.ts and drift.ts. 
 | `cli places.ts --check` |
 | `cli qa/generate.ts` |
 | `cli qa/generate.ts --check` |
+| `cli facts.ts` |
+| `cli facts.ts --check` |
 | `cli placement-table.ts` |
 | `cli placement-table.ts --check` |
 | `cli placement-check.ts` |
