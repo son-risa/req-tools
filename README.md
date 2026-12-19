@@ -4,7 +4,7 @@ Rules and tools for the seven requirement lists and the non-functional requireme
 
 Each system's requirements, requirement details and ledger live in that system's repo (the ledger in `.vicara/ledger/`). This repo reads them from the system's tree and checks them. The rules for where things go are in `placement.md`.
 
-Everything here is public, including the tables of known failures and open warnings of the tests that use secrets (`systems/rust-idp/`). Only secrets (Actions secrets) and monitoring alert thresholds (kept in the monitoring service, in no repo) are not published. The private req-tools-private that held such files was archived on 2026-12-19.
+Everything here is public, including the tables of known failures and open warnings of the tests that use secrets (`systems/rust-idp/`). Only secrets (Actions secrets) and monitoring alert thresholds and recipients (kept in the monitoring service, in no repo) are not published. The private req-tools-private that held such files was archived on 2026-12-19.
 
 | Path | Contents |
 |---|---|

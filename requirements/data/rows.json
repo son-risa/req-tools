@@ -1094,11 +1094,11 @@
      "doubt": "",
      "cond": "",
      "at": [
-      ".github/workflows/placement.yml:22"
+      ".github/workflows/placement.yml:23"
      ]
     }
    ],
-   "note": "placement.json の各行を GitHub の API で照らす（repo の公開・非公開、main に道があるか）。token から見えない repo は非公開と数え、確かめていないと注記する。何も書かない",
+   "note": "placement.json の各行を GitHub の API で照らす（repo の公開・非公開、main に道があるか。PR では、この repo の道を PR の head で見る）。token から見えない repo は非公開と数え、確かめていないと注記する。何も書かない",
    "at": [
     "placement-check.ts:32"
    ]
