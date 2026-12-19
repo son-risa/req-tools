@@ -137,3 +137,50 @@ test("a missing or unknown argument, and a root that is not a git tree, end with
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("a shallow clone ends with 2 and asks for the whole history, instead of counting from its shallow end", () => {
+  const t = tree();
+  const shallow = mkdtempSync(join(tmpdir(), "pages-shallow-"));
+  try {
+    t.commit("start", { "src/a.rs": "1", "site/en/a.md": "a", "site/ja/a.md": "a" });
+    t.commit("map", { "site/doc-sources.json": map({ a: { sources: ["src/a.rs"] } }) });
+    t.commit("change a", { "src/a.rs": "2" });
+    assert.equal(run(["--root", t.dir]).stdout.split("\n")[0], "<!-- pages: 1 -->");
+    const c = spawnSync("git", ["clone", "-q", "--depth", "1", `file://${t.dir}`, join(shallow, "c")], { encoding: "utf8" });
+    assert.equal(c.status, 0, c.stderr);
+    const r = run(["--root", join(shallow, "c")]);
+    assert.equal(r.status, 2);
+    assert.equal(r.stdout, "");
+    assert.match(r.stderr, /shallow clone: fetch its whole history/);
+  } finally {
+    t.done();
+    rmSync(shallow, { recursive: true, force: true });
+  }
+});
+
+test("a reviewed that names HEAD or a branch instead of a commit's sha is a wrong map", () => {
+  const t = tree();
+  try {
+    t.commit("start", { "src/a.rs": "1", "site/en/a.md": "a", "site/ja/a.md": "a", "site/en/b.md": "b", "site/ja/b.md": "b" });
+    t.commit("map", { "site/doc-sources.json": map({ a: { sources: ["src/a.rs"], reviewed: "HEAD" }, b: { sources: ["src/a.rs"], reviewed: "main" } }) });
+    const r = run(["--root", t.dir]);
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, /- a: reviewed "HEAD" が commit として引けない/);
+    assert.match(r.stdout, /- b: reviewed "main" が commit として引けない/);
+  } finally {
+    t.done();
+  }
+});
+
+test("a failure that is not a problem of the map ends with 2 and keeps the stack, instead of the 1 of a wrong map", () => {
+  const t = tree();
+  try {
+    t.commit("start", { "src/a.rs": "1", "site/en/a.md": "a", "site/ja/a.md": "a" });
+    t.commit("map", { "site/doc-sources.json": map({ a: { sources: [".."] } }) });
+    const r = run(["--root", t.dir]);
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /\n\s+at /);
+  } finally {
+    t.done();
+  }
+});

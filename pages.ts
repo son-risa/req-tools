@@ -93,7 +93,7 @@ export function readMap(root: string, file: string): PagesMap {
     if (entry.sources.length === 0 && !(typeof entry.reason === "string" && entry.reason.trim()))
       problems.push(`${page}: sources が空なのに reason がない`);
     const r = entry.reviewed;
-    if (r !== undefined && r !== null && (typeof r !== "string" || !git(root, ["rev-parse", "--verify", "--quiet", `${r}^{commit}`]).ok))
+    if (r !== undefined && r !== null && (typeof r !== "string" || !/^[0-9a-f]{7,40}$/.test(r) || !git(root, ["rev-parse", "--verify", "--quiet", `${r}^{commit}`]).ok))
       problems.push(`${page}: reviewed ${JSON.stringify(r)} が commit として引けない`);
   }
   if (problems.length) throw new MapError(problems);
@@ -170,12 +170,18 @@ export function main(argv: string[]): number {
     console.error(`${args.root} is not a git tree`);
     return 2;
   }
+  // A shallow clone ends its history early, so every page would be counted from that end (0 pages at --depth 1). actions/checkout is shallow by default
+  if (git(args.root, ["rev-parse", "--is-shallow-repository"]).out === "true") {
+    console.error(`${args.root} is a shallow clone: fetch its whole history first (actions/checkout: fetch-depth: 0)`);
+    return 2;
+  }
   const file = args.sources ?? "site/doc-sources.json";
   let text: string;
   try {
     text = render(report(args.root, readMap(args.root, file)), args.label ?? relative(".", args.root) ?? ".");
   } catch (e) {
-    if (!(e instanceof MapError)) throw e;
+    // 1 means the map is wrong; anything else (git failing on a path outside the tree, ...) keeps its stack and ends with 2
+    if (!(e instanceof MapError)) { console.error((e as Error).stack ?? String(e)); return 2; }
     console.log(`## ${file} の誤り\n\n${e.problems.map((p) => `- ${p}`).join("\n")}`);
     return 1;
   }

@@ -3,11 +3,11 @@
  "repo": "son-risa/req-tools",
  "counts": {
   "promises": {
-   "active": 35
+   "active": 38
   },
-  "tests": 64,
-  "mutations": 69,
-  "requirementDetails": 35,
+  "tests": 67,
+  "mutations": 74,
+  "requirementDetails": 38,
   "nonfunctional": 7,
   "routes": 40,
   "lists": [
@@ -288,6 +288,27 @@
    "detail": "RD-36",
    "en": "pages.ts ends with 1 and names every problem of the map at once: a page on disk that the map lacks, a page in the map with no file, a source path that does not exist, a page with no sources and no reason, and a reviewed value that is not a commit.",
    "ja": "pages.ts は、対応表の誤りを一度にすべて名指して 1 で終わる。誤りは、対応表に無い頁の file、file の無い対応表の頁、実在しない sources の道、sources も reason も無い頁、commit として引けない reviewed"
+  },
+  {
+   "id": "PRM-37",
+   "state": "active",
+   "detail": "RD-37",
+   "en": "pages.ts ends with 2 and writes nothing to the report when the system tree is a shallow clone, and asks for its whole history, because a shallow history would make every page's base its shallow end.",
+   "ja": "pages.ts は、システムの木が浅い clone なら、一覧を書かずに 2 で終わり、履歴をすべて取るよう求める。浅い履歴では、どの頁の基準も浅い端になるから"
+  },
+  {
+   "id": "PRM-38",
+   "state": "active",
+   "detail": "RD-38",
+   "en": "pages.ts takes a reviewed value only when it is a commit's hexadecimal sha. A name that moves, such as HEAD or a branch, is a problem of the map.",
+   "ja": "pages.ts は、reviewed を commit の 16 進の sha のときだけ受け取る。HEAD や枝の名のように動く名は、対応表の誤りとする"
+  },
+  {
+   "id": "PRM-39",
+   "state": "active",
+   "detail": "RD-39",
+   "en": "pages.ts ends with 2 and keeps the stack on a failure that is not a problem of the map, such as git failing on a source outside the tree, so that 1 always means a wrong map.",
+   "ja": "pages.ts は、対応表の誤りでない失敗（木の外の sources で git が失敗するなど）では stack を残して 2 で終わる。1 はいつも対応表の誤りを意味する"
   }
  ]
 }

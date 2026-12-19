@@ -690,5 +690,62 @@
    "subject": "Merge pull request #43 from son-risa/facts-guards"
   },
   "text_sha256": "5245f3aa510911df85d5ebec99d7471b0640b345ae137667d4210c5a9cb30e3d"
+ },
+ "PRM-37": {
+  "detail": "RD-37",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "pages.ts",
+  "from": [
+   "A-019"
+  ],
+  "check": "pages.test.ts > a shallow clone ends with 2 and asks for the whole history, instead of counting from its shallow end",
+  "break": "actions/checkout の既定の浅い取り出しで、どの頁も「見直し 0」と黙って出る",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "a57ed4c",
+   "date": "2026-12-19",
+   "subject": "Merge pull request #43 from son-risa/facts-guards"
+  },
+  "text_sha256": "1b3873e3f6c92acbee772e677763231d162399a542394ad0dd56e10688dac1b4"
+ },
+ "PRM-38": {
+  "detail": "RD-38",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "pages.ts",
+  "from": [
+   "A-019"
+  ],
+  "check": "pages.test.ts > a reviewed that names HEAD or a branch instead of a commit's sha is a wrong map",
+  "break": "reviewed に HEAD や枝の名を書いた頁が、いつも最新を見直したことになり、二度と古いと出ない",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "a57ed4c",
+   "date": "2026-12-19",
+   "subject": "Merge pull request #43 from son-risa/facts-guards"
+  },
+  "text_sha256": "4610e608f9cc65ca49ee821c83156f086a1a771ec7d8dc20bc879dd119139e8e"
+ },
+ "PRM-39": {
+  "detail": "RD-39",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "pages.ts",
+  "from": [
+   "A-019"
+  ],
+  "check": "pages.test.ts > a failure that is not a problem of the map ends with 2 and keeps the stack, instead of the 1 of a wrong map",
+  "break": "道具の失敗が「対応表の誤り」と同じ 1 で終わり、毎日の仕事が誤った知らせを出す",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "a57ed4c",
+   "date": "2026-12-19",
+   "subject": "Merge pull request #43 from son-risa/facts-guards"
+  },
+  "text_sha256": "b8dbf861c5a3cb06775f69dcc410325845f129aa52b8db34e1adc4fff30d2c1c"
  }
 }

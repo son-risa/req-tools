@@ -449,5 +449,26 @@
   "promises": [
    "PRM-35"
   ]
+ },
+ "TST-65": {
+  "name": "pages.test.ts > a shallow clone ends with 2 and asks for the whole history, instead of counting from its shallow end",
+  "runner": "node",
+  "promises": [
+   "PRM-37"
+  ]
+ },
+ "TST-66": {
+  "name": "pages.test.ts > a reviewed that names HEAD or a branch instead of a commit's sha is a wrong map",
+  "runner": "node",
+  "promises": [
+   "PRM-38"
+  ]
+ },
+ "TST-67": {
+  "name": "pages.test.ts > a failure that is not a problem of the map ends with 2 and keeps the stack, instead of the 1 of a wrong map",
+  "runner": "node",
+  "promises": [
+   "PRM-39"
+  ]
  }
 }
