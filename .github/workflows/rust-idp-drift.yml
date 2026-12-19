@@ -17,6 +17,12 @@ on:
 permissions:
   contents: read
 
+# schedule と手の run が重なると、2 つとも issue が無いと見て 2 つ作り得るので、issue に触る run は 1 本ずつ走らせる。
+# pull_request の run は issue に触らないので、PR ごとの組に分ける。
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || 'issue' }}
+  cancel-in-progress: false
+
 jobs:
   check:
     runs-on: ubuntu-24.04
@@ -68,10 +74,16 @@ jobs:
           [ -f "$md" ] || { echo "一覧が無い（照らす前に落ちた）ので issue に触らない"; exit 0; }
           n=$(sed -n '1s/^<!-- unbound: \([0-9]*\) -->$/\1/p' "$md")
           [ -n "$n" ] || { echo "一覧の 1 行目が読めない" >&2; exit 1; }
-          num=$(gh issue list --state open --limit 200 --json number,title --jq '.[] | select(.title == env.TITLE) | .number' | head -1)
+          # 同じ題の issue を、閉じたものも含めて番号の大きい順に探す。閉じていれば開き直して使い、閉じては作るを繰り返さない
+          found=$(gh issue list --state all --limit 200 --json number,title,state --jq '[.[] | select(.title == env.TITLE)] | sort_by(-.number) | .[0] // empty | "\(.number) \(.state)"')
+          num=${found%% *}
+          state=${found#* }
           if [ "$n" = 0 ]; then
-            [ -z "$num" ] || gh issue close "$num" --comment "結ばれていないものが 0 件になった（$RUN_URL）"
+            [ "$state" != OPEN ] || gh issue close "$num" --comment "結ばれていないものが 0 件になった（$RUN_URL）"
             exit 0
+          fi
+          if [ "$state" = CLOSED ]; then
+            gh issue reopen "$num" --comment "結ばれていないものがまた出た（$RUN_URL）"
           fi
           body="$RUNNER_TEMP/body.md"
           { cat "$md"; printf '\n---\n照らした run: %s\n' "$RUN_URL"; } > "$body"

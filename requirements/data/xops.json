@@ -38,7 +38,7 @@
     "A-001"
    ],
    "certainty": "確か",
-   "tool": ".github/workflows/rust-idp-drift.yml:36"
+   "tool": ".github/workflows/rust-idp-drift.yml:42"
   },
   {
    "id": "XO-003",
@@ -48,16 +48,16 @@
    "verb": "一覧",
    "tool_mark": {
     "file": ".github/workflows/rust-idp-drift.yml",
-    "find": "num=$(gh issue list --state open --limit 200"
+    "find": "found=$(gh issue list --state all --limit 200"
    },
    "gate": "pull_request の run では呼ばない",
    "external_gate": "GITHUB_TOKEN（issues: write）",
-   "destination": "入らない（題が同じ開いた issue の番号だけを使う）",
+   "destination": "入らない（題が同じ issue のうち番号の最も大きいものの番号と、開いているか閉じているかだけを使う）",
    "a_ops": [
     "A-003"
    ],
    "certainty": "確か",
-   "tool": ".github/workflows/rust-idp-drift.yml:71"
+   "tool": ".github/workflows/rust-idp-drift.yml:78"
   },
   {
    "id": "XO-004",
@@ -69,14 +69,14 @@
     "file": ".github/workflows/rust-idp-drift.yml",
     "find": "gh issue create --title \"$TITLE\" --body-file \"$body\""
    },
-   "gate": "結ばれていないものが 1 件以上で、同じ題の開いた issue が無いとき",
+   "gate": "結ばれていないものが 1 件以上で、同じ題の issue が（閉じたものも含め）無いとき",
    "external_gate": "GITHUB_TOKEN（issues: write）",
    "destination": "この repo の issue（公開）",
    "a_ops": [
     "A-003"
    ],
    "certainty": "確か",
-   "tool": ".github/workflows/rust-idp-drift.yml:85"
+   "tool": ".github/workflows/rust-idp-drift.yml:97"
   },
   {
    "id": "XO-005",
@@ -88,14 +88,14 @@
     "file": ".github/workflows/rust-idp-drift.yml",
     "find": "gh issue edit \"$num\" --body-file \"$body\""
    },
-   "gate": "結ばれていないものが 1 件以上で、同じ題の開いた issue があるとき",
+   "gate": "結ばれていないものが 1 件以上で、同じ題の issue があるとき（閉じていれば開き直した後）",
    "external_gate": "GITHUB_TOKEN（issues: write）",
    "destination": "この repo の issue（公開）",
    "a_ops": [
     "A-003"
    ],
    "certainty": "確か",
-   "tool": ".github/workflows/rust-idp-drift.yml:83"
+   "tool": ".github/workflows/rust-idp-drift.yml:95"
   },
   {
    "id": "XO-006",
@@ -105,16 +105,16 @@
    "verb": "閉じる",
    "tool_mark": {
     "file": ".github/workflows/rust-idp-drift.yml",
-    "find": "[ -z \"$num\" ] || gh issue close \"$num\""
+    "find": "[ \"$state\" != OPEN ] || gh issue close \"$num\""
    },
-   "gate": "結ばれていないものが 0 件のとき",
+   "gate": "結ばれていないものが 0 件で、同じ題の最も新しい issue が開いているとき",
    "external_gate": "GITHUB_TOKEN（issues: write）",
    "destination": "この repo の issue（公開）",
    "a_ops": [
     "A-003"
    ],
    "certainty": "確か",
-   "tool": ".github/workflows/rust-idp-drift.yml:73"
+   "tool": ".github/workflows/rust-idp-drift.yml:82"
   },
   {
    "id": "XO-007",
@@ -172,6 +172,25 @@
    ],
    "certainty": "確か",
    "tool": "drift.ts:264"
+  },
+  {
+   "id": "XO-010",
+   "system": "X-02",
+   "system_name": "GitHub の issue",
+   "object": "issue",
+   "verb": "開き直す",
+   "tool_mark": {
+    "file": ".github/workflows/rust-idp-drift.yml",
+    "find": "gh issue reopen \"$num\""
+   },
+   "gate": "結ばれていないものが 1 件以上で、同じ題の最も新しい issue が閉じているとき",
+   "external_gate": "GITHUB_TOKEN（issues: write）",
+   "destination": "この repo の issue（公開）",
+   "a_ops": [
+    "A-003"
+   ],
+   "certainty": "確か",
+   "tool": ".github/workflows/rust-idp-drift.yml:86"
   }
  ]
 }
