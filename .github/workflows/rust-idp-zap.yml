@@ -1,0 +1,78 @@
+name: rust-idp ZAP baseline (staging)
+
+# Runs the OWASP ZAP baseline (passive scan; it sends no attack requests) against rust-idp's staging (id-staging.amate.ai).
+# The rules and the reasons for each warning are in systems/rust-idp/zap/rules.tsv; the report is kept as an artifact.
+# Never runs against production id.amate.ai: the host is fixed in env below, and the seeds and report hosts are checked against it.
+# Moved from the private req-tools-private on 2026-12-19 (the owner decided to publish the rules and the reports).
+on:
+  schedule:
+    - cron: "0 18 * * 1" # Tuesdays 03:00 JST
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - systems/rust-idp/zap/**
+      - .github/workflows/rust-idp-zap.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rust-idp-zap
+  cancel-in-progress: false
+
+env:
+  ZAP_HOST: id-staging.amate.ai
+  # ghcr.io/zaproxy/zaproxy:stable (pinned 2026-12-04)
+  ZAP_IMAGE: ghcr.io/zaproxy/zaproxy@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
+
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+      - name: Set the seeds and check they are on staging
+        run: |
+          base="https://$ZAP_HOST/oidc"
+          [ "$ZAP_HOST" = id-staging.amate.ai ] || { echo "the target is not staging: $ZAP_HOST" >&2; exit 1; }
+          # Fixed demo-rp values for authorize (code_challenge is the RFC 7636 example); it redirects to the sign-in page
+          auth="$base/authorize?client_id=demo-rp&response_type=code&scope=openid&redirect_uri=https%3A%2F%2F$ZAP_HOST%2Foidc%2Fcallback&state=zapbaseline000000&nonce=zapbaseline000000&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256"
+          seeds="$base $base/signup $base/recover $base/ciba $base/end-session $base/jwks $base/invite"
+          for u in $seeds $auth; do
+            case "$u" in "https://$ZAP_HOST/"*) ;; *) echo "a seed is outside staging: $u" >&2; exit 1 ;; esac
+          done
+          echo "ZAP_TARGET=$base/.well-known/openid-configuration" >> "$GITHUB_ENV"
+          echo "ZAP_SEEDS=$seeds" >> "$GITHUB_ENV"
+          echo "ZAP_AUTHORIZE=$auth" >> "$GITHUB_ENV"
+      - name: Run the baseline
+        run: |
+          mkdir -p "$RUNNER_TEMP/wrk"
+          cp systems/rust-idp/zap/rules.tsv systems/rust-idp/zap/hook.py "$RUNNER_TEMP/wrk/"
+          chmod -R a+rwX "$RUNNER_TEMP/wrk"
+          # -m is the spider minutes, -T the minutes to wait for the passive scan; -I does not fail on WARN (the next step judges)
+          set +e
+          docker run --rm -e ZAP_SEEDS -e ZAP_AUTHORIZE -v "$RUNNER_TEMP/wrk:/zap/wrk:rw" "$ZAP_IMAGE" \
+            zap-baseline.py -t "$ZAP_TARGET" -c rules.tsv --hook=/zap/wrk/hook.py \
+              -m 2 -T 5 -I \
+              -r report.html -J report.json -w report.md \
+              -z "-config spider.thread=2"
+          rc=$?
+          set -e
+          echo "zap-baseline exit: $rc"
+          # 0 = at most WARN, 1 = a FAIL rule matched, 2 = WARN, 3 = an error inside ZAP
+          [ "$rc" -le 2 ] || exit "$rc"
+      - name: Judge the results
+        if: ${{ !cancelled() }}
+        run: python3 -I systems/rust-idp/zap/judge.py "$RUNNER_TEMP/wrk" "$ZAP_HOST" >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rust-idp-zap-report
+          path: |
+            ${{ runner.temp }}/wrk/report.*
+            ${{ runner.temp }}/wrk/status.json
+          retention-days: 14
+          if-no-files-found: warn

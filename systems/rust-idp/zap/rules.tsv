@@ -1,0 +1,11 @@
+# zap-baseline.py の -c に渡す規則。1 列目は規則の id、2 列目は IGNORE / WARN / FAIL、3 列目は理由（タブ区切り）。
+# ここに無い規則は WARN（報告には出るが落とさない）。落とす基準は workflow の側で「危険度 High が IGNORE 以外で出た」とする。
+10202	IGNORE	Absence of Anti-CSRF Tokens: signup と recover の form は認証の前の form で、cookie の権限で口座を動かさない（メールは form に書かれた宛先に送るだけ）。宛先ごとの回数の制限がある。2026-12-04 に読んだ
+10055	WARN	CSP: HTML の CSP は frame-ancestors・base-uri・object-src だけで、default-src・script-src が無い（inline の script と style を壊さないための妥協）。直すべきもの。nonce か hash の形に移すまで WARN で残す
+10021	WARN	X-Content-Type-Options: rust-idp はすべての応答に nosniff を付ける（src/web/mod.rs の HSTS と同じ層、試験 every_response_gets_nosniff_and_html_gets_a_permissions_policy）。また出たら直す
+10063	WARN	Permissions-Policy: rust-idp は HTML に付け、passkey を自分の origin の文書だけに許す（src/web/mod.rs、同じ試験）。また出たら直す
+90004	WARN	Cross-Origin-*-Policy: COEP と CORP は受け入れ（他から埋め込まれる資源を出さず、frame-ancestors 'none'）。COOP はポップアップで使う RP の有無で決まるので分からない。決めるまで WARN
+10109	IGNORE	Modern Web Application: 情報。JS を使う頁だと示すだけ
+10049	IGNORE	Content Cacheability: 情報。Cache-Control の無い頁が cache できると記すだけ（Cloudflare は DYNAMIC で cache しない）。ログインの頁は uid ごとの URL で cookie を要るので共有の cache には載らないが、no-store を付けるかは決めていない
+10015	IGNORE	Re-examine Cache-control Directives: 情報。10049 と同じ頁
+10112	IGNORE	Session Management Response Identified: 情報。authorize が付ける interaction の cookie（__Host-ix_）を見分けただけ

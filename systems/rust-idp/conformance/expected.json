@@ -1,0 +1,15 @@
+{
+  "plan": "f60uT9M9OxgJl",
+  "host": "id-staging.amate.ai",
+  "known_failures": {
+    "fapi2-security-profile-final-happy-flow": ["RequireOnlyBCP195RecommendedCiphersForTLS12"],
+    "fapi2-security-profile-final-ensure-holder-of-key-required": ["RequireOnlyBCP195RecommendedCiphersForTLS12"]
+  },
+  "known_warnings": {
+    "fapi2-security-profile-final-discovery-end-point-verification": ["CheckForUnexpectedParametersInServerMetadata"]
+  },
+  "why": {
+    "RequireOnlyBCP195RecommendedCiphersForTLS12": "TLS は Cloudflare が受ける。無料の plan では暗号の組を絞れない（Advanced Certificate Manager を買うまで残す）",
+    "CheckForUnexpectedParametersInServerMetadata": "discovery の custom_endpoints（rust-idp 独自の口の一覧）。外すかは未定"
+  }
+}

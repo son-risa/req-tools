@@ -48,16 +48,16 @@
       ]
     },
     {
-      "what": { "en": "Values, tables and copies that are not made public (monitoring thresholds, the standard's sorting table, copies of private counterparts and so on)", "ja": "公開しない値・表・写し（監視のしきい値、規格の振り分けの表、非公開の相手の写しなど）" },
-      "where": { "en": "A private repo (req-tools-private and so on)", "ja": "非公開の repo（req-tools-private など）" },
-      "public": { "en": "Private", "ja": "非公開" },
-      "checks": [{ "repo": "son-risa/req-tools-private", "visibility": "private" }]
+      "what": { "en": "What is not made public: secrets, and monitoring alert thresholds and recipients", "ja": "公開しないもの：秘密と、監視の警報のしきい値・知らせ先" },
+      "where": { "en": "Secrets in the Actions secrets of the repo whose workflow uses them; thresholds and recipients only in the monitoring service's alert settings (Cloud Monitoring for rust-idp), in no repo. The documents name each alert and what it watches, without the values. Tables, known failures and copies of public counterparts are published (the owner's decision of 2026-12-19, which ended req-tools-private)", "ja": "秘密は、それを使う workflow のある repo の Actions の secrets。しきい値と知らせ先は、監視の仕組みの警報の設定（rust-idp は Cloud Monitoring）にだけ置き、どの repo にも置かない。文書には警報の名と何を見るかだけを書き、値は書かない。表・わかっている赤・公開の相手の写しは公開する（2026-12-19 のオーナーの決め。これで req-tools-private をやめた）" },
+      "public": { "en": "Not public", "ja": "非公開" },
+      "checks": []
     },
     {
-      "what": { "en": "Tools and workflows for tests that use secrets (conformance tests, ZAP)", "ja": "秘密を使う試験（適合試験・ZAP）の道具と workflow" },
-      "where": { "en": "req-tools-private (`systems/<system>/` and `.github/workflows/`; rust-idp's are there). A system may keep them in its own repo only when their tables list no weakness not yet fixed and no known failure", "ja": "req-tools-private（`systems/<システム>/` と `.github/workflows/`。rust-idp のものはここ）。判定の表に、直していない弱点もわかっている赤も無いときに限り、そのシステムの repo に置いてよい" },
-      "public": { "en": "Private; as the repo when in the system's repo", "ja": "非公開。システムの repo に置いたものは repo に従う" },
-      "checks": [{ "repo": "son-risa/req-tools-private", "visibility": "private", "paths": ["systems/rust-idp/conformance", "systems/rust-idp/zap", ".github/workflows/rust-idp-conformance.yml", ".github/workflows/rust-idp-zap.yml"] }]
+      "what": { "en": "Tools and workflows for tests that use secrets (conformance tests, ZAP), with their tables of known failures and open warnings", "ja": "秘密を使う試験（適合試験・ZAP）の道具と workflow、わかっている赤とまだ開いている警告の表" },
+      "where": { "en": "req-tools' `systems/<system>/` and `.github/workflows/` (rust-idp's are there), or the system's own repo. Pull requests from forks get no secrets", "ja": "req-tools の `systems/<システム>/` と `.github/workflows/`（rust-idp のものはここ）、またはそのシステムの repo。fork からの PR は秘密を受け取らない" },
+      "public": { "en": "Public", "ja": "公開" },
+      "checks": [{ "repo": "son-risa/req-tools", "visibility": "public", "paths": ["systems/rust-idp/conformance", "systems/rust-idp/zap", "systems/rust-idp/nonfunctional", ".github/workflows/rust-idp-conformance.yml", ".github/workflows/rust-idp-zap.yml", ".github/workflows/rust-idp-nonfunctional.yml"] }]
     }
   ]
 }
