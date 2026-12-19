@@ -285,6 +285,22 @@
    ],
    "en": "facts.ts stops with 2, writing nothing, when it cannot count the ledger faithfully: a promise whose state is not a ledger word (active, retired, candidate, or the alias current), a promise whose detail is not an id, or a ledger without tests.json or mutations.json. A file named by --out that cannot be read or written also ends with 2, so 1 always means only that the file differs.",
    "ja": "facts.ts は、台帳を正しく数えられないときに何も書かず 2 で止まる。台帳の語（active・retired・candidate と別名の current）でない state の約束、detail が id でない約束、tests.json か mutations.json の無い台帳である。--out の file が読めないか書けないときも 2 で終わるので、1 はいつも file が違うことだけを指す"
+  },
+  {
+   "id": "RD-35",
+   "from": [
+    "A-019"
+   ],
+   "en": "pages.ts lists, for each page, the commits to its sources that neither the page's last commit nor its reviewed commit contains. The page's last commit is the older of its language files' last commits. A page with no sources is shown as outside the count. The first line counts the pages with at least one such commit, and the tool ends with 0 whatever that number is.",
+   "ja": "pages.ts は頁ごとに、頁の最後の commit にも reviewed の commit にも含まれない、sources への commit を並べる。頁の最後の commit は、言葉ごとの file の最後の commit のうち古いほう。sources の無い頁は対象外と出す。1 行目はそういう commit が 1 つ以上ある頁の数で、数がいくつでも 0 で終わる"
+  },
+  {
+   "id": "RD-36",
+   "from": [
+    "A-019"
+   ],
+   "en": "pages.ts ends with 1 and names every problem of the map at once: a page on disk that the map lacks, a page in the map with no file, a source path that does not exist, a page with no sources and no reason, and a reviewed value that is not a commit.",
+   "ja": "pages.ts は、対応表の誤りを一度にすべて名指して 1 で終わる。誤りは、対応表に無い頁の file、file の無い対応表の頁、実在しない sources の道、sources も reason も無い頁、commit として引けない reviewed"
   }
  ]
 }

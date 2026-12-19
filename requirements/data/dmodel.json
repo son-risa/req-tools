@@ -175,6 +175,26 @@
     "find": "writeFileSync(args.out, out);"
    },
    "at": "facts.ts:197"
+  },
+  {
+   "id": "pages-report",
+   "did": "D-010",
+   "kind": "DB の外の持ち物（file）",
+   "ncol": 0,
+   "pk": [],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [
+    "pages-report: pages.ts が標準出力か --out に書く Markdown。1 行目は <!-- pages: N -->（見直しの要る頁の数）。頁ごとの基準（頁の最後の commit か reviewed）とその後の commit の数の表、要る頁ごとの commit の一覧。読むだけで、システムの木には書かない"
+   ],
+   "pg": [],
+   "gap": [],
+   "at_mark": {
+    "file": "pages.ts",
+    "find": "export function render("
+   },
+   "at": "pages.ts:137"
   }
  ],
  "DMOP": {
@@ -266,6 +286,16 @@
    ],
    "m": [],
    "c": 2,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "pages-report": {
+   "o": [
+    "A-019"
+   ],
+   "m": [],
+   "c": 1,
    "e": 0,
    "x": false,
    "u": ""
