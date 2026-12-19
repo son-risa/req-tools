@@ -1,4 +1,4 @@
-<!-- source: README.md@7ded458be428 -->
+<!-- source: README.md@a1672674b792 -->
 # req-tools 自身の要件
 
 req-tools（この repo の道具）の要件 7 覧・非機能要件・要件詳細。置き場は `placement.md` の「システムの repo の形」に従う。決まりは `rules/rules.md`・`rules/nonfunctional.md`。
@@ -26,7 +26,7 @@ req-tools は CLI の道具（命令・台本・workflow の定期の run）。`
 | `data/dmodel.json` | データモデル（`DMR`）と使う操作（`DMOP`） |
 | `data/steps.json` | 手順（`T-`） |
 | `data/details.json` | 要件詳細（`RD`）。英日。`from` に 7 覧の行の id |
-| `data/nonfunctional.json` | 非機能要件リスト（`NF`）。`ipa` は振り分けの表（非公開の側）を作るときに入れる |
+| `data/nonfunctional.json` | 非機能要件リスト（`NF`）。`ipa` は振り分けの表（`systems/<システム>/nonfunctional/`）を作るときに入れる |
 | `data/no_detail.json` | 要件詳細を付けないと決めた行と理由（`ND`） |
 | `routes.md` | 入口の一覧。links.ts と drift.ts が経路として読む |
 | `inventory.sh` | 段 1 の目録を命令で出す。7 覧は、目録の全部がちょうど 1 回どこかに載るように書く |

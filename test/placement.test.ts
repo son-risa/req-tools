@@ -131,3 +131,20 @@ test("source-check --write: only when the translation changed since HEAD, the fi
   assert.equal(mayWrite(head, null, false), true);
   assert.equal(mayWrite(head, head, true), true);
 });
+
+test("checkAll: --self-repo checks that repo's paths on its own ref, and others on the main ref", async () => {
+  const p: Placement = { rows: [row({ checks: [{ repo: "o/self", visibility: "public", paths: ["new.ts"] }, { repo: "o/other", visibility: "public", paths: ["x.ts"] }] })] };
+  const asked: string[] = [];
+  const get: Get = async (path) => {
+    asked.push(path);
+    if (!path.includes("/contents/")) return { status: 200, body: { private: false } };
+    const ok = path === "/repos/o/self/contents/new.ts?ref=abc123" || path === "/repos/o/other/contents/x.ts?ref=main";
+    return ok ? { status: 200, body: {} } : { status: 404, body: null };
+  };
+  const r = await checkAll(p, get, "main", { repo: "o/self", ref: "abc123" });
+  assert.deepEqual(r.problems, []);
+  assert.ok(asked.includes("/repos/o/self/contents/new.ts?ref=abc123"));
+  assert.ok(asked.includes("/repos/o/other/contents/x.ts?ref=main"));
+  const without = await checkAll(p, get, "main");
+  assert.deepEqual(without.problems.map((x) => x.replace(/^.*: /, "")), ["new.ts is not on main"]);
+});

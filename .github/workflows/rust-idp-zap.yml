@@ -27,6 +27,8 @@ env:
 
 jobs:
   baseline:
+    # Pull requests from forks do not run it: it scans the staging service
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:

@@ -19,7 +19,7 @@ The table below is made from `placement.json` by `placement-table.ts`; change th
 | Tools and workflows for tests that use secrets (conformance tests, ZAP), with their tables of known failures and open warnings | req-tools' `systems/<system>/` and `.github/workflows/` (rust-idp's are there), or the system's own repo. Pull requests from forks get no secrets | Public |
 <!-- /gen:placement -->
 
-For a system with a public repo, put the requirements, promise texts, requirement links, documents and ledger in the public repo. Write them at a level that may be made public. Values that are not made public are not written even in the ledger; they go on the private side.
+For a system with a public repo, put the requirements, promise texts, requirement links, documents and ledger in the public repo. Write them at a level that may be made public. Values that are not made public (secrets, monitoring thresholds) are not written even in the ledger; they stay in Actions secrets or the monitoring service.
 
 Names used in a public repo may be adapted per system. For example, rust-idp calls promise texts "requirement details" (RD).
 

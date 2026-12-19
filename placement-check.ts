@@ -1,5 +1,7 @@
 // Checks the facts in placement.json against GitHub.
-// node placement-check.ts [--file placement.json] [--ref main]
+// node placement-check.ts [--file placement.json] [--ref main] [--self-repo owner/name --self-ref <ref>]
+//   --self-repo/--self-ref: paths in that repo are checked on that ref (a pull request's head), so a PR that adds
+//   a path and its row is not red until it lands. Other repos are still checked on --ref.
 //   For each row's checks: the repo's visibility, and that each path exists on the ref.
 //   A repo the token cannot see (404) counts as private; its visibility and paths are then not confirmed:
 //   each such check gives one note, not a problem. Confirm those rows with a token that can see the repo.
@@ -27,7 +29,7 @@ export function github(token?: string): Get {
 
 export type Result = { problems: string[]; notes: string[] };
 
-export async function checkAll(p: Placement, get: Get, ref = "main"): Promise<Result> {
+export async function checkAll(p: Placement, get: Get, ref = "main", self?: { repo: string; ref: string }): Promise<Result> {
   const problems: string[] = [];
   const notes: string[] = [];
   for (const [i, row] of p.rows.entries()) {
@@ -55,11 +57,12 @@ export async function checkAll(p: Placement, get: Get, ref = "main"): Promise<Re
         problems.push(`${where}: GitHub answered ${r.status}${r.status === 403 || r.status === 429 ? " (rate limit? set GITHUB_TOKEN)" : ""}`);
         continue;
       }
+      const at = self && self.repo === c.repo ? self.ref : ref;
       for (const path of c.paths ?? []) {
         if (!visible) continue;
         const enc = path.split("/").map(encodeURIComponent).join("/");
-        const f = await get(`/repos/${c.repo}/contents/${enc}?ref=${encodeURIComponent(ref)}`);
-        if (f.status === 404) problems.push(`${where}: ${path} is not on ${ref}`);
+        const f = await get(`/repos/${c.repo}/contents/${enc}?ref=${encodeURIComponent(at)}`);
+        if (f.status === 404) problems.push(`${where}: ${path} is not on ${at}`);
         else if (f.status !== 200) problems.push(`${where}: ${path}: GitHub answered ${f.status}`);
       }
     }
@@ -68,9 +71,10 @@ export async function checkAll(p: Placement, get: Get, ref = "main"): Promise<Re
 }
 
 async function main(): Promise<number> {
-  const { values } = parseArgs({ options: { file: { type: "string", default: "placement.json" }, ref: { type: "string", default: "main" } } });
+  const { values } = parseArgs({ options: { file: { type: "string", default: "placement.json" }, ref: { type: "string", default: "main" }, "self-repo": { type: "string" }, "self-ref": { type: "string" } } });
+  if (!values["self-repo"] !== !values["self-ref"]) throw new Error("--self-repo and --self-ref go together");
   const p = JSON.parse(readFileSync(values.file!, "utf8")) as Placement;
-  const { problems, notes } = await checkAll(p, github(process.env.GITHUB_TOKEN), values.ref);
+  const { problems, notes } = await checkAll(p, github(process.env.GITHUB_TOKEN), values.ref, values["self-repo"] ? { repo: values["self-repo"], ref: values["self-ref"]! } : undefined);
   for (const n of notes) console.log(`note: ${n}`);
   for (const x of problems) console.log(`problem: ${x}`);
   console.log(`${p.rows.length} rows, ${problems.length} problems`);

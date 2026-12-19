@@ -18,6 +18,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
-      - run: node placement-check.ts
+      # On a pull request, this repo's paths are checked on the PR's head, so a PR that adds a path and its row is green
+      - run: node placement-check.ts ${{ github.event_name == 'pull_request' && format('--self-repo {0} --self-ref {1}', github.repository, github.event.pull_request.head.sha) || '' }}
         env:
           GITHUB_TOKEN: ${{ github.token }}

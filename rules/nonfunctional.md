@@ -4,7 +4,7 @@ The requirements list consists of the seven requirement lists and the non-functi
 
 This document gives the definitions and rules of the non-functional requirements list, and where to sort the items of standards and templates into it (the criteria for picking). The non-functional requirements list is a separate list outside the rule of the seven lists (every list links to the central table). It answers non-functional questions that the rows of the seven lists cannot fully answer, it need not link to operations in the table, and its rows are of three kinds: level, list and assurance. The rules of the seven lists are in rules.md, and this document is referred to from its section "Things kept outside the lists".
 
-As the example, we use the sorting of the 238 items of IPA's Non-Functional Requirements Grade 2018 for rust-idp (the sorting table is kept on the private side; the example shows only the item numbers linked to rust-idp's public non-functional requirements list). We do not copy the text of the standard; we write only item numbers and names in our own words.
+As the example, we use the sorting of the 238 items of IPA's Non-Functional Requirements Grade 2018 for rust-idp (the sorting table is public, in `systems/rust-idp/nonfunctional/`; the example shows only the item numbers linked to rust-idp's non-functional requirements list). We do not copy the text of the standard; we write only item numbers and names in our own words.
 
 ## Kinds of rows
 
@@ -19,7 +19,7 @@ As the example, we use the sorting of the 238 items of IPA's Non-Functional Requ
 3. Links are ids of seven-list rows, ids of requirement details, and other `NF-` ids. The script checks that link targets exist.
 4. How it is verified is a list of pairs of a text on how to verify it (how) and where that is (ref); write it as a list even when there is only one pair. The script treats a verification that is not a list as an error. In a public repo, ref goes only as far as a CI `workflow#job` or a document path, and names neither the test file nor the function. For things verified by tests, point to the existing job that runs those tests.
 5. A verification without ref is allowed only for rows whose values are not made public (rule 6).
-6. Do not write monitoring alert thresholds, windows or notification recipients in public rows. In a public row, write only "the thresholds and recipients are private", and keep the values on the private side.
+6. Do not write monitoring alert thresholds, windows or notification recipients in public rows. In a public row, write only "the thresholds and recipients are not published", and keep the values only in the monitoring service's alert settings, in no repo.
 7. Content fully answered by seven-list rows and requirement details is not made an `NF-` row. Point to the seven-list row from the sorting table (picking criterion 1). Do not write the same content in two places.
 8. Do not copy the text of standards or templates. In the sorting table and on the page alike, write only item numbers and names, contents and reasons in our own words.
 9. The script checks duplicate ids, missing English or Japanese, that link targets exist, the form of item numbers, the form of ref (that the job of `workflow#job` exists and that the document file exists), and the value of the kind. As negative controls, confirm that copies breaking each of these one at a time turn red before using it.

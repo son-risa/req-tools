@@ -159,8 +159,6 @@ if (values.out !== undefined) {
   const md = [
     `# ${values.name} の非機能の振り分け（IPA 非機能要求グレード 2018）`,
     "",
-    "<!-- maynae-private: true -->",
-    "",
     `\`node nf-sort.ts <${values.name} の作業木> --name ${values.name} --table ${values.table} --out\` が表から作る。手で直さない。`,
     "",
     ...summary.map((l) => `- ${l}`),

@@ -1,7 +1,5 @@
 # rust-idp の非機能の振り分け（IPA 非機能要求グレード 2018）
 
-<!-- maynae-private: true -->
-
 `node nf-sort.ts <rust-idp の作業木> --name rust-idp --table systems/rust-idp/nonfunctional/ipa-2018.json --out` が表から作る。手で直さない。
 
 - 項目 238: 7 覧 16・水準 63・一覧 11・保証 24・対象外 124
@@ -78,7 +76,7 @@
 | C.1.2.5 | backup を取る間隔 | NF-5 を見る | 間隔の値で答える | NF-5 |
 | C.1.2.6 | backup を持つ期間 | NF-5 を見る | 期間の値で答える | NF-5 |
 | C.1.2.7 | backup の方式 | NF-5 を見る | 重複（A.2.6.1） | NF-5 |
-| C.1.3.2 | 見張る間隔 | NF-14 を見る | 値で答えるが非公開。値は README の「非公開の値」に置く | NF-14 |
+| C.1.3.2 | 見張る間隔 | NF-14 を見る | 値で答えるが公開しない。値は Cloud Monitoring の警報の設定にだけ置く | NF-14 |
 | C.2.1.1 | 計画して止めるか | NF-1 を見る | 重複（A.1.1.3） | NF-1 |
 | C.2.2.1 | 保守の作業の自動の範囲 | NF-13 を見る | 水準の選び | NF-13 |
 | C.2.2.2 | server の software の更新の自動 | NF-13 を見る | 水準の選び | NF-13 |
