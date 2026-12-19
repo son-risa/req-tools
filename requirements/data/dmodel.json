@@ -195,6 +195,26 @@
     "find": "export function render("
    },
    "at": "pages.ts:137"
+  },
+  {
+   "id": "pages-issue-body",
+   "did": "D-011",
+   "kind": "一時 file",
+   "ncol": 0,
+   "pk": [],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [
+    "pages-issue-body: pages-watch.yml が RUNNER_TEMP に書く見直しの issue の本文（pages.ts の一覧と run の URL）。runner と一緒に消える"
+   ],
+   "pg": [],
+   "gap": [],
+   "at_mark": {
+    "file": ".github/workflows/pages-watch.yml",
+    "find": "{ cat \"$md\"; printf '\\n---\\n数えた run: %s\\n' \"$RUN_URL\"; } > \"$body\""
+   },
+   "at": ".github/workflows/pages-watch.yml:87"
   }
  ],
  "DMOP": {
@@ -292,7 +312,18 @@
   },
   "pages-report": {
    "o": [
-    "A-019"
+    "A-019",
+    "A-020"
+   ],
+   "m": [],
+   "c": 1,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "pages-issue-body": {
+   "o": [
+    "A-020"
    ],
    "m": [],
    "c": 1,

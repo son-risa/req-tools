@@ -191,6 +191,120 @@
    ],
    "certainty": "確か",
    "tool": ".github/workflows/rust-idp-drift.yml:88"
+  },
+  {
+   "id": "XO-011",
+   "system": "X-01",
+   "system_name": "公開のシステムの repo",
+   "object": "repo の木（main、全部の履歴）",
+   "verb": "取得",
+   "tool_mark": {
+    "file": ".github/workflows/pages-watch.yml",
+    "find": "fetch-depth: 0 # pages.ts は頁と sources の commit を並べるので"
+   },
+   "gate": "workflow の matrix に書いた repo だけを取る",
+   "external_gate": "公開の repo なので鍵なし",
+   "destination": "runner の作業木（job の終わりで消える）",
+   "a_ops": [
+    "A-019"
+   ],
+   "certainty": "確か",
+   "tool": ".github/workflows/pages-watch.yml:45"
+  },
+  {
+   "id": "XO-012",
+   "system": "X-02",
+   "system_name": "GitHub の issue",
+   "object": "issue",
+   "verb": "一覧",
+   "tool_mark": {
+    "file": ".github/workflows/pages-watch.yml",
+    "find": "found=$(gh issue list --state all --author 'github-actions[bot]' --limit 200 --json number,title,state,author --jq '[.[] | select(.title == env.TITLE and .author.login == \"app/github-actions\")] | sort_by(-.number) | .[0] // empty | \"\\(.number) \\(.state)\"')"
+   },
+   "gate": "pull_request の run と、数える前に落ちた回では呼ばない",
+   "external_gate": "GITHUB_TOKEN（issues: write）",
+   "destination": "入らない（この workflow が作った同じ題の issue のうち、番号の最も大きいものの番号と、開いているか閉じているかだけを使う）",
+   "a_ops": [
+    "A-020"
+   ],
+   "certainty": "確か",
+   "tool": ".github/workflows/pages-watch.yml:76"
+  },
+  {
+   "id": "XO-013",
+   "system": "X-02",
+   "system_name": "GitHub の issue",
+   "object": "issue",
+   "verb": "追加",
+   "tool_mark": {
+    "file": ".github/workflows/pages-watch.yml",
+    "find": "gh issue create --title \"$TITLE\" --body-file \"$body\""
+   },
+   "gate": "見直しの要る頁が 1 つ以上で、同じ題の issue が（閉じたものも含め）無いとき",
+   "external_gate": "GITHUB_TOKEN（issues: write）",
+   "destination": "この repo の issue（公開）",
+   "a_ops": [
+    "A-020"
+   ],
+   "certainty": "確か",
+   "tool": ".github/workflows/pages-watch.yml:95"
+  },
+  {
+   "id": "XO-014",
+   "system": "X-02",
+   "system_name": "GitHub の issue",
+   "object": "issue の本文",
+   "verb": "置換",
+   "tool_mark": {
+    "file": ".github/workflows/pages-watch.yml",
+    "find": "gh issue edit \"$num\" --body-file \"$body\""
+   },
+   "gate": "見直しの要る頁が 1 つ以上で、同じ題の issue があるとき（閉じていれば開き直した後）",
+   "external_gate": "GITHUB_TOKEN（issues: write）",
+   "destination": "この repo の issue（公開）",
+   "a_ops": [
+    "A-020"
+   ],
+   "certainty": "確か",
+   "tool": ".github/workflows/pages-watch.yml:93"
+  },
+  {
+   "id": "XO-015",
+   "system": "X-02",
+   "system_name": "GitHub の issue",
+   "object": "issue",
+   "verb": "閉じる",
+   "tool_mark": {
+    "file": ".github/workflows/pages-watch.yml",
+    "find": "[ \"$state\" != OPEN ] || gh issue close \"$num\" --comment \"見直しの要る頁が 0 になった"
+   },
+   "gate": "見直しの要る頁が 0 で、同じ題の最も新しい issue が開いているとき",
+   "external_gate": "GITHUB_TOKEN（issues: write）",
+   "destination": "この repo の issue（公開）",
+   "a_ops": [
+    "A-020"
+   ],
+   "certainty": "確か",
+   "tool": ".github/workflows/pages-watch.yml:80"
+  },
+  {
+   "id": "XO-016",
+   "system": "X-02",
+   "system_name": "GitHub の issue",
+   "object": "issue",
+   "verb": "開き直す",
+   "tool_mark": {
+    "file": ".github/workflows/pages-watch.yml",
+    "find": "gh issue reopen \"$num\" --comment \"見直しの要る頁がまた出た"
+   },
+   "gate": "見直しの要る頁が 1 つ以上で、同じ題の最も新しい issue が閉じているとき",
+   "external_gate": "GITHUB_TOKEN（issues: write）",
+   "destination": "この repo の issue（公開）",
+   "a_ops": [
+    "A-020"
+   ],
+   "certainty": "確か",
+   "tool": ".github/workflows/pages-watch.yml:84"
   }
  ]
 }

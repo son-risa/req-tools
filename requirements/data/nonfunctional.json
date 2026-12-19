@@ -90,13 +90,18 @@
     {
      "how": "manual",
      "ref": ".github/workflows/pages.yml"
+    },
+    {
+     "how": "manual",
+     "ref": ".github/workflows/pages-watch.yml"
     }
    ],
    "links": [
     "ST-036",
     "X-03",
     "ST-042",
-    "X-06"
+    "X-06",
+    "ST-044"
    ]
   },
   {
@@ -126,6 +131,23 @@
     }
    ],
    "links": []
+  },
+  {
+   "id": "NF-8",
+   "kind": "level",
+   "ipa": [],
+   "en": "Page checking cadence and limit: the pages of each listed system are counted once a day, and the count stops after 15 minutes.",
+   "ja": "頁を数える頻度と上限: 載せたシステムの頁を毎日 1 回数え、15 分で切る。",
+   "verify": [
+    {
+     "how": "ci",
+     "ref": ".github/workflows/pages-watch.yml#pages"
+    }
+   ],
+   "links": [
+    "ST-045",
+    "ST-046"
+   ]
   }
  ]
 }

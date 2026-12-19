@@ -8,18 +8,18 @@
   "tests": 68,
   "mutations": 75,
   "requirementDetails": 38,
-  "nonfunctional": 7,
-  "routes": 40,
+  "nonfunctional": 8,
+  "routes": 42,
   "lists": [
    {
     "key": "ROWS[]",
     "name": "物×処理×権限",
-    "rows": 19
+    "rows": 20
    },
    {
     "key": "ST[]",
     "name": "設定項目",
-    "rows": 42
+    "rows": 46
    },
    {
     "key": "XS[]",
@@ -29,12 +29,12 @@
    {
     "key": "XOR[]",
     "name": "外部の物×処理",
-    "rows": 10
+    "rows": 16
    },
    {
     "key": "DMR[]",
     "name": "データモデル",
-    "rows": 10
+    "rows": 11
    },
    {
     "key": "TJ[].steps[]",

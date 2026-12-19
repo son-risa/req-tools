@@ -45,6 +45,8 @@ The entry points of the CLI tool, listed as "routes" for links.ts and drift.ts. 
 | `job systems.yml#req-tools drift.ts --new-out` |
 | `job rust-idp-drift.yml#check drift.ts --new-out` |
 | `job rust-idp-drift.yml#check gh issue` |
+| `job pages-watch.yml#pages pages.ts --out` |
+| `job pages-watch.yml#pages gh issue` |
 | `job test.yml#test placement-table.ts --check` |
 | `job test.yml#test source-check.ts` |
 | `job test.yml#test facts.ts --check` |
