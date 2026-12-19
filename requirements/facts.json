@@ -5,8 +5,8 @@
   "promises": {
    "active": 38
   },
-  "tests": 67,
-  "mutations": 74,
+  "tests": 68,
+  "mutations": 75,
   "requirementDetails": 38,
   "nonfunctional": 7,
   "routes": 40,

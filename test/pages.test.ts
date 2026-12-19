@@ -184,3 +184,18 @@ test("a failure that is not a problem of the map ends with 2 and keeps the stack
     t.done();
   }
 });
+
+test("an --out that cannot be written ends with 2 and keeps the stack, instead of the 1 of a wrong map", () => {
+  const t = tree();
+  try {
+    t.commit("start", { "src/a.rs": "1", "site/en/a.md": "a", "site/ja/a.md": "a" });
+    t.commit("map", { "site/doc-sources.json": map({ a: { sources: ["src/a.rs"] } }) });
+    for (const out of [join(t.dir, "site"), join(t.dir, "no-such-folder", "out.md")]) {
+      const r = run(["--root", t.dir, "--out", out]);
+      assert.equal(r.status, 2, out);
+      assert.match(r.stderr, /\n\s+at /);
+    }
+  } finally {
+    t.done();
+  }
+});

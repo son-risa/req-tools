@@ -470,5 +470,12 @@
   "promises": [
    "PRM-39"
   ]
+ },
+ "TST-68": {
+  "name": "pages.test.ts > an --out that cannot be written ends with 2 and keeps the stack, instead of the 1 of a wrong map",
+  "runner": "node",
+  "promises": [
+   "PRM-39"
+  ]
  }
 }

@@ -818,5 +818,17 @@
   ],
   "why": "道具の失敗が、対応表の誤りと同じ 1 で終わる",
   "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-39",
+  "file": "pages.ts",
+  "find": "{ console.error((e as Error).stack ?? String(e)); return 2; }",
+  "replace": "{ console.error(String(e)); return 1; }",
+  "expect_red": [
+   "TST-67",
+   "TST-68"
+  ],
+  "why": "書けない --out や木の外の道で、stack を捨てて対応表の誤りと同じ 1 で終わり、毎日の仕事が誤った知らせを出す",
+  "by": "ledger-2026-12-19"
  }
 ]

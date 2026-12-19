@@ -166,28 +166,28 @@ export function main(argv: string[]): number {
     console.error(`missing: --root\n${USAGE}`);
     return 2;
   }
-  if (!git(args.root, ["rev-parse", "--git-dir"]).ok) {
-    console.error(`${args.root} is not a git tree`);
-    return 2;
-  }
-  // A shallow clone ends its history early, so every page would be counted from that end (0 pages at --depth 1). actions/checkout is shallow by default
-  if (git(args.root, ["rev-parse", "--is-shallow-repository"]).out === "true") {
-    console.error(`${args.root} is a shallow clone: fetch its whole history first (actions/checkout: fetch-depth: 0)`);
-    return 2;
-  }
   const file = args.sources ?? "site/doc-sources.json";
-  let text: string;
+  // Every failure inside ends with 2 and keeps its stack, so that 1 always means a wrong map
   try {
-    text = render(report(args.root, readMap(args.root, file)), args.label ?? relative(".", args.root) ?? ".");
+    if (!git(args.root, ["rev-parse", "--git-dir"]).ok) {
+      console.error(`${args.root} is not a git tree`);
+      return 2;
+    }
+    // A shallow clone ends its history early, so every page would be counted from that end (0 pages at --depth 1). actions/checkout is shallow by default
+    if (git(args.root, ["rev-parse", "--is-shallow-repository"]).out === "true") {
+      console.error(`${args.root} is a shallow clone: fetch its whole history first (actions/checkout: fetch-depth: 0)`);
+      return 2;
+    }
+    const text = render(report(args.root, readMap(args.root, file)), args.label ?? relative(".", args.root) ?? ".");
+    if (args.out !== undefined) writeFileSync(args.out, text);
+    else process.stdout.write(text);
+    return 0;
   } catch (e) {
-    // 1 means the map is wrong; anything else (git failing on a path outside the tree, ...) keeps its stack and ends with 2
+    // 1 means the map is wrong; anything else (git missing or failing on a path outside the tree, an --out that cannot be written, ...) keeps its stack and ends with 2
     if (!(e instanceof MapError)) { console.error((e as Error).stack ?? String(e)); return 2; }
     console.log(`## ${file} の誤り\n\n${e.problems.map((p) => `- ${p}`).join("\n")}`);
     return 1;
   }
-  if (args.out !== undefined) writeFileSync(args.out, text);
-  else process.stdout.write(text);
-  return 0;
 }
 
 if (isMain(import.meta.url)) {
