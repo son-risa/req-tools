@@ -25,6 +25,7 @@ The entry points of the CLI tool, listed as "routes" for links.ts and drift.ts. 
 | `cli qa/generate.ts --check` |
 | `cli facts.ts` |
 | `cli facts.ts --check` |
+| `cli pages.ts` |
 | `cli placement-table.ts` |
 | `cli placement-table.ts --check` |
 | `cli placement-check.ts` |
@@ -46,4 +47,5 @@ The entry points of the CLI tool, listed as "routes" for links.ts and drift.ts. 
 | `job rust-idp-drift.yml#check gh issue` |
 | `job test.yml#test placement-table.ts --check` |
 | `job test.yml#test source-check.ts` |
+| `job test.yml#test facts.ts --check` |
 | `job placement.yml#check placement-check.ts` |

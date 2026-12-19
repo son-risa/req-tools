@@ -18,4 +18,6 @@ jobs:
       - run: npm test
       - run: node placement-table.ts --check
       - run: node source-check.ts
+      # 事実の file（requirements/facts.json）は、ホーム（docs.amate.ai）が約束の数と文を読むためのもの
+      - run: node facts.ts --config systems/req-tools/links.json --root . --ledger .vicara/ledger --repo son-risa/req-tools --out requirements/facts.json --check
       - run: node ledger.ts --ledger .vicara/ledger

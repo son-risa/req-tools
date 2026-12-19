@@ -674,5 +674,161 @@
   ],
   "why": "Node の ERR_* も code を持つので、設定の誤りを --out が読めない・書けない誤りと取り違えて出す",
   "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-35",
+  "file": "pages.ts",
+  "find": "const excludes = [`^${pageBase}`, ...",
+  "replace": "const excludes = [...",
+  "expect_red": [
+   "TST-61",
+   "TST-62"
+  ],
+  "why": "頁を直す前の commit まで数え、直した頁もいつまでも古いと出す",
+  "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-35",
+  "file": "pages.ts",
+  "find": ".reduce((a, b) => older(root, a, b));",
+  "replace": ".reduce((a, b) => (older(root, a, b) === a ? b : a));",
+  "expect_red": [
+   "TST-62"
+  ],
+  "why": "言葉の片方だけを直した頁で、新しいほうの file を基準にし、もう片方が古いままなのを見落とす",
+  "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-35",
+  "file": "pages.ts",
+  "find": "...(reviewed !== undefined ? [`^${reviewed}`] : [])];",
+  "replace": "];",
+  "expect_red": [
+   "TST-62"
+  ],
+  "why": "reviewed を進めても、その前の commit を数え続ける",
+  "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-35",
+  "file": "pages.ts",
+  "find": "reports.filter((r) => r.commits !== null && r.commits.length > 0);",
+  "replace": "reports.filter((r) => r.commits !== null);",
+  "expect_red": [
+   "TST-61"
+  ],
+  "why": "1 行目の数に、見直しの要らない頁まで入れる",
+  "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-36",
+  "file": "pages.ts",
+  "find": "if (!Object.hasOwn(map.pages, page)) problems.push(",
+  "replace": "if (false) problems.push(",
+  "expect_red": [
+   "TST-63"
+  ],
+  "why": "対応表に無い頁を黙って飛ばし、その頁は見張られない",
+  "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-36",
+  "file": "pages.ts",
+  "find": "if (!existsSync(join(root, s))) problems.push(",
+  "replace": "if (false) problems.push(",
+  "expect_red": [
+   "TST-63"
+  ],
+  "why": "消えた道を sources に残したまま通し、その道の変更は二度と数えられない",
+  "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-36",
+  "file": "pages.ts",
+  "find": "if (r !== undefined && r !== null && (",
+  "replace": "if (false && (",
+  "expect_red": [
+   "TST-63"
+  ],
+  "why": "commit として引けない reviewed を通し、git の誤りで止まるか、基準を取り違える",
+  "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-35",
+  "file": "pages.ts",
+  "find": "const dirs = Object.values(map.dirs ?? DEFAULT_DIRS);",
+  "replace": "const dirs = Object.values(DEFAULT_DIRS);",
+  "expect_red": [
+   "TST-64"
+  ],
+  "why": "対応表の dirs を読まず、site/en・site/ja の外に頁を置くシステムを数えられない",
+  "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-36",
+  "file": "pages.ts",
+  "find": "if (!onDisk.has(page)) problems.push(",
+  "replace": "if (false) problems.push(",
+  "expect_red": [
+   "TST-63"
+  ],
+  "why": "頁の file が消えた対応表の行を黙って通し、その頁は見張られないまま残る",
+  "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-36",
+  "file": "pages.ts",
+  "find": "if (entry.sources.length === 0 && !(",
+  "replace": "if (false && !(",
+  "expect_red": [
+   "TST-63"
+  ],
+  "why": "sources も reason も無い頁を通し、なぜ見張らないのかが書かれないまま対象外になる",
+  "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-37",
+  "file": "pages.ts",
+  "find": "[\"rev-parse\", \"--is-shallow-repository\"]).out === \"true\"",
+  "replace": "[\"rev-parse\", \"--is-shallow-repository\"]).out === \"never\"",
+  "expect_red": [
+   "TST-65"
+  ],
+  "why": "浅い clone で数え、どの頁も見直し 0 と黙って出す",
+  "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-38",
+  "file": "pages.ts",
+  "find": "!/^[0-9a-f]{7,40}$/.test(r) || ",
+  "replace": "",
+  "expect_red": [
+   "TST-66"
+  ],
+  "why": "reviewed に HEAD や枝の名を通し、その頁は二度と古いと出ない",
+  "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-39",
+  "file": "pages.ts",
+  "find": "{ console.error((e as Error).stack ?? String(e)); return 2; }",
+  "replace": "throw e;",
+  "expect_red": [
+   "TST-67"
+  ],
+  "why": "道具の失敗が、対応表の誤りと同じ 1 で終わる",
+  "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-39",
+  "file": "pages.ts",
+  "find": "{ console.error((e as Error).stack ?? String(e)); return 2; }",
+  "replace": "{ console.error(String(e)); return 1; }",
+  "expect_red": [
+   "TST-67",
+   "TST-68"
+  ],
+  "why": "書けない --out や木の外の道で、stack を捨てて対応表の誤りと同じ 1 で終わり、毎日の仕事が誤った知らせを出す",
+  "by": "ledger-2026-12-19"
  }
 ]

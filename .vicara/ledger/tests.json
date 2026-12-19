@@ -421,5 +421,61 @@
   "promises": [
    "PRM-34"
   ]
+ },
+ "TST-61": {
+  "name": "pages.test.ts > each page counts the commits to its sources after its last change, and the first line counts the pages that have any",
+  "runner": "node",
+  "promises": [
+   "PRM-35"
+  ]
+ },
+ "TST-62": {
+  "name": "pages.test.ts > the base is the older of the page's language files, and a reviewed commit the base does not contain moves it forward",
+  "runner": "node",
+  "promises": [
+   "PRM-35"
+  ]
+ },
+ "TST-63": {
+  "name": "pages.test.ts > a wrong map ends with 1 and names every problem: pages missing on either side, a missing path, no reason, a reviewed that is not a commit",
+  "runner": "node",
+  "promises": [
+   "PRM-36"
+  ]
+ },
+ "TST-64": {
+  "name": "pages.test.ts > dirs in the map name the folders of each language, and --sources names the map",
+  "runner": "node",
+  "promises": [
+   "PRM-35"
+  ]
+ },
+ "TST-65": {
+  "name": "pages.test.ts > a shallow clone ends with 2 and asks for the whole history, instead of counting from its shallow end",
+  "runner": "node",
+  "promises": [
+   "PRM-37"
+  ]
+ },
+ "TST-66": {
+  "name": "pages.test.ts > a reviewed that names HEAD or a branch instead of a commit's sha is a wrong map",
+  "runner": "node",
+  "promises": [
+   "PRM-38"
+  ]
+ },
+ "TST-67": {
+  "name": "pages.test.ts > a failure that is not a problem of the map ends with 2 and keeps the stack, instead of the 1 of a wrong map",
+  "runner": "node",
+  "promises": [
+   "PRM-39"
+  ]
+ },
+ "TST-68": {
+  "name": "pages.test.ts > an --out that cannot be written ends with 2 and keeps the stack, instead of the 1 of a wrong map",
+  "runner": "node",
+  "promises": [
+   "PRM-39"
+  ]
  }
 }
