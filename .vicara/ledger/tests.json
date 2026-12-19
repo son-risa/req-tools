@@ -386,5 +386,40 @@
   "promises": [
    "PRM-33"
   ]
+ },
+ "TST-56": {
+  "name": "facts.test.ts > a promise whose state is not a ledger word, or whose detail is not an id, stops the tool with 2",
+  "runner": "node",
+  "promises": [
+   "PRM-34"
+  ]
+ },
+ "TST-57": {
+  "name": "facts.test.ts > a ledger without tests.json or mutations.json stops the tool with 2 instead of counting 0",
+  "runner": "node",
+  "promises": [
+   "PRM-34"
+  ]
+ },
+ "TST-58": {
+  "name": "facts.test.ts > each list carries the items path of links.json as a key that does not change with the language",
+  "runner": "node",
+  "promises": [
+   "PRM-32"
+  ]
+ },
+ "TST-59": {
+  "name": "facts.test.ts > an --out that cannot be read or written ends with 2, not with the 1 of a file that differs",
+  "runner": "node",
+  "promises": [
+   "PRM-34"
+  ]
+ },
+ "TST-60": {
+  "name": "facts.test.ts > a links.json that the tool cannot use ends with 2 and keeps the stack, instead of the 1 of a file that differs",
+  "runner": "node",
+  "promises": [
+   "PRM-34"
+  ]
  }
 }

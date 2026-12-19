@@ -276,6 +276,15 @@
    ],
    "en": "facts.ts --check writes nothing, and ends with 1 when the file is missing or differs from what the tree gives, and with 0 when it matches.",
    "ja": "facts.ts --check は何も書かず、file が無いか木から作る中身と違えば 1、合えば 0 で終わる"
+  },
+  {
+   "id": "RD-34",
+   "from": [
+    "A-017",
+    "A-018"
+   ],
+   "en": "facts.ts stops with 2, writing nothing, when it cannot count the ledger faithfully: a promise whose state is not a ledger word (active, retired, candidate, or the alias current), a promise whose detail is not an id, or a ledger without tests.json or mutations.json. A file named by --out that cannot be read or written also ends with 2, so 1 always means only that the file differs.",
+   "ja": "facts.ts は、台帳を正しく数えられないときに何も書かず 2 で止まる。台帳の語（active・retired・candidate と別名の current）でない state の約束、detail が id でない約束、tests.json か mutations.json の無い台帳である。--out の file が読めないか書けないときも 2 で終わるので、1 はいつも file が違うことだけを指す"
   }
  ]
 }

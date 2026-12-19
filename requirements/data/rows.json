@@ -1232,13 +1232,13 @@
      "doubt": "",
      "cond": "",
      "at": [
-      "facts.ts:169"
+      "facts.ts:197"
      ]
     }
    ],
    "note": "システムの 7 覧・要件詳細・約束の台帳を読み、約束の数と各約束の文を --out の 1 つの file に書く。commit も日付も書かないので、同じ木からはいつも同じ file になる。ほかの頁（docs.amate.ai のホーム）がこの file を読む",
    "at": [
-    "facts.ts:70"
+    "facts.ts:71"
    ]
   },
   {
@@ -1280,13 +1280,13 @@
      "doubt": "",
      "cond": "",
      "at": [
-      "facts.ts:160"
+      "facts.ts:188"
      ]
     }
    ],
    "note": "--out の file を書かずに、作るはずの中身と比べる。無いか違えば 1 で終わる。この repo の workflow には段が無い（各システムの CI が呼ぶ）",
    "at": [
-    "facts.ts:162"
+    "facts.ts:190"
    ]
   }
  ],

@@ -7,6 +7,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { DataError, deriveLinks, loadLinks } from "./links.ts";
+import { STATE_ALIASES, STATES } from "./ledger.ts";
 import { isMain } from "./main.ts";
 import type { LinksConfig } from "./types.ts";
 
@@ -26,7 +27,7 @@ export type Facts = {
     requirementDetails: number;
     nonfunctional: number;
     routes: number;
-    lists: Array<{ name: string; rows: number }>;
+    lists: Array<{ key: string; name: string; rows: number }>;
   };
   promises: FactPromise[];
 };
@@ -43,9 +44,9 @@ const readJson = (file: string): unknown => {
   }
 };
 
-/** Entries of a ledger file: an object keyed by id (keys starting with "_" are notes) or a list. */
+/** Entries of a ledger file: an object keyed by id (keys starting with "_" are notes) or a list. A missing file stops the tool. */
 const entries = (file: string): [string, Json][] => {
-  if (!existsSync(file)) return [];
+  if (!existsSync(file)) throw new FactsError(`no ${file}`);
   const data = readJson(file);
   const all: [string, unknown][] = Array.isArray(data)
     ? data.map((x, i) => [String(i), x])
@@ -71,7 +72,6 @@ export function buildFacts(args: { root: string; ledger: string; config: LinksCo
   const { root, ledger, config, repo } = args;
   if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) throw new FactsError(`--repo is not owner/name: ${repo}`);
   const promisesFile = join(ledger, "promises.json");
-  if (!existsSync(promisesFile)) throw new FactsError(`no promises.json in ${ledger}`);
 
   const input = loadLinks(root, config);
   const links = deriveLinks(input, config);
@@ -86,9 +86,14 @@ export function buildFacts(args: { root: string; ledger: string; config: LinksCo
   const states: Record<string, number> = {};
   const promises: FactPromise[] = [];
   for (const [id, p] of entries(promisesFile)) {
-    const state = typeof p.state === "string" ? (p.state === "current" ? "active" : p.state) : "unknown";
+    // A state outside the ledger's words would be counted apart and drop out of the active number unseen.
+    const raw = p.state;
+    if (typeof raw !== "string" || !((STATES as readonly string[]).includes(raw) || Object.hasOwn(STATE_ALIASES, raw)))
+      throw new FactsError(`${id} has state ${JSON.stringify(raw)}, which is none of ${[...STATES, ...Object.keys(STATE_ALIASES)].join(", ")}`);
+    const state = STATE_ALIASES[raw] ?? raw;
     states[state] = (states[state] ?? 0) + 1;
     const fact: FactPromise = { id, state };
+    if (p.detail !== undefined && text(p.detail) === undefined) throw new FactsError(`${id} has a detail that is not an id: ${JSON.stringify(p.detail)}`);
     const detail = text(p.detail);
     if (detail !== undefined) {
       fact.detail = detail;
@@ -119,7 +124,12 @@ export function buildFacts(args: { root: string; ledger: string; config: LinksCo
       requirementDetails: links.promises,
       nonfunctional: input.nonfunctional.length,
       routes: links.routes,
-      lists: links.holes.rows.map((r) => ({ name: r.name, rows: r.total })),
+      // key: the list's items path in links.json, the same in every language; name: its shown name there.
+      lists: links.holes.rows.map((r, i) => {
+        const list = config.lists[i];
+        if (list?.name !== r.name) throw new FactsError(`list ${i} of the derived links (${r.name}) is not list ${i} of the config`);
+        return { key: list.items, name: r.name, rows: r.total };
+      }),
     },
     promises,
   };
@@ -129,7 +139,25 @@ export const render = (facts: Facts): string => `${JSON.stringify(facts, null, 1
 
 const USAGE = "usage: node facts.ts --config <links.json> --root <system tree> --ledger <.vicara/ledger> --repo <owner/name> --out <file> [--check]";
 
+/** Runs the tool. 1 means only that the file differs: a file that cannot be read or written (a folder, no rights), a broken config and a bug are 2. */
 export function main(argv: string[]): number {
+  const check = argv.includes("--check");
+  try {
+    return run(argv);
+  } catch (e) {
+    // A call to the file system names its syscall. Anything else (a broken links.json, a bug, Node's ERR_* on a bad
+    // argument) keeps its stack, and also ends with 2, so 1 still means only that the file differs.
+    if (typeof (e as NodeJS.ErrnoException).syscall !== "string") {
+      console.error((e as Error).stack ?? String(e));
+      return 2;
+    }
+    const args = { out: (e as NodeJS.ErrnoException).path ?? "--out" };
+    console.error(`cannot ${check ? "read" : "write"} ${args.out} (${(e as Error).message})`);
+    return 2;
+  }
+}
+
+function run(argv: string[]): number {
   const args: Record<string, string> = {};
   let check = false;
   for (let i = 0; i < argv.length; i++) {

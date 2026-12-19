@@ -575,5 +575,104 @@
   ],
   "why": "--check が照らす前に file を書き直し、食い違いを消してしまう",
   "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-34",
+  "file": "facts.ts",
+  "find": "    if (typeof raw !== \"string\" || !(",
+  "replace": "    if (false && !(",
+  "expect_red": [
+   "TST-56"
+  ],
+  "why": "台帳の語でない state をそのまま数え、有効な約束の数が黙って減る",
+  "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-34",
+  "file": "facts.ts",
+  "find": "if (p.detail !== undefined && text(p.detail) === undefined) throw",
+  "replace": "if (false) throw",
+  "expect_red": [
+   "TST-56"
+  ],
+  "why": "id でない detail を持つ約束を、文の無い約束として黙って書く",
+  "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-34",
+  "file": "facts.ts",
+  "find": "  if (!existsSync(file)) throw new FactsError(`no ${file}`);",
+  "replace": "  if (!existsSync(file)) return [];",
+  "expect_red": [
+   "TST-57"
+  ],
+  "why": "tests.json か mutations.json が無いと、黙って 0 と数える",
+  "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-34",
+  "file": "facts.ts",
+  "find": "    console.error(`cannot ${check ? \"read\" : \"write\"} ${args.out} (${(e as Error).message})`);\n    return 2;",
+  "replace": "    console.error(`cannot ${check ? \"read\" : \"write\"} ${args.out} (${(e as Error).message})`);\n    return 1;",
+  "expect_red": [
+   "TST-59"
+  ],
+  "why": "--out が読めないか書けないときも 1 で終わり、--check の「違う」と区別できない",
+  "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-32",
+  "file": "facts.ts",
+  "find": "return { key: list.items, name: r.name, rows: r.total };",
+  "replace": "return { key: r.name, name: r.name, rows: r.total };",
+  "expect_red": [
+   "TST-58"
+  ],
+  "why": "覧の鍵が表示名のままで、言葉を変えると鍵も変わる",
+  "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-32",
+  "file": "facts.ts",
+  "find": "fact.en = text(p.en) ?? text(p.name);",
+  "replace": "fact.en = text(p.en);",
+  "expect_red": [
+   "TST-53"
+  ],
+  "why": "en が無く name だけを持つ約束（amate の形）に、英語の文を持たせない",
+  "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-32",
+  "file": "facts.ts",
+  "find": "fact.ja = text(p.ja) ?? text(p.text);",
+  "replace": "fact.ja = text(p.text);",
+  "expect_red": [
+   "TST-53"
+  ],
+  "why": "ja の欄を見ず text だけを読み、ja を持つ約束（amate の形）の日本語を落とす",
+  "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-34",
+  "file": "facts.ts",
+  "find": "      console.error((e as Error).stack ?? String(e));\n      return 2;",
+  "replace": "      throw e;",
+  "expect_red": [
+   "TST-60"
+  ],
+  "why": "壊れた links.json や道具の bug が、捕まらない例外として 1 で終わり、--check の「違う」と区別できない",
+  "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-34",
+  "file": "facts.ts",
+  "find": "if (typeof (e as NodeJS.ErrnoException).syscall !== \"string\") {",
+  "replace": "if (typeof (e as NodeJS.ErrnoException).code !== \"string\") {",
+  "expect_red": [
+   "TST-60"
+  ],
+  "why": "Node の ERR_* も code を持つので、設定の誤りを --out が読めない・書けない誤りと取り違えて出す",
+  "by": "ledger-2026-12-19"
  }
 ]

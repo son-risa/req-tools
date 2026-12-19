@@ -52,6 +52,7 @@ test("a promise takes its text from its requirement detail, or from its own en/n
     "PRM-10": { state: "current", detail: "RD-1" },
     "PRM-2": { state: "active", en: "Inline English.", text: "日本語の文" },
     "PRM-3": { state: "retired", detail: "RD-999", name: "old name" },
+    "PRM-4": { state: "active", name: "Named only.", ja: "ja の欄の文", text: "text の欄は ja に負ける" },
   });
   try {
     const f = buildFacts({ root: ROOT, ledger, config: config(), repo: "son-risa/req-tools" });
@@ -60,9 +61,10 @@ test("a promise takes its text from its requirement detail, or from its own en/n
     assert.deepEqual(f.promises, [
       { id: "PRM-2", state: "active", en: "Inline English.", ja: "日本語の文" },
       { id: "PRM-3", state: "retired", detail: "RD-999" },
+      { id: "PRM-4", state: "active", en: "Named only.", ja: "ja の欄の文" },
       { id: "PRM-10", state: "active", detail: "RD-1", en: rd1.en, ja: rd1.ja },
     ]);
-    assert.deepEqual(f.counts.promises, { active: 2, retired: 1 });
+    assert.deepEqual(f.counts.promises, { active: 3, retired: 1 });
   } finally {
     rmSync(dirname(ledger), { recursive: true, force: true });
   }
@@ -111,4 +113,79 @@ test("a missing or unknown argument and a repo that is not owner/name end with 2
   const bad = run([...base, "--repo", "not a repo"]);
   assert.equal(bad.status, 2);
   assert.match(bad.stderr, /owner\/name/);
+});
+
+test("a promise whose state is not a ledger word, or whose detail is not an id, stops the tool with 2", () => {
+  for (const [promise, said] of [
+    [{ state: "actve", detail: "RD-1" }, /PRM-1 has state "actve"/],
+    [{ detail: "RD-1" }, /PRM-1 has state undefined/],
+    [{ state: "active", detail: 5 }, /PRM-1 has a detail that is not an id: 5/],
+  ] as const) {
+    const ledger = ledgerWith({ "PRM-1": promise });
+    try {
+      const r = run(["--config", CONFIG, "--root", ROOT, "--ledger", ledger, "--repo", "son-risa/req-tools", "--out", join(dirname(ledger), "facts.json")]);
+      assert.equal(r.status, 2, JSON.stringify(promise));
+      assert.match(r.stderr, said);
+    } finally {
+      rmSync(dirname(ledger), { recursive: true, force: true });
+    }
+  }
+});
+
+test("a ledger without tests.json or mutations.json stops the tool with 2 instead of counting 0", () => {
+  for (const file of ["tests.json", "mutations.json"]) {
+    const ledger = ledgerWith(JSON.parse(readFileSync(join(LEDGER, "promises.json"), "utf8")));
+    try {
+      rmSync(join(ledger, file));
+      const r = run(["--config", CONFIG, "--root", ROOT, "--ledger", ledger, "--repo", "son-risa/req-tools", "--out", join(dirname(ledger), "facts.json")]);
+      assert.equal(r.status, 2, file);
+      assert.match(r.stderr, new RegExp(`no .*${file}`));
+    } finally {
+      rmSync(dirname(ledger), { recursive: true, force: true });
+    }
+  }
+});
+
+test("each list carries the items path of links.json as a key that does not change with the language", () => {
+  const f = buildFacts({ root: ROOT, ledger: LEDGER, config: config(), repo: "son-risa/req-tools" });
+  assert.deepEqual(f.counts.lists.map((l) => [l.key, l.name]), config().lists.map((l) => [l.items, l.name]));
+});
+
+test("an --out that cannot be read or written ends with 2, not with the 1 of a file that differs", () => {
+  const dir = mkdtempSync(join(tmpdir(), "facts-dir-"));
+  try {
+    const args = ["--config", CONFIG, "--root", ROOT, "--ledger", LEDGER, "--repo", "son-risa/req-tools", "--out", dir];
+    for (const extra of [[], ["--check"]]) {
+      const r = run([...args, ...extra]);
+      assert.equal(r.status, 2, extra.join(" "));
+      assert.match(r.stderr, /^cannot (read|write) /);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a links.json that the tool cannot use ends with 2 and keeps the stack, instead of the 1 of a file that differs", () => {
+  const dir = mkdtempSync(join(tmpdir(), "facts-config-"));
+  try {
+    const broken: Array<[string, (c: Record<string, unknown>) => void]> = [
+      ["no promises", (c) => delete c.promises],
+      ["lists not a list", (c) => (c.lists = 5)],
+      ["no promises.file", (c) => delete (c.promises as Record<string, unknown>).file],
+    ];
+    for (const [what, breakIt] of broken) {
+      const c = JSON.parse(readFileSync(CONFIG, "utf8"));
+      breakIt(c);
+      const file = join(dir, "links.json");
+      writeFileSync(file, JSON.stringify(c));
+      for (const extra of [[], ["--check"]]) {
+        const r = run(["--config", file, "--root", ROOT, "--ledger", LEDGER, "--repo", "son-risa/req-tools", "--out", join(dir, "facts.json"), ...extra]);
+        assert.equal(r.status, 2, `${what} ${extra.join(" ")}`);
+        assert.doesNotMatch(r.stderr, /^cannot (read|write) /, what);
+        assert.match(r.stderr, /\n    at /, what);
+      }
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
