@@ -43,8 +43,8 @@
    "id": "NF-3",
    "kind": "level",
    "ipa": [],
-   "en": "Checking cadence: the public systems are checked once a day, and the rust-idp ledger once a week.",
-   "ja": "照らす頻度: 公開のシステムは毎日 1 回、rust-idp の台帳は週に 1 回照らす。",
+   "en": "Checking cadence: the public systems and the rust-idp ledger are each checked once a day.",
+   "ja": "照らす頻度: 公開のシステムと rust-idp の台帳を、それぞれ毎日 1 回照らす。",
    "verify": [
     {
      "how": "ci",
@@ -64,8 +64,8 @@
    "id": "NF-4",
    "kind": "level",
    "ipa": [],
-   "en": "Time limit: the weekly rust-idp ledger check stops after 30 minutes.",
-   "ja": "時間の上限: rust-idp の台帳の週 1 の照らしは 30 分で切る。",
+   "en": "Time limit: the daily rust-idp ledger check stops after 30 minutes.",
+   "ja": "時間の上限: rust-idp の台帳の毎日の照らしは 30 分で切る。",
    "verify": [
     {
      "how": "ci",

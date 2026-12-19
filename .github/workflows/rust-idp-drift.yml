@@ -2,11 +2,11 @@ name: rust-idp の台帳の食い違い
 
 # rust-idp の台帳（rust-idp の repo の .vicara/ledger/、2026-12-10 から）が、rust-idp の main と食い違っていないかを drift.ts で照らす（変異は当てない）。
 # 台帳にまだ結ばれていないもの（新しい試験・約束からたどれない経路・synced の後のコードの変更）は job の summary とログに出し、
-# 週 1 の run と手で起こした run では、この repo の issue に書く（題は固定、本文を差し替え）。
+# 毎日の run と手で起こした run では、この repo の issue に書く（題は固定、本文を差し替え）。
 # 照らしの設定（drift.json・links.json）はこの repo の systems/rust-idp/ に在る。
 on:
   schedule:
-    - cron: "0 0 * * 1" # 毎週月曜 09:00 JST
+    - cron: "0 0 * * *" # 毎日 09:00 JST
   workflow_dispatch:
   pull_request:
     paths:
