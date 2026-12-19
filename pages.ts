@@ -141,13 +141,25 @@ export function render(reports: PageReport[], label: string): string {
   for (const r of reports) {
     if (r.commits === null || r.commits.length === 0) continue;
     lines.push("", `## ${r.page}（基準 ${r.base}）`, "");
-    for (const c of r.commits) lines.push(`- \`${c.sha}\` ${c.date} ${c.subject}`);
+    for (const c of r.commits) lines.push(`- \`${c.sha}\` ${c.date} ${codeSpan(c.subject)}`);
   }
   lines.push(
     "",
     "頁を直したら、または直すところが無いと確かめたら、その頁の reviewed をそのときの commit に進める。",
   );
   return `${lines.join("\n")}\n`;
+}
+
+/**
+ * A commit subject as a Markdown code span. The report goes into an issue of another repo, where a bare #12 would link
+ * to that repo's own issue 12 and @name would notify a person. The fence is one backtick longer than the longest run
+ * inside, with a space on each side when the text starts or ends with a backtick.
+ */
+export function codeSpan(text: string): string {
+  const longest = Math.max(0, ...(text.match(/`+/g) ?? []).map((m) => m.length));
+  const fence = "`".repeat(longest + 1);
+  const pad = text.startsWith("`") || text.endsWith("`") ? " " : "";
+  return `${fence}${pad}${text}${pad}${fence}`;
 }
 
 const USAGE = "usage: node pages.ts --root <system tree> [--sources <path from the root>] [--label <name>] [--out <file>]";

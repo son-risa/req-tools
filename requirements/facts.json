@@ -3,11 +3,11 @@
  "repo": "son-risa/req-tools",
  "counts": {
   "promises": {
-   "active": 38
+   "active": 39
   },
-  "tests": 68,
-  "mutations": 75,
-  "requirementDetails": 38,
+  "tests": 69,
+  "mutations": 77,
+  "requirementDetails": 39,
   "nonfunctional": 8,
   "routes": 42,
   "lists": [
@@ -309,6 +309,13 @@
    "detail": "RD-39",
    "en": "pages.ts ends with 2 and keeps the stack on a failure that is not a problem of the map, such as git failing on a source outside the tree, so that 1 always means a wrong map.",
    "ja": "pages.ts は、対応表の誤りでない失敗（木の外の sources で git が失敗するなど）では stack を残して 2 で終わる。1 はいつも対応表の誤りを意味する"
+  },
+  {
+   "id": "PRM-40",
+   "state": "active",
+   "detail": "RD-40",
+   "en": "pages.ts writes each commit subject as a Markdown code span, so that an issue number or a name with @ in it neither links to an issue of the repo where the report is posted nor notifies anyone.",
+   "ja": "pages.ts は commit の題を Markdown の code span に入れて書く。題の中の issue の番号や @ の付いた名が、一覧を載せる repo の issue へのリンクにも、人への知らせにもならないようにするため"
   }
  ]
 }

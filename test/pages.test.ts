@@ -5,6 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { codeSpan } from "../pages.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const run = (args: string[]) => spawnSync(process.execPath, [join(ROOT, "pages.ts"), ...args], { cwd: ROOT, encoding: "utf8" });
@@ -54,7 +55,7 @@ test("each page counts the commits to its sources after its last change, and the
     assert.match(r.stdout, /^\| a \| 頁 \w+ 2026-01-01 \| 2 \|$/m);
     assert.match(r.stdout, /^\| b \| 頁 \w+ 2026-01-01 \| 0 \|$/m);
     assert.match(r.stdout, /^\| rules \| 頁 \w+ 2026-01-01 \| 対象外 \|$/m);
-    assert.match(r.stdout, /## a（基準 頁 \w+ 2026-01-01）\n\n- `\w+` 2026-01-01 change a twice\n- `\w+` 2026-01-01 change a once/);
+    assert.match(r.stdout, /## a（基準 頁 \w+ 2026-01-01）\n\n- `\w+` 2026-01-01 `change a twice`\n- `\w+` 2026-01-01 `change a once`/);
     assert.doesNotMatch(r.stdout, /## b/);
   } finally {
     t.done();
@@ -78,7 +79,7 @@ test("the base is the older of the page's language files, and a reviewed commit 
     const after = run(["--root", t.dir]);
     assert.equal(after.status, 0, after.stderr);
     assert.match(after.stdout, new RegExp(`^\\| a \\| reviewed ${reviewedAt} 2026-01-01 \\| 1 \\|$`, "m"));
-    assert.match(after.stdout, /- `\w+` 2026-01-01 change a last\n/);
+    assert.match(after.stdout, /- `\w+` 2026-01-01 `change a last`\n/);
     assert.doesNotMatch(after.stdout, /change a after|before the English page/);
   } finally {
     t.done();
@@ -195,6 +196,22 @@ test("an --out that cannot be written ends with 2 and keeps the stack, instead o
       assert.equal(r.status, 2, out);
       assert.match(r.stderr, /\n\s+at /);
     }
+  } finally {
+    t.done();
+  }
+});
+
+test("each commit subject is a code span, so #12 and @name in it neither link nor notify in the issue", () => {
+  const t = tree();
+  try {
+    t.commit("start", { "src/a.rs": "1", "site/en/a.md": "a", "site/ja/a.md": "a" });
+    t.commit("map", { "site/doc-sources.json": map({ a: { sources: ["src/a.rs"] } }) });
+    t.commit("Merge pull request #12 from @someone/x", { "src/a.rs": "2" });
+    const r = run(["--root", t.dir]);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /^- `[0-9a-f]+` \d{4}-\d{2}-\d{2} `Merge pull request #12 from @someone\/x`$/m);
+    assert.equal(codeSpan("a `b` c"), "``a `b` c``");
+    assert.equal(codeSpan("`x"), "`` `x ``");
   } finally {
     t.done();
   }

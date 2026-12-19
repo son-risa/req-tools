@@ -477,5 +477,12 @@
   "promises": [
    "PRM-39"
   ]
+ },
+ "TST-69": {
+  "name": "pages.test.ts > each commit subject is a code span, so #12 and @name in it neither link nor notify in the issue",
+  "runner": "node",
+  "promises": [
+   "PRM-40"
+  ]
  }
 }
