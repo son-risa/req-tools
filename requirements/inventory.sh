@@ -8,8 +8,9 @@ echo "# 目録（$(git rev-parse --short HEAD)）"
 
 echo "## 1. 入口: 命令（直に走らせる .ts）とその引数"
 for f in $(git ls-files '*.ts' ':!test/*' ':!requirements/*'); do
-  grep -q 'process.argv\[1\]\|^const { values' "$f" || continue
-  opts=$(grep -oE '"?[a-z-]+"?: \{ type: "(string|boolean)"' "$f" | sed -E 's/^"?([a-z-]+).*/--\1/' | tr '\n' ' ')
+  # 直に走らせる道具は isMain(import.meta.url) で自分が走らされたかを決める（main.ts）。top level で引数を読む道具もある
+  grep -q 'isMain(import\.meta\.url)\|^const { values' "$f" || continue
+  opts=$(grep -oE '"?[a-z-]+"?: \{ type: "(string|boolean)"' "$f" | sed -E 's/^"?([a-z-]+).*/--\1/' | tr '\n' ' ' || true)
   pos=$(grep -q 'allowPositionals: true' "$f" && echo '<位置の引数>' || true)
   echo "- $f $opts$pos"
 done

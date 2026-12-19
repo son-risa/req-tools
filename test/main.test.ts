@@ -102,3 +102,12 @@ test("no tool decides it is main by comparing import.meta.url with argv[1] as ty
   walk(ROOT);
   assert.deepEqual(found, []);
 });
+
+test("the inventory runs to its end and lists every tool that asks isMain as a command", () => {
+  const r = spawnSync("bash", [join(ROOT, "requirements", "inventory.sh")], { cwd: ROOT, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  const section = r.stdout.split("## 1. 入口: 命令")[1]?.split("\n## ")[0] ?? "";
+  const listed = [...section.matchAll(/^- (\S+)/gm)].map((m) => m[1]);
+  assert.deepEqual(TOOLS.filter((t) => !listed.includes(t)), []);
+  assert.ok(!listed.includes("main.ts"), "main.ts is the shared check, not a command");
+});
