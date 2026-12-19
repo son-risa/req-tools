@@ -659,11 +659,11 @@
    "who": "運用者（workflow を直す人）",
    "entry": "無し（workflow の file を直して PR で入れる）",
    "kind": "config",
-   "default": "0 0 * * 1（毎週月曜 09:00 JST）",
+   "default": "0 0 * * *（毎日 09:00 JST）",
    "effect": "rust-idp の台帳を照らし issue を差し替える定期の run の時刻",
    "reader_mark": {
     "file": ".github/workflows/rust-idp-drift.yml",
-    "find": "- cron: \"0 0 * * 1\""
+    "find": "- cron: \"0 0 * * *\""
    },
    "parent": null,
    "ext": [

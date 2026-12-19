@@ -11,7 +11,7 @@ The table below is made from `placement.json` by `placement-table.ts`; change th
 |---|---|---|
 | The mutation testing machinery (harness and checks) | vicara (son-risa/vicara; it reads the ledger from each system's repo) | Public |
 | The machinery for turning systems into requirements, promises and documents (procedures, tools, templates, what to write, how to write links between systems) | The top of req-tools (`rules/`, `build.ts`, `links.ts`, `drift.ts`, `nf-sort.ts` and so on) | Public |
-| Check settings, and the checks of the ledger against the system's tree (daily and weekly CI) | req-tools' `systems/<system>/` and `.github/workflows/` | Public |
+| Check settings, and the checks of the ledger against the system's tree (daily CI) | req-tools' `systems/<system>/` and `.github/workflows/` | Public |
 | Each system's requirements (seven lists, non-functional), promise texts, requirement links and documents | That system's repo | As the repo |
 | Links between promises and tests (tests, ways to break, how to confirm, mutation targets, runners, retirement) = the ledger | `.vicara/ledger/` in that system's repo (runner scripts in `.vicara/`) | As the repo |
 | The QA files made from the requirements and the ledger (a skill that answers questions) | `requirements/qa/` in that system's repo, made by req-tools' `qa/generate.ts`; the fixed questions outside that folder (rust-idp: `requirements/fixed-questions.json`) | As the repo |

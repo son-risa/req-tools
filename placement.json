@@ -14,7 +14,7 @@
       "checks": [{ "repo": "son-risa/req-tools", "visibility": "public", "paths": ["rules", "build.ts", "links.ts", "drift.ts", "nf-sort.ts"] }]
     },
     {
-      "what": { "en": "Check settings, and the checks of the ledger against the system's tree (daily and weekly CI)", "ja": "照らしの設定と、台帳とシステムの木の照らし（毎日と週 1 の CI）" },
+      "what": { "en": "Check settings, and the checks of the ledger against the system's tree (daily CI)", "ja": "照らしの設定と、台帳とシステムの木の照らし（毎日の CI）" },
       "where": { "en": "req-tools' `systems/<system>/` and `.github/workflows/`", "ja": "req-tools の `systems/<システム>/` と `.github/workflows/`" },
       "public": { "en": "Public", "ja": "公開" },
       "checks": [{ "repo": "son-risa/req-tools", "visibility": "public", "paths": ["systems/rust-idp/links.json", "systems/amate-apple/links.json", "systems/req-tools/links.json", ".github/workflows/systems.yml", ".github/workflows/rust-idp-drift.yml"] }]
