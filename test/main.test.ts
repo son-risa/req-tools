@@ -66,6 +66,27 @@ test("every tool started through a symlink answers an unknown flag instead of en
   }
 });
 
+const sourceFiles = (): string[] => {
+  const out: string[] = [];
+  const walk = (d: string) => {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      if (e.name === "node_modules" || e.name.startsWith(".")) continue;
+      const p = join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (e.name.endsWith(".ts") && !p.startsWith(join(ROOT, "test"))) out.push(relative(ROOT, p));
+    }
+  };
+  walk(ROOT);
+  return out;
+};
+
+test("the tools checked through a symlink are exactly the files that ask isMain whether they are run", () => {
+  const using = sourceFiles()
+    .filter((f) => /isMain\(\s*import\.meta\.url\s*\)/.test(readFileSync(join(ROOT, f), "utf8")))
+    .sort();
+  assert.deepEqual(using, [...TOOLS].sort());
+});
+
 test("no tool decides it is main by comparing import.meta.url with argv[1] as typed", () => {
   const found: string[] = [];
   const walk = (d: string) => {
