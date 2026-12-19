@@ -632,5 +632,25 @@
    "subject": "Merge pull request #40 from son-risa/drift-issue-author"
   },
   "text_sha256": "10a2ca3a636f7af4dff123f1efd65dd5170a16102815166d24481ee61eb142bc"
+ },
+ "PRM-34": {
+  "detail": "RD-34",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "facts.ts",
+  "from": [
+   "A-017",
+   "A-018"
+  ],
+  "check": "facts.test.ts > a promise whose state is not a ledger word, or whose detail is not an id, stops the tool with 2",
+  "break": "綴り違いの state の約束が別に数えられ、ホームの有効な約束の数が黙って減る。台帳の file が欠けても 0 と書く。書けない --out が --check の「違う」と同じ 1 で終わり、CI が読み違える",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "a2442d5",
+   "date": "2026-12-19",
+   "subject": "Merge pull request #42 from son-risa/facts"
+  },
+  "text_sha256": "b0b68b360aeeef649bb6625a3ce7f9535609c28c3fdb69982d39683680f845dd"
  }
 }
