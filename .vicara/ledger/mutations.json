@@ -470,7 +470,8 @@
   "replace": "return fileURLToPath(moduleUrl) === argv1;",
   "expect_red": [
    "TST-46",
-   "TST-47"
+   "TST-47",
+   "TST-49"
   ],
   "why": "道を実体にそろえずに比べ、symlink から走らせた道具を main でないと見る（直す前の形）",
   "by": "ledger-2026-12-19"
@@ -495,6 +496,17 @@
    "TST-49"
   ],
   "why": "道具の 1 本が、打った道のまま比べる形に戻り、symlink から走らせると何もせず 0 で終わる",
+  "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-31",
+  "file": "test/main.test.ts",
+  "find": "\"qa/generate.ts\", ",
+  "replace": "",
+  "expect_red": [
+   "TST-50"
+  ],
+  "why": "isMain を使う道具を足したのに、symlink から走らせる試験の一覧に足し忘れ、その道具は確かめられない",
   "by": "ledger-2026-12-19"
  }
 ]

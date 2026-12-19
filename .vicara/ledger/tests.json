@@ -344,5 +344,12 @@
   "promises": [
    "PRM-31"
   ]
+ },
+ "TST-50": {
+  "name": "main.test.ts > the tools checked through a symlink are exactly the files that ask isMain whether they are run",
+  "runner": "node",
+  "promises": [
+   "PRM-31"
+  ]
  }
 }
