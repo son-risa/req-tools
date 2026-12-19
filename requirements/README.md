@@ -25,7 +25,7 @@ req-tools is a CLI tool (commands, scripts and scheduled workflow runs). The sec
 | `data/dmodel.json` | Data model (`DMR`) and the operations used (`DMOP`) |
 | `data/steps.json` | Procedures (`T-`) |
 | `data/details.json` | Requirement details (`RD`). English and Japanese. Row ids of the seven lists in `from` |
-| `data/nonfunctional.json` | The non-functional requirements list (`NF`). `ipa` is filled in when making the sorting table (on the private side) |
+| `data/nonfunctional.json` | The non-functional requirements list (`NF`). `ipa` is filled in when making the sorting table (`systems/<system>/nonfunctional/`) |
 | `data/no_detail.json` | Rows decided to get no requirement detail, and the reasons (`ND`) |
 | `routes.md` | The list of entry points. links.ts and drift.ts read it as routes |
 | `inventory.sh` | Prints the stage 1 inventory by command. The seven lists are written so that every item of the inventory appears somewhere exactly once |

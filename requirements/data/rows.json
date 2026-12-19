@@ -584,11 +584,11 @@
      "doubt": "",
      "cond": "",
      "at": [
-      "nf-sort.ts:177"
+      "nf-sort.ts:175"
      ]
     }
    ],
-   "note": "振り分けの表と非機能要件リストを照らし、食い違いがあれば 1 で終わる。--out を渡せば読む表を書く。表は非公開の側に在るので、この repo の CI は走らせない",
+   "note": "振り分けの表と非機能要件リストを照らし、食い違いがあれば 1 で終わる。--out を渡せば読む表を書く。rust-idp の表は systems/rust-idp/nonfunctional/ にあり、この repo の workflow rust-idp-nonfunctional が毎日と PR で走らせる",
    "at": [
     "nf-sort.ts:119"
    ]
@@ -1073,7 +1073,7 @@
      "doubt": "",
      "cond": "",
      "at": [
-      "placement-check.ts:76"
+      "placement-check.ts:80"
      ]
     },
     {
@@ -1094,13 +1094,13 @@
      "doubt": "",
      "cond": "",
      "at": [
-      ".github/workflows/placement.yml:21"
+      ".github/workflows/placement.yml:22"
      ]
     }
    ],
    "note": "placement.json の各行を GitHub の API で照らす（repo の公開・非公開、main に道があるか）。token から見えない repo は非公開と数え、確かめていないと注記する。何も書かない",
    "at": [
-    "placement-check.ts:30"
+    "placement-check.ts:32"
    ]
   },
   {

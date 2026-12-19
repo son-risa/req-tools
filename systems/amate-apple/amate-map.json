@@ -1,0 +1,1592 @@
+{
+ "_why": [
+  "amate-apple が AMATE の portal に出す要求を、amate の 6 覧の行（A-xxx）に対応づけた表（systems/amate-apple/amate-map.ts の出力。手で直さない）",
+  "入力は公開の son-risa/amate。amate の 7 覧ができたら、作り直すのはこの表だけで、amate-apple の 7 覧は動かない",
+  "core は amate の core の道。via は API_ALIASES で読み替えたか、そのままか。amate が空の行は、amate の 6 覧に当たる行が無いもの。道の :param は :id にそろえた"
+ ],
+ "sources": {
+  "amate-apple": "b4360f763ab4f0cac1ca9b077068dad8c9ccbbba",
+  "base": "son-risa/amate 0ee8620 deploy/layers/amate/six-lists/base.json",
+  "aliases": "son-risa/amate 0ee8620 src/api/browser-session.ts",
+  "calls": "systems/amate-apple/ios-calls.txt"
+ },
+ "counts": {
+  "calls": 133,
+  "matched": 122,
+  "unmatched": 11
+ },
+ "routesOnlyInList": [
+  "/api/apps/:id/:id"
+ ],
+ "routesOnlyInCalls": [
+  "/api/projects",
+  "/api/projects/:id",
+  "/api/projects/:id/members",
+  "/api/projects/:id/members/:id",
+  "/api/projects/:id/slack-channel"
+ ],
+ "calls": [
+  {
+   "method": "GET",
+   "path": "/me",
+   "xo": [
+    "XO-110"
+   ],
+   "core": "/v1/web/me",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-515"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/auth/desktop",
+   "xo": [
+    "XO-107"
+   ],
+   "core": "/auth/desktop",
+   "via": "そのまま",
+   "amate": [
+    "A-450"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/auth/desktop/redeem",
+   "xo": [
+    "XO-108"
+   ],
+   "core": "/auth/desktop/redeem",
+   "via": "そのまま",
+   "amate": [
+    "A-450"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/dictation",
+   "xo": [
+    "XO-031"
+   ],
+   "core": "/v1/web/dictation",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-457"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/dictation",
+   "xo": [
+    "XO-031"
+   ],
+   "core": "/v1/web/dictation",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-458"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/files/upload",
+   "xo": [
+    "XO-035"
+   ],
+   "core": "/v1/files/upload",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-122"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/blobs",
+   "xo": [
+    "XO-011"
+   ],
+   "core": "/v1/web/blobs",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-525"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/runs/:id/events",
+   "xo": [
+    "XO-064"
+   ],
+   "core": "/v1/runs/:id/events",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-227"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/runs/:id",
+   "xo": [
+    "XO-063"
+   ],
+   "core": "/v1/runs/:id",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-230"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/runs/active",
+   "xo": [
+    "XO-068"
+   ],
+   "core": "/v1/runs",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-229"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/runs/:id/signal",
+   "xo": [
+    "XO-066"
+   ],
+   "core": "/v1/web/runs/:id/signal",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-524"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/runs/:id/input",
+   "xo": [
+    "XO-065"
+   ],
+   "core": "/v1/runs/:id/input",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-228"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/runs/:id/withdraw",
+   "xo": [
+    "XO-067"
+   ],
+   "core": "/v1/runs/:id/withdraw",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-231"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/sessions",
+   "xo": [
+    "XO-071"
+   ],
+   "core": "/v1/sessions",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-263"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/contexts",
+   "xo": [
+    "XO-025"
+   ],
+   "core": "/v1/contexts",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-054"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/sessions/:id",
+   "xo": [
+    "XO-072"
+   ],
+   "core": "/v1/sessions/:id",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-466"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/sessions/:id",
+   "xo": [
+    "XO-072"
+   ],
+   "core": "/v1/sessions/:id",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-265"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/sessions/row",
+   "xo": [
+    "XO-085"
+   ],
+   "core": "/v1/sessions/row",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-260"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/sessions/:id/approvals",
+   "xo": [
+    "XO-073"
+   ],
+   "core": "/v1/sessions/:id/approvals",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-250"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/turn",
+   "xo": [
+    "XO-091"
+   ],
+   "core": "/v1/web/turn",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-526"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/approvals/:id",
+   "xo": [
+    "XO-001"
+   ],
+   "core": "/v1/web/approvals/:id",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-523"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/sessions/:id/goal/cancel",
+   "xo": [
+    "XO-080"
+   ],
+   "core": "/v1/sessions/:id/goal/cancel",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-258"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/sessions/:id/detach",
+   "xo": [
+    "XO-077"
+   ],
+   "core": "/v1/sessions/:id/detach",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-268"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/sessions/:id/fork",
+   "xo": [
+    "XO-079"
+   ],
+   "core": "/v1/sessions/:id/fork",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-267"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/sessions/:id/items/:id",
+   "xo": [
+    "XO-081"
+   ],
+   "core": "/v1/sessions/:id/items/:id",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-254"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/sessions/:id/children",
+   "xo": [
+    "XO-076"
+   ],
+   "core": "/v1/sessions/:id/children",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-253"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/sessions/:id/share",
+   "xo": [
+    "XO-082"
+   ],
+   "core": "/v1/sessions/:id/share",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-266"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/sessions/:id/background",
+   "xo": [
+    "XO-074"
+   ],
+   "core": "/v1/sessions/:id/background",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-252"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/sessions/:id/background/:id/output",
+   "xo": [
+    "XO-075"
+   ],
+   "core": "/v1/sessions/:id/background/:id/output",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-251"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/sessions/:id/side-chats",
+   "xo": [
+    "XO-083"
+   ],
+   "core": "/v1/sessions/:id/side-chats",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-467"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/sessions/:id/expand",
+   "xo": [
+    "XO-078"
+   ],
+   "core": "/v1/sessions/:id/expand",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-468"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/sessions/:id/swarm",
+   "xo": [
+    "XO-084"
+   ],
+   "core": "/v1/sessions/:id/swarm",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-261"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/sessions/:id/swarm",
+   "xo": [
+    "XO-084"
+   ],
+   "core": "/v1/sessions/:id/swarm",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-262"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/runtime-config",
+   "xo": [
+    "XO-069"
+   ],
+   "core": "/v1/runtime-config",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-234"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/runtime-config",
+   "xo": [
+    "XO-069"
+   ],
+   "core": "/v1/runtime-config",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-235"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/push/device",
+   "xo": [
+    "XO-061"
+   ],
+   "core": "/v1/web/push/device",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-582"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/push/device",
+   "xo": [
+    "XO-061"
+   ],
+   "core": "/v1/web/push/device",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-583"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/files/:id/content",
+   "xo": [
+    "XO-034"
+   ],
+   "core": "/v1/files/:id/content",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-123"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/playgrounds/:id",
+   "xo": [
+    "XO-060"
+   ],
+   "core": "/v1/playgrounds/:id",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-511"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/apps",
+   "xo": [
+    "XO-002"
+   ],
+   "core": "/v1/apps",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-087"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/apps/:id",
+   "xo": [
+    "XO-003"
+   ],
+   "core": "/v1/apps/:id",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-089"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/apps/:id/display-name",
+   "xo": [
+    "XO-006"
+   ],
+   "core": "/v1/apps/:id/display-name",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-092"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/apps/:id/embed-ancestors",
+   "xo": [
+    "XO-007"
+   ],
+   "core": "/v1/apps/:id/embed-ancestors",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-093"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/apps/:id/name",
+   "xo": [
+    "XO-008"
+   ],
+   "core": "/v1/apps/:id/name",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-092"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/apps/:id/archive",
+   "xo": [
+    "XO-005"
+   ],
+   "core": "/v1/apps/:id/archive",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-095"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/apps/:id/restore",
+   "xo": [
+    "XO-009"
+   ],
+   "core": "/v1/apps/:id/restore",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-095"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/apps/:id/share",
+   "xo": [
+    "XO-010"
+   ],
+   "core": "/api/apps/:id/share",
+   "via": "そのまま",
+   "amate": []
+  },
+  {
+   "method": "POST",
+   "path": "/api/apps/:id/share",
+   "xo": [
+    "XO-010"
+   ],
+   "core": "/api/apps/:id/share",
+   "via": "そのまま",
+   "amate": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/composio/toolkits",
+   "xo": [
+    "XO-021"
+   ],
+   "core": "/v1/composio/toolkits",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-035"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/composio/connections",
+   "xo": [
+    "XO-014"
+   ],
+   "core": "/v1/composio/connections",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-028"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/composio/disconnect",
+   "xo": [
+    "XO-015"
+   ],
+   "core": "/v1/composio/disconnect",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-038"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/composio/authorize",
+   "xo": [
+    "XO-013"
+   ],
+   "core": "/v1/composio/authorize",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-040"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/composio/slack/reply-status",
+   "xo": [
+    "XO-020"
+   ],
+   "core": "/v1/composio/slack/reply-status",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-034"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/composio/slack/reply",
+   "xo": [
+    "XO-019"
+   ],
+   "core": "/v1/composio/slack/reply",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-033"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/composio/slack",
+   "xo": [
+    "XO-016"
+   ],
+   "core": "/v1/composio/slack",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-030"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/composio/slack/authorize",
+   "xo": [
+    "XO-017"
+   ],
+   "core": "/v1/composio/slack/authorize",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-032"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/composio/slack/complete",
+   "xo": [
+    "XO-018"
+   ],
+   "core": "/v1/composio/slack/complete",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-031"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/crons",
+   "xo": [
+    "XO-027"
+   ],
+   "core": "/v1/crons",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-062"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/crons/:id/run",
+   "xo": [
+    "XO-029"
+   ],
+   "core": "/v1/crons/:id/run",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-067"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/crons/:id",
+   "xo": [
+    "XO-028"
+   ],
+   "core": "/v1/crons/:id",
+   "via": "API_ALIASES",
+   "amate": []
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/crons/:id",
+   "xo": [
+    "XO-028"
+   ],
+   "core": "/v1/crons/:id",
+   "via": "API_ALIASES",
+   "amate": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/crons/:id/runs",
+   "xo": [
+    "XO-030"
+   ],
+   "core": "/v1/crons/:id/runs",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-060"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/files",
+   "xo": [
+    "XO-033"
+   ],
+   "core": "/v1/files",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-121"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/ui-state",
+   "xo": [
+    "XO-092"
+   ],
+   "core": "/v1/ui-state",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-340"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/inbox",
+   "xo": [
+    "XO-036"
+   ],
+   "core": "/v1/inbox",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-137"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/inbox/sync-cron",
+   "xo": [
+    "XO-041"
+   ],
+   "core": "/v1/loops/inbox/sync-cron",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-158"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/inbox/selection",
+   "xo": [
+    "XO-037"
+   ],
+   "core": "/v1/inbox/selection",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-520"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/loops/:id/items/:id",
+   "xo": [
+    "XO-053"
+   ],
+   "core": "/v1/loops/:id/items/:id",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-166"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/loops/:id/items/:id/action",
+   "xo": [
+    "XO-054"
+   ],
+   "core": "/v1/loops/:id/items/:id/action",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-167"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/loops/:id/items/:id/followup",
+   "xo": [
+    "XO-055"
+   ],
+   "core": "/v1/loops/:id/items/:id/followup",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-168"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/loops/:id/items/:id/image",
+   "xo": [
+    "XO-056"
+   ],
+   "core": "/v1/loops/:id/items/:id/image",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-163"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/loops/:id/outputs/:id/decide",
+   "xo": [
+    "XO-057"
+   ],
+   "core": "/v1/loops/:id/outputs/:id/decide",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-169"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/inbox/sent",
+   "xo": [
+    "XO-038"
+   ],
+   "core": "/v1/connectors/gmail/sent",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-043"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/inbox/sent/:id",
+   "xo": [
+    "XO-040"
+   ],
+   "core": "/v1/connectors/gmail/sent/:id",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-044"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/inbox/sent-chat",
+   "xo": [
+    "XO-039"
+   ],
+   "core": "/v1/loops/inbox/sent-chat",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-159"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/keychain/approvals/:id",
+   "xo": [
+    "XO-042"
+   ],
+   "core": "/v1/keychain/approvals/:id",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-139"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/connectors",
+   "xo": [
+    "XO-022"
+   ],
+   "core": "/v1/connectors/oauth/status",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-047"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/keychain/overview",
+   "xo": [
+    "XO-046"
+   ],
+   "core": "/v1/keychain/overview",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-150"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/connectors/:id/start",
+   "xo": [
+    "XO-023"
+   ],
+   "core": "/v1/connectors/oauth/:id/start",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-513"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/connectors/revoke",
+   "xo": [
+    "XO-024"
+   ],
+   "core": "/v1/connectors/oauth/revoke",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-048"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/keychain/credentials/:id",
+   "xo": [
+    "XO-043"
+   ],
+   "core": "/v1/keychain/credentials/:id",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-144"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/keychain/grants/:id/revoke",
+   "xo": [
+    "XO-045"
+   ],
+   "core": "/v1/keychain/grants/:id/revoke",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-149"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/keychain/drops",
+   "xo": [
+    "XO-044"
+   ],
+   "core": "/v1/keychain/drops",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-146"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/drop/:id",
+   "xo": [
+    "XO-109"
+   ],
+   "core": "/drop/:id",
+   "via": "そのまま",
+   "amate": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/loops",
+   "xo": [
+    "XO-047"
+   ],
+   "core": "/v1/loops",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-171"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/loops/:id",
+   "xo": [
+    "XO-048"
+   ],
+   "core": "/v1/loops/:id",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-173"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/loops/:id/ingestion",
+   "xo": [
+    "XO-051"
+   ],
+   "core": "/v1/loops/:id/ingestion",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-161"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/loops/:id",
+   "xo": [
+    "XO-048"
+   ],
+   "core": "/v1/loops/:id",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-174"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/loops/:id/triage/preview",
+   "xo": [
+    "XO-058"
+   ],
+   "core": "/v1/loops/:id/triage/preview",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-170"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/loops/:id/ingestion/:id",
+   "xo": [
+    "XO-052"
+   ],
+   "core": "/v1/loops/:id/ingestion/:id",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-162"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/loops/:id/fire",
+   "xo": [
+    "XO-050"
+   ],
+   "core": "/v1/loops/:id/fire",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-176"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/loops/:id/autopilot",
+   "xo": [
+    "XO-049"
+   ],
+   "core": "/v1/loops/:id/autopilot",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-177"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/loops/:id/ingestion",
+   "xo": [
+    "XO-051"
+   ],
+   "core": "/v1/loops/:id/ingestion",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-160"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/memory",
+   "xo": [
+    "XO-059"
+   ],
+   "core": "/v1/memory",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-187"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/memory",
+   "xo": [
+    "XO-059"
+   ],
+   "core": "/v1/memory",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-188"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/memory",
+   "xo": [
+    "XO-059"
+   ],
+   "core": "/v1/memory",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-189"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects",
+   "xo": [],
+   "core": "/api/projects",
+   "via": "そのまま",
+   "amate": []
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/projects/:id",
+   "xo": [],
+   "core": "/api/projects/:id",
+   "via": "そのまま",
+   "amate": []
+  },
+  {
+   "method": "PUT",
+   "path": "/api/projects/:id/slack-channel",
+   "xo": [],
+   "core": "/api/projects/:id/slack-channel",
+   "via": "そのまま",
+   "amate": []
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/projects/:id/slack-channel",
+   "xo": [],
+   "core": "/api/projects/:id/slack-channel",
+   "via": "そのまま",
+   "amate": []
+  },
+  {
+   "method": "POST",
+   "path": "/api/projects/:id/members",
+   "xo": [],
+   "core": "/api/projects/:id/members",
+   "via": "そのまま",
+   "amate": []
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/projects/:id/members/:id",
+   "xo": [],
+   "core": "/api/projects/:id/members/:id",
+   "via": "そのまま",
+   "amate": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/contexts/:id/ambient-policy",
+   "xo": [
+    "XO-026"
+   ],
+   "core": "/v1/contexts/:id/ambient-policy",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-052"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/contexts/:id/ambient-policy",
+   "xo": [
+    "XO-026"
+   ],
+   "core": "/v1/contexts/:id/ambient-policy",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-053"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/channel-header-pin",
+   "xo": [
+    "XO-012"
+   ],
+   "core": "/v1/channel-header-pin",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-026"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/channel-header-pin",
+   "xo": [
+    "XO-012"
+   ],
+   "core": "/v1/channel-header-pin",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-027"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/directory/resolve",
+   "xo": [
+    "XO-032"
+   ],
+   "core": "/v1/directory/resolve",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-102"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/user-model-auth/status",
+   "xo": [
+    "XO-100"
+   ],
+   "core": "/v1/user-model-auth/status",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-353"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/user-model-auth/account",
+   "xo": [
+    "XO-093"
+   ],
+   "core": "/v1/user-model-auth/account",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-355"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/user-model-auth/disconnect",
+   "xo": [
+    "XO-099"
+   ],
+   "core": "/v1/user-model-auth/disconnect",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-356"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/user-model-auth/claude/start",
+   "xo": [
+    "XO-098"
+   ],
+   "core": "/v1/user-model-auth/claude/start",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-351"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/user-model-auth/chatgpt/start",
+   "xo": [
+    "XO-096"
+   ],
+   "core": "/v1/user-model-auth/chatgpt/start",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-349"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/user-model-auth/api-key",
+   "xo": [
+    "XO-094"
+   ],
+   "core": "/v1/user-model-auth/api-key",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-354"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/user-model-auth/claude/complete",
+   "xo": [
+    "XO-097"
+   ],
+   "core": "/v1/user-model-auth/claude/complete",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-352"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/user-model-auth/chatgpt/poll",
+   "xo": [
+    "XO-095"
+   ],
+   "core": "/v1/user-model-auth/chatgpt/poll",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-350"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/skills",
+   "xo": [
+    "XO-086"
+   ],
+   "core": "/v1/skills",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-284"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/skills/:id",
+   "xo": [
+    "XO-087"
+   ],
+   "core": "/v1/skills/:id",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-286"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/skills",
+   "xo": [
+    "XO-086"
+   ],
+   "core": "/v1/skills",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-285"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/skills/:id",
+   "xo": [
+    "XO-087"
+   ],
+   "core": "/v1/skills/:id",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-287"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/skills/:id",
+   "xo": [
+    "XO-087"
+   ],
+   "core": "/v1/skills/:id",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-288"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/skills/:id/restore",
+   "xo": [
+    "XO-088"
+   ],
+   "core": "/v1/skills/:id/restore",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-290"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/suggested-activities",
+   "xo": [
+    "XO-089"
+   ],
+   "core": "/v1/suggested-activities",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-325"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/suggested-activities/dismiss",
+   "xo": [
+    "XO-090"
+   ],
+   "core": "/v1/suggested-activities/dismiss",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-326"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/voice",
+   "xo": [
+    "XO-101"
+   ],
+   "core": "/v1/web/voice",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-457"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/voice",
+   "xo": [
+    "XO-101"
+   ],
+   "core": "/v1/web/voice",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-584"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/voice/sessions",
+   "xo": [
+    "XO-102"
+   ],
+   "core": "/v1/web/voice/sessions",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-456"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/webhooks",
+   "xo": [
+    "XO-103"
+   ],
+   "core": "/v1/webhooks",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-364"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/webhooks/:id/enable",
+   "xo": [
+    "XO-105"
+   ],
+   "core": "/v1/webhooks/:id/enable",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-367"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/webhooks/:id/disable",
+   "xo": [
+    "XO-104"
+   ],
+   "core": "/v1/webhooks/:id/disable",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-367"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/webhooks",
+   "xo": [
+    "XO-103"
+   ],
+   "core": "/v1/webhooks",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-365"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/webhooks/:id/events",
+   "xo": [
+    "XO-106"
+   ],
+   "core": "/v1/webhooks/:id/events",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-362"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/search",
+   "xo": [
+    "XO-070"
+   ],
+   "core": "/v1/sessions/search",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-263"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/resources/search",
+   "xo": [
+    "XO-062"
+   ],
+   "core": "/v1/resources/search",
+   "via": "API_ALIASES",
+   "amate": [
+    "A-223"
+   ]
+  }
+ ]
+}

@@ -15,11 +15,11 @@ The table below is made from `placement.json` by `placement-table.ts`; change th
 | Each system's requirements (seven lists, non-functional), promise texts, requirement links and documents | That system's repo | As the repo |
 | Links between promises and tests (tests, ways to break, how to confirm, mutation targets, runners, retirement) = the ledger | `.vicara/ledger/` in that system's repo (runner scripts in `.vicara/`) | As the repo |
 | The QA files made from the requirements and the ledger (a skill that answers questions) | `requirements/qa/` in that system's repo, made by req-tools' `qa/generate.ts`; the fixed questions outside that folder (rust-idp: `requirements/fixed-questions.json`) | As the repo |
-| Values, tables and copies that are not made public (monitoring thresholds, the standard's sorting table, copies of private counterparts and so on) | A private repo (req-tools-private and so on) | Private |
-| Tools and workflows for tests that use secrets (conformance tests, ZAP) | req-tools-private (`systems/<system>/` and `.github/workflows/`; rust-idp's are there). A system may keep them in its own repo only when their tables list no weakness not yet fixed and no known failure | Private; as the repo when in the system's repo |
+| What is not made public: secrets, and monitoring alert thresholds and recipients | Secrets in the Actions secrets of the repo whose workflow uses them; thresholds and recipients only in the monitoring service's alert settings (Cloud Monitoring for rust-idp), in no repo. The documents name each alert and what it watches, without the values. Tables, known failures and copies of public counterparts are published (the owner's decision of 2026-12-19, which ended req-tools-private) | Not public |
+| Tools and workflows for tests that use secrets (conformance tests, ZAP), with their tables of known failures and open warnings | req-tools' `systems/<system>/` and `.github/workflows/` (rust-idp's are there), or the system's own repo. Pull requests from forks get no secrets | Public |
 <!-- /gen:placement -->
 
-For a system with a public repo, put the requirements, promise texts, requirement links, documents and ledger in the public repo. Write them at a level that may be made public. Values that are not made public are not written even in the ledger; they go on the private side.
+For a system with a public repo, put the requirements, promise texts, requirement links, documents and ledger in the public repo. Write them at a level that may be made public. Values that are not made public (secrets, monitoring thresholds) are not written even in the ledger; they stay in Actions secrets or the monitoring service.
 
 Names used in a public repo may be adapted per system. For example, rust-idp calls promise texts "requirement details" (RD).
 

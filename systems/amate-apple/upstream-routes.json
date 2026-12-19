@@ -1,0 +1,24 @@
+{
+  "_why": [
+    "amate-apple の要件詳細が頼る AMATE のサーバの振る舞いを、AMATE の経路名（routes.txt の行の形 `METHOD /path`）で指す線（2026-12-07 の決め）。2026-12-19 に req-tools-private から公開の req-tools へ移した（AMATE の経路は公開の son-risa/amate にある）",
+    "経路名は ios-calls.txt（アプリが出す要求の method と道）の形で書いた。変数の部分は :id。AMATE の routes.txt と行で引いて A-xxx に結ぶのは amate の側",
+    "AMATE に頼らない要件詳細（RD-66・72〜75・78・82・85）は載せない。RD-62〜65 は段 1 のもので、まだ見ていない",
+    "RD-67（401 でサインアウト）と RD-71（redirect を辿らない）は、POST /auth/desktop/redeem を除くすべての経路の答えに頼る。ここには代表として GET /me だけを書く",
+    "RD-77 の通知の中身（会話を名指す sessionId・threadRef）は AMATE が APNs に出す push で、経路ではない。登録の経路だけを書く",
+    "RD-81 は workspace の address が https の origin で出ていることに頼るだけで、頼り方は弱い",
+    "links.ts はまだこの file を読まない（req-tools の rules.md の案 #9 に 1 項として書いた）",
+  "AMATE の経路の一覧は公開の son-risa/amate の deploy/layers/amate/six-lists/links/routes.txt。公開の req-tools の rules は道を書かない一般の形なので、道はここに控える（2026-12-18）"
+  ],
+  "RD-67": ["GET /me"],
+  "RD-68": ["DELETE /api/push/device"],
+  "RD-69": ["GET /auth/desktop", "POST /auth/desktop/redeem"],
+  "RD-70": ["POST /auth/desktop/redeem", "GET /me"],
+  "RD-71": ["GET /me"],
+  "RD-76": ["POST /api/composio/authorize", "POST /api/composio/slack/authorize", "POST /api/composio/slack/complete", "POST /api/connectors/:id/start"],
+  "RD-77": ["PUT /api/push/device"],
+  "RD-79": ["POST /api/voice/sessions"],
+  "RD-80": ["GET /me", "PUT /api/push/device"],
+  "RD-81": ["GET /me"],
+  "RD-83": ["GET /api/sessions/:id"],
+  "RD-84": ["GET /api/dictation", "POST /api/dictation"]
+}

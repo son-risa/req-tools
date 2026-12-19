@@ -1,0 +1,33 @@
+name: rust-idp nonfunctional
+# Checks rust-idp's IPA 2018 sorting table (systems/rust-idp/nonfunctional/ipa-2018.json) against rust-idp's main
+# with nf-sort.ts, and that the reading table sort.md is what it rebuilds.
+# Moved from the private req-tools-private on 2026-12-19 (the owner decided to publish the table).
+on:
+  schedule:
+    - cron: "17 21 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          repository: son-risa/rust-idp
+          ref: main
+          path: target/rust-idp
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - run: |
+          echo "rust-idp $(git -C target/rust-idp rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          node nf-sort.ts target/rust-idp --name rust-idp --table systems/rust-idp/nonfunctional/ipa-2018.json --out "$RUNNER_TEMP/sort.md"
+          diff -u systems/rust-idp/nonfunctional/sort.md "$RUNNER_TEMP/sort.md"

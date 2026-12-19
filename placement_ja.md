@@ -1,4 +1,4 @@
-<!-- source: placement.md@6e382986a731 -->
+<!-- source: placement.md@1b76bac2bc9e -->
 # 要件・約束・文書の置き場と結び
 
 この文書は、システムの要件・約束・文書を、どの repo に、どの形で置くかの決まりです。要件化・約束化・ドキュメント化の手順と雛形はこの repo（req-tools）に置き、この決まりはそのすべてにかかります。置き場は 2026-12-10 の決め（台帳は各システムの repo に置いて公開する）に合わせた。
@@ -16,11 +16,11 @@
 | システムごとの要件（7 覧・非機能）・約束の文・要件の結び・文書 | そのシステムの repo | repo に従う |
 | 約束と試験の結び（試験・壊し方・確かめ方・変異の的・走らせ役・引退）＝台帳 | そのシステムの repo の `.vicara/ledger/`（走らせ役の script は `.vicara/`） | repo に従う |
 | 要件と台帳から作る QA の file（問いに答える skill） | そのシステムの repo の `requirements/qa/`。req-tools の `qa/generate.ts` で作る。固定の問いはその folder の外（rust-idp は `requirements/fixed-questions.json`） | repo に従う |
-| 公開しない値・表・写し（監視のしきい値、規格の振り分けの表、非公開の相手の写しなど） | 非公開の repo（req-tools-private など） | 非公開 |
-| 秘密を使う試験（適合試験・ZAP）の道具と workflow | req-tools-private（`systems/<システム>/` と `.github/workflows/`。rust-idp のものはここ）。判定の表に、直していない弱点もわかっている赤も無いときに限り、そのシステムの repo に置いてよい | 非公開。システムの repo に置いたものは repo に従う |
+| 公開しないもの：秘密と、監視の警報のしきい値・知らせ先 | 秘密は、それを使う workflow のある repo の Actions の secrets。しきい値と知らせ先は、監視の仕組みの警報の設定（rust-idp は Cloud Monitoring）にだけ置き、どの repo にも置かない。文書には警報の名と何を見るかだけを書き、値は書かない。表・わかっている赤・公開の相手の写しは公開する（2026-12-19 のオーナーの決め。これで req-tools-private をやめた） | 非公開 |
+| 秘密を使う試験（適合試験・ZAP）の道具と workflow、わかっている赤とまだ開いている警告の表 | req-tools の `systems/<システム>/` と `.github/workflows/`（rust-idp のものはここ）、またはそのシステムの repo。fork からの PR は秘密を受け取らない | 公開 |
 <!-- /gen:placement -->
 
-公開の repo を持つシステムでは、要件・約束の文・要件の結び・文書・台帳を、公開の repo に置く。公開してよい水準で書く。公開しない値は台帳にも書かず、非公開の側に置く。
+公開の repo を持つシステムでは、要件・約束の文・要件の結び・文書・台帳を、公開の repo に置く。公開してよい水準で書く。公開しない値（秘密・監視のしきい値）は台帳にも書かず、Actions の secrets か監視の仕組みにだけ置く。
 
 公開の repo での呼び名は、システムごとに読み替えてよい。例えば rust-idp は、約束の文を「要件詳細」（RD）と呼ぶ。
 

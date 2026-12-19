@@ -1,0 +1,74 @@
+name: rust-idp conformance (OIDF FAPI2, staging)
+
+# Runs the OpenID Foundation conformance plan for rust-idp's staging (FAPI2 Security Profile Final), one test at a time.
+# Sign-in uses the staging test account's passkey in Chrome's virtual authenticator inside CI.
+# Known failures are listed with their reasons in systems/rust-idp/conformance/expected.json; any new failure fails the run.
+# Exit 3 means the conformance suite could not be reached (not a rust-idp failure). Never runs against production (the plan's host is staging).
+# Moved from the private req-tools-private on 2026-12-19 (the owner decided to publish the tests and their known failures).
+on:
+  schedule:
+    - cron: "0 19 * * 1" # Tuesdays 04:00 JST (an hour after ZAP)
+  workflow_dispatch:
+    inputs:
+      tests:
+        description: Tests to run (the last part of the test names, separated by spaces; empty runs all)
+        required: false
+        default: ""
+  pull_request:
+    paths:
+      - systems/rust-idp/conformance/**
+      - .github/workflows/rust-idp-conformance.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  # The test alias is shared within the plan, so two runs must not overlap
+  group: rust-idp-conformance
+  cancel-in-progress: false
+
+jobs:
+  conformance:
+    # Pull requests from forks get no secrets; run only for branches of this repository
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    defaults:
+      run:
+        working-directory: systems/rust-idp/conformance
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - name: Run the tests
+        env:
+          OIDF_TOKEN: ${{ secrets.OIDF_TOKEN }}
+          STAGING_TEST_PASSKEY: ${{ secrets.STAGING_TEST_PASSKEY }}
+          # On a pull request, log where each opened page went and the start of its body
+          DEBUG: ${{ github.event_name == 'pull_request' && '1' || '' }}
+          # On a pull request, run the happy flow, one test that shows an image, and one that only opens the page the first time
+          TESTS: ${{ github.event_name == 'pull_request' && 'happy-flow par-attempt-reuse-request_uri par-ensure-reused-request-uri-prior-to-auth-completion-succeeds' || inputs.tests || '' }}
+        run: |
+          set +e
+          # shellcheck disable=SC2086 # TESTS is a space-separated list of test names
+          node run.mjs $TESTS >> "$GITHUB_STEP_SUMMARY"
+          rc=$?
+          set -e
+          case "$rc" in
+            0) ;;
+            1) echo "::error::new failure (see the table)"; exit 1 ;;
+            3) echo "::error::the conformance suite could not be reached (not a rust-idp failure)"; exit 3 ;;
+            *) exit "$rc" ;;
+          esac
+      - name: Keep the results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rust-idp-conformance
+          path: ${{ runner.temp }}/conformance.json
+          retention-days: 30
+          if-no-files-found: warn
