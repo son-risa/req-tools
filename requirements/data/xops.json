@@ -48,16 +48,16 @@
    "verb": "一覧",
    "tool_mark": {
     "file": ".github/workflows/rust-idp-drift.yml",
-    "find": "found=$(gh issue list --state all --limit 200"
+    "find": "found=$(gh issue list --state all --author 'github-actions[bot]' --limit 200"
    },
    "gate": "pull_request の run では呼ばない",
    "external_gate": "GITHUB_TOKEN（issues: write）",
-   "destination": "入らない（題が同じ issue のうち番号の最も大きいものの番号と、開いているか閉じているかだけを使う）",
+   "destination": "入らない（この workflow が作った同じ題の issue のうち、番号の最も大きいものの番号と、開いているか閉じているかだけを使う）",
    "a_ops": [
     "A-003"
    ],
    "certainty": "確か",
-   "tool": ".github/workflows/rust-idp-drift.yml:78"
+   "tool": ".github/workflows/rust-idp-drift.yml:80"
   },
   {
    "id": "XO-004",
@@ -76,7 +76,7 @@
     "A-003"
    ],
    "certainty": "確か",
-   "tool": ".github/workflows/rust-idp-drift.yml:97"
+   "tool": ".github/workflows/rust-idp-drift.yml:99"
   },
   {
    "id": "XO-005",
@@ -95,7 +95,7 @@
     "A-003"
    ],
    "certainty": "確か",
-   "tool": ".github/workflows/rust-idp-drift.yml:95"
+   "tool": ".github/workflows/rust-idp-drift.yml:97"
   },
   {
    "id": "XO-006",
@@ -114,7 +114,7 @@
     "A-003"
    ],
    "certainty": "確か",
-   "tool": ".github/workflows/rust-idp-drift.yml:82"
+   "tool": ".github/workflows/rust-idp-drift.yml:84"
   },
   {
    "id": "XO-007",
@@ -190,7 +190,7 @@
     "A-003"
    ],
    "certainty": "確か",
-   "tool": ".github/workflows/rust-idp-drift.yml:86"
+   "tool": ".github/workflows/rust-idp-drift.yml:88"
   }
  ]
 }

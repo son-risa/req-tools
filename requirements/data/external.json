@@ -76,9 +76,9 @@
      "entry": "gh issue list / close / reopen / edit / create",
      "at_mark": {
       "file": ".github/workflows/rust-idp-drift.yml",
-      "find": "found=$(gh issue list --state all --limit 200"
+      "find": "found=$(gh issue list --state all --author 'github-actions[bot]' --limit 200"
      },
-     "at": ".github/workflows/rust-idp-drift.yml:78"
+     "at": ".github/workflows/rust-idp-drift.yml:80"
     }
    ],
    "outside": []
