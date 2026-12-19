@@ -164,3 +164,28 @@ test("an --out that cannot be read or written ends with 2, not with the 1 of a f
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("a links.json that the tool cannot use ends with 2 and keeps the stack, instead of the 1 of a file that differs", () => {
+  const dir = mkdtempSync(join(tmpdir(), "facts-config-"));
+  try {
+    const broken: Array<[string, (c: Record<string, unknown>) => void]> = [
+      ["no promises", (c) => delete c.promises],
+      ["lists not a list", (c) => (c.lists = 5)],
+      ["no promises.file", (c) => delete (c.promises as Record<string, unknown>).file],
+    ];
+    for (const [what, breakIt] of broken) {
+      const c = JSON.parse(readFileSync(CONFIG, "utf8"));
+      breakIt(c);
+      const file = join(dir, "links.json");
+      writeFileSync(file, JSON.stringify(c));
+      for (const extra of [[], ["--check"]]) {
+        const r = run(["--config", file, "--root", ROOT, "--ledger", LEDGER, "--repo", "son-risa/req-tools", "--out", join(dir, "facts.json"), ...extra]);
+        assert.equal(r.status, 2, `${what} ${extra.join(" ")}`);
+        assert.doesNotMatch(r.stderr, /^cannot (read|write) /, what);
+        assert.match(r.stderr, /\n    at /, what);
+      }
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

@@ -139,14 +139,18 @@ export const render = (facts: Facts): string => `${JSON.stringify(facts, null, 1
 
 const USAGE = "usage: node facts.ts --config <links.json> --root <system tree> --ledger <.vicara/ledger> --repo <owner/name> --out <file> [--check]";
 
-/** Runs the tool. 1 means only that the file differs: an --out that cannot be read or written (a folder, no rights) is 2. */
+/** Runs the tool. 1 means only that the file differs: a file that cannot be read or written (a folder, no rights), a broken config and a bug are 2. */
 export function main(argv: string[]): number {
   const check = argv.includes("--check");
   try {
     return run(argv);
   } catch (e) {
-    // Only errors of the file system carry a code; the rest are bugs and keep their stack.
-    if (typeof (e as NodeJS.ErrnoException).code !== "string") throw e;
+    // A call to the file system names its syscall. Anything else (a broken links.json, a bug, Node's ERR_* on a bad
+    // argument) keeps its stack, and also ends with 2, so 1 still means only that the file differs.
+    if (typeof (e as NodeJS.ErrnoException).syscall !== "string") {
+      console.error((e as Error).stack ?? String(e));
+      return 2;
+    }
     const args = { out: (e as NodeJS.ErrnoException).path ?? "--out" };
     console.error(`cannot ${check ? "read" : "write"} ${args.out} (${(e as Error).message})`);
     return 2;

@@ -414,5 +414,12 @@
   "promises": [
    "PRM-34"
   ]
+ },
+ "TST-60": {
+  "name": "facts.test.ts > a links.json that the tool cannot use ends with 2 and keeps the stack, instead of the 1 of a file that differs",
+  "runner": "node",
+  "promises": [
+   "PRM-34"
+  ]
  }
 }
