@@ -1,0 +1,96 @@
+name: システムの頁の見直し
+
+# 各システムの紹介の頁（site/en・site/ja）が、頁の説明するコード（システムの site/doc-sources.json の sources）の変更に追いついているかを pages.ts で数える。
+# 頁を最後に直した後か、見直した（reviewed）後に、sources への commit がある頁を「見直しの要る頁」とし、job の summary とログに出す。
+# 毎日の run と手で起こした run では、システムごとに、この repo の issue「<名> の頁の見直し（req-tools）」を作るか本文を差し替え、0 になれば閉じる。
+# 対応表の誤り（pages.ts が 1）や取り出しの失敗（2）では job を赤にし、issue に触らない。
+on:
+  schedule:
+    - cron: "30 0 * * *" # 毎日 09:30 JST（台帳の照らしの 30 分後）
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - pages.ts
+      - .github/workflows/pages-watch.yml
+
+permissions:
+  contents: read
+
+# schedule と手の run が重なると、2 つとも issue が無いと見て 2 つ作り得るので、issue に触る run は 1 本ずつ走らせる。
+# pull_request の run は issue に触らないので、PR ごとの組に分ける。システムごとの job は題が違うので、同じ run の中では並んで走ってよい。
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || 'issue' }}
+  cancel-in-progress: false
+
+jobs:
+  pages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write # 見直しの issue を作る・本文を差し替える・閉じる・開き直す
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [rust-idp, amate-apple]
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          repository: son-risa/${{ matrix.system }}
+          ref: main
+          path: system
+          fetch-depth: 0 # pages.ts は頁と sources の commit を並べるので、浅い clone を断る
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - name: 数えたシステムの commit
+        run: git -C system log -1 --format='%H %s'
+      - name: 見直しの要る頁を数える
+        env:
+          SYSTEM: ${{ matrix.system }}
+        run: node pages.ts --root system --label "$SYSTEM" --out "$RUNNER_TEMP/pages.md"
+      # 一覧が書けていれば summary に出す。数える前に落ちた回（一覧が無い）は飛ばす。
+      - name: 見直しの要る頁を summary とログに出す
+        if: ${{ !cancelled() }}
+        run: |
+          [ -f "$RUNNER_TEMP/pages.md" ] || exit 0
+          tee -a "$GITHUB_STEP_SUMMARY" < "$RUNNER_TEMP/pages.md"
+      - name: 見直しの issue を作るか差し替える
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: ${{ matrix.system }} の頁の見直し（req-tools）
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          md="$RUNNER_TEMP/pages.md"
+          [ -f "$md" ] || { echo "一覧が無い（数える前に落ちた）ので issue に触らない"; exit 0; }
+          n=$(sed -n '1s/^<!-- pages: \([0-9]*\) -->$/\1/p' "$md")
+          [ -n "$n" ] || { echo "一覧の 1 行目が読めない" >&2; exit 1; }
+          # この workflow が作った同じ題の issue を、閉じたものも含めて番号の大きい順に探す。閉じていれば開き直して使い、閉じては作るを繰り返さない。
+          # 公開の repo では誰でも同じ題の issue を立てられるので、作り手で絞る（--author は github-actions[bot]、結果の login は app/github-actions）。
+          found=$(gh issue list --state all --author 'github-actions[bot]' --limit 200 --json number,title,state,author --jq '[.[] | select(.title == env.TITLE and .author.login == "app/github-actions")] | sort_by(-.number) | .[0] // empty | "\(.number) \(.state)"')
+          num=${found%% *}
+          state=${found#* }
+          if [ "$n" = 0 ]; then
+            [ "$state" != OPEN ] || gh issue close "$num" --comment "見直しの要る頁が 0 になった（$RUN_URL）"
+            exit 0
+          fi
+          if [ "$state" = CLOSED ]; then
+            gh issue reopen "$num" --comment "見直しの要る頁がまた出た（$RUN_URL）"
+          fi
+          body="$RUNNER_TEMP/body.md"
+          { cat "$md"; printf '\n---\n数えた run: %s\n' "$RUN_URL"; } > "$body"
+          # issue の本文は 65536 字まで。超えたら頁ごとの数の表だけにして、全体は run の summary を見てもらう
+          if [ "$(python3 -c 'import sys; print(len(open(sys.argv[1], encoding="utf-8").read()))' "$body")" -gt 65000 ]; then
+            { sed -n '1,/^## /p' "$md" | sed '$d'; printf '一覧が長いので、全体は run の summary にある: %s\n' "$RUN_URL"; } > "$body"
+          fi
+          if [ -n "$num" ]; then
+            gh issue edit "$num" --body-file "$body"
+          else
+            gh issue create --title "$TITLE" --body-file "$body"
+          fi

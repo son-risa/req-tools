@@ -1351,11 +1351,80 @@
      "at": [
       "pages.ts:155"
      ]
+    },
+    {
+     "kind": "内部のきっかけ（workflow）",
+     "name": "job pages-watch.yml#pages pages.ts --out",
+     "route": {
+      "key": "job pages-watch.yml#pages pages.ts --out"
+     },
+     "at_mark": [
+      {
+       "file": ".github/workflows/pages-watch.yml",
+       "find": "run: node pages.ts --root system --label \"$SYSTEM\" --out \"$RUNNER_TEMP/pages.md\""
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      ".github/workflows/pages-watch.yml:55"
+     ]
     }
    ],
    "note": "システムの site/doc-sources.json（頁ごとの sources と reviewed）を読み、頁ごとに、頁を最後に直した後か reviewed の後に sources を変えた commit を並べる。rust-idp の scripts/doc-drift.py と同じ数え方。古い頁があっても 0 で終わる（壊れているのとは違う）",
    "at": [
     "pages.ts:105"
+   ]
+  },
+  {
+   "id": "A-020",
+   "obj": "頁の見直しの issue（この repo、システムごと、題は固定）",
+   "type": "置換",
+   "verb": "差し替える",
+   "orig": "gh issue create / edit / close / reopen",
+   "via": "直接",
+   "mid": "",
+   "status": "",
+   "at_mark": [
+    {
+     "file": ".github/workflows/pages-watch.yml",
+     "find": "- name: 見直しの issue を作るか差し替える"
+    }
+   ],
+   "cells": [
+    "口無し",
+    "可"
+   ],
+   "deny": "",
+   "children": [
+    {
+     "kind": "内部のきっかけ（workflow）",
+     "name": "job pages-watch.yml#pages gh issue",
+     "route": {
+      "key": "job pages-watch.yml#pages gh issue"
+     },
+     "at_mark": [
+      {
+       "file": ".github/workflows/pages-watch.yml",
+       "find": "if: ${{ !cancelled() && github.event_name != 'pull_request' }}"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      ".github/workflows/pages-watch.yml:63"
+     ]
+    }
+   ],
+   "note": "システムごとに、見直しの要る頁が 0 なら開いている issue を閉じ、1 つ以上なら同じ題の issue を作るか本文を差し替える（閉じていれば開き直す）。数える前に落ちた回（対応表の誤り・取り出しの失敗）は触らない。issue に触る run は 1 本ずつ。pull_request の run では触らない",
+   "at": [
+    ".github/workflows/pages-watch.yml:62"
    ]
   }
  ],

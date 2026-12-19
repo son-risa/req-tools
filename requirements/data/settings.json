@@ -744,6 +744,86 @@
     "X-06"
    ],
    "reader": ".github/workflows/pages.yml:70"
+  },
+  {
+   "id": "ST-043",
+   "name": "pages-watch.yml:TITLE",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（workflow を直す人）",
+   "entry": "無し（workflow の file を直して PR で入れる）",
+   "kind": "config",
+   "default": "<システムの名> の頁の見直し（req-tools）",
+   "effect": "見直しの issue の題。システムごとに 1 つ。同じ題の issue を差し替える",
+   "reader_mark": {
+    "file": ".github/workflows/pages-watch.yml",
+    "find": "TITLE: ${{ matrix.system }} の頁の見直し（req-tools）"
+   },
+   "parent": null,
+   "ext": [
+    "X-02"
+   ],
+   "reader": ".github/workflows/pages-watch.yml:67"
+  },
+  {
+   "id": "ST-044",
+   "name": "pages-watch.yml:permissions.issues",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（workflow を直す人）",
+   "entry": "無し（workflow の file を直して PR で入れる）",
+   "kind": "config",
+   "default": "write（pages の job だけ）",
+   "effect": "見直しの issue を作る・差し替える・閉じる・開き直す権限。workflow の既定は contents: read だけ",
+   "reader_mark": {
+    "file": ".github/workflows/pages-watch.yml",
+    "find": "issues: write # 見直しの issue"
+   },
+   "parent": null,
+   "ext": [
+    "X-02"
+   ],
+   "reader": ".github/workflows/pages-watch.yml:31"
+  },
+  {
+   "id": "ST-045",
+   "name": "pages-watch.yml:schedule",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（workflow を直す人）",
+   "entry": "無し（workflow の file を直して PR で入れる）",
+   "kind": "config",
+   "default": "30 0 * * *（毎日 09:30 JST）",
+   "effect": "システムの頁を数え issue を差し替える定期の run の時刻",
+   "reader_mark": {
+    "file": ".github/workflows/pages-watch.yml",
+    "find": "- cron: \"30 0 * * *\""
+   },
+   "parent": null,
+   "ext": [
+    "X-03"
+   ],
+   "reader": ".github/workflows/pages-watch.yml:9"
+  },
+  {
+   "id": "ST-046",
+   "name": "pages-watch.yml:matrix.system",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（workflow を直す人）",
+   "entry": "無し（workflow の file を直して PR で入れる）",
+   "kind": "config",
+   "default": "rust-idp, amate-apple",
+   "effect": "頁を数えるシステム（son-risa の公開の repo の名）。そのシステムの main に site/doc-sources.json が要る",
+   "reader_mark": {
+    "file": ".github/workflows/pages-watch.yml",
+    "find": "system: [rust-idp, amate-apple]"
+   },
+   "parent": null,
+   "ext": [
+    "X-01"
+   ],
+   "reader": ".github/workflows/pages-watch.yml:35"
   }
  ],
  "SCL": {
@@ -914,6 +994,22 @@
   "ST-042": {
    "c": "③つなぎ先",
    "s": "確か"
+  },
+  "ST-043": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-044": {
+   "c": "①入口",
+   "s": "確か"
+  },
+  "ST-045": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-046": {
+   "c": "②結果",
+   "s": "確か"
   }
  },
  "GN": {
@@ -927,11 +1023,25 @@
     "find": "issues: write"
    },
    "e": ".github/workflows/rust-idp-drift.yml:32"
+  },
+  "ST-044": {
+   "n": "pages-watch.yml:permissions.issues",
+   "w": "見直しの issue を作る・差し替える・閉じる・開き直すとき",
+   "b": "write: 通す → 外す: gh issue が断られ、段が落ちる",
+   "s": "確か",
+   "e_mark": {
+    "file": ".github/workflows/pages-watch.yml",
+    "find": "issues: write # 見直しの issue"
+   },
+   "e": ".github/workflows/pages-watch.yml:31"
   }
  },
  "GATE": {
   "A-003#1": [
    "ST-036"
+  ],
+  "A-020#1": [
+   "ST-044"
   ]
  },
  "OV": [],

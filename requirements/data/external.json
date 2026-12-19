@@ -15,11 +15,14 @@
    "who": [
     "配備"
    ],
-   "settings": [],
+   "settings": [
+    "pages-watch.yml:matrix.system"
+   ],
    "parents": [
     "A-001",
     "A-004",
-    "A-005"
+    "A-005",
+    "A-019"
    ],
    "fail": {
     "look": "断",
@@ -41,6 +44,14 @@
       "find": "repository: son-risa/amate-apple"
      },
      "at": ".github/workflows/systems.yml:41"
+    },
+    {
+     "entry": "actions/checkout（repository: son-risa/${{ matrix.system }}、全部の履歴）",
+     "at_mark": {
+      "file": ".github/workflows/pages-watch.yml",
+      "find": "repository: son-risa/${{ matrix.system }}"
+     },
+     "at": ".github/workflows/pages-watch.yml:42"
     }
    ],
    "outside": [],
@@ -52,7 +63,8 @@
    "kind": "外部の相手",
    "dir": "出る",
    "uses": [
-    "結ばれていないものの issue を探す・作る・本文を差し替える・閉じる・開き直す"
+    "結ばれていないものの issue を探す・作る・本文を差し替える・閉じる・開き直す",
+    "頁の見直しの issue を探す・作る・本文を差し替える・閉じる・開き直す（システムごと）"
    ],
    "auth": [
     "鍵（workflow の GITHUB_TOKEN、issues: write）"
@@ -62,10 +74,13 @@
    ],
    "settings": [
     "rust-idp-drift.yml:TITLE",
-    "rust-idp-drift.yml:permissions.issues"
+    "rust-idp-drift.yml:permissions.issues",
+    "pages-watch.yml:TITLE",
+    "pages-watch.yml:permissions.issues"
    ],
    "parents": [
-    "A-003"
+    "A-003",
+    "A-020"
    ],
    "fail": {
     "look": "断",
@@ -79,6 +94,14 @@
       "find": "found=$(gh issue list --state all --author 'github-actions[bot]' --limit 200"
      },
      "at": ".github/workflows/rust-idp-drift.yml:80"
+    },
+    {
+     "entry": "gh issue list / close / reopen / edit / create（pages-watch.yml）",
+     "at_mark": {
+      "file": ".github/workflows/pages-watch.yml",
+      "find": "found=$(gh issue list --state all --author 'github-actions[bot]' --limit 200 --json number,title,state,author --jq '[.[] | select(.title == env.TITLE and .author.login == \"app/github-actions\")] | sort_by(-.number) | .[0] // empty | \"\\(.number) \\(.state)\"')"
+     },
+     "at": ".github/workflows/pages-watch.yml:76"
     }
    ],
    "outside": []
@@ -101,13 +124,16 @@
    "settings": [
     "systems.yml:schedule",
     "rust-idp-drift.yml:schedule",
-    "配備の形"
+    "配備の形",
+    "pages-watch.yml:schedule"
    ],
    "parents": [
     "A-001",
     "A-003",
     "A-004",
-    "A-005"
+    "A-005",
+    "A-019",
+    "A-020"
    ],
    "fail": {
     "look": "待つ",
