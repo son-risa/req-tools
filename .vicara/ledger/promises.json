@@ -747,5 +747,24 @@
    "subject": "Merge pull request #43 from son-risa/facts-guards"
   },
   "text_sha256": "b8dbf861c5a3cb06775f69dcc410325845f129aa52b8db34e1adc4fff30d2c1c"
+ },
+ "PRM-40": {
+  "detail": "RD-40",
+  "state": "active",
+  "kind": "expert",
+  "source": "expert",
+  "category": "pages.ts",
+  "from": [
+   "A-019"
+  ],
+  "check": "pages.test.ts > each commit subject is a code span, so #12 and @name in it neither link nor notify in the issue",
+  "break": "システムの commit の題の #12 が req-tools の issue・PR へのリンクになって言及が積もり、@ の付いた名が人に知らせを飛ばす",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "a05ac77",
+   "date": "2026-12-19",
+   "subject": "Merge pull request #45 from son-risa/pages-daily"
+  },
+  "text_sha256": "b19dbfdbb1a319593efc6e587dc6d37c3286165592d2519a8a146a0b115be406"
  }
 }

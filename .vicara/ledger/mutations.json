@@ -830,5 +830,27 @@
   ],
   "why": "書けない --out や木の外の道で、stack を捨てて対応表の誤りと同じ 1 で終わり、毎日の仕事が誤った知らせを出す",
   "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-40",
+  "file": "pages.ts",
+  "find": "${c.date} ${codeSpan(c.subject)}`);",
+  "replace": "${c.date} ${c.subject}`);",
+  "expect_red": [
+   "TST-69"
+  ],
+  "why": "commit の題をそのまま書き、#12 や @名 が issue の中でリンクや知らせになる",
+  "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-40",
+  "file": "pages.ts",
+  "find": "const fence = \"`\".repeat(longest + 1);",
+  "replace": "const fence = \"`\";",
+  "expect_red": [
+   "TST-69"
+  ],
+  "why": "題の中に ` があると code span が途中で閉じ、その先の #12 や @名 がまたリンクや知らせになる",
+  "by": "ledger-2026-12-19"
  }
 ]
