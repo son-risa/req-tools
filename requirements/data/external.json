@@ -32,7 +32,7 @@
       "file": ".github/workflows/rust-idp-drift.yml",
       "find": "repository: son-risa/rust-idp"
      },
-     "at": ".github/workflows/rust-idp-drift.yml:33"
+     "at": ".github/workflows/rust-idp-drift.yml:39"
     },
     {
      "entry": "actions/checkout（repository: son-risa/amate-apple）",
@@ -52,7 +52,7 @@
    "kind": "外部の相手",
    "dir": "出る",
    "uses": [
-    "結ばれていないものの issue を探す・作る・本文を差し替える・閉じる"
+    "結ばれていないものの issue を探す・作る・本文を差し替える・閉じる・開き直す"
    ],
    "auth": [
     "鍵（workflow の GITHUB_TOKEN、issues: write）"
@@ -73,12 +73,12 @@
    },
    "exits": [
     {
-     "entry": "gh issue list / close / edit / create",
+     "entry": "gh issue list / close / reopen / edit / create",
      "at_mark": {
       "file": ".github/workflows/rust-idp-drift.yml",
-      "find": "num=$(gh issue list --state open --limit 200"
+      "find": "found=$(gh issue list --state all --limit 200"
      },
-     "at": ".github/workflows/rust-idp-drift.yml:71"
+     "at": ".github/workflows/rust-idp-drift.yml:78"
     }
    ],
    "outside": []

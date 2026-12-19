@@ -86,7 +86,7 @@
      "doubt": "",
      "cond": "",
      "at": [
-      ".github/workflows/rust-idp-drift.yml:51"
+      ".github/workflows/rust-idp-drift.yml:57"
      ]
     },
     {
@@ -190,7 +190,7 @@
    "obj": "結ばれていないものの issue（この repo、題は固定）",
    "type": "置換",
    "verb": "差し替える",
-   "orig": "gh issue create / edit / close",
+   "orig": "gh issue create / edit / close / reopen",
    "via": "直接",
    "mid": "",
    "status": "",
@@ -224,13 +224,13 @@
      "doubt": "",
      "cond": "",
      "at": [
-      ".github/workflows/rust-idp-drift.yml:60"
+      ".github/workflows/rust-idp-drift.yml:66"
      ]
     }
    ],
-   "note": "結ばれていないものが 0 件なら開いている issue を閉じ、1 件以上なら同じ題の issue を作るか本文を差し替える。pull_request の run では触らない",
+   "note": "結ばれていないものが 0 件なら開いている issue を閉じ、1 件以上なら同じ題の issue を作るか本文を差し替える（閉じていれば開き直す）。issue に触る run は 1 本ずつ。pull_request の run では触らない",
    "at": [
-    ".github/workflows/rust-idp-drift.yml:59"
+    ".github/workflows/rust-idp-drift.yml:65"
    ]
   },
   {
