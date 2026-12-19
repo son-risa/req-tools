@@ -1,5 +1,6 @@
 name: placement
 # Checks the facts in placement.json against GitHub: each repo's visibility, and that the listed paths are on main.
+# On a pull request, this repo's own paths are checked on the PR's head instead (--self-repo/--self-ref).
 # A repo this token cannot see counts as private; its paths are not checked.
 on:
   pull_request:
