@@ -38,7 +38,7 @@ const walk = (o: unknown): void => {
   }
 };
 for (const f of readdirSync(DATA)) if (f.endsWith(".json") && f !== "nonfunctional.json") walk(JSON.parse(readFileSync(join(DATA, f), "utf8")));
-// ROWS names the whole thing × action × permission table (for items whose answer is the table itself, such as the number of functions).
+// ROWS names the whole object × action × permission table (for items whose answer is the table itself, such as the number of functions).
 known.add("ROWS");
 const nfKind = new Map(NF.map((n) => [n.id, n.kind]));
 

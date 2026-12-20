@@ -1,7 +1,7 @@
-// Runs the OIDF conformance tests (FAPI2 Security Profile) one at a time against rust-idp's staging, and compares them with the known reds.
+// Runs the OIDF conformance tests (FAPI2 Security Profile) one at a time against rust-idp's staging, and compares the results with the known failures and warnings in expected.json.
 // Usage: node run.mjs [tail of a test name ...] (omit to run the whole plan)
 // env: OIDF_TOKEN (token for the suite's API), STAGING_TEST_PASSKEY (passkey of the test account, JSON in CDP's WebAuthn form)
-// The return-address name (alias) is shared within the plan, so tests are not run in parallel.
+// The redirect alias is shared across the plan, so tests are not run in parallel.
 import { chromium } from "playwright-core";
 import fs from "node:fs";
 import path from "node:path";

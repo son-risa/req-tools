@@ -7,8 +7,8 @@ HOST = "https://id-staging.amate.ai"
 
 
 def zap_started(zap, target):
-    # The spider does not run JS, so have it walk the pages visible without login directly.
-    # Call authorize with demo-rp's fixed values and passively view up to the login page it redirects to (/oidc/login/{uid}).
+    # The spider does not run JS, so seed it directly with the pages visible without login.
+    # Call authorize with demo-rp's fixed values and passively scan up to the login page it redirects to (/oidc/login/{uid}).
     seeds = [s for s in os.environ.get("ZAP_SEEDS", "").split() if s]
     for url in seeds:
         if not url.startswith(HOST + "/"):

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Catalog of the 6 intake points for device-only promises. Run at amate-apple's root after scripts/prepare-qm.sh (counts the tree that gets built)
-# bash <req-tools>/systems/amate-apple/intake.sh. See "Catalog of intake points" in README.md
+# bash <req-tools>/systems/amate-apple/intake.sh. See "Where device-only promises are found" in README.md
 set -u
 Q=Generated/qm/QM
 run() { echo "== $1"; shift; "$@" | sed 's/^/  /'; }
