@@ -1,5 +1,5 @@
-# ZAP の警告を読み、summary の表を出す。危険度 High が IGNORE 以外で出たか、staging の外の host が報告にあれば落とす。
-# 警告は hook が書いた status.json の全件を使う（報告の file は警告ごとに 5 件までしか URL を載せない）。
+# Reads the ZAP alerts and prints the summary table. Fails if a High-risk alert appears outside IGNORE, or if the report has a host outside staging.
+# Uses every alert in the status.json the hook wrote (the report files list at most 5 URLs per alert).
 import collections
 import json
 import os

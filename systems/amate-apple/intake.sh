@@ -1,6 +1,6 @@
 #!/bin/bash
-# 端末だけの約束の拾い口 6 つの目録。amate-apple の根で、scripts/prepare-qm.sh の後に流す（build される木を数える）
-# bash <req-tools>/systems/amate-apple/intake.sh。README.md の「拾い口の目録」
+# Catalog of the 6 intake points for device-only promises. Run at amate-apple's root after scripts/prepare-qm.sh (counts the tree that gets built)
+# bash <req-tools>/systems/amate-apple/intake.sh. See "Where device-only promises are found" in README.md
 set -u
 Q=Generated/qm/QM
 run() { echo "== $1"; shift; "$@" | sed 's/^/  /'; }

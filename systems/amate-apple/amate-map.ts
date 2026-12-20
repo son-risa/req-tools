@@ -2,11 +2,11 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 
-// amate-apple が AMATE の portal に出す要求（method と道）を、amate の 6 覧の行（A-xxx）に対応づける。
-// 入力は公開の son-risa/amate（6 覧の base.json と browser-session.ts）。2026-12-19 に req-tools-private から公開の req-tools へ移した。
-// 読み替えは amate の src/api/browser-session.ts の API_ALIASES（portal の /api/* → core の /v1/*）。
-//   node systems/amate-apple/amate-map.ts --apple <amate-apple の木> --base <amate の 6 覧の base.json>
-//     --aliases <amate の browser-session.ts> --calls systems/amate-apple/ios-calls.txt --out systems/amate-apple/amate-map
+// Maps the requests (method and path) that amate-apple sends to the AMATE portal onto rows (A-xxx) of amate's six lists.
+// Input is the public son-risa/amate (the six lists' base.json and browser-session.ts). Moved from req-tools-private to the public req-tools on 2026-12-19.
+// Path rewriting follows API_ALIASES in amate's src/api/browser-session.ts (portal /api/* to core /v1/*).
+//   node systems/amate-apple/amate-map.ts --apple <amate-apple tree> --base <base.json of amate's six lists>
+//     --aliases <amate's browser-session.ts> --calls systems/amate-apple/ios-calls.txt --out systems/amate-apple/amate-map
 
 type Json = Record<string, any>;
 
@@ -33,7 +33,7 @@ const block = aliasText.slice(aliasText.indexOf("API_ALIASES"), aliasText.indexO
 const aliases = new Map<string, string>();
 for (const m of block.matchAll(/^\s*\["([A-Z]+) (\S+)", "(\S+)"\],?$/gm)) aliases.set(`${m[1]} ${norm(m[2]!)}`, norm(m[3]!));
 if (!aliases.size) throw new Error(`${a.aliases} から API_ALIASES の行が読めない`);
-// API_ALIASES の末尾は、browser の付いた /v1/admin/* を /api/admin/* として足す
+// The tail of API_ALIASES adds the browser-tagged /v1/admin/* as /api/admin/*
 const aliasOf = (method: string, path: string): string | undefined =>
   aliases.get(`${method} ${path}`) ?? (path.startsWith("/api/admin/") ? `/v1/admin/${path.slice("/api/admin/".length)}` : undefined);
 
@@ -61,7 +61,7 @@ const calls = readFileSync(a.calls, "utf8")
   .filter((l) => /^[A-Z]+ \//.test(l))
   .map((l) => {
     const [method, path] = l.split(" ") as [string, string];
-    // 調べの写しでは、秘密を見張る門に当たる語を大文字と _ で伏せた（例: keychain の下の 1 語）。小文字に戻して _ を除く
+    // In the survey copy, words that hit the secrets gate were masked with capitals and _ (e.g. one word under keychain). Lower-case them and drop the _
     const unmasked = path.split("/").map((s) => (/^[A-Z][A-Z_]+$/.test(s) ? s.toLowerCase().replaceAll("_", "") : s)).join("/");
     return { method, path: norm(unmasked) };
   });
@@ -73,7 +73,7 @@ const out = calls.map(({ method, path }) => {
   return { method, path, xo: xoOf.get(path) ?? [], core, via: alias ? "API_ALIASES" : "そのまま", amate: rows };
 });
 
-// 目録（routes.md）の道と ios-calls の道が食い違えば、どちらかが古い
+// If the paths in the catalog (routes.md) and in ios-calls disagree, one of them is stale
 const listed = new Set(xoOf.keys());
 const called = new Set(out.map((r) => r.path));
 const onlyListed = [...listed].filter((p) => !called.has(p)).sort();

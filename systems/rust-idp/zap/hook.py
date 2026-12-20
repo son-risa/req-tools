@@ -1,4 +1,4 @@
-# zap-baseline.py の hook。起点の URL を足し、終わる前に応答の状態の数と見た URL を書き出す。
+# Hook for zap-baseline.py. Adds the start URLs, and before finishing writes out the counts of response statuses and the URLs seen.
 import collections
 import json
 import os
@@ -7,8 +7,8 @@ HOST = "https://id-staging.amate.ai"
 
 
 def zap_started(zap, target):
-    # spider は JS を動かさないので、ログインなしで見える頁を直接たどらせる。
-    # authorize は demo-rp の固定の値で呼び、転送先のログインの頁（/oidc/login/{uid}）まで受け身で見る。
+    # The spider does not run JS, so seed it directly with the pages visible without login.
+    # Call authorize with demo-rp's fixed values and passively scan up to the login page it redirects to (/oidc/login/{uid}).
     seeds = [s for s in os.environ.get("ZAP_SEEDS", "").split() if s]
     for url in seeds:
         if not url.startswith(HOST + "/"):
@@ -18,8 +18,8 @@ def zap_started(zap, target):
 
 
 def login_page(zap, authorize):
-    # ログインの頁は authorize が付ける interaction の cookie（__Host-ix_{uid}）が無いと 400 になる。
-    # access_url は cookie を持ち越さないので、303 の Set-Cookie を付けて転送先を取り直す。
+    # The login page returns 400 without the interaction cookie (__Host-ix_{uid}) that authorize sets.
+    # access_url does not carry cookies over, so fetch the redirect target again with the 303's Set-Cookie.
     if not authorize.startswith(HOST + "/"):
         raise SystemExit("authorize が staging の外: " + authorize)
     msg = zap.core.access_url(url=authorize, followredirects="false")[-1]
@@ -53,7 +53,7 @@ def zap_pre_shutdown(zap):
             req = m.get("requestHeader", "").split("\r\n", 1)[0]
             urls.append(code + " " + req)
         start += len(msgs)
-    # 報告（-J・-r・-w）は警告ごとに 5 件までしか URL を載せないので、全部を別に書き出す。
+    # The reports (-J, -r, -w) list at most 5 URLs per alert, so write them all out separately.
     alerts = []
     start = 0
     while True:
