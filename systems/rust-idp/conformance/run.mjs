@@ -1,7 +1,7 @@
-// rust-idp の staging に OIDF の適合試験（FAPI2 Security Profile）を 1 本ずつ流し、わかっている赤と比べる。
-// 使い方: node run.mjs [試験の名前の後ろの部分 ...]（省くと計画の全部）
-// env: OIDF_TOKEN（試験官の API のトークン）、STAGING_TEST_PASSKEY（試験用アカウントの passkey。CDP の WebAuthn の形の JSON）
-// 試験の戻り先の名前（alias）は計画の中で共通なので、並行して流さない。
+// Runs the OIDF conformance tests (FAPI2 Security Profile) one at a time against rust-idp's staging, and compares them with the known reds.
+// Usage: node run.mjs [tail of a test name ...] (omit to run the whole plan)
+// env: OIDF_TOKEN (token for the suite's API), STAGING_TEST_PASSKEY (passkey of the test account, JSON in CDP's WebAuthn form)
+// The return-address name (alias) is shared within the plan, so tests are not run in parallel.
 import { chromium } from "playwright-core";
 import fs from "node:fs";
 import path from "node:path";
@@ -38,13 +38,13 @@ async function api(method, p, body) {
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-// 1 回目の訪問ではログインしない試験（試験官の FAPI2SPFinalPAREnsureServerAcceptsReusedRequestUriBeforeAuthenticationCompletion）
+// Tests that do not log in on the first visit (the suite's FAPI2SPFinalPAREnsureServerAcceptsReusedRequestUriBeforeAuthenticationCompletion)
 const LOOK_FIRST = "par-ensure-reused-request-uri-prior-to-auth-completion-succeeds";
 const onStaging = (u) => new URL(u).host === EXP.host;
 
 async function newBrowser() {
   const browser = await chromium.launch({ channel: "chrome", headless: true });
-  // rust-idp は Accept-Language で頁の言語を変える。ボタンの名を決まった形にするため日本語に固定する
+  // rust-idp picks the page language from Accept-Language. Fix it to Japanese so the button names have a known form
   const ctx = await browser.newContext({ viewport: { width: 1000, height: 700 }, locale: "ja-JP" });
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);
@@ -59,18 +59,18 @@ async function newBrowser() {
       automaticPresenceSimulation: true,
     },
   });
-  // rust-idp は使用回数（signCount）が前より増えない passkey を写しの疑いで断る。保存した鍵の回数は登録の時のままなので、
-  // 時刻（秒）から作り、流すたびに増えるようにする。1 回の流しの中では、認証器が 1 ずつ足す。
+  // rust-idp refuses a passkey whose use count (signCount) does not go up, as a suspected copy. The saved key's count stays at its registration value, so
+  // derive it from the time (seconds) so it grows on every run. Within one run, the authenticator adds 1 each time.
   const cred = { ...JSON.parse(KEY), signCount: Math.floor(Date.now() / 1000) - 1_700_000_000 };
   await cdp.send("WebAuthn.addCredential", { authenticatorId, credential: cred });
   return { browser, page };
 }
 
-// 試験が出す URL を開く。rust-idp のログインの頁なら passkey で通す。staging に留まった頁（エラーの頁）は画像を返す。
-// how: "login"（ふつう）、"reject"（ログインを断る）、"look"（ログインの頁を開くだけで何もしない）。
+// Opens a URL the test hands out. On rust-idp's login page, passes with the passkey. A page that stays on staging (an error page) returns a screenshot.
+// how: "login" (normal), "reject" (refuse the login), "look" (only open the login page and do nothing).
 async function visit(page, url, how) {
   if (!onStaging(url)) throw new Error(`staging の外の URL: ${url}`);
-  // 前の試験のログインが残っているとログインの頁が出ず、断る・見るだけの操作ができない
+  // If the previous test's login remains, the login page does not appear and the refuse/look actions cannot run
   if (how !== "login") await page.context().clearCookies();
   await page.goto(url, { waitUntil: "load", timeout: 30_000 });
   await sleep(1500);
@@ -102,8 +102,8 @@ async function runOne(page, mod, variant) {
   let q = `test=${mod}&plan=${EXP.plan}`;
   if (variant) q += `&variant=${encodeURIComponent(JSON.stringify(variant))}`;
   const { id } = await api("POST", `/api/runner?${q}`);
-  // 開いたと知らせた URL は試験官が runner.browser.urls から外す（BrowserControl.urlVisited）。
-  // 一覧に残っているものが、まだ開いていない URL。同じ URL を 2 度開かせる試験は、1 度目を知らせた後に足し直す
+  // The suite removes a URL reported as visited from runner.browser.urls (BrowserControl.urlVisited).
+  // What remains in the list are URLs not yet opened. For tests that open the same URL twice, add it back after reporting the first
   let opened = 0;
   let shot = null;
   const until = Date.now() + 8 * 60_000;
@@ -114,11 +114,11 @@ async function runOne(page, mod, variant) {
     const runner = await api("GET", `/api/runner/${id}`);
     const urls = runner.browser?.urls ?? [];
     for (const u of urls) {
-      // request_uri を認証の前に使い回す試験は、1 回目はログインの頁を開くだけ（ログインしない）、2 回目でログインする決まり
+      // Tests that reuse request_uri before authentication only open the login page the first time (no login) and log in the second time
       const how = mod.includes("user-rejects") ? "reject" : mod.includes(LOOK_FIRST) && opened === 0 ? "look" : "login";
       opened++;
-      // 開くことを先に試験官に知らせる。知らせないと、開いたかを待つ試験（上の使い回しの試験）は 120 秒で止まる。
-      // 開いた後に知らせると、ログインして戻る時点で試験官の数える回数が 1 つ足りず、1 回目でログインしたと見なされる
+      // Tell the suite before opening. Otherwise tests that wait for the visit (the reuse test above) stop after 120 seconds.
+      // Telling it after opening leaves the suite's count one short when the login returns, and it treats the first visit as the login
       await api("POST", `/api/runner/browser/${id}/visit?url=${encodeURIComponent(u)}`);
       shot = await visit(page, u, how);
     }

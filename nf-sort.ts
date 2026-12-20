@@ -1,6 +1,6 @@
-// IPA 非機能要求グレード 2018 の項目をシステムに振り分けた表を照らし、読む md を作る。食い違いがあれば 1 で終わる。
-// node nf-sort.ts <システムの作業木> --name <名> --table <振り分けの表> [--data <作業木からの道>] [--out sort.md]
-// 決まりは rules/nonfunctional.md の "Rules of the sorting table"（日本語は rules/nonfunctional_ja.md の「振り分けの表の決まり」）。
+// Checks a system's table that sorts the items of the IPA Non-Functional Requirements Grade 2018, and builds the md to read. Exits 1 on any mismatch.
+// node nf-sort.ts <system work tree> --name <name> --table <sorting table> [--data <path from the work tree>] [--out sort.md]
+// The rules are "Rules of the sorting table" in rules/nonfunctional.md (in Japanese: 「振り分けの表の決まり」 in rules/nonfunctional_ja.md).
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
@@ -26,7 +26,7 @@ type Nf = { id: string; kind: string; ipa: string[] };
 const items: Item[] = JSON.parse(readFileSync(values.table!, "utf8"));
 const NF: Nf[] = JSON.parse(readFileSync(join(DATA, "nonfunctional.json"), "utf8")).NF;
 
-// 7 覧・要件詳細の行の id は data/*.json の id と did（データモデルの表）から集める。
+// Row ids of the seven lists and the requirement details are collected from the id and did (data model table) in data/*.json.
 const known = new Set<string>();
 const walk = (o: unknown): void => {
   if (Array.isArray(o)) o.forEach(walk);
@@ -38,7 +38,7 @@ const walk = (o: unknown): void => {
   }
 };
 for (const f of readdirSync(DATA)) if (f.endsWith(".json") && f !== "nonfunctional.json") walk(JSON.parse(readFileSync(join(DATA, f), "utf8")));
-// ROWS は物×処理×権限の表の全体を指す（機能の数のように、表そのものが答えの項目）。
+// ROWS names the whole thing × action × permission table (for items whose answer is the table itself, such as the number of functions).
 known.add("ROWS");
 const nfKind = new Map(NF.map((n) => [n.id, n.kind]));
 
@@ -47,12 +47,12 @@ const KIND_OF: Record<string, string> = { 水準: "level", 一覧: "list", 保�
 const REASONS = ["物が無い", "基盤に任せる", "製品の外", "いまは作らない", "いまは移す予定が無い"];
 const IPA_NO = /^[A-F]\.[1-9][0-9]*\.[1-9][0-9]*\.[1-9][0-9]*$/;
 const EXPECTED = 238;
-// 2026-12-04・2026/12/04・2026年12月・11 月・12-04 の形。項番（A.1.4.1）や「1 分」「0〜3 台」には当たらない
+// Forms like 2026-12-04, 2026/12/04, 2026年12月, 11 月 and 12-04. Does not match item numbers (A.1.4.1) or 「1 分」「0〜3 台」
 const DATE = /[0-9]{4} ?[-/年] ?[0-9]{1,2}|[0-9]{1,2} ?月|(?<![0-9.])[0-9]{1,2}-[0-9]{2}(?![0-9])/;
 
 const errors: string[] = [];
 const fail = (m: string) => errors.push(m);
-// 同じ id の NF が 2 行あると、下の Map が 1 行目を上書きして片方を照らさない
+// If two NF rows share an id, the Map below overwrites the first and one of them goes unchecked
 const nfSeen = new Set<string>();
 for (const n of NF) {
   if (nfSeen.has(n.id)) fail(`${n.id}: 非機能要件に 2 度ある`);
@@ -77,7 +77,7 @@ for (const it of items) {
   byNo.set(it.no, it);
   if (!(SORTS as readonly string[]).includes(it.sort)) fail(`${w}: 振り分け ${it.sort}`);
   for (const k of ["name", "why"] as const) if (!it[k].trim()) fail(`${w}: ${k} が空`);
-  // 水準・一覧・保証の中身は NF の行にだけ書く（決まり 2）。7 覧・対象外は中身を持つ（対象外は「-」でよい）
+  // The content of level, list and assurance items is written only in the NF row (rule 2). Seven-list and out-of-scope items carry content ("-" is fine for out of scope)
   if (KIND_OF[it.sort] !== undefined) {
     if (it.body !== "") fail(`${w}: ${it.sort}の中身は空にする（値は NF に書く）`);
   } else if (!it.body.trim()) fail(`${w}: body が空`);
@@ -99,7 +99,7 @@ for (const it of items) {
 }
 if (items.length !== EXPECTED) fail(`項目が ${items.length} 件（${EXPECTED} 件のはず）`);
 
-// 重複の組は、理由の「重複（項番）」から読み、同じ振り分けかを照らす。
+// Duplicate pairs are read from 「重複（item number）」 in the reason, and checked to have the same sorting.
 const pairs: [string, string][] = [];
 for (const it of items) {
   for (const m of it.why.matchAll(/重複（([^）]+)）/g)) {
@@ -114,8 +114,8 @@ for (const it of items) {
   }
 }
 
-// どの NF も、振り分けの表の項目から 1 度は結ばれる。NF の ipa の項番は表に在る。
-// 表の項目が NF を結ぶことと、その NF の ipa に項番が在ることは、両向きに一致する（決まり 9）。
+// Every NF is linked from at least one item of the sorting table. The item numbers in an NF's ipa exist in the table.
+// A table item linking an NF and that NF's ipa holding the item number agree in both directions (rule 9).
 const linked = new Set(items.flatMap((it) => it.links));
 for (const n of NF) {
   if (!linked.has(n.id)) fail(`${n.id}: 振り分けの表のどの項目からも結ばれない`);
