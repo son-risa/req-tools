@@ -20,6 +20,7 @@
     "build.ts",
     "drift.ts",
     "facts.ts",
+    "follow.ts",
     "pages.ts",
     "links.ts",
     "main.ts",

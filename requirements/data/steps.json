@@ -285,5 +285,52 @@
     "dm": []
    }
   ]
+ },
+ {
+  "id": "T-05",
+  "goal": "システムの PR で、コードと一緒に約束・要件・頁が変わったかを見る",
+  "checked": "無し",
+  "source": "README.md の Looking at a pull request から組んだ",
+  "needs": [
+   "T-01"
+  ],
+  "steps": [
+   {
+    "id": "T-05-1",
+    "stage": "配備の設定",
+    "who": "運用者",
+    "proof": "none",
+    "does": "システムの repo に .vicara/follow.json を書く",
+    "ops": [],
+    "screens": [],
+    "settings": [
+     "ST-047",
+     "ST-048",
+     "ST-049"
+    ],
+    "ext": [
+     "X-05"
+    ],
+    "xops": [],
+    "dm": []
+   },
+   {
+    "id": "T-05-2",
+    "stage": "物×処理",
+    "who": "運用者",
+    "proof": "none",
+    "does": "システムの CI の PR の段で、版を決めた req-tools の drift.ts --pr を、履歴を全部取った木に走らせる",
+    "ops": [
+     "A-021"
+    ],
+    "screens": [],
+    "settings": [],
+    "ext": [
+     "X-05"
+    ],
+    "xops": [],
+    "dm": []
+   }
+  ]
  }
 ]

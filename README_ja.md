@@ -1,4 +1,4 @@
-<!-- source: README.md@0b85cd23e293 -->
+<!-- source: README.md@1d793419f09c -->
 # req-tools
 
 要件 7 覧と非機能要件リストの、決まりと道具。どのシステムにも使える汎用の部分と、公開のシステムの照らしの設定を置く。
@@ -26,6 +26,7 @@
 | `qa/questions-check.ts` | システムの決まった質問を、AI に聞かずに QA の資料と照らします。質問の file は QA の folder の外に置きます（folder はスキルとして読まれるので、期待する答えを中に入れないため。rust-idp は `requirements/fixed-questions.json`。folder の外ならスキル自身の file には入らないが、repo のほかの file もまとめて渡す読み手（AMATE は、パックで道を除かない限りそうする）では AI に渡りうるので、この質問で AI の答えを試す前に、そこで除く）。1 問は `id`・`question`・`route`（索引が読み手を案内すべき file）・`must_contain`（正しい答えが拠る事実。7 覧から写さず手で書くので、7 覧の値を変えると質問を直すまで赤になります）を持ち、`must_not_contain`・`rows`（その file に出るべき id）・`note` は任意です。道の file が無いとき、`index.md` が backtick で道を挙げていないとき、事実が無いか、在ってはならない事実が在るとき、行の id が無いとき（id はまるごとで照らすので、`A-034` の中に `A-03` は見つかりません）に赤です。質問の無い file は拒みます。システムの CI で `qa/generate.ts --check` の隣で `node qa/questions-check.ts --qa <requirements/qa> --questions <questions.json>` を流します |
 | `facts.ts` | システムの事実の file を書きます。約束の state ごとの数・試験・変異の的・要件詳細・非機能・経路・覧ごとの行の数と、約束ごとの id・state・要件詳細・文（`en`・`ja`）です。ほかの頁（docs.amate.ai のホーム）は、システムの 7 覧の代わりにこれを読みます。commit も日付も書かないので、同じ木からはいつも同じ file になります。各覧は、表示名の `name` の横に、`links.json` の items の道を `key` として持ちます（言葉によらず同じ）。正しく数えられないもの（有効な約束の要件詳細が無い、台帳の語でない state、id でない detail、`tests.json` か `mutations.json` の無い台帳）では、何も書かず 2 で止まります。`--check` は何も書かず、file が無いか違えば 1 で終わります。`--out` が読めないか書けなければ 2 です。`node facts.ts --config <links.json> --root <システムの木> --ledger <.vicara/ledger> --repo <owner/name> --out <file> [--check]`。システムの CI では `qa/generate.ts --check` と並べて `--check` を走らせます |
 | `pages.ts` | システムの頁ごとに、頁を最後に直した後か見直した後に、頁が説明するもの（`sources`）を変えた commit を並べます。対応表はシステムの `site/doc-sources.json`（`pages` → `sources`・`reviewed`・`reason`。言葉ごとの folder は `dirs` で、既定は `site/en` と `site/ja`）で、rust-idp の `scripts/doc-drift.py` が読む形と同じく数えます。1 行目は `<!-- pages: N -->` で、見直しの要る頁の数です。N がいくつでも 0、対応表が誤っていれば誤りをすべて名指して 1、使い方の誤り・浅い clone（先に履歴をすべて取ります）・ほかの失敗は 2 で終わります。`reviewed` は commit の 16 進の sha で書き、`HEAD` のような名は使いません。`node pages.ts --root <システムの木> [--sources <対応表>] [--label <名>] [--out <file>]`。頁を直したら、または直すところが無いと確かめたら、その頁の `reviewed` をそのときの commit に進めます |
+| `follow.ts` | `drift.ts` のうち、PR 1 本を見る部分（`--pr`）: コードと一緒に約束・要件・頁が変わったか。下の「PR を見る」 |
 | `systems/<名>/links.json` | links.ts のシステムごとの設定（いまは rust-idp・amate-apple と、req-tools 自身） |
 | `systems/<名>/drift.json` | drift.ts のシステムごとの設定。7 覧の file・要件詳細・経路は、`links` で指す links.json から読む |
 | `systems/<名>/run.sh` | システムの木の `.vicara/ledger/` をそのまま `--ledger` で渡し、vicara の run-mutation で変異を当てる |
@@ -74,6 +75,30 @@ node drift.ts --config systems/rust-idp/drift.json --root <rust-idp の作業木
 | `howto` | Markdown に出す、結ばれていないものの直し方の在りか |
 | `textLang`（無くてよい） | `text_sha256` を照らす要件詳細の欄。`ja`・`en` を重ねずに並べた、空でない配列。既定は `["ja"]`。並べたどれかと合えばよい。`--hashes` は先頭の欄で出す |
 | `newRoutes`（無くてよい） | 約束からたどれない経路の出し方。`{"show": "all"}`（既定）は 1 行ずつ並べる。`{"show": "count"}` は件数だけ出し、結ばれていないものの合計（issue を閉じる目安）に入れない。経路のほとんどが約束を持たないシステム（外部の物×処理の道ごとの行など）に使う |
+
+## PR を見る
+
+```
+node drift.ts --pr <比べる先の枝。origin/main など> --root <システムの木> [--config <木の中の道>]
+```
+
+コードが変わるときは、その約束・要件・頁も同じ PR で変わるはずです。これは、枝が分かれた後に変わった物を見て、約束・要件・頁のどれかが元のままのコードを名指します。設定はシステムの repo が `.vicara/follow.json` に持ち（別の道は `--config`）、枝の先の版を読みます。履歴は全部取ってください。システムの CI は、使う req-tools の版（commit）を決めて呼びます。
+
+- 終了の値は、そろっていれば 0、抜けがあれば 1、見られなければ 2 です。見られないのは、比べる先との分かれ目が無い（浅い clone）、設定の欄が欠けたか形が違う、`code` がどの file にも当たらない、設定に書いた file が無い、のどれかです。`"mode": "list"` なら、同じ行を出して 1 の代わりに 0 で終わります。
+- 動きが変わらない直しは、枝の commit 文に、名ごとに 1 行、同じ行に 10 字以上の理由を付けて書きます: `No-Change: <名> [promise|requirement|page|all]: <理由>`（名とコロンの間に何も書かなければ全部）。読んで数えられるように、この行も出します。
+- 書いた中身が正しいかは読みません。それは査読の仕事です。
+
+| 欄 | 中身 |
+|---|---|
+| `mode` | `fail`（抜けがあれば 1 で終わる）か `list`（並べるだけ） |
+| `ledger` | 台帳の folder（木の根から）。既定は `.vicara/ledger` |
+| `units` | 変わった file を上から当て、最初に当てはまった 1 つだけを使う |
+| `units[].code` | 見るコードの道の正規表現 |
+| `units[].name` | 出力と `No-Change` の行に使う名。同じ名の file はまとめて出す。`$0` は file の道、`$1` からは `code` の組（下の欄でも使える） |
+| `units[].ifFile` | 無くてよい。この file が枝の先に在るときだけ、この組を使う |
+| `units[].needs.promise` | `{"by": "any"}`: どれかの約束が変わった。`{"by": "targets"}`: `mutations.json` の的でその file と結ばれた約束が変わった。的の無い file は、どの約束でもよい。`"part": "<欄>"` を足すと、その欄の値が同じ約束を 1 つとみなす。約束が変わったとは、文（`text`・`name`・`ja`・`detail`・`text_sha256`・`requirement`）・部品・有効かどうかが違うこと |
+| `units[].needs.requirement` | `{"file", "at", "where"}` の配列。どれか 1 つでよい。JSON の `file` の配列 `at` のうち、`where` に合う行（欄がその値か、その値を含む配列）が違うこと |
+| `units[].needs.page` | 正規表現の配列。どれにも、枝で変わった file が当たること |
 
 ## 結ばれていないものの直し方
 

@@ -328,3 +328,30 @@ export type DriftConfig = {
   /** text_sha256 を取る要件詳細の欄。どれか 1 つと合えば同じとみなす。--hashes は先頭の欄で出す。既定は ["ja"]。英語を元にする移りの間は ["en", "ja"] */
   textLang?: ("ja" | "en")[];
 };
+
+/** follow.ts（drift.ts --pr）の設定。システムの repo の .vicara/follow.json。文字列の $0 は変わった file の道、$1 からは code の組 */
+export type FollowConfig = {
+  /** fail: 抜けがあれば 1 で終わる。list: 並べるだけで 0 */
+  mode: "fail" | "list";
+  /** 台帳の folder（木の根から）。既定は .vicara/ledger */
+  ledger?: string;
+  /** 変わった file を上から当て、最初に当てはまった 1 つだけを使う */
+  units: FollowUnit[];
+};
+export type FollowUnit = {
+  /** 見るコードの道の正規表現 */
+  code: string;
+  /** 出力と No-Change の行に使う名。同じ名の file は 1 つにまとめる */
+  name: string;
+  /** この file が枝の先に在るときだけ当てはめる */
+  ifFile?: string;
+  needs: FollowNeeds;
+};
+export type FollowNeeds = {
+  /** any: どの約束でもよい。targets: 的（mutations.json）でその file と結ばれた約束。part は約束をまとめる欄の名（例 module） */
+  promise?: { by: "any" | "targets"; part?: string };
+  /** どれか 1 つの file で、at の配列の、where（欄の値がその値か、その値を含む配列）に合う行が変わればよい */
+  requirement?: { file: string; at: string; where?: Record<string, string> }[];
+  /** 変わった file の道の正規表現。全部に、当たる file が要る */
+  page?: string[];
+};

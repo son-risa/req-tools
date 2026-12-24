@@ -2,7 +2,7 @@
 
 The entry points of the CLI tool, listed as "routes" for links.ts and drift.ts. The source is "1. 入口" (1. Entry points) in `requirements/inventory.sh`.
 
-- `cli`: commands run directly. Arguments that change the type of output (`--new-out`, `--hashes`, `--json`, `--places`, `--out`, `--check`) are separate entry points; arguments that only pass input (`--config`, `--root` and so on) are not split
+- `cli`: commands run directly. Arguments that change the type of output (`--new-out`, `--hashes`, `--pr`, `--json`, `--places`, `--out`, `--check`) are separate entry points; arguments that only pass input (`--config`, `--root` and so on) are not split
 - `sh`: scripts
 - `job`: steps inside a workflow job that call a tool. When one job calls a tool twice, each step is separate
 - Not included: the `npm test` step of `test.yml#test` (it only runs this repo's tests; it is how a non-functional requirement is verified). The tool steps of that job are listed
@@ -12,6 +12,7 @@ The entry points of the CLI tool, listed as "routes" for links.ts and drift.ts. 
 | `cli drift.ts` |
 | `cli drift.ts --new-out` |
 | `cli drift.ts --hashes` |
+| `cli drift.ts --pr` |
 | `cli links.ts` |
 | `cli links.ts --json` |
 | `cli links.ts --places` |

@@ -16,7 +16,7 @@
     "find": "for (const k of [\"name\", \"links\", \"skipped\", \"howto\"])"
    },
    "parent": null,
-   "reader": "drift.ts:426"
+   "reader": "drift.ts:427"
   },
   {
    "id": "ST-002",
@@ -33,7 +33,7 @@
     "find": "const links = readJson(resolve(dirname(values.config), config.links)) as LinksConfig;"
    },
    "parent": null,
-   "reader": "drift.ts:497"
+   "reader": "drift.ts:513"
   },
   {
    "id": "ST-003",
@@ -53,7 +53,7 @@
    "ext": [
     "X-05"
    ],
-   "reader": "drift.ts:112"
+   "reader": "drift.ts:113"
   },
   {
    "id": "ST-004",
@@ -70,7 +70,7 @@
     "find": "で回っていない: ${t.name}`);"
    },
    "parent": null,
-   "reader": "drift.ts:189"
+   "reader": "drift.ts:190"
   },
   {
    "id": "ST-005",
@@ -87,7 +87,7 @@
     "find": "const skipFrom = [...links.promises.outside, ...config.ledgerOnly];"
    },
    "parent": null,
-   "reader": "drift.ts:216"
+   "reader": "drift.ts:217"
   },
   {
    "id": "ST-006",
@@ -107,7 +107,7 @@
    "ext": [
     "X-05"
    ],
-   "reader": "drift.ts:253"
+   "reader": "drift.ts:254"
   },
   {
    "id": "ST-007",
@@ -124,7 +124,7 @@
     "find": "直し方は ${config.howto}。"
    },
    "parent": null,
-   "reader": "drift.ts:351"
+   "reader": "drift.ts:352"
   },
   {
    "id": "ST-008",
@@ -141,7 +141,7 @@
     "find": "const routesCounted = (config.newRoutes?.show ?? \"all\") === \"all\";"
    },
    "parent": null,
-   "reader": "drift.ts:343"
+   "reader": "drift.ts:344"
   },
   {
    "id": "ST-009",
@@ -824,6 +824,57 @@
     "X-01"
    ],
    "reader": ".github/workflows/pages-watch.yml:35"
+  },
+  {
+   "id": "ST-047",
+   "name": "follow.json:mode",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（システムの repo で設定 file を書く人）",
+   "entry": "無し（file を直して PR で入れる）",
+   "kind": "config",
+   "default": "読み口の行に無し（要る）",
+   "effect": "fail: 抜けがあれば 1 で終わる。list: 並べるだけで 0 で終わる",
+   "reader_mark": {
+    "file": "follow.ts",
+    "find": "return r.missing.length && config.mode === \"fail\" ? 1 : 0;"
+   },
+   "parent": null,
+   "reader": "follow.ts:223"
+  },
+  {
+   "id": "ST-048",
+   "name": "follow.json:ledger",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（システムの repo で設定 file を書く人）",
+   "entry": "無し（file を直して PR で入れる）",
+   "kind": "config",
+   "default": ".vicara/ledger",
+   "effect": "約束と的を読む folder（木の根から）",
+   "reader_mark": {
+    "file": "follow.ts",
+    "find": "const dir = config.ledger ?? \".vicara/ledger\";"
+   },
+   "parent": null,
+   "reader": "follow.ts:104"
+  },
+  {
+   "id": "ST-049",
+   "name": "follow.json:units",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（システムの repo で設定 file を書く人）",
+   "entry": "無し（file を直して PR で入れる）",
+   "kind": "config",
+   "default": "読み口の行に無し（要る）",
+   "effect": "見るコードの道・まとめる名・一緒に変わるべき約束と要件と頁。どの file にも当たらない道があれば 2 で終わる",
+   "reader_mark": {
+    "file": "follow.ts",
+    "find": "const compiled: [FollowUnit, RegExp][] = config.units.map("
+   },
+   "parent": null,
+   "reader": "follow.ts:147"
   }
  ],
  "SCL": {
@@ -1008,6 +1059,18 @@
    "s": "確か"
   },
   "ST-046": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-047": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-048": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-049": {
    "c": "②結果",
    "s": "確か"
   }

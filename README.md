@@ -25,6 +25,7 @@ Everything here is public, including the tables of known failures and open warni
 | `qa/questions-check.ts` | Checks a system's fixed questions against its QA files without asking a model. The questions file sits outside the QA folder (the folder is read as a skill, and the expected answers must not be in it; rust-idp keeps it at `requirements/fixed-questions.json`. Outside the folder it is not one of the skill's own files, but a loader that also bundles the rest of the repo (AMATE does, unless the pack excludes a path) can still pass it to the model, so exclude it there before using the questions to test a model). Each question has `id`, `question`, `route` (the file the index should send the reader to), `must_contain` (the facts a right answer rests on, written by hand and not copied from the seven lists, so changing a value in the lists turns it red until the question changes too), and optionally `must_not_contain`, `rows` (ids that must appear in that file) and `note`. It fails when the route is not a file, when `index.md` does not name it in backticks, when a fact is missing or a forbidden one is present, or when a row id is missing (matched as a whole id, so `A-03` is not found in `A-034`). A file with no questions is refused. Run `node qa/questions-check.ts --qa <requirements/qa> --questions <questions.json>` next to `qa/generate.ts --check` in the system's CI |
 | `facts.ts` | Writes a system's facts file: the numbers of its promises by state, tests, mutation targets, requirement details, non-functional rows, routes and rows of each list, and each promise's id, state, requirement detail and text (`en`, `ja`). Other pages (the home page of docs.amate.ai) read it instead of the system's lists. It writes no commit or date, so the same tree always gives the same file. Each list carries `key`, its items path in `links.json` (the same in every language), next to its shown `name`. It stops with 2, writing nothing, on what it cannot count faithfully: an active promise whose requirement detail is missing, a state that is not a ledger word, a detail that is not an id, a ledger without `tests.json` or `mutations.json`. `--check` writes nothing and exits 1 when the file is missing or differs; an `--out` that cannot be read or written is 2. Run `node facts.ts --config <links.json> --root <システムの木> --ledger <.vicara/ledger> --repo <owner/name> --out <file> [--check]`; the system's CI runs `--check` next to `qa/generate.ts --check` |
 | `pages.ts` | Lists, for each page of a system's site, the commits to what the page describes (its `sources`) after the page was last changed or last reviewed. The map is the system's `site/doc-sources.json` (`pages` → `sources`, `reviewed`, `reason`; optional `dirs` per language, default `site/en` and `site/ja`), the form rust-idp's `scripts/doc-drift.py` reads, and it counts the same way. The first line is `<!-- pages: N -->`, the number of pages that need a look; it ends with 0 whatever N is, with 1 and every problem named when the map is wrong, and with 2 on a usage error, on a shallow clone (fetch the whole history first) and on any other failure. `reviewed` is a commit's hexadecimal sha, never a name like `HEAD`. Run `node pages.ts --root <システムの木> [--sources <map>] [--label <name>] [--out <file>]`. After rewriting a page, or finding nothing to fix, move its `reviewed` to that commit |
+| `follow.ts` | The part of `drift.ts` that looks at one pull request (`--pr`): did the promise, the requirement and the page change with the code? See "Looking at a pull request" below |
 | `systems/<名>/links.json` | Per-system settings for links.ts (currently rust-idp, amate-apple and req-tools itself) |
 | `systems/<名>/drift.json` | Per-system settings for drift.ts. The seven lists' files, the requirement details and the routes are read from the links.json named in `links` |
 | `systems/<名>/run.sh` | Passes the system tree's `.vicara/ledger/` as is with `--ledger`, and applies mutations with vicara's run-mutation |
@@ -73,6 +74,30 @@ Fields of `drift.json` (all are required except `newRoutes` and `textLang`. Type
 | `howto` | Where to find how to fix things not yet linked, shown in the Markdown |
 | `textLang` (optional) | The requirement-detail fields that `text_sha256` is checked against: a non-empty array of `ja` and `en` without repeats. Default `["ja"]`. Any listed field may match; `--hashes` uses the first |
 | `newRoutes` (optional) | How to show routes that no promise reaches. `{"show": "all"}` (default) lists them one per line. `{"show": "count"}` shows only the count, and leaves it out of the total of things not yet linked (the guide for closing the issue). Use it for systems where most routes have no promise (such as a row per path in the external object × operation list) |
+
+## Looking at a pull request
+
+```
+node drift.ts --pr <base branch, such as origin/main> --root <the system's tree> [--config <path in the tree>]
+```
+
+When code changes, its promise, its requirement and its page should change in the same pull request. This looks at what the branch changed since it left the base, and names the code whose promise, requirement or page stayed as it was. The settings are the system's own, in `.vicara/follow.json` (another path with `--config`), read from the branch. Fetch the full history. The system's CI pins a version (commit) of req-tools.
+
+- The exit value is 0 when everything followed, 1 when something did not, and 2 when it could not look: no common commit with the base (a shallow clone), a missing or malformed setting, a `code` pattern that fits no file, or a file named in the settings that is not there. With `"mode": "list"` it prints the same lines and exits 0 instead of 1.
+- When the behaviour stays as it was, say so in a commit message of the branch, one line for each name, with a reason of 10 characters or more on the same line: `No-Change: <name> [promise|requirement|page|all]: <reason>` (nothing between the name and the colon means all). These lines are printed too, so that they can be read and counted.
+- It does not read whether the new text is right. That is the reviewer's to judge.
+
+| Field | Contents |
+|---|---|
+| `mode` | `fail` (exit 1 when something did not follow) or `list` (print only) |
+| `ledger` | The ledger's folder from the tree's root. Default `.vicara/ledger` |
+| `units` | A changed file is tried against these from the top, and only the first that fits is used |
+| `units[].code` | A regular expression for the paths of the code to look at |
+| `units[].name` | The name in the output and in `No-Change` lines. Files with the same name are reported together. `$0` is the file's path, `$1` and on are the groups of `code` (also usable in the fields below) |
+| `units[].ifFile` | Optional. The unit is used only when this file is in the branch |
+| `units[].needs.promise` | `{"by": "any"}`: any promise changed. `{"by": "targets"}`: a promise tied to the file by a target in `mutations.json` changed; a file with no target takes any promise. With `"part": "<field>"`, promises with the same value of that field count as one. A promise has changed when its text (`text`, `name`, `ja`, `detail`, `text_sha256`, `requirement`), its part, or whether it is active differs |
+| `units[].needs.requirement` | A list of `{"file", "at", "where"}`. One of them is enough: in the JSON file `file`, the rows of the array `at` that fit `where` (each field equals the value, or is an array that contains it) differ |
+| `units[].needs.page` | A list of regular expressions. Each must fit a file the branch changed |
 
 ## Fixing things not yet linked
 

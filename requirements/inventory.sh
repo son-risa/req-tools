@@ -23,8 +23,8 @@ for f in $(git ls-files '.github/workflows/*.yml'); do
   echo "- $f 起こり: $on/ job: $jobs"
 done
 
-echo "## 2. 設定の読み口: 設定 file の欄（types.ts の DriftConfig・LinksConfig・Config の欄）"
-for t in DriftConfig LinksConfig Config; do
+echo "## 2. 設定の読み口: 設定 file の欄（types.ts の DriftConfig・LinksConfig・Config・FollowConfig の欄）"
+for t in DriftConfig LinksConfig Config FollowConfig; do
   keys=$(awk -v t="$t" '$0 ~ "^export type "t" = \\{"{on=1;next} on&&/^\};/{on=0} on&&/^  [a-zA-Z]+\??:/{k=$1; sub(/\??:.*/,"",k); printf "%s ", k}' types.ts)
   echo "- $t: $keys"
 done

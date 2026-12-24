@@ -3,6 +3,7 @@ import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { parseArgs } from "node:util";
+import { followMain } from "./follow.ts";
 import { DataError, readRoutes, rowsOfRoutes } from "./links.ts";
 import type { DriftConfig, LinksConfig } from "./types.ts";
 import { isMain } from "./main.ts";
@@ -468,10 +469,11 @@ export function checkConfig(x: unknown, file: string): DriftConfig {
 
 const USAGE =
   "使い方: node drift.ts --config <drift.json> --root <システムの木> --ledger <台帳の dir> [--new-out <file>]\n" +
-  "        node drift.ts --config <drift.json> --root <システムの木> --ledger <台帳の dir> --hashes\n";
+  "        node drift.ts --config <drift.json> --root <システムの木> --ledger <台帳の dir> --hashes\n" +
+  "        node drift.ts --pr <比べる先の枝> --root <システムの木> [--config <木の中の道。既定は .vicara/follow.json>]\n";
 
 export function main(argv: string[]): number {
-  let values: { config?: string; root?: string; ledger?: string; "new-out"?: string; hashes?: boolean };
+  let values: { config?: string; root?: string; ledger?: string; "new-out"?: string; hashes?: boolean; pr?: string };
   try {
     ({ values } = parseArgs({
       args: argv,
@@ -481,11 +483,25 @@ export function main(argv: string[]): number {
         ledger: { type: "string" },
         "new-out": { type: "string" },
         hashes: { type: "boolean" },
+        pr: { type: "string" },
       },
     }));
   } catch {
     process.stderr.write(USAGE);
     return 2;
+  }
+  if (values.pr !== undefined) {
+    if (!values.pr || values.root === undefined || values.ledger !== undefined || values["new-out"] !== undefined || values.hashes) {
+      process.stderr.write(USAGE);
+      return 2;
+    }
+    try {
+      return followMain(resolve(values.root), values.pr, values.config ?? ".vicara/follow.json");
+    } catch (e) {
+      if (!(e instanceof DataError)) throw e;
+      process.stderr.write(`${e.message}\n`);
+      return 2;
+    }
   }
   if (values.config === undefined || values.root === undefined || values.ledger === undefined) {
     process.stderr.write(USAGE);

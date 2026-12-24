@@ -1,0 +1,224 @@
+// Did the promise, the requirement and the page change with the code? Looks at what one branch changed (`drift.ts --pr <base>`).
+// コードが変わった枝で、約束・要件・頁も一緒に変わったかを見る。drift.ts のほかの口は木の今を照らし、これは枝の差分だけを見る。
+//
+// The settings are the system's own (`.vicara/follow.json`; the fields are described at FollowConfig in types.ts and in README.md).
+// It does not read whether the new text is right: that is the reviewer's to judge.
+// 設定はシステムの repo が持つ。書いた中身が正しいかは読まない（査読の仕事）。
+import { execFileSync } from "node:child_process";
+import { DataError } from "./links.ts";
+import type { FollowConfig, FollowNeeds, FollowUnit } from "./types.ts";
+
+type Json = Record<string, any>;
+export type Side = "base" | "head";
+/** The text of a file on one side of the branch, or null when it is not there / 枝の片側の file の中身。無ければ null */
+export type ReadSide = (side: Side, path: string) => string | null;
+export type Finding = { name: string; files: string[]; needs: string[] };
+export type FollowResult = { missing: Finding[]; excused: string[]; looked: number };
+
+const NEEDS = ["promise", "requirement", "page"] as const;
+// Within one line: a pattern that crosses the line break takes the next line (a trailer) for the reason
+// 1 行の中だけ。改行を越えると、次の行（末尾の署名）を理由と読む
+const NOTE = /^No-Change:[ \t]*(\S+?)(?:[ \t]+(promise|requirement|page|all))?[ \t]*:[ \t]+(\S.{9,})$/gmu;
+
+const isObject = (v: unknown): v is Json => !!v && typeof v === "object" && !Array.isArray(v);
+const isText = (v: unknown): v is string => typeof v === "string" && v !== "";
+const isRegExp = (v: unknown): boolean => {
+  if (!isText(v)) return false;
+  try {
+    new RegExp(v, "u");
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+/** Checks the fields of follow.json. A missing, malformed or unknown field is a DataError (exit 2). */
+export function checkFollowConfig(x: unknown, file: string): FollowConfig {
+  const bad: string[] = [];
+  const known = (o: Json, keys: string[], at: string) => {
+    for (const k of Object.keys(o)) if (!k.startsWith("_") && !keys.includes(k)) bad.push(`${at}${k}（知らない欄）`);
+  };
+  const c = isObject(x) ? x : {};
+  known(c, ["mode", "ledger", "units"], "");
+  if (!["fail", "list"].includes(c.mode)) bad.push("mode（fail か list）");
+  if (c.ledger !== undefined && !isText(c.ledger)) bad.push("ledger（空でない文字列）");
+  if (!Array.isArray(c.units) || !c.units.length) bad.push("units（空でない配列）");
+  else
+    c.units.forEach((u: unknown, i: number) => {
+      const at = `units[${i}].`;
+      if (!isObject(u)) return void bad.push(`units[${i}]（object）`);
+      known(u, ["code", "name", "ifFile", "needs"], at);
+      if (!isRegExp(u.code)) bad.push(`${at}code（正規表現）`);
+      if (!isText(u.name)) bad.push(`${at}name（空でない文字列）`);
+      if (u.ifFile !== undefined && !isText(u.ifFile)) bad.push(`${at}ifFile（空でない文字列）`);
+      const n = u.needs;
+      if (!isObject(n) || !NEEDS.some((k) => n[k] !== undefined)) return void bad.push(`${at}needs（promise・requirement・page の 1 つ以上）`);
+      known(n, [...NEEDS], `${at}needs.`);
+      if (n.promise !== undefined) {
+        const p = n.promise;
+        if (!isObject(p) || !["any", "targets"].includes(p.by) || (p.part !== undefined && !isText(p.part))) {
+          bad.push(`${at}needs.promise（by が any か targets の object。part は約束の欄の名）`);
+        } else known(p, ["by", "part"], `${at}needs.promise.`);
+      }
+      if (n.requirement !== undefined) {
+        const ok = (r: unknown) => isObject(r) && isText(r.file) && isText(r.at) &&
+          (r.where === undefined || (isObject(r.where) && Object.values(r.where).every(isText)));
+        if (!Array.isArray(n.requirement) || !n.requirement.length || !n.requirement.every(ok)) {
+          bad.push(`${at}needs.requirement（file・at と、あれば where を持つ object の、空でない配列）`);
+        }
+      }
+      if (n.page !== undefined && (!Array.isArray(n.page) || !n.page.length || !n.page.every(isRegExp))) {
+        bad.push(`${at}needs.page（正規表現の、空でない配列）`);
+      }
+    });
+  if (bad.length) throw new DataError(`${file} の欄が欠けているか形が違う: ${bad.join("・")}`);
+  return c as FollowConfig;
+}
+
+// $0 is the file's path, $1 and on the groups of `code` / $0 は file の道、$1 からは code の組
+const fill = (s: string, m: RegExpExecArray, quote = false): string =>
+  s.replace(/\$(\d)/gu, (_, d) => {
+    const v = (+d ? m[+d] : m.input) ?? "";
+    return quote ? v.replace(/[\\^$.*+?()[\]{}|]/gu, "\\$&") : v;
+  });
+
+const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
+
+type Ledger = { promises: Json; targets: Json[] };
+
+export function follow(config: FollowConfig, changed: string[], read: ReadSide, messages: string): FollowResult {
+  const json = (side: Side, path: string): any => {
+    const text = read(side, path);
+    if (text === null) {
+      // The branch may be the one that adds the file; the file missing now is a wrong setting
+      // 分かれ目に無いのは、この枝で足した file。いま無いのは設定の間違い
+      if (side === "base") return null;
+      throw new DataError(`${path} が枝の先に無い`);
+    }
+    try {
+      return JSON.parse(text);
+    } catch {
+      throw new DataError(`${path} を JSON として読めない（${side}）`);
+    }
+  };
+  const dir = config.ledger ?? ".vicara/ledger";
+  let ledgers: [Ledger, Ledger] | undefined;
+  const bothLedgers = (): [Ledger, Ledger] =>
+    (ledgers ??= (["base", "head"] as const).map((side) => {
+      const t = json(side, `${dir}/mutations.json`) ?? [];
+      return { promises: json(side, `${dir}/promises.json`) ?? {}, targets: Array.isArray(t) ? t : (t.targets ?? []) };
+    }) as [Ledger, Ledger]);
+
+  // Only what a promise says and whether it holds: a new date or check name keeps nothing up to date
+  // 約束の文と、有効かどうかだけを比べる。日付や試験の名を直しても、約束を直したことにはならない
+  const says = (c: Json | undefined, part?: string): string =>
+    c && ["active", "current"].includes(c.state)
+      ? JSON.stringify([c.text, c.name, c.ja, c.detail, c.text_sha256, c.requirement, part ? c[part] : undefined])
+      : "";
+  const promiseMoved = (need: NonNullable<FollowNeeds["promise"]>, file: string): boolean => {
+    const [base, head] = bothLedgers();
+    const { part } = need;
+    // The part a promise belongs to; with no `part` each promise stands alone / 約束の属する部品。part が無ければ約束 1 つずつ
+    const keys = (id: string): string[] =>
+      [base.promises[id], head.promises[id]].filter(isObject).map((c) => (part ? c[part] : id)).filter(isText);
+    const moved = new Set<string>();
+    for (const id of new Set([...Object.keys(base.promises), ...Object.keys(head.promises)])) {
+      if (id.startsWith("PRM-") && says(base.promises[id], part) !== says(head.promises[id], part)) for (const k of keys(id)) moved.add(k);
+    }
+    if (need.by === "any") return moved.size > 0;
+    const own = new Set([base, head].flatMap((l) => l.targets.filter((t) => t.file === file && isText(t.promise)).flatMap((t) => keys(t.promise))));
+    // A file with no target cannot be tied to a promise, so any promise will do / 的の無い file は約束へたどれないので、どの約束でもよい
+    return own.size ? [...own].some((k) => moved.has(k)) : moved.size > 0;
+  };
+  const rowsMoved = (need: NonNullable<FollowNeeds["requirement"]>, m: RegExpExecArray): boolean =>
+    need.some((r) => {
+      const rows = (side: Side): Json[] => {
+        const list = json(side, r.file)?.[r.at];
+        if (list === undefined && side === "base") return [];
+        if (!Array.isArray(list)) throw new DataError(`${r.file} の ${r.at} が配列でない（${side}）`);
+        return list.filter((row) => Object.entries(r.where ?? {}).every(([k, v]) => [row?.[k]].flat().includes(fill(v, m))));
+      };
+      return !same(rows("base"), rows("head"));
+    });
+
+  type Group = { files: string[]; first: Map<string, string[]> };
+  const groups = new Map<string, Group>();
+  let looked = 0;
+  const compiled: [FollowUnit, RegExp][] = config.units.map((u) => [u, new RegExp(u.code, "u")]);
+  for (const file of changed) {
+    for (const [unit, code] of compiled) {
+      const m = code.exec(file);
+      if (!m || (unit.ifFile !== undefined && read("head", fill(unit.ifFile, m)) === null)) continue;
+      looked++;
+      const name = fill(unit.name, m);
+      const g = groups.get(name) ?? { files: [], first: new Map() };
+      groups.set(name, g);
+      g.files.push(file);
+      const { promise, requirement, page } = unit.needs;
+      const failed: string[] = [
+        promise && !promiseMoved(promise, file) && "promise",
+        requirement && !rowsMoved(requirement, m) && "requirement",
+        page && !page.every((p) => { const re = new RegExp(fill(p, m, true), "u"); return changed.some((f) => re.test(f)); }) && "page",
+      ].filter((n): n is string => !!n);
+      for (const n of failed) g.first.set(n, [...(g.first.get(n) ?? []), file]);
+      break; // the first unit that fits / 最初に当てはまった組だけ
+    }
+  }
+  const notes = [...messages.matchAll(NOTE)].map((m) => ({ name: m[1]!, need: m[2] ?? "all", reason: m[3]! }));
+  const missing: Finding[] = [];
+  const excused: string[] = [];
+  for (const [name, g] of groups) {
+    const left: string[] = [];
+    for (const need of NEEDS) {
+      if (!g.first.has(need)) continue;
+      const note = notes.find((n) => n.name === name && (n.need === need || n.need === "all"));
+      if (note) excused.push(`${name} ${need}: ${note.reason}`);
+      else left.push(need);
+    }
+    if (left.length) missing.push({ name, needs: left, files: [...new Set(left.flatMap((n) => g.first.get(n)!))] });
+  }
+  return { missing, excused, looked };
+}
+
+/** `drift.ts --pr <base>`: 0 all followed (or mode is list), 1 something did not, 2 could not look (DataError). */
+export function followMain(root: string, ref: string, configPath: string): number {
+  const git = (...a: string[]): string =>
+    execFileSync("git", ["-C", root, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 256 << 20 });
+  let base: string, changed: string[], messages: string, tree: Record<Side, Set<string>>;
+  try {
+    base = git("merge-base", ref, "HEAD").trim();
+    changed = git("diff", "--name-only", "--no-renames", "-z", base, "HEAD").split("\0").filter(Boolean);
+    messages = git("log", "--format=%B", `${base}..HEAD`);
+    const files = (rev: string) => new Set(git("ls-tree", "-r", "--name-only", "-z", rev).split("\0").filter(Boolean));
+    tree = { base: files(base), head: files("HEAD") };
+  } catch {
+    // Not looking is not a pass (a shallow clone has no merge base) / 見られないことを、そろっていると読まない
+    throw new DataError(`${ref} と比べられない（浅い clone か、名が違う） / cannot compare with ${ref} (a shallow clone, or a wrong name)`);
+  }
+  const read: ReadSide = (side, path) => (tree[side].has(path) ? git("show", `${side === "base" ? base : "HEAD"}:${path}`) : null);
+  const text = read("head", configPath);
+  if (text === null) throw new DataError(`${configPath} が枝の先に無い / ${configPath} is not in HEAD`);
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    throw new DataError(`${configPath} を JSON として読めない`);
+  }
+  const config = checkFollowConfig(raw, configPath);
+  // A pattern that fits no file looks at nothing for ever / どの file にも当たらない code は、ずっと何も見ない
+  const idle = config.units.filter((u) => { const re = new RegExp(u.code, "u"); return ![...tree.head, ...tree.base].some((f) => re.test(f)); });
+  if (idle.length) throw new DataError(`${configPath} の code がどの file にも当たらない: ${idle.map((u) => u.code).join("・")}`);
+
+  const r = follow(config, changed, read, messages);
+  const out = r.missing.map((m) => `✗ ${m.name}: ${m.needs.join(", ")} did not change with the code / コードと一緒に変わっていない（${m.files.join("・")}）`);
+  out.push(...r.excused.map((e) => `- No-Change ${e}`));
+  if (r.missing.length) {
+    out.push(
+      "Change them in this pull request, or say why the behaviour is the same in a commit message / この PR で直すか、動きが同じ理由を commit 文に書く:",
+      "  No-Change: <name> [promise|requirement|page|all]: <reason, 10 characters or more / 理由を 10 字以上>",
+    );
+  }
+  out.push(`# code files ${r.looked}, not followed ${r.missing.length}, No-Change ${r.excused.length} / 見たコード ${r.looked} 本・抜け ${r.missing.length} 件・理由つき ${r.excused.length} 件`);
+  process.stdout.write(out.join("\n") + "\n");
+  return r.missing.length && config.mode === "fail" ? 1 : 0;
+}

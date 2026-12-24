@@ -484,5 +484,75 @@
   "promises": [
    "PRM-40"
   ]
+ },
+ "TST-70": {
+  "name": "follow.test.ts > follow: a file tied to a promise by a target needs that promise to change; another promise is not enough",
+  "runner": "node",
+  "promises": [
+   "PRM-41"
+  ]
+ },
+ "TST-71": {
+  "name": "follow.test.ts > follow: with part, any promise of the file's part counts, and one of another part does not",
+  "runner": "node",
+  "promises": [
+   "PRM-41"
+  ]
+ },
+ "TST-72": {
+  "name": "follow.test.ts > follow: a file with no target, and by any, take any promise that changed",
+  "runner": "node",
+  "promises": [
+   "PRM-41"
+  ]
+ },
+ "TST-73": {
+  "name": "follow.test.ts > follow: only what a promise says and whether it holds count; a date or a check name does not",
+  "runner": "node",
+  "promises": [
+   "PRM-42"
+  ]
+ },
+ "TST-74": {
+  "name": "follow.test.ts > follow: a requirement row counts only when it fits where, in any one of the files",
+  "runner": "node",
+  "promises": [
+   "PRM-43"
+  ]
+ },
+ "TST-75": {
+  "name": "follow.test.ts > follow: every page pattern must fit a changed file, and a name in it is taken as plain text",
+  "runner": "node",
+  "promises": [
+   "PRM-44"
+  ]
+ },
+ "TST-76": {
+  "name": "follow.test.ts > follow: the first unit that fits is the only one used, ifFile must be there, and files of one name are reported once",
+  "runner": "node",
+  "promises": [
+   "PRM-45"
+  ]
+ },
+ "TST-77": {
+  "name": "follow.test.ts > follow: a No-Change line excuses only its name and its need, and is printed; a reason that is short or on the next line does not count",
+  "runner": "node",
+  "promises": [
+   "PRM-46"
+  ]
+ },
+ "TST-78": {
+  "name": "follow.test.ts > follow: a wrong setting is refused by name",
+  "runner": "node",
+  "promises": [
+   "PRM-47"
+  ]
+ },
+ "TST-79": {
+  "name": "follow.test.ts > drift.ts --pr: 1 when the code changed alone, 0 in list mode or with a reason, 2 when it cannot look",
+  "runner": "node",
+  "promises": [
+   "PRM-48"
+  ]
  }
 }
