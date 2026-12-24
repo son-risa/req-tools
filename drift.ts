@@ -321,8 +321,6 @@ export function checkDrift(
     if (!Object.hasOwn(promises, `PRM-${num(r)}`)) bad("要件詳細", r, `${config.name} の ${r} に当たる約束が台帳に無い`);
   }
 
-  const summary0 = `# 約束 ${Object.keys(promises).length}・試験 ${Object.keys(tests).length}・的 ${mutations.length} を照らした。食い違い ${drift.length} 件`;
-
   // (1)〜(3) 台帳にまだ結ばれていないもの
   const newTests = new Map<string, string[]>();
   for (const r of [...runners].sort()) {
@@ -353,6 +351,8 @@ export function checkDrift(
     if (counts[kind] > max) bad("結ばれていない", "drift.json", `unboundMax.${kind} の ${max} を超えた: ${counts[kind]}`);
     else if (counts[kind] < max) below.push(`${kind} ${counts[kind]}/${max}`);
   }
+  // 上限を超えた食い違いも数に入れるため、summary はこの後で作る
+  const summary0 = `# 約束 ${Object.keys(promises).length}・試験 ${Object.keys(tests).length}・的 ${mutations.length} を照らした。食い違い ${drift.length} 件`;
   const summary = below.length ? `${summary0}\n# unboundMax より少ない（drift.json の上限を下げてよい）: ${below.join("・")}` : summary0;
 
   const head = git(root, "rev-parse", "HEAD").stdout.trim();

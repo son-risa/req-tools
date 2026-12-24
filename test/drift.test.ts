@@ -594,6 +594,7 @@ test("unboundMax turns a kind red only when its count goes over the cap, and nam
   const over = check({ config: { unboundMax: { tests: 0, commits: 5 } } });
   assert.deepEqual(driftLines(over), ["結ばれていない\tdrift.json\tunboundMax.tests の 0 を超えた: 1"]);
   assert.equal(over.code, 1);
+  assert.match(over.out, /食い違い 1 件/);
   assert.match(over.out, /# unboundMax より少ない（drift\.json の上限を下げてよい）: commits 1\/5\n/);
 
   // One kind going down does not make room for another: each kind has its own cap.
