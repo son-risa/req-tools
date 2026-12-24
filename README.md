@@ -10,6 +10,8 @@ Everything here is public, including the tables of known failures and open warni
 |---|---|
 | `rules/rules.md` | Definitions and rules of the seven requirement lists (the example is EC-CUBE 4.3.1) |
 | `rules/nonfunctional.md` | Definitions and rules of the non-functional requirements list, and how standard items are sorted |
+| `rules/config/` | Configuration management: what goes in a repo, what is public, where git lives, taking in upstream changes. Read `index.md` first, and only when making or changing a repo, its visibility, a value kept outside, or an upstream intake |
+| `rules/deploy/` | How a new version reaches a server (push or pull) and where CI runs. Read `index.md` first, and only when making or changing a deploy |
 | `placement.md` | Rules on which repo holds requirements, promises and documents |
 | `placement.json`・`placement-table.ts`・`placement-check.ts` | The facts of placement (what, which repo and paths, public or private). `node placement-table.ts [--check]` writes the table in `placement.md` and `placement_ja.md` from it. `node placement-check.ts` checks each row against GitHub (visibility; paths on main; a repo the token cannot see counts as private and its paths are not checked) |
 | `source-check.ts` | Checks that the first line of each `X_ja.md` names the current hash of `X.md`. `node source-check.ts [--write [--force]]`: `--write` rewrites the line only when the translation itself changed since HEAD |
