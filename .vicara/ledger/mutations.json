@@ -1073,5 +1073,115 @@
   ],
   "why": "的の台帳の形が違うと、的 0 本と読み、どの約束でもよいことになる",
   "by": "ledger-2026-12-24"
+ },
+ {
+  "promise": "PRM-49",
+  "file": "follow.ts",
+  "find": "if (before !== null && before === codePart(\"head\", file, from)) break;",
+  "replace": "if (before !== null && before === codePart(\"head\", file, from) && false) break;",
+  "expect_red": [
+   "TST-80"
+  ],
+  "why": "試験の部分だけを直した file も見て、赤にする",
+  "by": "ledger-2026-12-25"
+ },
+ {
+  "promise": "PRM-49",
+  "file": "follow.ts",
+  "find": "if (u.testFrom !== undefined && !isRegExp(u.testFrom))",
+  "replace": "if (false)",
+  "expect_red": [
+   "TST-80"
+  ],
+  "why": "testFrom の正規表現の誤りが、走るときまで分からない",
+  "by": "ledger-2026-12-25"
+ },
+ {
+  "promise": "PRM-49",
+  "file": "follow.ts",
+  "find": "} else if (c === '\"') inString = true;",
+  "replace": "} else if (false) inString = true;",
+  "expect_red": [
+   "TST-80"
+  ],
+  "why": "試験の中の文字列の括弧を数え、項目が閉じずに file 全体をコードとみなし、試験だけの変更で赤になる",
+  "by": "ledger-2026-12-25"
+ },
+ {
+  "promise": "PRM-49",
+  "file": "follow.ts",
+  "find": ": l.trimEnd().endsWith(\";\")) break;",
+  "replace": ": false) break;",
+  "expect_red": [
+   "TST-80"
+  ],
+  "why": "1 行の試験の項目の後ろのコードまで試験とみなし、コードの変更を見落とす",
+  "by": "ledger-2026-12-25"
+ },
+ {
+  "promise": "PRM-49",
+  "file": "follow.ts",
+  "find": "if (j >= lines.length) return null;",
+  "replace": "if (false) return null;",
+  "expect_red": [
+   "TST-80"
+  ],
+  "why": "終わりの無い試験の項目から file の終わりまでを試験とみなし、変更を見落とす",
+  "by": "ledger-2026-12-25"
+ },
+ {
+  "promise": "PRM-49",
+  "file": "follow.ts",
+  "find": "        code.push(lines[i]!);\n",
+  "replace": "\n",
+  "expect_red": [
+   "TST-80"
+  ],
+  "why": "コードの行を比べる側に入れず、どんな変更も試験だけとみなす",
+  "by": "ledger-2026-12-25"
+ },
+ {
+  "promise": "PRM-49",
+  "file": "follow.ts",
+  "find": "else if (c === \"}\") depth--;",
+  "replace": "else if (false) depth--;",
+  "expect_red": [
+   "TST-80"
+  ],
+  "why": "試験の部の中身をコードとみなし、試験だけの変更で赤になる",
+  "by": "ledger-2026-12-25"
+ },
+ {
+  "promise": "PRM-50",
+  "file": "follow.ts",
+  "find": "!tied.has(id));",
+  "replace": "true);",
+  "expect_red": [
+   "TST-81"
+  ],
+  "why": "的で結ばれた約束まで挙げ、直す所を取り違える",
+  "by": "ledger-2026-12-25"
+ },
+ {
+  "promise": "PRM-50",
+  "file": "follow.ts",
+  "find": "if (r.untied.length) {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-81"
+  ],
+  "why": "結ばれていない約束を見つけても、赤の文に出さない",
+  "by": "ledger-2026-12-25"
+ },
+ {
+  "promise": "PRM-50",
+  "file": "follow.ts",
+  "find": "if (missing.some((f) => f.needs.includes(\"promise\"))) {",
+  "replace": "if (true) {",
+  "expect_red": [
+   "TST-81"
+  ],
+  "why": "約束の抜けが無い枝でも挙げ、緑の出力を乱す",
+  "by": "ledger-2026-12-25"
  }
 ]

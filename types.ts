@@ -345,6 +345,8 @@ export type FollowUnit = {
   name: string;
   /** この file が枝の先に在るときだけ当てはめる */
   ifFile?: string;
+  /** この正規表現に合う行から始まる項目を試験とみる。項目は開いた "{" がすべて閉じる行まで、"{" を開かないなら ";" で終わる最初の行まで。試験の項目を除いて枝の両側で同じなら、その file は見ない（例 Rust の ^#\[cfg\((?:all\()?test[,)]） */
+  testFrom?: string;
   needs: FollowNeeds;
 };
 export type FollowNeeds = {

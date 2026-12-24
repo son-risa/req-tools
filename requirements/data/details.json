@@ -405,6 +405,24 @@
    ],
    "en": "drift.ts --pr exits 1 when something did not follow, 0 in list mode with the same lines, and 2 when it could not look: no common commit with the base, no settings file, a unit that fits no file, a ledger of another form, or a --root that is not the top of the git tree.",
    "ja": "drift.ts --pr は、抜けがあれば 1、mode が list なら同じ行を出して 0、見られなければ 2 で終わる。見られないのは、比べる先との分かれ目が無い、設定の file が無い、どの file にも当てはまらない組がある、台帳の形が違う、--root が git の木の根でないとき"
+  },
+  {
+   "id": "RD-49",
+   "from": [
+    "A-021",
+    "ST-049"
+   ],
+   "en": "drift.ts --pr does not look at a code file that is the same on both sides of the branch once its test items are taken out: only its tests changed. A test item starts at a testFrom line and runs to the line where the braces it opened close again, or, when it opens none, to the first line ending in \";\"; code after it is still compared, and an item with no end makes the whole file code.",
+   "ja": "drift.ts --pr は、試験の項目を除くと枝の両側で同じ file を見ない。変わったのは試験だけだから。試験の項目は testFrom に合う行から、開いた \"{\" がすべて閉じる行まで。\"{\" を開かないなら、\";\" で終わる最初の行まで。その後ろのコードは比べ、終わりの無い項目があれば file 全体をコードとみる"
+  },
+  {
+   "id": "RD-50",
+   "from": [
+    "A-021",
+    "X-05"
+   ],
+   "en": "When a promise did not follow, drift.ts --pr names each promise the branch added or changed that no target ties to any file, and says that a target to the file would count it.",
+   "ja": "約束が一緒に変わっていないとき、drift.ts --pr は、枝で足したか変えた約束のうち、どの file とも的で結ばれていないものを挙げ、その file と的で結べば数えると書く"
   }
  ]
 }

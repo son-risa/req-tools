@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { checkFollowConfig, follow } from "../follow.ts";
+import { checkFollowConfig, follow, followLines } from "../follow.ts";
 import { main } from "../drift.ts";
 import type { FollowConfig, FollowNeeds } from "../types.ts";
 
@@ -20,11 +20,14 @@ const BASE: Record<string, unknown> = {
 };
 const promises = (over: object) => ({ [P]: { ...(BASE[P] as object), ...over } });
 const config = (needs: FollowNeeds, over: object = {}): FollowConfig => ({ mode: "fail", units: [{ code: "^src/(.+)\\.ts$", name: "$1", needs, ...over }] });
-const run = (c: FollowConfig, changed: string[], head: Record<string, unknown> = {}, messages = "") => {
-  const r = follow(c, changed, (side, path) => {
-    const v = (side === "head" ? { ...BASE, ...head } : BASE)[path];
-    return v === undefined ? null : JSON.stringify(v);
+const result = (c: FollowConfig, changed: string[], head: Record<string, unknown> = {}, messages = "", base: Record<string, unknown> = {}) =>
+  follow(c, changed, (side, path) => {
+    const v = (side === "head" ? { ...BASE, ...head } : { ...BASE, ...base })[path];
+    // a code file is its text; the rest is JSON / コードの file は文のまま、ほかは JSON
+    return v === undefined || v === null ? null : typeof v === "string" ? v : JSON.stringify(v);
   }, messages);
+const run = (c: FollowConfig, changed: string[], head: Record<string, unknown> = {}, messages = "", base: Record<string, unknown> = {}) => {
+  const r = result(c, changed, head, messages, base);
   return [...r.missing.map((m) => `${m.name}: ${m.needs.join(" ")}`), ...r.excused.map((e) => `- ${e}`)];
 };
 
@@ -37,6 +40,40 @@ test("follow: a file tied to a promise by a target needs that promise to change;
   const added = promises({ "PRM-4": card("four", { module: "a" }) });
   assert.deepEqual(run(c, ["src/a.ts"], added), ["a: promise"]);
   assert.deepEqual(run(c, ["src/a.ts"], { ...added, [M]: [...(BASE[M] as object[]), { file: "src/a.ts", promise: "PRM-4" }] }), []);
+});
+
+test("follow: a file that is the same on both sides once its test items are taken out is not looked at", () => {
+  const c = config({ promise: { by: "targets" } }, { testFrom: "^#\\[cfg\\(test\\)\\]" });
+  const rs = (code: string, tests: string, after = "") =>
+    `#[cfg(test)]\nuse helper::T;\n\nfn a() {\n    ${code}\n}\n\n#[cfg(test)]\nmod tests {\n    fn t() {\n        ${tests}\n    }\n}\n${after}`;
+  const before = { "src/a.ts": rs("1", "t1", "fn b() {}\n") };
+  assert.deepEqual(run(c, ["src/a.ts"], { "src/a.ts": rs("1", "t2", "fn b() {}\n") }, "", before), []);
+  assert.equal(result(c, ["src/a.ts"], { "src/a.ts": rs("1", "t2", "fn b() {}\n") }, "", before).looked, 0);
+  // code after a one-line test item, and code after the test module, are still code / 1 行の試験の項目の後ろ・試験の部の後ろもコード
+  assert.deepEqual(run(c, ["src/a.ts"], { "src/a.ts": rs("2", "t1", "fn b() {}\n") }, "", before), ["a: promise"]);
+  assert.deepEqual(run(c, ["src/a.ts"], { "src/a.ts": rs("1", "t1", "fn b() { 2 }\n") }, "", before), ["a: promise"]);
+  // a one-line test item that opens and closes its braces ends on that line / 括弧を開いて閉じる 1 行の試験の項目は、その行で終わる
+  const one = (n: string) => ({ "src/a.ts": `#[cfg(test)]\nfn noop() {}\n\nfn real() {\n    ${n}\n}\n#[cfg(test)]\nmod t { // c {\n    fn t() { let s = \"{\\\" {\"; let c = '}'; }\n}\nfn z() {}\n` });
+  assert.equal(result(c, ["src/a.ts"], one("2"), "", one("1")).looked, 1);
+  assert.equal(result(c, ["src/a.ts"], one("1"), "", one("1")).looked, 0);
+  // a test item with no end: the whole file is code / 終わりの無い試験の項目は、全部をコードとみる
+  assert.deepEqual(run(c, ["src/a.ts"], { "src/a.ts": "#[cfg(test)]\nmod tests {\n" }, "", { "src/a.ts": "#[cfg(test)]\nmod tests {\n    t\n" }), ["a: promise"]);
+  // no test part on one side, or a new file: the whole file is code / 片側に試験の部分が無い・新しい file は、全部をコードとみる
+  assert.deepEqual(run(c, ["src/a.ts"], { "src/a.ts": "fn a() { 1 }\n" }, "", before), ["a: promise"]);
+  assert.deepEqual(run(c, ["src/a.ts"], { "src/a.ts": rs("1", "t2") }), ["a: promise"]);
+  assert.throws(() => checkFollowConfig({ mode: "fail", units: [{ code: "^src/", name: "s", testFrom: "(", needs: { promise: { by: "any" } } }] }, "f.json"), /testFrom/u);
+});
+
+test("follow: a promise the branch added or changed with no target is named, so the fix is plain", () => {
+  const c = config({ promise: { by: "targets" } });
+  const added = promises({ "PRM-4": card("four", { module: "a" }), "PRM-3": card("three, more", { module: "b" }) });
+  const r = result(c, ["src/a.ts"], added);
+  // PRM-3 has a target (src/b.ts), so only PRM-4 is named / PRM-3 は src/b.ts と結ばれているので、挙げるのは PRM-4 だけ
+  assert.deepEqual(r.untied, ["PRM-4"]);
+  assert.match(followLines(r), /PRM-4/u);
+  assert.deepEqual(result(c, ["src/a.ts"], { ...added, [M]: [...(BASE[M] as object[]), { file: "src/a.ts", promise: "PRM-4" }] }).untied, []);
+  // nothing missing, nothing to name / 抜けが無ければ挙げない
+  assert.deepEqual(result(c, ["src/b.ts"], added).untied, []);
 });
 
 test("follow: with part, any promise of the file's part counts, and one of another part does not", () => {
