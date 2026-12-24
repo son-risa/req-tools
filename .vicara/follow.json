@@ -1,0 +1,14 @@
+{
+ "mode": "fail",
+ "units": [
+  {
+   "code": "^(?!test/).+\\.ts$",
+   "name": "$0",
+   "needs": {
+    "promise": {
+     "by": "targets"
+    }
+   }
+  }
+ ]
+}

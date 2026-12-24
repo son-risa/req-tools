@@ -1073,7 +1073,7 @@
      "doubt": "",
      "cond": "",
      "at": [
-      ".github/workflows/test.yml:19"
+      ".github/workflows/test.yml:25"
      ]
     }
    ],
@@ -1232,7 +1232,7 @@
      "doubt": "",
      "cond": "",
      "at": [
-      ".github/workflows/test.yml:20"
+      ".github/workflows/test.yml:26"
      ]
     }
    ],
@@ -1349,7 +1349,7 @@
      "doubt": "",
      "cond": "",
      "at": [
-      ".github/workflows/test.yml:22"
+      ".github/workflows/test.yml:28"
      ]
     }
    ],
@@ -1484,7 +1484,7 @@
     "file": ".github/workflows/test.yml",
     "find": "- run: npm test"
    },
-   "at": ".github/workflows/test.yml:18"
+   "at": ".github/workflows/test.yml:19"
   },
   {
    "entry": "requirements/inventory.sh",
