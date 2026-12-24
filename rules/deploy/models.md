@@ -7,7 +7,7 @@
 
 1. Choose one of the two. Neither keeps a secret in GitHub.
 2. Protect the branch the servers take from with the same required checks as main. A version that did not pass the checks then never reaches the servers.
-3. Keep on the server: installing the parts, the start and sign-in checks before and after the switch, and the automatic roll back on failure.
+3. With pull, keep on the server: installing the parts, the start and sign-in checks before and after the switch, and the automatic roll back on failure. With push, write where these run (the CI job or the cloud) in the system's operations document.
 4. A server that pulls needs no inbound access from GitHub; a push needs the cloud to trust GitHub. Write which in the system's operations document.
 
 ## CI

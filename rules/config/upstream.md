@@ -2,7 +2,7 @@
 
 This applies to a repo that carries its own changes on top of an upstream project.
 
-Status: a proposal. It becomes a rule after a rehearsal shows it is no worse than the last two intakes done the old way (patch files kept by hand).
+Status: a proposal. It becomes a rule after a rehearsal shows it is no worse than the last two intakes done the old way (patch files kept by hand). When it becomes a rule, also revise the patch-based item of `../rules.md` (building with patches applied to an upstream copy).
 
 1. Connect the upstream history to your repo's git, so the upstream commits are ancestors of yours. The difference from upstream is then what git shows (`git log upstream/main..main`, `git diff upstream/main...main`). Keep no separate hand-written ledger of it.
 2. One issue, one fix, one pull request. Why a change was made is read from its pull request.
@@ -12,4 +12,4 @@ Status: a proposal. It becomes a rule after a rehearsal shows it is no worse tha
 
 ## Why not keep patch files by hand
 
-The old way kept every change as a separate patch file with a ledger row, so a change could be dropped alone. In one system, by its own count, only about one in nine of its patches could in fact be dropped alone, and keeping the patches in step took a share of every change. The history holds the same facts, and a patch list can be made from it when needed.
+The old way kept every change as a separate patch file with a ledger row, so a change could be dropped alone. In one system, its own review found that only a small share of its patches could in fact be dropped alone, and keeping the patches in step took a share of every change. The history holds the same facts, and a patch list can be made from it when needed.
