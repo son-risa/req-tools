@@ -423,6 +423,14 @@
    ],
    "en": "When a promise did not follow, drift.ts --pr names each promise the branch added or changed that no target ties to any file, and says that a target to the file would count it.",
    "ja": "約束が一緒に変わっていないとき、drift.ts --pr は、枝で足したか変えた約束のうち、どの file とも的で結ばれていないものを挙げ、その file と的で結べば数えると書く"
+  },
+  {
+   "id": "RD-51",
+   "from": [
+    "A-002"
+   ],
+   "en": "When drift.json sets unboundMax, drift.ts reports a drift and exits 1 for each kind (new tests, untraced routes, commits after synced) whose count goes over its own cap, and names the kinds whose count is below the cap so the cap can be lowered.",
+   "ja": "drift.json に unboundMax があると、drift.ts は、種類（新しい試験・約束からたどれない経路・synced の後の commit）ごとに、数がその種類の上限を超えたものを食い違いとして出し、1 で終わる。上限より少ない種類は、上限を下げてよいと挙げる。"
   }
  ]
 }

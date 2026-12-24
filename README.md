@@ -63,7 +63,7 @@ To find a requirement detail's text that was rewritten without going through the
 - On a mismatch: it reports `文\tPRM-<数>\tRD-<数> の ja が台帳の text_sha256 と違う（台帳 …・いま …）: <いまの文>` (the ja of RD-n differs from the ledger's text_sha256 (ledger …, now …): current text; with two fields, `の en か ja が` and the text of the first listed field that the detail has) as a mismatch and exits 1. If the text change was intended, set `text_sha256` to the value from `--hashes` (this is a change to the ledger, so follow the gate's rules)
 - Active promises without `text_sha256` are not checked; their count is shown in the standard output line `# 文の hash（text_sha256）の無い約束 N 件は、…` (N promises without a text hash …) and in the Markdown. It does not turn red
 
-Fields of `drift.json` (all are required except `newRoutes` and `textLang`. Types are checked at start; a missing or malformed field exits 2 with the field's name):
+Fields of `drift.json` (all are required except `newRoutes`, `textLang` and `unboundMax`. Types are checked at start; a missing or malformed field exits 2 with the field's name):
 
 | Field | Contents |
 |---|---|
@@ -76,6 +76,7 @@ Fields of `drift.json` (all are required except `newRoutes` and `textLang`. Type
 | `howto` | Where to find how to fix things not yet linked, shown in the Markdown |
 | `textLang` (optional) | The requirement-detail fields that `text_sha256` is checked against: a non-empty array of `ja` and `en` without repeats. Default `["ja"]`. Any listed field may match; `--hashes` uses the first |
 | `newRoutes` (optional) | How to show routes that no promise reaches. `{"show": "all"}` (default) lists them one per line. `{"show": "count"}` shows only the count, and leaves it out of the total of things not yet linked (the guide for closing the issue). Use it for systems where most routes have no promise (such as a row per path in the external object × operation list) |
+| `unboundMax` (optional) | A cap per kind of thing not yet linked: `{"tests": N, "routes": N, "commits": N}`, each optional. A kind whose count goes over its own cap is a mismatch (exit 1), so the count can go down but not up. Kinds are capped one by one, so one kind going down does not make room for another. A kind below its cap is named on standard output, as a sign that the cap can be lowered |
 
 ## Looking at a pull request
 
@@ -105,7 +106,7 @@ When code changes, its promise, its requirement and its page should change in th
 
 ## Fixing things not yet linked
 
-When requirements change and code or tests are added, the mismatch check does not turn red (because what the ledger points to is not broken). So `drift.ts` lists three kinds of things not yet linked to the ledger. It does not turn them red.
+When requirements change and code or tests are added, the mismatch check does not turn red (because what the ledger points to is not broken). So `drift.ts` lists three kinds of things not yet linked to the ledger. It turns them red only for a kind whose count goes over its cap in `unboundMax`.
 
 - (1) New tests: tests in the runner's list that are not a `name` in `tests.json` (tests that do not run are excluded)
 - (2) Routes that no promise reaches: routes in the route list whose row in the seven lists is not in the `from` of any promise that is not retired. Indirect paths through screen or external rows are not followed

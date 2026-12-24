@@ -16,7 +16,7 @@
     "find": "for (const k of [\"name\", \"links\", \"skipped\", \"howto\"])"
    },
    "parent": null,
-   "reader": "drift.ts:427"
+   "reader": "drift.ts:438"
   },
   {
    "id": "ST-002",
@@ -33,7 +33,7 @@
     "find": "const links = readJson(resolve(dirname(values.config), config.links)) as LinksConfig;"
    },
    "parent": null,
-   "reader": "drift.ts:513"
+   "reader": "drift.ts:531"
   },
   {
    "id": "ST-003",
@@ -124,7 +124,7 @@
     "find": "直し方は ${config.howto}。"
    },
    "parent": null,
-   "reader": "drift.ts:352"
+   "reader": "drift.ts:363"
   },
   {
    "id": "ST-008",

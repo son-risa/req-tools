@@ -40,5 +40,9 @@
     "show": "all"
   },
   "textLang": ["en"],
+  "unboundMax": {
+    "tests": 88,
+    "routes": 2
+  },
   "howto": "the section \"Fixing things not yet linked\" of req-tools `README.md`"
 }

@@ -327,6 +327,8 @@ export type DriftConfig = {
   newRoutes?: { show: "all" | "count" };
   /** text_sha256 を取る要件詳細の欄。どれか 1 つと合えば同じとみなす。--hashes は先頭の欄で出す。既定は ["ja"]。英語を元にする移りの間は ["en", "ja"] */
   textLang?: ("ja" | "en")[];
+  /** 結ばれていないものの種類ごとの上限。超えた種類は食い違いになり、exit 1。省いた種類は数えるだけ */
+  unboundMax?: { tests?: number; routes?: number; commits?: number };
 };
 
 /** follow.ts（drift.ts --pr）の設定。システムの repo の .vicara/follow.json。文字列の $0 は変わった file の道、$1 からは code の組 */

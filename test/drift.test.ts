@@ -583,3 +583,27 @@ test("textLang picks the detail field(s) text_sha256 is checked against; any lis
   assert.deepEqual(hs(["en", "ja"]), { "PRM-1": textHash("one") });
   assert.deepEqual(hs(["ja", "en"]), { "PRM-1": textHash("一"), "PRM-3": textHash("三") });
 });
+
+test("unboundMax turns a kind red only when its count goes over the cap, and names the kinds whose cap can go down", () => {
+  // The clean tree has 1 new test, 1 untraced route and 1 commit after synced.
+  const at = check({ config: { unboundMax: { tests: 1, routes: 1, commits: 1 } } });
+  assert.deepEqual(driftLines(at), []);
+  assert.equal(at.code, 0);
+  assert.doesNotMatch(at.out, /unboundMax/);
+
+  const over = check({ config: { unboundMax: { tests: 0, commits: 5 } } });
+  assert.deepEqual(driftLines(over), ["結ばれていない\tdrift.json\tunboundMax.tests の 0 を超えた: 1"]);
+  assert.equal(over.code, 1);
+  assert.match(over.out, /# unboundMax より少ない（drift\.json の上限を下げてよい）: commits 1\/5\n/);
+
+  // One kind going down does not make room for another: each kind has its own cap.
+  const shifted = check({ config: { unboundMax: { tests: 3, routes: 0 } } });
+  assert.deepEqual(driftLines(shifted), ["結ばれていない\tdrift.json\tunboundMax.routes の 0 を超えた: 1"]);
+  assert.equal(shifted.code, 1);
+
+  for (const bad of [{ tests: -1 }, { tests: 1.5 }, { targets: 1 }, [1]]) {
+    const r = check({ config: { unboundMax: bad } });
+    assert.equal(r.code, 2);
+    assert.match(r.err, /unboundMax（tests・routes・commits を 0 以上の整数で持つ object）/);
+  }
+});
