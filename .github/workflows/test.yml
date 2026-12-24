@@ -11,11 +11,17 @@ jobs:
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
+          fetch-depth: 0 # drift.ts --pr reads the branch's history since it left the base
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
       - run: npm test
+      # Code changed in a pull request must change the promises its mutation targets tie, or give No-Change (NF-9).
+      - if: ${{ github.event_name == 'pull_request' }}
+        run: |
+          set -o pipefail
+          node drift.ts --pr "origin/${GITHUB_BASE_REF}" --root . | tee -a "$GITHUB_STEP_SUMMARY"
       - run: node placement-table.ts --check
       - run: node source-check.ts
       # 事実の file（requirements/facts.json）は、ホーム（docs.amate.ai）が約束の数と文を読むためのもの

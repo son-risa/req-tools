@@ -148,6 +148,20 @@
     "ST-045",
     "ST-046"
    ]
+  },
+  {
+   "id": "NF-9",
+   "kind": "assurance",
+   "ipa": [],
+   "en": "A pull request that changes the code of a tool also changes, in the same pull request, the promises tied to that code by mutation targets, or says in a commit message why the behaviour stays the same (No-Change). Otherwise CI turns red. The settings are in .vicara/follow.json.",
+   "ja": "道具のコードを変える PR は、変異の的でそのコードに結んだ約束も同じ PR で変えるか、動きが変わらない理由を commit 文に書く（No-Change）。どちらも無ければ CI が赤になる。設定は .vicara/follow.json に在る。",
+   "verify": [
+    {
+     "how": "ci",
+     "ref": ".github/workflows/test.yml#test"
+    }
+   ],
+   "links": []
   }
  ]
 }
