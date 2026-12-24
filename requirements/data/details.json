@@ -431,6 +431,14 @@
    ],
    "en": "When drift.json sets unboundMax, drift.ts reports a drift and exits 1 for each kind (new tests, untraced routes, commits after synced) whose count goes over its own cap, and names the kinds whose count is below the cap so the cap can be lowered.",
    "ja": "drift.json に unboundMax があると、drift.ts は、種類（新しい試験・約束からたどれない経路・synced の後の commit）ごとに、数がその種類の上限を超えたものを食い違いとして出し、1 で終わる。上限より少ない種類は、上限を下げてよいと挙げる。"
+  },
+  {
+   "id": "RD-52",
+   "from": [
+    "A-002"
+   ],
+   "en": "When drift.json leaves out links, drift.ts does not check the seven lists, the requirement details or the routes, and refuses settings and unbound routes that need them; when it leaves out code, drift.ts does not check synced or list commits after it. The target's find, the test names, what the ledger points at and the tests unbound.json leaves out are still checked.",
+   "ja": "drift.json に links が無いと、drift.ts は 7 覧・要件詳細・経路を見ず、それを要る設定と unbound.json の経路は断る。code が無いと、synced もその後の commit も見ない。的の find・試験の名前・台帳の指し先・unbound.json で外した試験は、そのときも照らす。"
   }
  ]
 }

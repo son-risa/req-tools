@@ -1194,5 +1194,16 @@
   ],
   "why": "上限を 1 つ超えても赤にならない",
   "by": "ledger-2026-12-25"
+ },
+ {
+  "promise": "PRM-52",
+  "file": "drift.ts",
+  "find": "if (!links) bad(\"外した\", \"unbound.json\"",
+  "replace": "if (!links) continue; if (false) bad(\"外した\", \"unbound.json\"",
+  "expect_red": [
+   "TST-83"
+  ],
+  "why": "links が無いとき unbound.json の経路を黙って通す",
+  "by": "ledger-2026-12-25"
  }
 ]

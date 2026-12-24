@@ -575,5 +575,12 @@
   "promises": [
    "PRM-51"
   ]
+ },
+ "TST-83": {
+  "name": "drift.test.ts > without links and code, drift checks only the ledger against the tests and the code: no seven lists, details, routes or synced",
+  "runner": "node",
+  "promises": [
+   "PRM-52"
+  ]
  }
 }

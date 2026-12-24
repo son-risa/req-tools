@@ -311,16 +311,16 @@ export type DriftRunner = {
 export type DriftConfig = {
   /** 出力に出すシステムの名前 */
   name: string;
-  /** links.ts の設定（この file からの道）。7 覧の file・要件詳細・経路をそこから読む */
-  links: string;
+  /** links.ts の設定（この file からの道）。7 覧の file・要件詳細・経路をそこから読む。省くと (d)・(f)・経路は見ない（約束が自分の文と番号を持ち、経路の無い道具の形） */
+  links?: string;
   /** ledger の runners.json の名前ごとの一覧の取り方 */
   runners: Record<string, DriftRunner>;
   /** 回らない試験の呼び名（食い違いの文に出る） */
   skipped: string;
   /** 台帳の from にだけ在り、要件詳細の from には書かない由来の頭 */
   ledgerOnly: string[];
-  /** synced の後の commit を並べる道。1 つなら file の名前はこの道を除いて出し、配列なら木の根からの道で出す */
-  code: string | string[];
+  /** synced の後の commit を並べる道。省くと synced と (3) を見ない（PR ごとの照らしは drift.ts --pr に任せる）。1 つなら file の名前はこの道を除いて出し、配列なら木の根からの道で出す */
+  code?: string | string[];
   /** --new-out の Markdown に出す、結ばれていないものの直し方の在りか */
   howto: string;
   /** 約束からたどれない経路の出し方。count は件数だけ出し、結ばれていないものの合計に入れない。既定は all */

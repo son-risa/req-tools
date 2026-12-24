@@ -13,10 +13,10 @@
    "effect": "出力と食い違いの文に出すシステムの名",
    "reader_mark": {
     "file": "drift.ts",
-    "find": "for (const k of [\"name\", \"links\", \"skipped\", \"howto\"])"
+    "find": "for (const k of [\"name\", \"skipped\", \"howto\"])"
    },
    "parent": null,
-   "reader": "drift.ts:438"
+   "reader": "drift.ts:454"
   },
   {
    "id": "ST-002",
@@ -30,10 +30,10 @@
    "effect": "7 覧の file・要件詳細・経路を読む links.json の道（drift.json から）",
    "reader_mark": {
     "file": "drift.ts",
-    "find": "const links = readJson(resolve(dirname(values.config), config.links)) as LinksConfig;"
+    "find": "const links = config.links === undefined ? null : (readJson(resolve(dirname(values.config), config.links)) as LinksConfig);"
    },
    "parent": null,
-   "reader": "drift.ts:531"
+   "reader": "drift.ts:553"
   },
   {
    "id": "ST-003",
@@ -53,7 +53,7 @@
    "ext": [
     "X-05"
    ],
-   "reader": "drift.ts:113"
+   "reader": "drift.ts:114"
   },
   {
    "id": "ST-004",
@@ -70,7 +70,7 @@
     "find": "で回っていない: ${t.name}`);"
    },
    "parent": null,
-   "reader": "drift.ts:190"
+   "reader": "drift.ts:191"
   },
   {
    "id": "ST-005",
@@ -87,7 +87,7 @@
     "find": "const skipFrom = [...links.promises.outside, ...config.ledgerOnly];"
    },
    "parent": null,
-   "reader": "drift.ts:217"
+   "reader": "drift.ts:223"
   },
   {
    "id": "ST-006",
@@ -101,13 +101,13 @@
    "effect": "synced の後の commit を並べる道。木に無ければ 2 で終わる",
    "reader_mark": {
     "file": "drift.ts",
-    "find": "const codes = typeof config.code === \"string\" ? [config.code] : config.code;"
+    "find": "const codes = config.code === undefined ? [] : typeof config.code === \"string\" ? [config.code] : config.code;"
    },
    "parent": null,
    "ext": [
     "X-05"
    ],
-   "reader": "drift.ts:254"
+   "reader": "drift.ts:262"
   },
   {
    "id": "ST-007",
@@ -124,7 +124,7 @@
     "find": "直し方は ${config.howto}。"
    },
    "parent": null,
-   "reader": "drift.ts:363"
+   "reader": "drift.ts:375"
   },
   {
    "id": "ST-008",
@@ -141,7 +141,7 @@
     "find": "const routesCounted = (config.newRoutes?.show ?? \"all\") === \"all\";"
    },
    "parent": null,
-   "reader": "drift.ts:342"
+   "reader": "drift.ts:354"
   },
   {
    "id": "ST-009",
