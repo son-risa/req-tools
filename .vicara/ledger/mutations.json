@@ -852,5 +852,226 @@
   ],
   "why": "題の中に ` があると code span が途中で閉じ、その先の #12 や @名 がまたリンクや知らせになる",
   "by": "ledger-2026-12-19"
+ },
+ {
+  "promise": "PRM-41",
+  "file": "follow.ts",
+  "find": "t.file === file && isText",
+  "replace": "isText",
+  "expect_red": [
+   "TST-70",
+   "TST-71"
+  ],
+  "why": "的の file を見ないと、別の file の約束が変わっただけで通る",
+  "by": "ledger-2026-12-24"
+ },
+ {
+  "promise": "PRM-41",
+  "file": "follow.ts",
+  "find": "(part ? c[part] : id)",
+  "replace": "id",
+  "expect_red": [
+   "TST-71"
+  ],
+  "why": "部品でまとめないと、同じ部品の約束を足した枝まで抜けと言う",
+  "by": "ledger-2026-12-24"
+ },
+ {
+  "promise": "PRM-41",
+  "file": "follow.ts",
+  "find": "return own.size ? [...own].some((k) => moved.has(k)) : moved.size > 0;",
+  "replace": "return [...own].some((k) => moved.has(k));",
+  "expect_red": [
+   "TST-72"
+  ],
+  "why": "的の無い file が、どの約束を直しても抜けのまま残る",
+  "by": "ledger-2026-12-24"
+ },
+ {
+  "promise": "PRM-41",
+  "file": "follow.ts",
+  "find": "if (need.by === \"any\") return moved.size > 0;",
+  "replace": "",
+  "expect_red": [
+   "TST-72"
+  ],
+  "why": "by が any でも的の結びを求める",
+  "by": "ledger-2026-12-24"
+ },
+ {
+  "promise": "PRM-42",
+  "file": "follow.ts",
+  "find": "JSON.stringify([c.text, c.name, c.ja, c.detail, c.text_sha256, c.requirement, part ? c[part] : undefined])",
+  "replace": "JSON.stringify(c)",
+  "expect_red": [
+   "TST-73"
+  ],
+  "why": "日付や試験の名を直しただけで、約束を直したことになる",
+  "by": "ledger-2026-12-24"
+ },
+ {
+  "promise": "PRM-42",
+  "file": "follow.ts",
+  "find": "c && [\"active\", \"current\"].includes(c.state)",
+  "replace": "c",
+  "expect_red": [
+   "TST-73"
+  ],
+  "why": "約束を引退させても、変わったと数えない",
+  "by": "ledger-2026-12-24"
+ },
+ {
+  "promise": "PRM-43",
+  "file": "follow.ts",
+  "find": ".every(([k, v]) => [row?.[k]].flat().includes(fill(v, m)))",
+  "replace": ".every(() => true)",
+  "expect_red": [
+   "TST-74"
+  ],
+  "why": "ほかの物の要件が変わっただけで通る",
+  "by": "ledger-2026-12-24"
+ },
+ {
+  "promise": "PRM-43",
+  "file": "follow.ts",
+  "find": "throw new DataError(`${path} が枝の先に無い`);",
+  "replace": "return null;",
+  "expect_red": [
+   "TST-74"
+  ],
+  "why": "設定の綴りを間違えた file を、空と読んで通す",
+  "by": "ledger-2026-12-24"
+ },
+ {
+  "promise": "PRM-44",
+  "file": "follow.ts",
+  "find": "page && !page.every(",
+  "replace": "page && !page.some(",
+  "expect_red": [
+   "TST-75"
+  ],
+  "why": "片方の言葉の頁だけを直した枝が通る",
+  "by": "ledger-2026-12-24"
+ },
+ {
+  "promise": "PRM-44",
+  "file": "follow.ts",
+  "find": "fill(p, m, true)",
+  "replace": "fill(p, m)",
+  "expect_red": [
+   "TST-75"
+  ],
+  "why": "名の中の . が任意の 1 字に当たり、別の頁の直しで通る",
+  "by": "ledger-2026-12-24"
+ },
+ {
+  "promise": "PRM-45",
+  "file": "follow.ts",
+  "find": "      break; // the first unit that fits / 最初に当てはまった組だけ\n",
+  "replace": "",
+  "expect_red": [
+   "TST-76"
+  ],
+  "why": "1 本の file が、当てはまる組の全部に数えられる",
+  "by": "ledger-2026-12-24"
+ },
+ {
+  "promise": "PRM-45",
+  "file": "follow.ts",
+  "find": "(unit.ifFile !== undefined && read(\"head\", fill(unit.ifFile, m)) === null)",
+  "replace": "false",
+  "expect_red": [
+   "TST-76"
+  ],
+  "why": "頁の無い補助の file にも、門ごとの頁を求める",
+  "by": "ledger-2026-12-24"
+ },
+ {
+  "promise": "PRM-46",
+  "file": "follow.ts",
+  "find": "[ \\t]*:[ \\t]+(\\S.{9,})$/gmu",
+  "replace": "[ \\t]*:\\s*(\\S.{9,})$/gmu",
+  "expect_red": [
+   "TST-77"
+  ],
+  "why": "改行を越えて、次の行の署名を理由と読む",
+  "by": "ledger-2026-12-24"
+ },
+ {
+  "promise": "PRM-46",
+  "file": "follow.ts",
+  "find": "n.name === name && (n.need",
+  "replace": "(n.need",
+  "expect_red": [
+   "TST-77"
+  ],
+  "why": "別の名に書いた理由で、ほかのコードの抜けまで外れる",
+  "by": "ledger-2026-12-24"
+ },
+ {
+  "promise": "PRM-47",
+  "file": "follow.ts",
+  "find": "if (!k.startsWith(\"_\") && !keys.includes(k))",
+  "replace": "if (false)",
+  "expect_red": [
+   "TST-78"
+  ],
+  "why": "綴りの違う欄を黙って無視する",
+  "by": "ledger-2026-12-24"
+ },
+ {
+  "promise": "PRM-47",
+  "file": "follow.ts",
+  "find": "if (![\"fail\", \"list\"].includes(c.mode))",
+  "replace": "if (false)",
+  "expect_red": [
+   "TST-78"
+  ],
+  "why": "mode の綴りを間違えると、赤にならないまま通る",
+  "by": "ledger-2026-12-24"
+ },
+ {
+  "promise": "PRM-48",
+  "file": "follow.ts",
+  "find": "config.mode === \"fail\" ? 1 : 0",
+  "replace": "config.mode === \"fail\" ? 0 : 0",
+  "expect_red": [
+   "TST-79"
+  ],
+  "why": "抜けがあっても緑で終わる",
+  "by": "ledger-2026-12-24"
+ },
+ {
+  "promise": "PRM-48",
+  "file": "follow.ts",
+  "find": "if (idle.length) throw",
+  "replace": "if (false) throw",
+  "expect_red": [
+   "TST-79"
+  ],
+  "why": "道の綴りを間違えると、ずっと何も見ずに緑",
+  "by": "ledger-2026-12-24"
+ },
+ {
+  "promise": "PRM-48",
+  "file": "follow.ts",
+  "find": "u.ifFile === undefined || tree.head.has(fill(u.ifFile, m))",
+  "replace": "true",
+  "expect_red": [
+   "TST-79"
+  ],
+  "why": "ifFile の綴りを間違えると、ずっと何も見ずに緑",
+  "by": "ledger-2026-12-24"
+ },
+ {
+  "promise": "PRM-48",
+  "file": "follow.ts",
+  "find": "if (!Array.isArray(targets)) throw",
+  "replace": "if (false) throw",
+  "expect_red": [
+   "TST-79"
+  ],
+  "why": "的の台帳の形が違うと、的 0 本と読み、どの約束でもよいことになる",
+  "by": "ledger-2026-12-24"
  }
 ]

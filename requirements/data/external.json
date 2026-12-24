@@ -188,7 +188,8 @@
    "dir": "出る",
    "uses": [
     "drift.json の runners の命令を木の根で走らせ、試験の名の一覧を取る",
-    "git で synced の在りかと、その後の commit を読む"
+    "git で synced の在りかと、その後の commit を読む",
+    "drift.ts --pr が git で、比べる先との分かれ目・その後に変わった file・commit 文・両側の中身を読む"
    ],
    "auth": [
     "なし（手元の process）"
@@ -198,14 +199,16 @@
    ],
    "settings": [
     "drift.json:runners",
-    "drift.json:code"
+    "drift.json:code",
+    "follow.json:units"
    ],
    "parents": [
-    "A-001"
+    "A-001",
+    "A-021"
    ],
    "fail": {
     "look": "断",
-    "what": "一覧の命令が落ちるか一覧が空なら 2 で終わる。git log が落ちても 2"
+    "what": "一覧の命令が落ちるか一覧が空なら 2 で終わる。git log が落ちても 2。drift.ts --pr は、分かれ目が取れなければ 2"
    },
    "exits": [
     {
@@ -214,7 +217,7 @@
       "file": "drift.ts",
       "find": "const r = spawnSync(cmd[0]!, cmd.slice(1)"
      },
-     "at": "drift.ts:96"
+     "at": "drift.ts:97"
     },
     {
      "entry": "git -C <木>",
@@ -222,7 +225,15 @@
       "file": "drift.ts",
       "find": "const git = (root: string, ...args: string[]) => spawnSync(\"git\""
      },
-     "at": "drift.ts:147"
+     "at": "drift.ts:148"
+    },
+    {
+     "entry": "git -C <木>（follow.ts）",
+     "at_mark": {
+      "file": "follow.ts",
+      "find": "execFileSync(\"git\", [\"-C\", root, ...a]"
+     },
+     "at": "follow.ts:190"
     }
    ],
    "outside": [],
@@ -275,7 +286,7 @@
      "file": "drift.ts",
      "find": "const l = run(r.list, root);"
     },
-    "at": "drift.ts:114"
+    "at": "drift.ts:115"
    }
   ],
   "unlinked_parents": []

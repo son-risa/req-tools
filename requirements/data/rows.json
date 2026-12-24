@@ -44,7 +44,7 @@
      "doubt": "",
      "cond": "",
      "at": [
-      "drift.ts:515"
+      "drift.ts:531"
      ]
     },
     {
@@ -65,7 +65,7 @@
      "doubt": "",
      "cond": "",
      "at": [
-      "drift.ts:513"
+      "drift.ts:529"
      ]
     },
     {
@@ -134,7 +134,7 @@
    ],
    "note": "システムの木と台帳を読み、食い違いを標準出力に、まだ結ばれていないものを Markdown に出す。台帳もシステムの木も書き換えない",
    "at": [
-    "drift.ts:149"
+    "drift.ts:150"
    ]
   },
   {
@@ -176,13 +176,61 @@
      "doubt": "",
      "cond": "",
      "at": [
-      "drift.ts:499"
+      "drift.ts:515"
      ]
     }
    ],
    "note": "要件詳細の、drift.json の textLang の先頭の欄（既定は ja）から sha256 を作って JSON で出す。試験の一覧の命令は走らせない。台帳には書かない（書くのは台帳を直す人）",
    "at": [
-    "drift.ts:133"
+    "drift.ts:134"
+   ]
+  },
+  {
+   "id": "A-021",
+   "obj": "枝の差分の見立て（コードと一緒に変わっていない約束・要件・頁）",
+   "type": "取得",
+   "verb": "照らす",
+   "orig": "drift.ts --pr",
+   "via": "直接",
+   "mid": "",
+   "status": "",
+   "at_mark": [
+    {
+     "file": "follow.ts",
+     "find": "export function follow("
+    }
+   ],
+   "cells": [
+    "可",
+    "口無し"
+   ],
+   "deny": "",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli drift.ts --pr",
+     "route": {
+      "key": "cli drift.ts --pr"
+     },
+     "at_mark": [
+      {
+       "file": "follow.ts",
+       "find": "export function followMain("
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "follow.ts:188"
+     ]
+    }
+   ],
+   "note": "システムの CI が PR のたびに走らせる。枝が分かれた所からの差分を読み、標準出力に出すだけで、何も書き換えない。設定はシステムの木の .vicara/follow.json",
+   "at": [
+    "follow.ts:89"
    ]
   },
   {

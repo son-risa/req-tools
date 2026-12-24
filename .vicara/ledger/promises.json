@@ -766,5 +766,165 @@
    "subject": "Merge pull request #45 from son-risa/pages-daily"
   },
   "text_sha256": "b19dbfdbb1a319593efc6e587dc6d37c3286165592d2519a8a146a0b115be406"
+ },
+ "PRM-41": {
+  "detail": "RD-41",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "follow.ts",
+  "from": [
+   "A-021",
+   "ST-048"
+  ],
+  "check": "follow.test.ts > follow: a file tied to a promise by a target needs that promise to change; another promise is not enough",
+  "break": "的で結ばれていない約束が変わっただけの枝を通す",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "af12282",
+   "date": "2026-12-24",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "e3eea766c58392c25a0242b75a1fd0a497c312c45dc54b6e3c7ac6819b36123e"
+ },
+ "PRM-42": {
+  "detail": "RD-42",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "follow.ts",
+  "from": [
+   "A-021"
+  ],
+  "check": "follow.test.ts > follow: only what a promise says and whether it holds count; a date or a check name does not",
+  "break": "日付を直しただけで約束を直したことになる",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "af12282",
+   "date": "2026-12-24",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "b848d6721d4092b94539fb330d9aa51f7f304c23a18c918f8d8f0d78d6b64b42"
+ },
+ "PRM-43": {
+  "detail": "RD-43",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "follow.ts",
+  "from": [
+   "A-021",
+   "ST-049"
+  ],
+  "check": "follow.test.ts > follow: a requirement row counts only when it fits where, in any one of the files",
+  "break": "ほかの物の要件が変わっただけの枝を通す",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "af12282",
+   "date": "2026-12-24",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "c1b14fe85e2756930d2cfe04d688efcbcff64125ff9ccb48122ffb782aff15f8"
+ },
+ "PRM-44": {
+  "detail": "RD-44",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "follow.ts",
+  "from": [
+   "A-021",
+   "ST-049"
+  ],
+  "check": "follow.test.ts > follow: every page pattern must fit a changed file, and a name in it is taken as plain text",
+  "break": "英語の頁だけを直した枝を通す",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "af12282",
+   "date": "2026-12-24",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "0d1eb97a040169e7ce7831bc0bf9696538978888b9d857ab75a1d2305d048039"
+ },
+ "PRM-45": {
+  "detail": "RD-45",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "follow.ts",
+  "from": [
+   "A-021",
+   "ST-049"
+  ],
+  "check": "follow.test.ts > follow: the first unit that fits is the only one used, ifFile must be there, and files of one name are reported once",
+  "break": "門の file が共有の組にも数えられ、1 本の直しに 2 つの組の約束と頁を求める",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "af12282",
+   "date": "2026-12-24",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "0ad7e134c0c11e758129fb486e3956a408960bcb323538c88840598d7d98d772"
+ },
+ "PRM-46": {
+  "detail": "RD-46",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "follow.ts",
+  "from": [
+   "A-021"
+  ],
+  "check": "follow.test.ts > follow: a No-Change line excuses only its name and its need, and is printed; a reason that is short or on the next line does not count",
+  "break": "理由の無い No-Change が、次の行の署名を理由に通る",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "af12282",
+   "date": "2026-12-24",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "f1840df35416977d3f1ea8fc9f83a54dbd9b9fd496a073d264c7c2a37f2afb7b"
+ },
+ "PRM-47": {
+  "detail": "RD-47",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "follow.ts",
+  "from": [
+   "A-021",
+   "ST-047",
+   "ST-049"
+  ],
+  "check": "follow.test.ts > follow: a wrong setting is refused by name",
+  "break": "綴りの違う欄が黙って無視され、見ているつもりで何も見ない",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "af12282",
+   "date": "2026-12-24",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "7164244de1144a157ca2197167e9ad8e3ba2efbfa421a5015a9035352de1d3cf"
+ },
+ "PRM-48": {
+  "detail": "RD-48",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "follow.ts",
+  "from": [
+   "A-021",
+   "ST-047",
+   "X-05"
+  ],
+  "check": "follow.test.ts > drift.ts --pr: 1 when the code changed alone, 0 in list mode or with a reason, 2 when it cannot look",
+  "break": "浅い clone や当たらない道で、何も見ずに緑になる",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "af12282",
+   "date": "2026-12-24",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "1cdf298fb1adf6e26fdd20c537c157f25bdbe09d927f59d818166e2cb45eecaf"
  }
 }

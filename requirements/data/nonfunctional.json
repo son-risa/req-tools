@@ -122,8 +122,8 @@
    "id": "NF-7",
    "kind": "list",
    "ipa": [],
-   "en": "Language: the output of the tools, the pages and the rules are in Japanese. Details and nonfunctional rows are written in both English and Japanese.",
-   "ja": "言語: 道具の出力・頁・決まりは日本語。要件詳細と非機能要件は英語と日本語の両方で書く。",
+   "en": "Language: the output of the tools, the pages and the rules are in Japanese, except that drift.ts --pr, which runs in the pull requests of other repos, writes its lines in both English and Japanese. Details and nonfunctional rows are written in both English and Japanese.",
+   "ja": "言語: 道具の出力・頁・決まりは日本語。ただし、ほかの repo の PR で走る drift.ts --pr は、出す行を英語と日本語の両方で書く。要件詳細と非機能要件は英語と日本語の両方で書く。",
    "verify": [
     {
      "how": "manual",

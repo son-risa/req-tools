@@ -1,0 +1,161 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { checkFollowConfig, follow } from "../follow.ts";
+import { main } from "../drift.ts";
+import type { FollowConfig, FollowNeeds } from "../types.ts";
+
+const P = ".vicara/ledger/promises.json";
+const M = ".vicara/ledger/mutations.json";
+const card = (text: string, over: object = {}) => ({ state: "active", text, ...over });
+const BASE: Record<string, unknown> = {
+  [P]: { _note: "x", "PRM-1": card("one", { module: "a" }), "PRM-2": card("two", { module: "a" }), "PRM-3": card("three", { module: "b" }) },
+  [M]: [{ file: "src/a.ts", promise: "PRM-1" }, { file: "src/b.ts", promise: "PRM-3" }],
+  "data/rules.json": { rules: [{ id: 1, gate: "a" }, { id: 2, gate: "b" }] },
+  "data/details.json": { RD: [{ id: 1, from: ["gate:a", "x"] }, { id: 2, from: ["gate:b"] }] },
+  "docs/a.md": "a",
+};
+const promises = (over: object) => ({ [P]: { ...(BASE[P] as object), ...over } });
+const config = (needs: FollowNeeds, over: object = {}): FollowConfig => ({ mode: "fail", units: [{ code: "^src/(.+)\\.ts$", name: "$1", needs, ...over }] });
+const run = (c: FollowConfig, changed: string[], head: Record<string, unknown> = {}, messages = "") => {
+  const r = follow(c, changed, (side, path) => {
+    const v = (side === "head" ? { ...BASE, ...head } : BASE)[path];
+    return v === undefined ? null : JSON.stringify(v);
+  }, messages);
+  return [...r.missing.map((m) => `${m.name}: ${m.needs.join(" ")}`), ...r.excused.map((e) => `- ${e}`)];
+};
+
+test("follow: a file tied to a promise by a target needs that promise to change; another promise is not enough", () => {
+  const c = config({ promise: { by: "targets" } });
+  assert.deepEqual(run(c, ["src/a.ts"]), ["a: promise"]);
+  assert.deepEqual(run(c, ["src/a.ts"], promises({ "PRM-1": card("one, and more", { module: "a" }) })), []);
+  assert.deepEqual(run(c, ["src/a.ts"], promises({ "PRM-3": card("other", { module: "b" }) })), ["a: promise"]);
+  // a new promise counts once a target ties it to the file / 新しい約束は、的でその file と結んで初めて数える
+  const added = promises({ "PRM-4": card("four", { module: "a" }) });
+  assert.deepEqual(run(c, ["src/a.ts"], added), ["a: promise"]);
+  assert.deepEqual(run(c, ["src/a.ts"], { ...added, [M]: [...(BASE[M] as object[]), { file: "src/a.ts", promise: "PRM-4" }] }), []);
+});
+
+test("follow: with part, any promise of the file's part counts, and one of another part does not", () => {
+  const c = config({ promise: { by: "targets", part: "module" } });
+  assert.deepEqual(run(c, ["src/a.ts"], promises({ "PRM-2": card("new", { module: "a" }) })), []);
+  assert.deepEqual(run(c, ["src/a.ts"], promises({ "PRM-3": card("new", { module: "b" }) })), ["a: promise"]);
+});
+
+test("follow: a file with no target, and by any, take any promise that changed", () => {
+  const other = promises({ "PRM-3": card("new", { module: "b" }) });
+  assert.deepEqual(run(config({ promise: { by: "targets" } }), ["src/c.ts"]), ["c: promise"]);
+  assert.deepEqual(run(config({ promise: { by: "targets" } }), ["src/c.ts"], other), []);
+  assert.deepEqual(run(config({ promise: { by: "any" } }), ["src/a.ts"], other), []);
+});
+
+test("follow: only what a promise says and whether it holds count; a date or a check name does not", () => {
+  const c = config({ promise: { by: "targets" } });
+  assert.deepEqual(run(c, ["src/a.ts"], promises({ "PRM-1": card("one", { module: "a", date: "2026-12-24", check: "t" }) })), ["a: promise"]);
+  for (const over of [{ state: "retired" }, { text_sha256: "0" }, { name: "n" }, { requirement: "REQ-1" }])
+    assert.deepEqual(run(c, ["src/a.ts"], promises({ "PRM-1": card("one", { module: "a", ...over }) })), [], JSON.stringify(over));
+});
+
+test("follow: a requirement row counts only when it fits where, in any one of the files", () => {
+  const c = config({ requirement: [{ file: "data/rules.json", at: "rules", where: { gate: "$1" } }, { file: "data/details.json", at: "RD", where: { from: "gate:$1" } }] });
+  const rules = (gate: string) => ({ "data/rules.json": { rules: [...(BASE["data/rules.json"] as any).rules, { id: 3, gate }] } });
+  assert.deepEqual(run(c, ["src/a.ts"]), ["a: requirement"]);
+  assert.deepEqual(run(c, ["src/a.ts"], rules("a")), []);
+  assert.deepEqual(run(c, ["src/a.ts"], rules("b")), ["a: requirement"]);
+  assert.deepEqual(run(c, ["src/a.ts"], { "data/details.json": { RD: [{ id: 1, from: ["gate:a"] }, { id: 2, from: ["gate:b"] }] } }), []);
+  assert.throws(() => run(config({ requirement: [{ file: "data/rules.json", at: "nothing" }] }), ["src/a.ts"]), /nothing/u);
+  assert.throws(() => run(config({ requirement: [{ file: "data/gone.json", at: "rules" }] }), ["src/a.ts"]), /gone\.json が枝の先に無い/u);
+});
+
+test("follow: every page pattern must fit a changed file, and a name in it is taken as plain text", () => {
+  const c = config({ page: ["^docs/$1\\.md$", "^docs/$1_ja\\.md$"] });
+  assert.deepEqual(run(c, ["src/a.ts", "docs/a.md"]), ["a: page"]);
+  assert.deepEqual(run(c, ["src/a.ts", "docs/a.md", "docs/a_ja.md"]), []);
+  assert.deepEqual(run(c, ["src/a.b.ts", "docs/axb.md", "docs/axb_ja.md"]), ["a.b: page"]);
+});
+
+test("follow: the first unit that fits is the only one used, ifFile must be there, and files of one name are reported once", () => {
+  const c: FollowConfig = { mode: "fail", units: [
+    { code: "^src/([a-z]+)\\.ts$", name: "$1", ifFile: "docs/$1.md", needs: { page: ["^docs/$1\\.md$"] } },
+    { code: "^src/", name: "shared", needs: { promise: { by: "any" } } },
+  ] };
+  assert.deepEqual(run(c, ["src/a.ts"]), ["a: page"]);
+  assert.deepEqual(run(c, ["src/a.ts", "src/c.ts", "src/lib/d.ts", "README.md"]), ["a: page", "shared: promise"]);
+});
+
+test("follow: a No-Change line excuses only its name and its need, and is printed; a reason that is short or on the next line does not count", () => {
+  const c = config({ promise: { by: "any" }, page: ["^docs/$1\\.md$"] });
+  const why = "renamed a local variable";
+  assert.deepEqual(run(c, ["src/a.ts"], {}, `x\n\nNo-Change: a: ${why}\n`), [`- a promise: ${why}`, `- a page: ${why}`]);
+  assert.deepEqual(run(c, ["src/a.ts"], {}, `No-Change: a all: ${why}`), [`- a promise: ${why}`, `- a page: ${why}`]);
+  assert.deepEqual(run(c, ["src/a.ts"], {}, `No-Change: a page: ${why}`), ["a: promise", `- a page: ${why}`]);
+  for (const bad of [`No-Change: b: ${why}`, "No-Change: a: same", "No-Change: a:", "No-Change: a:\n\nCo-Authored-By: Someone <someone@example.invalid>"])
+    assert.deepEqual(run(c, ["src/a.ts"], {}, bad), ["a: promise page"], bad);
+});
+
+test("follow: a wrong setting is refused by name", () => {
+  const unit = { code: "^src/", name: "s", needs: { promise: { by: "any" } } };
+  const bad = (x: unknown, word: RegExp) => assert.throws(() => checkFollowConfig(x, "f.json"), word);
+  assert.doesNotThrow(() => checkFollowConfig({ _why: "note", mode: "list", units: [unit] }, "f.json"));
+  bad({ units: [unit] }, /mode/u);
+  bad({ mode: "warn", units: [unit] }, /mode/u);
+  bad({ mode: "fail", units: [] }, /units/u);
+  bad({ mode: "fail", units: [unit], extra: 1 }, /extra/u);
+  bad({ mode: "fail", units: [{ ...unit, code: "(" }] }, /units\[0\]\.code/u);
+  bad({ mode: "fail", units: [{ ...unit, needs: {} }] }, /needs/u);
+  bad({ mode: "fail", units: [{ ...unit, needs: { promises: { by: "any" }, page: ["a"] } }] }, /promises/u);
+  bad({ mode: "fail", units: [{ ...unit, needs: { promise: { by: "all" } } }] }, /promise/u);
+  bad({ mode: "fail", units: [{ ...unit, needs: { page: ["("] } }] }, /page/u);
+  bad({ mode: "fail", units: [{ ...unit, needs: { requirement: [{ file: "a" }] } }] }, /requirement/u);
+  bad({ mode: "fail", units: [{ ...unit, needs: { requirement: [{ file: "a", at: "rows", wher: { gate: "$1" } }] } }] }, /requirement\[0\]\.wher/u);
+});
+
+test("drift.ts --pr: 1 when the code changed alone, 0 in list mode or with a reason, 2 when it cannot look", () => {
+  const d = mkdtempSync(join(tmpdir(), "follow-"));
+  const git = (...a: string[]) => execFileSync("git", ["-C", d, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=/dev/null", ...a], { stdio: "pipe" });
+  const put = (f: string, t: string) => { mkdirSync(dirname(join(d, f)), { recursive: true }); writeFileSync(join(d, f), t); };
+  const settings = (mode: string, code = "^src/", more = {}) => JSON.stringify({ mode, units: [{ code, ...more, name: "$0", needs: { promise: { by: "targets" } } }] });
+  const pr = (...more: string[]) => {
+    let out = "";
+    const so = process.stdout.write, se = process.stderr.write;
+    process.stdout.write = process.stderr.write = ((s: string) => { out += s; return true; }) as typeof process.stdout.write;
+    try { return { code: main(["--pr", "main", "--root", d, ...more]), out }; } finally { process.stdout.write = so; process.stderr.write = se; }
+  };
+  try {
+    git("init", "-q", "-b", "main");
+    put("src/a.ts", "1");
+    for (const f of [P, M]) put(f, JSON.stringify(BASE[f]));
+    put(".vicara/follow.json", settings("fail"));
+    put("list.json", settings("list"));
+    put("idle.json", settings("fail", "^source/"));
+    put("idle-page.json", settings("fail", "^src/", { ifFile: "doc/a.md" }));
+    git("add", "."); git("commit", "-qm", "base"); git("checkout", "-qb", "work");
+    assert.equal(pr().code, 0);
+    put("src/a.ts", "2"); git("commit", "-qam", "change");
+    const alone = pr();
+    assert.equal(alone.code, 1);
+    assert.match(alone.out, /^✗ src\/a\.ts: promise /mu);
+    const listed = pr("--config", "list.json");
+    assert.equal(listed.code, 0);
+    assert.match(listed.out, /^✗ src\/a\.ts: promise /mu);
+    const idle = pr("--config", "idle.json");
+    assert.equal(idle.code, 2);
+    assert.match(idle.out, /\^source\//u);
+    const idlePage = pr("--config", "idle-page.json");
+    assert.equal(idlePage.code, 2);
+    assert.match(idlePage.out, /doc\/a\.md/u);
+    assert.equal(pr("--config", "gone.json").code, 2);
+    assert.equal(pr("--root", join(d, "src")).code, 2);
+    assert.equal(pr("--pr", "no-such-branch").code, 2);
+    assert.equal(pr("--ledger", "x").code, 2);
+    git("commit", "-q", "--allow-empty", "-m", "note", "-m", "No-Change: src/a.ts: renamed a local variable");
+    const excused = pr();
+    assert.equal(excused.code, 0);
+    assert.match(excused.out, /^- No-Change src\/a\.ts promise: renamed a local variable$/mu);
+    put(M, "{}"); git("commit", "-qam", "a ledger of another form");
+    assert.equal(pr().code, 2);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});

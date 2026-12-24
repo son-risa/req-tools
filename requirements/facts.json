@@ -3,23 +3,23 @@
  "repo": "son-risa/req-tools",
  "counts": {
   "promises": {
-   "active": 39
+   "active": 47
   },
-  "tests": 69,
-  "mutations": 77,
-  "requirementDetails": 39,
+  "tests": 79,
+  "mutations": 97,
+  "requirementDetails": 47,
   "nonfunctional": 8,
-  "routes": 42,
+  "routes": 43,
   "lists": [
    {
     "key": "ROWS[]",
     "name": "物×処理×権限",
-    "rows": 20
+    "rows": 21
    },
    {
     "key": "ST[]",
     "name": "設定項目",
-    "rows": 46
+    "rows": 49
    },
    {
     "key": "XS[]",
@@ -39,7 +39,7 @@
    {
     "key": "TJ[].steps[]",
     "name": "手順",
-    "rows": 13
+    "rows": 15
    }
   ]
  },
@@ -316,6 +316,62 @@
    "detail": "RD-40",
    "en": "pages.ts writes each commit subject as a Markdown code span, so that an issue number or a name with @ in it neither links to an issue of the repo where the report is posted nor notifies anyone.",
    "ja": "pages.ts は commit の題を Markdown の code span に入れて書く。題の中の issue の番号や @ の付いた名が、一覧を載せる repo の issue へのリンクにも、人への知らせにもならないようにするため"
+  },
+  {
+   "id": "PRM-41",
+   "state": "active",
+   "detail": "RD-41",
+   "en": "drift.ts --pr names changed code whose promise stayed as it was. With by targets, the promise must be one tied to the file by a target in the ledger, or one of the same part when part names a field; a file with no target, and by any, take any promise that changed.",
+   "ja": "drift.ts --pr は、約束が変わらないまま変わったコードを名指す。by が targets なら、台帳の的でその file と結ばれた約束か、part で欄を名指したときは同じ部品の約束が変わっていなければならない。的の無い file と、by が any のときは、変わった約束が 1 つあればよい"
+  },
+  {
+   "id": "PRM-42",
+   "state": "active",
+   "detail": "RD-42",
+   "en": "For drift.ts --pr a promise has changed only when its text or its detail, its text hash, its requirement, its part or whether it is active changed. A new date or check name does not count.",
+   "ja": "drift.ts --pr が約束を変わったと数えるのは、文か要件詳細の番号、文の hash、要件、部品、有効かどうかが変わったときだけ。日付や試験の名の書き直しは数えない"
+  },
+  {
+   "id": "PRM-43",
+   "state": "active",
+   "detail": "RD-43",
+   "en": "drift.ts --pr counts a requirement as changed only when a row that fits where differs, in any one of the files listed. A listed file or array that is not there is refused.",
+   "ja": "drift.ts --pr は、並べた file のどれか 1 つで、where に合う行が変わったときだけ、要件が変わったと数える。並べた file や配列が無ければ断る"
+  },
+  {
+   "id": "PRM-44",
+   "state": "active",
+   "detail": "RD-44",
+   "en": "drift.ts --pr counts the page as changed only when every page pattern fits a changed file, so a page kept in two languages must change in both.",
+   "ja": "drift.ts --pr は、頁の形の全部に、変わった file が当たったときだけ、頁が変わったと数える。2 つの言葉で置いた頁は、両方が変わらなければならない"
+  },
+  {
+   "id": "PRM-45",
+   "state": "active",
+   "detail": "RD-45",
+   "en": "drift.ts --pr uses only the first unit that fits a changed file, skips a unit whose ifFile is not there, and reports the files of one name once.",
+   "ja": "drift.ts --pr は、変わった file に最初に当てはまった組だけを使い、ifFile の無い組を飛ばし、同じ名の file を 1 件にまとめて出す"
+  },
+  {
+   "id": "PRM-46",
+   "state": "active",
+   "detail": "RD-46",
+   "en": "A No-Change line in a commit message excuses only the name and the need it gives, and drift.ts --pr prints it. A reason shorter than 10 characters or not on the same line does not count.",
+   "ja": "commit 文の No-Change の行は、書いた名と種類だけを外し、drift.ts --pr はその行も出す。10 字に満たない理由と、同じ行に無い理由は数えない"
+  },
+  {
+   "id": "PRM-47",
+   "state": "active",
+   "detail": "RD-47",
+   "en": "drift.ts --pr refuses a follow.json with a missing, malformed or unknown field, and names the field.",
+   "ja": "drift.ts --pr は、欄が欠けたか形の違う、または知らない欄のある follow.json を、欄の名を挙げて断る"
+  },
+  {
+   "id": "PRM-48",
+   "state": "active",
+   "detail": "RD-48",
+   "en": "drift.ts --pr exits 1 when something did not follow, 0 in list mode with the same lines, and 2 when it could not look: no common commit with the base, no settings file, a unit that fits no file, a ledger of another form, or a --root that is not the top of the git tree.",
+   "ja": "drift.ts --pr は、抜けがあれば 1、mode が list なら同じ行を出して 0、見られなければ 2 で終わる。見られないのは、比べる先との分かれ目が無い、設定の file が無い、どの file にも当てはまらない組がある、台帳の形が違う、--root が git の木の根でないとき"
   }
  ]
 }

@@ -1,9 +1,9 @@
-<!-- source: routes.md@b8f3dc2d791a -->
+<!-- source: routes.md@f792142b649d -->
 # 入口の一覧（経路）
 
 CLI の道具の入口を、links.ts と drift.ts の「経路」として並べる。元は `requirements/inventory.sh` の「1. 入口」。
 
-- `cli`: 直に走らせる命令。出すものの型を変える引数（`--new-out`・`--hashes`・`--json`・`--places`・`--out`・`--check`）は別の入口にし、入力を渡すだけの引数（`--config`・`--root` など）は分けない
+- `cli`: 直に走らせる命令。出すものの型を変える引数（`--new-out`・`--hashes`・`--pr`・`--json`・`--places`・`--out`・`--check`）は別の入口にし、入力を渡すだけの引数（`--config`・`--root` など）は分けない
 - `sh`: 台本
 - `job`: workflow の job の中で道具を呼ぶ段。1 つの job が道具を 2 度呼ぶときは段ごとに分ける
 - 入れないもの: `test.yml#test` の `npm test` の段（この repo の試験を回すだけ。非機能要件の確かめ方）。その job の道具の段は挙げる
@@ -13,6 +13,7 @@ CLI の道具の入口を、links.ts と drift.ts の「経路」として並べ
 | `cli drift.ts` |
 | `cli drift.ts --new-out` |
 | `cli drift.ts --hashes` |
+| `cli drift.ts --pr` |
 | `cli links.ts` |
 | `cli links.ts --json` |
 | `cli links.ts --places` |
