@@ -554,5 +554,19 @@
   "promises": [
    "PRM-48"
   ]
+ },
+ "TST-80": {
+  "name": "follow.test.ts > follow: a file whose lines before testFrom are the same on both sides is not looked at",
+  "runner": "node",
+  "promises": [
+   "PRM-49"
+  ]
+ },
+ "TST-81": {
+  "name": "follow.test.ts > follow: a promise the branch added or changed with no target is named, so the fix is plain",
+  "runner": "node",
+  "promises": [
+   "PRM-50"
+  ]
  }
 }

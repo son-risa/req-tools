@@ -926,5 +926,45 @@
    "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
   },
   "text_sha256": "1cdf298fb1adf6e26fdd20c537c157f25bdbe09d927f59d818166e2cb45eecaf"
+ },
+ "PRM-49": {
+  "detail": "RD-49",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "follow.ts",
+  "from": [
+   "A-021",
+   "ST-049"
+  ],
+  "check": "follow.test.ts > follow: a file whose lines before testFrom are the same on both sides is not looked at",
+  "break": "試験の部分だけを直した PR が、約束の抜けとして赤になる",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "71399be",
+   "date": "2026-12-25",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "8151b1495f3c11e6e30f020b1332b544f4782c360f7d1d179371910591424b3c"
+ },
+ "PRM-50": {
+  "detail": "RD-50",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "follow.ts",
+  "from": [
+   "A-021",
+   "X-05"
+  ],
+  "check": "follow.test.ts > follow: a promise the branch added or changed with no target is named, so the fix is plain",
+  "break": "約束を足したのに赤になり、的を結べば通ることが分からない",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "71399be",
+   "date": "2026-12-25",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "723af78a85ec97e461bdeaacb7fe06ccff97f66821d8eabbbc7e0b8ce3a2624d"
  }
 }
