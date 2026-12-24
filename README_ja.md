@@ -1,4 +1,4 @@
-<!-- source: README.md@df2a4e6e8547 -->
+<!-- source: README.md@358b0f4ad937 -->
 # req-tools
 
 要件 7 覧と非機能要件リストの、決まりと道具。どのシステムにも使える汎用の部分と、公開のシステムの照らしの設定を置く。
@@ -11,6 +11,8 @@
 |---|---|
 | `rules/rules.md` | 要件 7 覧の定義と決まり（例は EC-CUBE 4.3.1） |
 | `rules/nonfunctional.md` | 非機能要件リストの定義と決まり、規格の項目の振り分け |
+| `rules/config/` | 構成管理: repo に何を置くか、何を公開するか、git の置き場、上流の取り込み。まず `index_ja.md` を読む。repo・見える範囲・外に置く値・上流の取り込みを作る・変えるときだけ |
+| `rules/deploy/` | 新しい版がサーバへ届く型（押し込む・取りに行く）と CI の場所。まず `index_ja.md` を読む。配備を作る・変えるときだけ |
 | `placement.md` | 要件・約束・文書をどの repo に置くかの決まり |
 | `placement.json`・`placement-table.ts`・`placement-check.ts` | 置き場の事実（何を、どの repo のどの道に、公開か非公開か）。`node placement-table.ts [--check]` で、ここから `placement.md` と `placement_ja.md` の表を作る。`node placement-check.ts` で、各行を GitHub と照らす（公開・非公開、main に道があるか。token から見えない repo は非公開と数え、道は確かめない） |
 | `source-check.ts` | 各 `X_ja.md` の 1 行目が、`X.md` の今の hash を指すかを確かめる。`node source-check.ts [--write [--force]]`。`--write` は、訳そのものが HEAD から変わったときだけ 1 行目を書き直す |
