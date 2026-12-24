@@ -556,7 +556,7 @@
   ]
  },
  "TST-80": {
-  "name": "follow.test.ts > follow: a file whose lines before testFrom are the same on both sides is not looked at",
+  "name": "follow.test.ts > follow: a file that is the same on both sides once its test items are taken out is not looked at",
   "runner": "node",
   "promises": [
    "PRM-49"

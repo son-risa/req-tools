@@ -42,13 +42,18 @@ test("follow: a file tied to a promise by a target needs that promise to change;
   assert.deepEqual(run(c, ["src/a.ts"], { ...added, [M]: [...(BASE[M] as object[]), { file: "src/a.ts", promise: "PRM-4" }] }), []);
 });
 
-test("follow: a file whose lines before testFrom are the same on both sides is not looked at", () => {
+test("follow: a file that is the same on both sides once its test items are taken out is not looked at", () => {
   const c = config({ promise: { by: "targets" } }, { testFrom: "^#\\[cfg\\(test\\)\\]" });
-  const rs = (code: string, tests: string) => `fn a() { ${code} }\n\n#[cfg(test)]\nmod tests { ${tests} }\n`;
-  const before = { "src/a.ts": rs("1", "t1") };
-  assert.deepEqual(run(c, ["src/a.ts"], { "src/a.ts": rs("1", "t2") }, "", before), []);
-  assert.equal(result(c, ["src/a.ts"], { "src/a.ts": rs("1", "t2") }, "", before).looked, 0);
-  assert.deepEqual(run(c, ["src/a.ts"], { "src/a.ts": rs("2", "t1") }, "", before), ["a: promise"]);
+  const rs = (code: string, tests: string, after = "") =>
+    `#[cfg(test)]\nuse helper::T;\n\nfn a() {\n    ${code}\n}\n\n#[cfg(test)]\nmod tests {\n    fn t() {\n        ${tests}\n    }\n}\n${after}`;
+  const before = { "src/a.ts": rs("1", "t1", "fn b() {}\n") };
+  assert.deepEqual(run(c, ["src/a.ts"], { "src/a.ts": rs("1", "t2", "fn b() {}\n") }, "", before), []);
+  assert.equal(result(c, ["src/a.ts"], { "src/a.ts": rs("1", "t2", "fn b() {}\n") }, "", before).looked, 0);
+  // code after a one-line test item, and code after the test module, are still code / 1 行の試験の項目の後ろ・試験の部の後ろもコード
+  assert.deepEqual(run(c, ["src/a.ts"], { "src/a.ts": rs("2", "t1", "fn b() {}\n") }, "", before), ["a: promise"]);
+  assert.deepEqual(run(c, ["src/a.ts"], { "src/a.ts": rs("1", "t1", "fn b() { 2 }\n") }, "", before), ["a: promise"]);
+  // a test item with no end: the whole file is code / 終わりの無い試験の項目は、全部をコードとみる
+  assert.deepEqual(run(c, ["src/a.ts"], { "src/a.ts": "#[cfg(test)]\nmod tests {\n" }, "", { "src/a.ts": "#[cfg(test)]\nmod tests {\n    t\n" }), ["a: promise"]);
   // no test part on one side, or a new file: the whole file is code / 片側に試験の部分が無い・新しい file は、全部をコードとみる
   assert.deepEqual(run(c, ["src/a.ts"], { "src/a.ts": "fn a() { 1 }\n" }, "", before), ["a: promise"]);
   assert.deepEqual(run(c, ["src/a.ts"], { "src/a.ts": rs("1", "t2") }), ["a: promise"]);

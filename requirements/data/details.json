@@ -412,8 +412,8 @@
     "A-021",
     "ST-049"
    ],
-   "en": "drift.ts --pr does not look at a code file whose lines before the unit's testFrom line are the same on both sides of the branch: only its test part changed.",
-   "ja": "drift.ts --pr は、組の testFrom に合う行より前が枝の両側で同じ file を見ない。変わったのは試験の部分だけだから"
+   "en": "drift.ts --pr does not look at a code file that is the same on both sides of the branch once its test items are taken out: only its tests changed. A test item starts at a testFrom line and runs to the first line ending in \";\", or, when a line ending in \"{\" comes first, to the next line that starts with \"}\"; code after it is still compared, and an item with no end makes the whole file code.",
+   "ja": "drift.ts --pr は、試験の項目を除くと枝の両側で同じ file を見ない。変わったのは試験だけだから。試験の項目は testFrom に合う行から、\";\" で終わる最初の行まで。先に \"{\" で終わる行が来たら、次の \"}\" で始まる行まで。その後ろのコードは比べ、終わりの無い項目があれば file 全体をコードとみる"
   },
   {
    "id": "RD-50",

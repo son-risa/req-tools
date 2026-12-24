@@ -156,12 +156,35 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
   const groups = new Map<string, Group>();
   let looked = 0;
   const compiled: [FollowUnit, RegExp][] = config.units.map((u) => [u, new RegExp(u.code, "u")]);
-  // The lines before the first testFrom line; null when the file or the line is not there
-  // testFrom に合う最初の行より前。file かその行が無ければ null（全部をコードとみる）
+  // The file without its test items; null when the file is not there or an item has no end.
+  // An item starts at a testFrom line and runs to the first line ending in ";", or, when a line
+  // ending in "{" comes first, to the next line that starts with "}". Code after it is still code.
+  // 試験の項目を除いた file。file が無い・項目の終わりが無ければ null（全部をコードとみる）。
+  // 項目は testFrom の行から、";" で終わる最初の行まで。先に "{" で終わる行が来たら、次の "}" で始まる行まで。その後ろはコード
   const codePart = (side: Side, file: string, from: RegExp): string | null => {
     const lines = read(side, file)?.split("\n");
-    const at = lines?.findIndex((l) => from.test(l)) ?? -1;
-    return lines && at >= 0 ? lines.slice(0, at).join("\n") : null;
+    if (!lines) return null;
+    const code: string[] = [];
+    for (let i = 0; i < lines.length; i++) {
+      if (!from.test(lines[i]!)) {
+        code.push(lines[i]!);
+        continue;
+      }
+      let j = i;
+      let block = false;
+      for (; j < lines.length; j++) {
+        const l = lines[j]!.trimEnd();
+        if (l.endsWith(";")) break;
+        if (l.endsWith("{")) {
+          block = true;
+          break;
+        }
+      }
+      if (block) for (j++; j < lines.length && !lines[j]!.startsWith("}"); j++);
+      if (j >= lines.length) return null;
+      i = j;
+    }
+    return code.join("\n");
   };
   for (const file of changed) {
     for (const [unit, code] of compiled) {

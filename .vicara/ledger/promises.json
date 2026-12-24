@@ -937,15 +937,15 @@
    "A-021",
    "ST-049"
   ],
-  "check": "follow.test.ts > follow: a file whose lines before testFrom are the same on both sides is not looked at",
-  "break": "試験の部分だけを直した PR が、約束の抜けとして赤になる",
+  "check": "follow.test.ts > follow: a file that is the same on both sides once its test items are taken out is not looked at",
+  "break": "試験の部分だけを直した PR が約束の抜けとして赤になる。または試験の項目の後ろのコードの変更を見落とす",
   "origin": {
    "repo": "son-risa/req-tools",
    "commit": "71399be",
    "date": "2026-12-25",
    "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
   },
-  "text_sha256": "8151b1495f3c11e6e30f020b1332b544f4782c360f7d1d179371910591424b3c"
+  "text_sha256": "d96a88ac7f30bd70b5463a2b1e79a419e4a15889cf6372b5fe4e77c0ee315e35"
  },
  "PRM-50": {
   "detail": "RD-50",
