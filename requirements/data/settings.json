@@ -141,7 +141,7 @@
     "find": "const routesCounted = (config.newRoutes?.show ?? \"all\") === \"all\";"
    },
    "parent": null,
-   "reader": "drift.ts:344"
+   "reader": "drift.ts:342"
   },
   {
    "id": "ST-009",
