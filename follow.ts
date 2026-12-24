@@ -157,10 +157,10 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
   let looked = 0;
   const compiled: [FollowUnit, RegExp][] = config.units.map((u) => [u, new RegExp(u.code, "u")]);
   // The file without its test items; null when the file is not there or an item has no end.
-  // An item starts at a testFrom line and runs to the first line ending in ";", or, when a line
-  // ending in "{" comes first, to the next line that starts with "}". Code after it is still code.
+  // An item starts at a testFrom line and runs to the line where the braces it opened close again,
+  // or, when it opens none, to the first line ending in ";". Code after it is still code.
   // 試験の項目を除いた file。file が無い・項目の終わりが無ければ null（全部をコードとみる）。
-  // 項目は testFrom の行から、";" で終わる最初の行まで。先に "{" で終わる行が来たら、次の "}" で始まる行まで。その後ろはコード
+  // 項目は testFrom の行から、開いた "{" がすべて閉じる行まで。"{" を開かないなら ";" で終わる最初の行まで。その後ろはコード
   const codePart = (side: Side, file: string, from: RegExp): string | null => {
     const lines = read(side, file)?.split("\n");
     if (!lines) return null;
