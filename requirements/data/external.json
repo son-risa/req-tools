@@ -233,7 +233,7 @@
       "file": "follow.ts",
       "find": "execFileSync(\"git\", [\"-C\", root, ...a]"
      },
-     "at": "follow.ts:190"
+     "at": "follow.ts:266"
     }
    ],
    "outside": [],
