@@ -3,11 +3,11 @@
  "repo": "son-risa/req-tools",
  "counts": {
   "promises": {
-   "active": 47
+   "active": 49
   },
-  "tests": 79,
-  "mutations": 97,
-  "requirementDetails": 47,
+  "tests": 81,
+  "mutations": 102,
+  "requirementDetails": 49,
   "nonfunctional": 8,
   "routes": 43,
   "lists": [
@@ -372,6 +372,20 @@
    "detail": "RD-48",
    "en": "drift.ts --pr exits 1 when something did not follow, 0 in list mode with the same lines, and 2 when it could not look: no common commit with the base, no settings file, a unit that fits no file, a ledger of another form, or a --root that is not the top of the git tree.",
    "ja": "drift.ts --pr は、抜けがあれば 1、mode が list なら同じ行を出して 0、見られなければ 2 で終わる。見られないのは、比べる先との分かれ目が無い、設定の file が無い、どの file にも当てはまらない組がある、台帳の形が違う、--root が git の木の根でないとき"
+  },
+  {
+   "id": "PRM-49",
+   "state": "active",
+   "detail": "RD-49",
+   "en": "drift.ts --pr does not look at a code file whose lines before the unit's testFrom line are the same on both sides of the branch: only its test part changed.",
+   "ja": "drift.ts --pr は、組の testFrom に合う行より前が枝の両側で同じ file を見ない。変わったのは試験の部分だけだから"
+  },
+  {
+   "id": "PRM-50",
+   "state": "active",
+   "detail": "RD-50",
+   "en": "When a promise did not follow, drift.ts --pr names each promise the branch added or changed that no target ties to any file, and says that a target to the file would count it.",
+   "ja": "約束が一緒に変わっていないとき、drift.ts --pr は、枝で足したか変えた約束のうち、どの file とも的で結ばれていないものを挙げ、その file と的で結べば数えると書く"
   }
  ]
 }

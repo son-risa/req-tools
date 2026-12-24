@@ -13,7 +13,9 @@ export type Side = "base" | "head";
 /** The text of a file on one side of the branch, or null when it is not there / 枝の片側の file の中身。無ければ null */
 export type ReadSide = (side: Side, path: string) => string | null;
 export type Finding = { name: string; files: string[]; needs: string[] };
-export type FollowResult = { missing: Finding[]; excused: string[]; looked: number };
+/** untied: promises the branch added or changed that no target ties to a file; named only when a promise did not follow
+ *  untied: 枝で足したか変えた約束のうち、どの file とも的で結ばれていないもの。約束の抜けがあるときだけ挙げる */
+export type FollowResult = { missing: Finding[]; excused: string[]; looked: number; untied: string[] };
 
 const NEEDS = ["promise", "requirement", "page"] as const;
 // Within one line: a pattern that crosses the line break takes the next line (a trailer) for the reason
@@ -47,10 +49,11 @@ export function checkFollowConfig(x: unknown, file: string): FollowConfig {
     c.units.forEach((u: unknown, i: number) => {
       const at = `units[${i}].`;
       if (!isObject(u)) return void bad.push(`units[${i}]（object）`);
-      known(u, ["code", "name", "ifFile", "needs"], at);
+      known(u, ["code", "name", "ifFile", "testFrom", "needs"], at);
       if (!isRegExp(u.code)) bad.push(`${at}code（正規表現）`);
       if (!isText(u.name)) bad.push(`${at}name（空でない文字列）`);
       if (u.ifFile !== undefined && !isText(u.ifFile)) bad.push(`${at}ifFile（空でない文字列）`);
+      if (u.testFrom !== undefined && !isRegExp(u.testFrom)) bad.push(`${at}testFrom（正規表現）`);
       const n = u.needs;
       if (!isObject(n) || !NEEDS.some((k) => n[k] !== undefined)) return void bad.push(`${at}needs（promise・requirement・page の 1 つ以上）`);
       known(n, [...NEEDS], `${at}needs.`);
@@ -119,6 +122,12 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
     c && ["active", "current"].includes(c.state)
       ? JSON.stringify([c.text, c.name, c.ja, c.detail, c.text_sha256, c.requirement, part ? c[part] : undefined])
       : "";
+  // The promises whose words or state the branch changed / 枝で文か有効かが変わった約束
+  const movedIds = (part?: string): string[] => {
+    const [base, head] = bothLedgers();
+    return [...new Set([...Object.keys(base.promises), ...Object.keys(head.promises)])]
+      .filter((id) => id.startsWith("PRM-") && says(base.promises[id], part) !== says(head.promises[id], part));
+  };
   const promiseMoved = (need: NonNullable<FollowNeeds["promise"]>, file: string): boolean => {
     const [base, head] = bothLedgers();
     const { part } = need;
@@ -126,9 +135,7 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
     const keys = (id: string): string[] =>
       [base.promises[id], head.promises[id]].filter(isObject).map((c) => (part ? c[part] : id)).filter(isText);
     const moved = new Set<string>();
-    for (const id of new Set([...Object.keys(base.promises), ...Object.keys(head.promises)])) {
-      if (id.startsWith("PRM-") && says(base.promises[id], part) !== says(head.promises[id], part)) for (const k of keys(id)) moved.add(k);
-    }
+    for (const id of movedIds(part)) for (const k of keys(id)) moved.add(k);
     if (need.by === "any") return moved.size > 0;
     const own = new Set([base, head].flatMap((l) => l.targets.filter((t) => t.file === file && isText(t.promise)).flatMap((t) => keys(t.promise))));
     // A file with no target cannot be tied to a promise, so any promise will do / 的の無い file は約束へたどれないので、どの約束でもよい
@@ -149,10 +156,23 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
   const groups = new Map<string, Group>();
   let looked = 0;
   const compiled: [FollowUnit, RegExp][] = config.units.map((u) => [u, new RegExp(u.code, "u")]);
+  // The lines before the first testFrom line; null when the file or the line is not there
+  // testFrom に合う最初の行より前。file かその行が無ければ null（全部をコードとみる）
+  const codePart = (side: Side, file: string, from: RegExp): string | null => {
+    const lines = read(side, file)?.split("\n");
+    const at = lines?.findIndex((l) => from.test(l)) ?? -1;
+    return lines && at >= 0 ? lines.slice(0, at).join("\n") : null;
+  };
   for (const file of changed) {
     for (const [unit, code] of compiled) {
       const m = code.exec(file);
       if (!m || (unit.ifFile !== undefined && read("head", fill(unit.ifFile, m)) === null)) continue;
+      if (unit.testFrom !== undefined) {
+        const from = new RegExp(unit.testFrom, "u");
+        const before = codePart("base", file, from);
+        // Only the test part changed: nothing to follow / 試験の部分だけが変わった。追うものは無い
+        if (before !== null && before === codePart("head", file, from)) break;
+      }
       looked++;
       const name = fill(unit.name, m);
       const g = groups.get(name) ?? { files: [], first: new Map() };
@@ -181,7 +201,30 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
     }
     if (left.length) missing.push({ name, needs: left, files: [...new Set(left.flatMap((n) => g.first.get(n)!))] });
   }
-  return { missing, excused, looked };
+  let untied: string[] = [];
+  if (missing.some((f) => f.needs.includes("promise"))) {
+    const head = bothLedgers()[1];
+    const tied = new Set(head.targets.map((t) => t.promise));
+    untied = movedIds().filter((id) => isObject(head.promises[id]) && ["active", "current"].includes(head.promises[id].state) && !tied.has(id));
+  }
+  return { missing, excused, looked, untied };
+}
+
+/** The lines `drift.ts --pr` prints / drift.ts --pr が出す行 */
+export function followLines(r: FollowResult): string {
+  const out = r.missing.map((m) => `✗ ${m.name}: ${m.needs.join(", ")} did not change with the code / コードと一緒に変わっていない（${m.files.join("・")}）`);
+  out.push(...r.excused.map((e) => `- No-Change ${e}`));
+  if (r.untied.length) {
+    out.push(`  ${r.untied.join(", ")}: added or changed here, but no target ties it to a file; a target to the file above counts it / この枝で足したか変えたが、的でどの file とも結ばれていない。上の file と的で結べば数える`);
+  }
+  if (r.missing.length) {
+    out.push(
+      "Change them in this pull request, or say why the behaviour is the same in a commit message / この PR で直すか、動きが同じ理由を commit 文に書く:",
+      "  No-Change: <name> [promise|requirement|page|all]: <reason, 10 characters or more / 理由を 10 字以上>",
+    );
+  }
+  out.push(`# code files ${r.looked}, not followed ${r.missing.length}, No-Change ${r.excused.length} / 見たコード ${r.looked} 本・抜け ${r.missing.length} 件・理由つき ${r.excused.length} 件`);
+  return out.join("\n") + "\n";
 }
 
 /** `drift.ts --pr <base>`: 0 all followed (or mode is list), 1 something did not, 2 could not look (DataError). */
@@ -219,15 +262,6 @@ export function followMain(root: string, ref: string, configPath: string): numbe
   if (idle.length) throw new DataError(`${configPath} の code（と ifFile）がどの file にも当たらない: ${idle.map((u) => [u.code, u.ifFile].filter(Boolean).join(" + ")).join("・")}`);
 
   const r = follow(config, changed, read, messages);
-  const out = r.missing.map((m) => `✗ ${m.name}: ${m.needs.join(", ")} did not change with the code / コードと一緒に変わっていない（${m.files.join("・")}）`);
-  out.push(...r.excused.map((e) => `- No-Change ${e}`));
-  if (r.missing.length) {
-    out.push(
-      "Change them in this pull request, or say why the behaviour is the same in a commit message / この PR で直すか、動きが同じ理由を commit 文に書く:",
-      "  No-Change: <name> [promise|requirement|page|all]: <reason, 10 characters or more / 理由を 10 字以上>",
-    );
-  }
-  out.push(`# code files ${r.looked}, not followed ${r.missing.length}, No-Change ${r.excused.length} / 見たコード ${r.looked} 本・抜け ${r.missing.length} 件・理由つき ${r.excused.length} 件`);
-  process.stdout.write(out.join("\n") + "\n");
+  process.stdout.write(followLines(r));
   return r.missing.length && config.mode === "fail" ? 1 : 0;
 }

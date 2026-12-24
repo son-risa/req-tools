@@ -87,6 +87,7 @@ When code changes, its promise, its requirement and its page should change in th
 
 - The exit value is 0 when everything followed, 1 when something did not, and 2 when it could not look: no common commit with the base (a shallow clone), a missing or malformed setting, a unit whose `code` (with its `ifFile`) fits no file, a file named in the settings that is not there, a ledger of another form, or a `--root` that is not the top of the git tree. With `"mode": "list"` it prints the same lines and exits 0 instead of 1.
 - When the behaviour stays as it was, say so in a commit message of the branch, one line for each name, with a reason of 10 characters or more on the same line: `No-Change: <name> [promise|requirement|page|all]: <reason>` (nothing between the name and the colon means all). These lines are printed too, so that they can be read and counted.
+- A new promise counts only once a target ties it to the file. When a promise did not follow, the promises the branch added or changed that no target ties to any file are named, so that tying them is the plain fix.
 - It does not read whether the new text is right. That is the reviewer's to judge.
 
 | Field | Contents |
@@ -97,6 +98,7 @@ When code changes, its promise, its requirement and its page should change in th
 | `units[].code` | A regular expression for the paths of the code to look at |
 | `units[].name` | The name in the output and in `No-Change` lines. Files with the same name are reported together. `$0` is the file's path, `$1` and on are the groups of `code` (also usable in the fields below) |
 | `units[].ifFile` | Optional. The unit is used only when this file is in the branch |
+| `units[].testFrom` | Optional. A pattern for the line where the test part of a file begins (Rust: `^#\\[cfg\\(test\\)\\]`). When the lines before it are the same on both sides, only the tests changed and the file is not looked at. A side without the line is all code |
 | `units[].needs.promise` | `{"by": "any"}`: any promise changed. `{"by": "targets"}`: a promise tied to the file by a target in `mutations.json` changed; a file with no target takes any promise. With `"part": "<field>"`, promises with the same value of that field count as one. A promise has changed when its text (`text`, `name`, `ja`, `detail`, `text_sha256`, `requirement`), its part, or whether it is active differs |
 | `units[].needs.requirement` | A list of `{"file", "at", "where"}`. One of them is enough: in the JSON file `file`, the rows of the array `at` that fit `where` (each field equals the value, or is an array that contains it) differ |
 | `units[].needs.page` | A list of regular expressions. Each must fit a file the branch changed |
