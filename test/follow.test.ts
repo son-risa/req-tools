@@ -67,7 +67,7 @@ test("follow: a requirement row counts only when it fits where, in any one of th
   assert.deepEqual(run(c, ["src/a.ts"], rules("b")), ["a: requirement"]);
   assert.deepEqual(run(c, ["src/a.ts"], { "data/details.json": { RD: [{ id: 1, from: ["gate:a"] }, { id: 2, from: ["gate:b"] }] } }), []);
   assert.throws(() => run(config({ requirement: [{ file: "data/rules.json", at: "nothing" }] }), ["src/a.ts"]), /nothing/u);
-  assert.throws(() => run(config({ requirement: [{ file: "data/gone.json", at: "rules" }] }), ["src/a.ts"]), /gone/u);
+  assert.throws(() => run(config({ requirement: [{ file: "data/gone.json", at: "rules" }] }), ["src/a.ts"]), /gone\.json が枝の先に無い/u);
 });
 
 test("follow: every page pattern must fit a changed file, and a name in it is taken as plain text", () => {
@@ -82,6 +82,7 @@ test("follow: the first unit that fits is the only one used, ifFile must be ther
     { code: "^src/([a-z]+)\\.ts$", name: "$1", ifFile: "docs/$1.md", needs: { page: ["^docs/$1\\.md$"] } },
     { code: "^src/", name: "shared", needs: { promise: { by: "any" } } },
   ] };
+  assert.deepEqual(run(c, ["src/a.ts"]), ["a: page"]);
   assert.deepEqual(run(c, ["src/a.ts", "src/c.ts", "src/lib/d.ts", "README.md"]), ["a: page", "shared: promise"]);
 });
 
