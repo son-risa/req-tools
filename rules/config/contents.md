@@ -8,15 +8,15 @@ The thing to keep secret is a value, not a repo. Keep the values outside the rep
 | Procedures | Deploy scripts, sync tools, hooks and gates | The system's repo, or a tools repo | Public |
 | Documents and pages | Introduction pages, manuals | The system's repo or a docs repo | Public |
 | Values | Keys, server names and addresses, tenant IDs, alert thresholds and recipients | Actions secrets, the server itself, the cloud's secret store, the monitoring service | Never in a repo |
-| Weaknesses not yet reported | A hole found in an upstream project, before it is reported | Local files only | Not public until reported. Report upstream first; publish the fix after that, without waiting for upstream's fix |
+| Weaknesses not yet reported | A hole found in an upstream project, before it is reported | Local files only | The description and the steps to reproduce are not public. The fix follows rule 6 |
 | Customers' matters | Customer cases, conversation records | A private place, or local files | Not public |
 
 1. Besides the values, only the last two rows, and what another rule keeps on the non-public side (`../rules.md` and `../../placement.md` name some, such as mappings to a core's rows), need a private repo or private files. Hiding code or procedures has no reason left once the values are outside.
 2. A procedure reads its values by name (an environment variable, a secret's name, a file on the server). The repo holds the name, never the value.
 3. A value that cannot be taken out (something true of one machine only) lives on that machine, not in a repo.
-4. Before moving a file into a public repo, read it line by line for values, names of people and customers, and unreported weaknesses. A word list check helps but does not replace reading.
+4. Before moving a file into a public repo, read it line by line for values, names of people and customers, and unreported weaknesses (a fix follows rule 6). A word list check helps but does not replace reading.
 5. On GitHub, public repos run CI for free. Checks you want to run often are a reason to make a repo public.
-6. Running a public repo's CI on a change publishes the change. A fix for a weakness not yet reported does not go to a public repo's CI, or any public branch, before the report. After the report, the fix and its tests go public together, in one pull request, like any other change; nothing is held back. Its text does not add a written attack walkthrough beyond what the tests show.
+6. Running a public repo's CI on a change publishes the change. Fixes for weaknesses are published, and the report is always made. Usually, send the report and publish the fix right after it, without waiting for upstream's reply or fix. When the report cannot be sent first (for example, because of a daily limit on reports), publish the fix first and send the report as soon as it can be sent. The fix and its tests go public together, in one pull request, like any other change. In both cases the public side carries no attack walkthrough and no steps to reproduce beyond what the tests show.
 
 ## Checks to build (by the tools that run gates, not here)
 
