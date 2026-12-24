@@ -985,5 +985,24 @@
    "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
   },
   "text_sha256": "4d435f6215ff5ed58ecc8cf7575e0d73e04cfba24ff87cb1ad67843c4bc41db0"
+ },
+ "PRM-52": {
+  "detail": "RD-52",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "drift",
+  "from": [
+   "A-002"
+  ],
+  "check": "drift.test.ts > without links and code, drift checks only the ledger against the tests and the code: no seven lists, details, routes or synced",
+  "break": "links の無い道具で経路を外しても赤にならないか、links や code が無いと照らせずに止まる",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "40104f0",
+   "date": "2026-12-25",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "bd425450c93c3317b8cd2f2e95552fcd169ee570026a0ace4670929cd2d57ed4"
  }
 }

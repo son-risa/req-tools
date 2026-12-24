@@ -608,3 +608,48 @@ test("unboundMax turns a kind red only when its count goes over the cap, and nam
     assert.match(r.err, /unboundMax（tests・routes・commits を 0 以上の整数で持つ object）/);
   }
 });
+
+test("without links and code, drift checks only the ledger against the tests and the code: no seven lists, details, routes or synced", () => {
+  // A tool whose promises keep their own text and numbers, and that has no routes (maynae, vicara).
+  const own = {
+    "promises.json": {
+      "PRM-1": { text: "自分の文", from: ["X-9"], check: "m::one" },
+      "PRM-3": { text: "自分の文", detail: "Z-7" },
+    },
+  };
+  const bare = { links: undefined, code: undefined };
+  const ok = check({ config: bare, ledger: { ...own, "unbound.json": { tests: { "skip::": "外す" } }, "target.json": {} } });
+  assert.deepEqual(driftLines(ok), []);
+  assert.equal(ok.code, 0);
+  assert.match(ok.md, /\| \(1\) 新しい試験 \| 1 \|/);
+  assert.doesNotMatch(ok.md, /\(2\)|\(3\)|synced/);
+
+  // What is still checked: the target's find, the test names, what the ledger points at, and what unbound.json leaves out.
+  const red = check({
+    config: { ...bare, unboundMax: { tests: 0 } },
+    ledger: {
+      ...own,
+      "mutations.json": [{ promise: "PRM-1", file: "src/a.rs", find: "x + 2", replace: "x", expect_red: ["TST-1"] }],
+      "tests.json": { "TST-1": { name: "m::gone", runner: "r1", promises: ["PRM-1"] } },
+      "unbound.json": { tests: { "skip::": "外す" }, routes: { "base GET /b": "外す" } },
+    },
+  });
+  assert.equal(red.code, 1);
+  const kinds = driftLines(red).map((l) => l.split("\t")[0]);
+  assert.deepEqual([...new Set(kinds)].sort(), ["外した", "指し先", "的", "結ばれていない", "試験"].sort());
+  assert.ok(driftLines(red).some((l) => l.includes("links が無いので経路は外せない: base GET /b")));
+
+  // Caps and options that need links or code are refused, and so is --hashes.
+  for (const [config, msg] of [
+    [{ ...bare, unboundMax: { routes: 0 } }, /unboundMax\.routes は links が要る/],
+    [{ ...bare, unboundMax: { commits: 0 } }, /unboundMax\.commits は code が要る/],
+    [{ ...bare, newRoutes: { show: "count" } }, /newRoutes は links が要る/],
+  ] as const) {
+    const r = check({ config, ledger: own });
+    assert.equal(r.code, 2);
+    assert.match(r.err, msg);
+  }
+  const h = check({ config: bare, ledger: own, hashes: true });
+  assert.equal(h.code, 2);
+  assert.match(h.err, /--hashes は links が要る/);
+});

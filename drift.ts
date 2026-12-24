@@ -19,6 +19,7 @@ import { isMain } from "./main.ts";
 //       要件詳細ごとに有効な約束が在るか、引退した約束の番号が要件詳細に出ていないか、from（ledgerOnly を除く）が同じか、
 //       約束が text_sha256 を持つなら、要件詳細の textLang の欄（既定は ja）のどれかの hash と同じか（持たない約束は照らさず、数だけ出す）
 // 並べるもの（台帳にまだ結ばれていないもの。赤にしない）: (1) 新しい試験 (2) 約束からたどれない経路 (3) synced の後に code を変えた commit
+// drift.json の links を省くと (d)・(f)・経路（(e) の経路と (2)）を見ない。code を省くと synced と (3) を見ない（PR ごとの照らしは --pr）。
 
 type Json = Record<string, any>;
 
@@ -151,7 +152,7 @@ export function checkDrift(
   root: string,
   ledger: string,
   config: DriftConfig,
-  links: LinksConfig,
+  links: LinksConfig | null,
   listing: Map<string, Listing>,
 ): DriftResult {
   const load = (n: string) => readJson(join(ledger, n));
@@ -208,33 +209,39 @@ export function checkDrift(
     for (const s of v.retirement?.successors ?? []) if (!Object.hasOwn(promises, s)) bad("指し先", k, `在らない後継を指す: ${s}`);
   }
 
-  // (d) 約束の from が指す 7 覧の行。links の outside（前提など）と ledgerOnly は、ここでは見ない
-  const sevenFiles = [...links.data.lists, ...(links.data.steps === undefined ? [] : [links.data.steps])];
-  const seven = sevenFiles.map((f) => readJson(join(root, f)));
-  const sevenIds = idsIn(seven, new Set());
-  // 元の照らしは食い違いとして続けたが、ここでは続けても経路の行が読めずに止まるので、先に 2 で止める
-  if (!sevenIds.size) throw new DataError(`7 覧（${sevenFiles.join("・")}）の id が 1 つも読めない`);
-  const skipFrom = [...links.promises.outside, ...config.ledgerOnly];
-  for (const [k, v] of Object.entries(promises)) {
-    for (const f of v.from ?? []) {
-      if (skipFrom.some((p) => f.startsWith(p))) continue;
-      if (!sevenIds.has(f)) bad("7 覧", k, `from の行が 7 覧に無い: ${f}`);
+  // (d) 約束の from が指す 7 覧の行。links の outside（前提など）と ledgerOnly は、ここでは見ない。links が無ければ見ない
+  // 経路と、それを子に持つ 7 覧の行も links から読む
+  let routes: string[] = [];
+  let rowOf = new Map<string, string[]>();
+  let rowsFile = "";
+  if (links) {
+    const sevenFiles = [...links.data.lists, ...(links.data.steps === undefined ? [] : [links.data.steps])];
+    const seven = sevenFiles.map((f) => readJson(join(root, f)));
+    const sevenIds = idsIn(seven, new Set());
+    // 元の照らしは食い違いとして続けたが、ここでは続けても経路の行が読めずに止まるので、先に 2 で止める
+    if (!sevenIds.size) throw new DataError(`7 覧（${sevenFiles.join("・")}）の id が 1 つも読めない`);
+    const skipFrom = [...links.promises.outside, ...config.ledgerOnly];
+    for (const [k, v] of Object.entries(promises)) {
+      for (const f of v.from ?? []) {
+        if (skipFrom.some((p) => f.startsWith(p))) continue;
+        if (!sevenIds.has(f)) bad("7 覧", k, `from の行が 7 覧に無い: ${f}`);
+      }
     }
-  }
 
-  // 経路と、それを子に持つ 7 覧の行
-  const routes = readRoutes(readText(join(root, links.routes.file)), links.routes.line);
-  if (!routes.length) throw new DataError(`${links.routes.file} から経路が 1 つも読めない`);
-  const lists: Json = {};
-  const fileOf = new Map<string, string>();
-  for (const f of links.data.lists) {
-    const o = readJson(join(root, f));
-    Object.assign(lists, o);
-    for (const k of Object.keys(o)) if (!fileOf.has(k)) fileOf.set(k, basename(f));
+    // 経路と、それを子に持つ 7 覧の行
+    routes = readRoutes(readText(join(root, links.routes.file)), links.routes.line);
+    if (!routes.length) throw new DataError(`${links.routes.file} から経路が 1 つも読めない`);
+    const lists: Json = {};
+    const fileOf = new Map<string, string>();
+    for (const f of links.data.lists) {
+      const o = readJson(join(root, f));
+      Object.assign(lists, o);
+      for (const k of Object.keys(o)) if (!fileOf.has(k)) fileOf.set(k, basename(f));
+    }
+    rowOf = rowsOfRoutes(lists, links);
+    const routeList = links.lists.find((l) => l.name === links.routes.list)!;
+    rowsFile = fileOf.get(routeList.items.split(/[.[]/)[0]!) ?? links.routes.list;
   }
-  const rowOf = rowsOfRoutes(lists, links);
-  const routeList = links.lists.find((l) => l.name === links.routes.list)!;
-  const rowsFile = fileOf.get(routeList.items.split(/[.[]/)[0]!) ?? links.routes.list;
 
   // (e) 外したもの・synced
   const unbound: Json = existsSync(join(ledger, "unbound.json")) ? load("unbound.json") : {};
@@ -247,11 +254,12 @@ export function checkDrift(
     if ([...testNames].some((n) => under(n, key))) bad("外した", "unbound.json", `外した試験が tests.json にも在る: ${key}`);
   }
   for (const key of Object.keys(skipRoutes)) {
-    if (!routes.includes(key)) bad("外した", "unbound.json", `外した経路が ${links.routes.file} に無い: ${key}`);
+    if (!links) bad("外した", "unbound.json", `links が無いので経路は外せない: ${key}`);
+    else if (!routes.includes(key)) bad("外した", "unbound.json", `外した経路が ${links.routes.file} に無い: ${key}`);
   }
 
   // 綴りの違う道では (3) が黙って 0 件になるので、木に在ることを先に確かめる
-  const codes = typeof config.code === "string" ? [config.code] : config.code;
+  const codes = config.code === undefined ? [] : typeof config.code === "string" ? [config.code] : config.code;
   for (const c of codes) {
     if (!existsSync(join(root, c))) throw new DataError(`drift.json の code の道が ${config.name} の木に無い: ${c}`);
   }
@@ -260,7 +268,9 @@ export function checkDrift(
   const shown = (f: string) => (codes.length === 1 && f.startsWith(codes[0]!) ? f.slice(codes[0]!.length) : f);
   const synced: string | undefined = load("target.json").synced?.commit;
   let commits: Array<{ sha: string; date: string; subj: string; files: string[] }> | null = null;
-  if (!synced) {
+  if (!codes.length) {
+    // code を省いたときは synced も (3) も見ない
+  } else if (!synced) {
     bad("synced", "target.json", "synced.commit が無い");
   } else if (git(root, "merge-base", "--is-ancestor", synced, "HEAD").status !== 0) {
     bad("synced", "target.json", `synced の commit が ${config.name} の HEAD の履歴に無い（浅い clone なら全部の履歴を取る）: ${synced}`);
@@ -277,48 +287,50 @@ export function checkDrift(
       });
   }
 
-  // (f) 要件詳細。文の原本はシステムの側に在り、台帳は番号で引く
-  const detailsFile = links.promises.file;
-  const rdPrefix = `${links.promises.key}-`;
-  const rd = new Map<string, Json>();
-  if (!existsSync(join(root, detailsFile)) || !statSync(join(root, detailsFile)).isFile()) {
-    bad("要件詳細", detailsFile, `${config.name} に要件詳細が無い`);
-  } else {
-    for (const d of readJson(join(root, detailsFile))[links.promises.key]) rd.set(d.id, d);
-  }
-  const num = (k: string) => k.slice(k.indexOf("-") + 1);
+  // (f) 要件詳細。文の原本はシステムの側に在り、台帳は番号で引く。links が無ければ見ない（約束が自分の文と番号を持つ）
   let unhashed = 0;
-  for (const [k, v] of Object.entries(promises)) {
-    const want = rdPrefix + num(k);
-    if (retired.has(k)) {
-      if (rd.has(want)) bad("要件詳細", k, `引退した約束の番号が ${config.name} に出ている: ${want}`);
-      continue;
+  if (links) {
+    const detailsFile = links.promises.file;
+    const rdPrefix = `${links.promises.key}-`;
+    const rd = new Map<string, Json>();
+    if (!existsSync(join(root, detailsFile)) || !statSync(join(root, detailsFile)).isFile()) {
+      bad("要件詳細", detailsFile, `${config.name} に要件詳細が無い`);
+    } else {
+      for (const d of readJson(join(root, detailsFile))[links.promises.key]) rd.set(d.id, d);
     }
-    if (v.detail !== want) bad("要件詳細", k, `detail が ${want} でない: ${py(v.detail)}`);
-    if (Object.hasOwn(v, "text")) bad("要件詳細", k, `有効な約束が text を持つ（文の原本は ${config.name} の要件詳細）`);
-    if (!rd.has(want)) {
-      if (rd.size) bad("要件詳細", k, `${config.name} に ${want} が無い`);
-      continue;
+    const num = (k: string) => k.slice(k.indexOf("-") + 1);
+    for (const [k, v] of Object.entries(promises)) {
+      const want = rdPrefix + num(k);
+      if (retired.has(k)) {
+        if (rd.has(want)) bad("要件詳細", k, `引退した約束の番号が ${config.name} に出ている: ${want}`);
+        continue;
+      }
+      if (v.detail !== want) bad("要件詳細", k, `detail が ${want} でない: ${py(v.detail)}`);
+      if (Object.hasOwn(v, "text")) bad("要件詳細", k, `有効な約束が text を持つ（文の原本は ${config.name} の要件詳細）`);
+      if (!rd.has(want)) {
+        if (rd.size) bad("要件詳細", k, `${config.name} に ${want} が無い`);
+        continue;
+      }
+      const mine = (v.from ?? []).filter((f: string) => !config.ledgerOnly.some((p) => f.startsWith(p)));
+      const theirs = rd.get(want)![links.promises.from] ?? [];
+      if (!sameList(mine, theirs)) bad("要件詳細", k, `from が ${want} と違う: 台帳 ${py(mine)}・${config.name} ${py(theirs)}`);
+      if (!Object.hasOwn(v, "text_sha256")) {
+        unhashed++;
+        continue;
+      }
+      const langs = textLangs(config);
+      const texts = langs.map((l) => rd.get(want)![l]).filter((t): t is string => typeof t === "string");
+      if (typeof v.text_sha256 !== "string" || !/^[0-9a-f]{64}$/.test(v.text_sha256)) {
+        bad("文", k, `text_sha256 が sha256 の 16 進 64 字でない: ${py(v.text_sha256)}`);
+      } else if (!texts.length) {
+        bad("文", k, `${want} が ${langs.length > 1 ? langs.map((l) => `${l} も`).join(" ") : langs[0] + " を"}持たない`);
+      } else if (!texts.some((t) => textHash(t) === v.text_sha256)) {
+        bad("文", k, `${want} の ${langs.join(" か ")} が台帳の text_sha256 と違う（台帳 ${v.text_sha256.slice(0, 12)}・いま ${textHash(texts[0]).slice(0, 12)}）: ${texts[0]}`);
+      }
     }
-    const mine = (v.from ?? []).filter((f: string) => !config.ledgerOnly.some((p) => f.startsWith(p)));
-    const theirs = rd.get(want)![links.promises.from] ?? [];
-    if (!sameList(mine, theirs)) bad("要件詳細", k, `from が ${want} と違う: 台帳 ${py(mine)}・${config.name} ${py(theirs)}`);
-    if (!Object.hasOwn(v, "text_sha256")) {
-      unhashed++;
-      continue;
+    for (const r of rd.keys()) {
+      if (!Object.hasOwn(promises, `PRM-${num(r)}`)) bad("要件詳細", r, `${config.name} の ${r} に当たる約束が台帳に無い`);
     }
-    const langs = textLangs(config);
-    const texts = langs.map((l) => rd.get(want)![l]).filter((t): t is string => typeof t === "string");
-    if (typeof v.text_sha256 !== "string" || !/^[0-9a-f]{64}$/.test(v.text_sha256)) {
-      bad("文", k, `text_sha256 が sha256 の 16 進 64 字でない: ${py(v.text_sha256)}`);
-    } else if (!texts.length) {
-      bad("文", k, `${want} が ${langs.length > 1 ? langs.map((l) => `${l} も`).join(" ") : langs[0] + " を"}持たない`);
-    } else if (!texts.some((t) => textHash(t) === v.text_sha256)) {
-      bad("文", k, `${want} の ${langs.join(" か ")} が台帳の text_sha256 と違う（台帳 ${v.text_sha256.slice(0, 12)}・いま ${textHash(texts[0]).slice(0, 12)}）: ${texts[0]}`);
-    }
-  }
-  for (const r of rd.keys()) {
-    if (!Object.hasOwn(promises, `PRM-${num(r)}`)) bad("要件詳細", r, `${config.name} の ${r} に当たる約束が台帳に無い`);
   }
 
   // (1)〜(3) 台帳にまだ結ばれていないもの
@@ -360,13 +372,13 @@ export function checkDrift(
     `<!-- unbound: ${nTotal} -->`,
     `# ${config.name} の台帳にまだ結ばれていないもの`,
     "",
-    `${config.name} の \`${head.slice(0, 7)}\` に照らした。台帳の synced は \`${(synced || "?").slice(0, 7)}\`。直し方は ${config.howto}。`,
+    `${config.name} の \`${head.slice(0, 7)}\` に照らした。${codes.length ? `台帳の synced は \`${(synced || "?").slice(0, 7)}\`。` : ""}直し方は ${config.howto}。`,
     "",
     "| 種類 | 件数 |",
     "|---|---|",
     `| (1) 新しい試験 | ${nTests} |`,
-    `| (2) 約束からたどれない経路 | ${newRoutes.length}${routesCounted ? "" : "（合計に入れない）"} |`,
-    `| (3) synced の後に ${codeLabel} を変えた commit | ${commits === null ? "?（synced を読めない）" : commits.length} |`,
+    ...(links ? [`| (2) 約束からたどれない経路 | ${newRoutes.length}${routesCounted ? "" : "（合計に入れない）"} |`] : []),
+    ...(codes.length ? [`| (3) synced の後に ${codeLabel} を変えた commit | ${commits === null ? "?（synced を読めない）" : commits.length} |`] : []),
     "",
     ...(unhashed ? [`文の hash（\`text_sha256\`）を持たない有効な約束が ${unhashed} 件ある。その約束は、要件詳細の文が書き換わっても食い違いに出ない。`, ""] : []),
     "## (1) 新しい試験",
@@ -391,31 +403,35 @@ export function checkDrift(
     md.push("");
   }
   if (!nTests) md.push("無し。", "");
-  md.push(
-    "## (2) 約束からたどれない経路",
-    "",
-    `\`${links.routes.file}\` の経路のうち、それを子に持つ 7 覧の行（\`${rowsFile}\`）が、引退していないどの約束の from にも無いもの（\`unbound.json\` で外したものは除く）。`,
-    "",
-  );
-  if (!routesCounted) {
-    md.push(`${newRoutes.length} 件。drift.json の \`newRoutes.show\` が \`count\` なので並べない。`);
-  } else if (newRoutes.length) {
-    md.push("| 経路 | 7 覧の行 |", "|---|---|");
-    for (const { key, rows } of newRoutes) md.push(`| \`${key}\` | ${rows.length ? rows.join("・") : "（どの行の子にも無い）"} |`);
-  } else {
-    md.push("無し。");
-  }
-  md.push("", `## (3) synced の後に ${codeLabel} を変えた commit`, "");
-  if (commits === null) {
-    md.push("synced を読めないので並べていない（食い違いの側に出ている）。");
-  } else if (commits.length) {
-    md.push(`| commit | 日付 | 題 | 変えた ${codeLabel} |`, "|---|---|---|---|");
-    for (const c of commits) {
-      const files = c.files.map((x) => `\`${shown(x)}\``).join("・");
-      md.push(`| \`${c.sha.slice(0, 7)}\` | ${c.date} | ${c.subj.replaceAll("|", "｜")} | ${files} |`);
+  if (links) {
+    md.push(
+      "## (2) 約束からたどれない経路",
+      "",
+      `\`${links.routes.file}\` の経路のうち、それを子に持つ 7 覧の行（\`${rowsFile}\`）が、引退していないどの約束の from にも無いもの（\`unbound.json\` で外したものは除く）。`,
+      "",
+    );
+    if (!routesCounted) {
+      md.push(`${newRoutes.length} 件。drift.json の \`newRoutes.show\` が \`count\` なので並べない。`);
+    } else if (newRoutes.length) {
+      md.push("| 経路 | 7 覧の行 |", "|---|---|");
+      for (const { key, rows } of newRoutes) md.push(`| \`${key}\` | ${rows.length ? rows.join("・") : "（どの行の子にも無い）"} |`);
+    } else {
+      md.push("無し。");
     }
-  } else {
-    md.push("無し。");
+  }
+  if (codes.length) {
+    md.push("", `## (3) synced の後に ${codeLabel} を変えた commit`, "");
+    if (commits === null) {
+      md.push("synced を読めないので並べていない（食い違いの側に出ている）。");
+    } else if (commits.length) {
+      md.push(`| commit | 日付 | 題 | 変えた ${codeLabel} |`, "|---|---|---|---|");
+      for (const c of commits) {
+        const files = c.files.map((x) => `\`${shown(x)}\``).join("・");
+        md.push(`| \`${c.sha.slice(0, 7)}\` | ${c.date} | ${c.subj.replaceAll("|", "｜")} | ${files} |`);
+      }
+    } else {
+      md.push("無し。");
+    }
   }
   return { drift, unhashed, summary, markdown: md.join("\n") + "\n" };
 }
@@ -435,11 +451,17 @@ const isStrings = (v: unknown, nonEmpty = false): boolean =>
 export function checkConfig(x: unknown, file: string): DriftConfig {
   const bad: string[] = [];
   const c = (x && typeof x === "object" && !Array.isArray(x) ? x : {}) as Json;
-  for (const k of ["name", "links", "skipped", "howto"]) if (typeof c[k] !== "string") bad.push(`${k}（文字列）`);
+  for (const k of ["name", "skipped", "howto"]) if (typeof c[k] !== "string") bad.push(`${k}（文字列）`);
+  if (c.links !== undefined && typeof c.links !== "string") bad.push("links（文字列）");
   const nonEmpty = (v: unknown) => typeof v === "string" && v !== "";
-  if (!nonEmpty(c.code) && !(Array.isArray(c.code) && c.code.length > 0 && c.code.every(nonEmpty))) {
+  if (c.code !== undefined && !nonEmpty(c.code) && !(Array.isArray(c.code) && c.code.length > 0 && c.code.every(nonEmpty))) {
     bad.push("code（空でない文字列か、その空でない配列）");
   }
+  // links・code を省くと経路・commit は数えないので、それを縛る欄は持てない
+  if (c.links === undefined && c.newRoutes !== undefined) bad.push("newRoutes は links が要る");
+  const cap = c.unboundMax && typeof c.unboundMax === "object" ? (c.unboundMax as Json) : {};
+  if (c.links === undefined && cap.routes !== undefined) bad.push("unboundMax.routes は links が要る");
+  if (c.code === undefined && cap.commits !== undefined) bad.push("unboundMax.commits は code が要る");
   if (c.newRoutes !== undefined) {
     const nr = c.newRoutes as Json;
     if (!nr || typeof nr !== "object" || Array.isArray(nr) || !["all", "count"].includes(nr.show)) {
@@ -528,9 +550,10 @@ export function main(argv: string[]): number {
   let result: DriftResult;
   try {
     const config = checkConfig(readJson(values.config), values.config);
-    const links = readJson(resolve(dirname(values.config), config.links)) as LinksConfig;
+    const links = config.links === undefined ? null : (readJson(resolve(dirname(values.config), config.links)) as LinksConfig);
     const root = resolve(values.root);
     if (values.hashes) {
+      if (!links) throw new DataError("--hashes は links が要る");
       process.stdout.write(JSON.stringify(textHashes(root, resolve(values.ledger), links, config), null, 1) + "\n");
       return 0;
     }

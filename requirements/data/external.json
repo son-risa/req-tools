@@ -217,7 +217,7 @@
       "file": "drift.ts",
       "find": "const r = spawnSync(cmd[0]!, cmd.slice(1)"
      },
-     "at": "drift.ts:97"
+     "at": "drift.ts:98"
     },
     {
      "entry": "git -C <木>",
@@ -225,7 +225,7 @@
       "file": "drift.ts",
       "find": "const git = (root: string, ...args: string[]) => spawnSync(\"git\""
      },
-     "at": "drift.ts:148"
+     "at": "drift.ts:149"
     },
     {
      "entry": "git -C <木>（follow.ts）",
@@ -286,7 +286,7 @@
      "file": "drift.ts",
      "find": "const l = run(r.list, root);"
     },
-    "at": "drift.ts:115"
+    "at": "drift.ts:116"
    }
   ],
   "unlinked_parents": []

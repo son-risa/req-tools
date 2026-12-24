@@ -63,16 +63,16 @@ To find a requirement detail's text that was rewritten without going through the
 - On a mismatch: it reports `文\tPRM-<数>\tRD-<数> の ja が台帳の text_sha256 と違う（台帳 …・いま …）: <いまの文>` (the ja of RD-n differs from the ledger's text_sha256 (ledger …, now …): current text; with two fields, `の en か ja が` and the text of the first listed field that the detail has) as a mismatch and exits 1. If the text change was intended, set `text_sha256` to the value from `--hashes` (this is a change to the ledger, so follow the gate's rules)
 - Active promises without `text_sha256` are not checked; their count is shown in the standard output line `# 文の hash（text_sha256）の無い約束 N 件は、…` (N promises without a text hash …) and in the Markdown. It does not turn red
 
-Fields of `drift.json` (all are required except `newRoutes`, `textLang` and `unboundMax`. Types are checked at start; a missing or malformed field exits 2 with the field's name):
+Fields of `drift.json` (all are required except `links`, `code`, `newRoutes`, `textLang` and `unboundMax`. Types are checked at start; a missing or malformed field exits 2 with the field's name):
 
 | Field | Contents |
 |---|---|
 | `name` | The system name shown in the output |
-| `links` | Path to the links.ts settings (relative to this file). `data.lists` and `data.steps` are read as the seven lists, `promises` as requirement details, and `routes` as routes |
+| `links` (optional) | Path to the links.ts settings (relative to this file). `data.lists` and `data.steps` are read as the seven lists, `promises` as requirement details, and `routes` as routes. Without it, (d), (f) and routes are not checked (for a tool whose promises keep their own text and numbers and that has no routes); `newRoutes`, `unboundMax.routes`, routes in `unbound.json` and `--hashes` then need it and are refused |
 | `runners` | For each name in the ledger's runners.json: the command `list` that prints the list of tests, the command `ignored` that prints the tests that do not run, and the regular expression `line` that takes the name from a line (first group). Commands run at the tree's root, without a shell |
 | `skipped` | What tests that do not run are called (appears in the text) |
 | `ledgerOnly` | Prefixes of sources written only in the ledger's from, not in the requirement details' from (for rust-idp, `kani:` for Kani harnesses) |
-| `code` | Paths for listing commits after synced. A non-empty string, or an array of them (each path must exist in the tree; if not, 2). With one, it is shown with that path removed from the file names; with an array, as paths from the tree's root |
+| `code` (optional) | Paths for listing commits after synced. Without it, synced and (3) are not checked (per-PR checking is left to `drift.ts --pr`), and `unboundMax.commits` is refused. A non-empty string, or an array of them (each path must exist in the tree; if not, 2). With one, it is shown with that path removed from the file names; with an array, as paths from the tree's root |
 | `howto` | Where to find how to fix things not yet linked, shown in the Markdown |
 | `textLang` (optional) | The requirement-detail fields that `text_sha256` is checked against: a non-empty array of `ja` and `en` without repeats. Default `["ja"]`. Any listed field may match; `--hashes` uses the first |
 | `newRoutes` (optional) | How to show routes that no promise reaches. `{"show": "all"}` (default) lists them one per line. `{"show": "count"}` shows only the count, and leaves it out of the total of things not yet linked (the guide for closing the issue). Use it for systems where most routes have no promise (such as a row per path in the external object × operation list) |
