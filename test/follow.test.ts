@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { checkFollowConfig, follow } from "../follow.ts";
+import { checkFollowConfig, follow, followLines } from "../follow.ts";
 import { main } from "../drift.ts";
 import type { FollowConfig, FollowNeeds } from "../types.ts";
 
@@ -20,11 +20,14 @@ const BASE: Record<string, unknown> = {
 };
 const promises = (over: object) => ({ [P]: { ...(BASE[P] as object), ...over } });
 const config = (needs: FollowNeeds, over: object = {}): FollowConfig => ({ mode: "fail", units: [{ code: "^src/(.+)\\.ts$", name: "$1", needs, ...over }] });
-const run = (c: FollowConfig, changed: string[], head: Record<string, unknown> = {}, messages = "") => {
-  const r = follow(c, changed, (side, path) => {
-    const v = (side === "head" ? { ...BASE, ...head } : BASE)[path];
-    return v === undefined ? null : JSON.stringify(v);
+const result = (c: FollowConfig, changed: string[], head: Record<string, unknown> = {}, messages = "", base: Record<string, unknown> = {}) =>
+  follow(c, changed, (side, path) => {
+    const v = (side === "head" ? { ...BASE, ...head } : { ...BASE, ...base })[path];
+    // a code file is its text; the rest is JSON / コードの file は文のまま、ほかは JSON
+    return v === undefined || v === null ? null : typeof v === "string" ? v : JSON.stringify(v);
   }, messages);
+const run = (c: FollowConfig, changed: string[], head: Record<string, unknown> = {}, messages = "", base: Record<string, unknown> = {}) => {
+  const r = result(c, changed, head, messages, base);
   return [...r.missing.map((m) => `${m.name}: ${m.needs.join(" ")}`), ...r.excused.map((e) => `- ${e}`)];
 };
 
@@ -37,6 +40,31 @@ test("follow: a file tied to a promise by a target needs that promise to change;
   const added = promises({ "PRM-4": card("four", { module: "a" }) });
   assert.deepEqual(run(c, ["src/a.ts"], added), ["a: promise"]);
   assert.deepEqual(run(c, ["src/a.ts"], { ...added, [M]: [...(BASE[M] as object[]), { file: "src/a.ts", promise: "PRM-4" }] }), []);
+});
+
+test("follow: a file whose lines before testFrom are the same on both sides is not looked at", () => {
+  const c = config({ promise: { by: "targets" } }, { testFrom: "^#\\[cfg\\(test\\)\\]" });
+  const rs = (code: string, tests: string) => `fn a() { ${code} }\n\n#[cfg(test)]\nmod tests { ${tests} }\n`;
+  const before = { "src/a.ts": rs("1", "t1") };
+  assert.deepEqual(run(c, ["src/a.ts"], { "src/a.ts": rs("1", "t2") }, "", before), []);
+  assert.equal(result(c, ["src/a.ts"], { "src/a.ts": rs("1", "t2") }, "", before).looked, 0);
+  assert.deepEqual(run(c, ["src/a.ts"], { "src/a.ts": rs("2", "t1") }, "", before), ["a: promise"]);
+  // no test part on one side, or a new file: the whole file is code / 片側に試験の部分が無い・新しい file は、全部をコードとみる
+  assert.deepEqual(run(c, ["src/a.ts"], { "src/a.ts": "fn a() { 1 }\n" }, "", before), ["a: promise"]);
+  assert.deepEqual(run(c, ["src/a.ts"], { "src/a.ts": rs("1", "t2") }), ["a: promise"]);
+  assert.throws(() => checkFollowConfig({ mode: "fail", units: [{ code: "^src/", name: "s", testFrom: "(", needs: { promise: { by: "any" } } }] }, "f.json"), /testFrom/u);
+});
+
+test("follow: a promise the branch added or changed with no target is named, so the fix is plain", () => {
+  const c = config({ promise: { by: "targets" } });
+  const added = promises({ "PRM-4": card("four", { module: "a" }), "PRM-3": card("three, more", { module: "b" }) });
+  const r = result(c, ["src/a.ts"], added);
+  // PRM-3 has a target (src/b.ts), so only PRM-4 is named / PRM-3 は src/b.ts と結ばれているので、挙げるのは PRM-4 だけ
+  assert.deepEqual(r.untied, ["PRM-4"]);
+  assert.match(followLines(r), /PRM-4/u);
+  assert.deepEqual(result(c, ["src/a.ts"], { ...added, [M]: [...(BASE[M] as object[]), { file: "src/a.ts", promise: "PRM-4" }] }).untied, []);
+  // nothing missing, nothing to name / 抜けが無ければ挙げない
+  assert.deepEqual(result(c, ["src/b.ts"], added).untied, []);
 });
 
 test("follow: with part, any promise of the file's part counts, and one of another part does not", () => {
