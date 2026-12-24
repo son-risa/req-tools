@@ -1099,8 +1099,19 @@
  {
   "promise": "PRM-49",
   "file": "follow.ts",
-  "find": "if (l.endsWith(\";\")) break;",
-  "replace": "if (false) break;",
+  "find": "} else if (c === '\"') inString = true;",
+  "replace": "} else if (false) inString = true;",
+  "expect_red": [
+   "TST-80"
+  ],
+  "why": "試験の中の文字列の括弧を数え、項目が閉じずに file 全体をコードとみなし、試験だけの変更で赤になる",
+  "by": "ledger-2026-12-25"
+ },
+ {
+  "promise": "PRM-49",
+  "file": "follow.ts",
+  "find": ": l.trimEnd().endsWith(\";\")) break;",
+  "replace": ": false) break;",
   "expect_red": [
    "TST-80"
   ],
@@ -1132,8 +1143,8 @@
  {
   "promise": "PRM-49",
   "file": "follow.ts",
-  "find": "!lines[j]!.startsWith(\"}\"); j++);",
-  "replace": "false; j++);",
+  "find": "else if (c === \"}\") depth--;",
+  "replace": "else if (false) depth--;",
   "expect_red": [
    "TST-80"
   ],

@@ -52,6 +52,10 @@ test("follow: a file that is the same on both sides once its test items are take
   // code after a one-line test item, and code after the test module, are still code / 1 行の試験の項目の後ろ・試験の部の後ろもコード
   assert.deepEqual(run(c, ["src/a.ts"], { "src/a.ts": rs("2", "t1", "fn b() {}\n") }, "", before), ["a: promise"]);
   assert.deepEqual(run(c, ["src/a.ts"], { "src/a.ts": rs("1", "t1", "fn b() { 2 }\n") }, "", before), ["a: promise"]);
+  // a one-line test item that opens and closes its braces ends on that line / 括弧を開いて閉じる 1 行の試験の項目は、その行で終わる
+  const one = (n: string) => ({ "src/a.ts": `#[cfg(test)]\nfn noop() {}\n\nfn real() {\n    ${n}\n}\n#[cfg(test)]\nmod t { // c {\n    fn t() { let s = \"{\\\" {\"; let c = '}'; }\n}\nfn z() {}\n` });
+  assert.equal(result(c, ["src/a.ts"], one("2"), "", one("1")).looked, 1);
+  assert.equal(result(c, ["src/a.ts"], one("1"), "", one("1")).looked, 0);
   // a test item with no end: the whole file is code / 終わりの無い試験の項目は、全部をコードとみる
   assert.deepEqual(run(c, ["src/a.ts"], { "src/a.ts": "#[cfg(test)]\nmod tests {\n" }, "", { "src/a.ts": "#[cfg(test)]\nmod tests {\n    t\n" }), ["a: promise"]);
   // no test part on one side, or a new file: the whole file is code / 片側に試験の部分が無い・新しい file は、全部をコードとみる

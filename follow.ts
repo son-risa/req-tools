@@ -170,17 +170,27 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
         code.push(lines[i]!);
         continue;
       }
+      // The item ends where its braces close again, or, if it opens none, at a line ending in ";".
+      // Braces in "strings", in '{' or '}' and after // are not counted.
       let j = i;
-      let block = false;
+      let depth = 0;
+      let opened = false;
+      let inString = false;
       for (; j < lines.length; j++) {
-        const l = lines[j]!.trimEnd();
-        if (l.endsWith(";")) break;
-        if (l.endsWith("{")) {
-          block = true;
-          break;
+        const l = lines[j]!;
+        for (let k = 0; k < l.length; k++) {
+          const c = l[k];
+          if (inString) {
+            if (c === "\\") k++;
+            else if (c === '"') inString = false;
+          } else if (c === '"') inString = true;
+          else if (c === "/" && l[k + 1] === "/") break;
+          else if (c === "'" && l[k + 2] === "'") k += 2;
+          else if (c === "{") (depth++, (opened = true));
+          else if (c === "}") depth--;
         }
+        if (opened ? depth <= 0 : l.trimEnd().endsWith(";")) break;
       }
-      if (block) for (j++; j < lines.length && !lines[j]!.startsWith("}"); j++);
       if (j >= lines.length) return null;
       i = j;
     }
