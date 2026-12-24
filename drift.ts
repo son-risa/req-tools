@@ -321,8 +321,6 @@ export function checkDrift(
     if (!Object.hasOwn(promises, `PRM-${num(r)}`)) bad("要件詳細", r, `${config.name} の ${r} に当たる約束が台帳に無い`);
   }
 
-  const summary = `# 約束 ${Object.keys(promises).length}・試験 ${Object.keys(tests).length}・的 ${mutations.length} を照らした。食い違い ${drift.length} 件`;
-
   // (1)〜(3) 台帳にまだ結ばれていないもの
   const newTests = new Map<string, string[]>();
   for (const r of [...runners].sort()) {
@@ -343,6 +341,19 @@ export function checkDrift(
   // count のときは経路を並べず、結ばれていないものの合計（issue を閉じる目安）にも入れない
   const routesCounted = (config.newRoutes?.show ?? "all") === "all";
   const nTotal = nTests + (routesCounted ? newRoutes.length : 0) + (commits?.length ?? 0);
+
+  // 上限は増やさない歯止め。超えた種類は赤、下回った種類は上限を下げる目安を出す
+  const counts = { tests: nTests, routes: newRoutes.length, commits: commits?.length ?? 0 };
+  const below: string[] = [];
+  for (const kind of ["tests", "routes", "commits"] as const) {
+    const max = config.unboundMax?.[kind];
+    if (max === undefined) continue;
+    if (counts[kind] > max) bad("結ばれていない", "drift.json", `unboundMax.${kind} の ${max} を超えた: ${counts[kind]}`);
+    else if (counts[kind] < max) below.push(`${kind} ${counts[kind]}/${max}`);
+  }
+  // 上限を超えた食い違いも数に入れるため、summary はこの後で作る
+  const summary0 = `# 約束 ${Object.keys(promises).length}・試験 ${Object.keys(tests).length}・的 ${mutations.length} を照らした。食い違い ${drift.length} 件`;
+  const summary = below.length ? `${summary0}\n# unboundMax より少ない（drift.json の上限を下げてよい）: ${below.join("・")}` : summary0;
 
   const head = git(root, "rev-parse", "HEAD").stdout.trim();
   const md = [
@@ -433,6 +444,13 @@ export function checkConfig(x: unknown, file: string): DriftConfig {
     const nr = c.newRoutes as Json;
     if (!nr || typeof nr !== "object" || Array.isArray(nr) || !["all", "count"].includes(nr.show)) {
       bad.push("newRoutes（show が all か count の object）");
+    }
+  }
+  if (c.unboundMax !== undefined) {
+    const m = c.unboundMax as Json;
+    const okNum = (v: unknown) => v === undefined || (Number.isInteger(v) && (v as number) >= 0);
+    if (!m || typeof m !== "object" || Array.isArray(m) || Object.keys(m).some((k) => !["tests", "routes", "commits"].includes(k)) || !Object.values(m).every(okNum)) {
+      bad.push("unboundMax（tests・routes・commits を 0 以上の整数で持つ object）");
     }
   }
   if (!isStrings(c.ledgerOnly)) bad.push("ledgerOnly（文字列の配列）");

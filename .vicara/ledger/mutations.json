@@ -1183,5 +1183,16 @@
   ],
   "why": "約束の抜けが無い枝でも挙げ、緑の出力を乱す",
   "by": "ledger-2026-12-25"
+ },
+ {
+  "promise": "PRM-51",
+  "file": "drift.ts",
+  "find": "if (counts[kind] > max) bad(",
+  "replace": "if (counts[kind] > max + 1) bad(",
+  "expect_red": [
+   "TST-82"
+  ],
+  "why": "上限を 1 つ超えても赤にならない",
+  "by": "ledger-2026-12-25"
  }
 ]

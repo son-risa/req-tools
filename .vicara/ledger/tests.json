@@ -568,5 +568,12 @@
   "promises": [
    "PRM-50"
   ]
+ },
+ "TST-82": {
+  "name": "drift.test.ts > unboundMax turns a kind red only when its count goes over the cap, and names the kinds whose cap can go down",
+  "runner": "node",
+  "promises": [
+   "PRM-51"
+  ]
  }
 }

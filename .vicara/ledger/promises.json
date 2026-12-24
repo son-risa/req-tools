@@ -966,5 +966,24 @@
    "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
   },
   "text_sha256": "723af78a85ec97e461bdeaacb7fe06ccff97f66821d8eabbbc7e0b8ce3a2624d"
+ },
+ "PRM-51": {
+  "detail": "RD-51",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "drift",
+  "from": [
+   "A-002"
+  ],
+  "check": "drift.test.ts > unboundMax turns a kind red only when its count goes over the cap, and names the kinds whose cap can go down",
+  "break": "結ばれていないものが上限を超えて増えても赤にならない",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "d13d297",
+   "date": "2026-12-25",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "4d435f6215ff5ed58ecc8cf7575e0d73e04cfba24ff87cb1ad67843c4bc41db0"
  }
 }
