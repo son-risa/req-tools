@@ -840,7 +840,7 @@
     "find": "return r.missing.length && config.mode === \"fail\" ? 1 : 0;"
    },
    "parent": null,
-   "reader": "follow.ts:223"
+   "reader": "follow.ts:232"
   },
   {
    "id": "ST-048",
@@ -874,7 +874,7 @@
     "find": "const compiled: [FollowUnit, RegExp][] = config.units.map("
    },
    "parent": null,
-   "reader": "follow.ts:147"
+   "reader": "follow.ts:151"
   }
  ],
  "SCL": {

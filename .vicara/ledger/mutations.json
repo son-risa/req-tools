@@ -1051,5 +1051,27 @@
   ],
   "why": "道の綴りを間違えると、ずっと何も見ずに緑",
   "by": "ledger-2026-12-24"
+ },
+ {
+  "promise": "PRM-48",
+  "file": "follow.ts",
+  "find": "u.ifFile === undefined || tree.head.has(fill(u.ifFile, m))",
+  "replace": "true",
+  "expect_red": [
+   "TST-79"
+  ],
+  "why": "ifFile の綴りを間違えると、ずっと何も見ずに緑",
+  "by": "ledger-2026-12-24"
+ },
+ {
+  "promise": "PRM-48",
+  "file": "follow.ts",
+  "find": "if (!Array.isArray(targets)) throw",
+  "replace": "if (false) throw",
+  "expect_red": [
+   "TST-79"
+  ],
+  "why": "的の台帳の形が違うと、的 0 本と読み、どの約束でもよいことになる",
+  "by": "ledger-2026-12-24"
  }
 ]

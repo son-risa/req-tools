@@ -403,8 +403,8 @@
     "ST-047",
     "X-05"
    ],
-   "en": "drift.ts --pr exits 1 when something did not follow, 0 in list mode with the same lines, and 2 when it could not look: no common commit with the base, no settings file, or a code pattern that fits no file.",
-   "ja": "drift.ts --pr は、抜けがあれば 1、mode が list なら同じ行を出して 0、見られなければ 2 で終わる。見られないのは、比べる先との分かれ目が無い、設定の file が無い、code がどの file にも当たらないとき"
+   "en": "drift.ts --pr exits 1 when something did not follow, 0 in list mode with the same lines, and 2 when it could not look: no common commit with the base, no settings file, a unit that fits no file, a ledger of another form, or a --root that is not the top of the git tree.",
+   "ja": "drift.ts --pr は、抜けがあれば 1、mode が list なら同じ行を出して 0、見られなければ 2 で終わる。見られないのは、比べる先との分かれ目が無い、設定の file が無い、どの file にも当てはまらない組がある、台帳の形が違う、--root が git の木の根でないとき"
   }
  ]
 }

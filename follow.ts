@@ -65,7 +65,7 @@ export function checkFollowConfig(x: unknown, file: string): FollowConfig {
           (r.where === undefined || (isObject(r.where) && Object.values(r.where).every(isText)));
         if (!Array.isArray(n.requirement) || !n.requirement.length || !n.requirement.every(ok)) {
           bad.push(`${at}needs.requirement（file・at と、あれば where を持つ object の、空でない配列）`);
-        }
+        } else n.requirement.forEach((r, j) => known(r, ["file", "at", "where"], `${at}needs.requirement[${j}].`));
       }
       if (n.page !== undefined && (!Array.isArray(n.page) || !n.page.length || !n.page.every(isRegExp))) {
         bad.push(`${at}needs.page（正規表現の、空でない配列）`);
@@ -105,8 +105,12 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
   let ledgers: [Ledger, Ledger] | undefined;
   const bothLedgers = (): [Ledger, Ledger] =>
     (ledgers ??= (["base", "head"] as const).map((side) => {
-      const t = json(side, `${dir}/mutations.json`) ?? [];
-      return { promises: json(side, `${dir}/promises.json`) ?? {}, targets: Array.isArray(t) ? t : (t.targets ?? []) };
+      const t = json(side, `${dir}/mutations.json`) ?? [], targets = Array.isArray(t) ? t : t.targets;
+      const promises = json(side, `${dir}/promises.json`) ?? {};
+      // Read as no targets, any promise would do for every file / 的 0 本と読むと、どの file もどの約束でもよいことになる
+      if (!Array.isArray(targets)) throw new DataError(`${dir}/mutations.json が的の配列でない（${side}）`);
+      if (!isObject(promises)) throw new DataError(`${dir}/promises.json が object でない（${side}）`);
+      return { promises, targets };
     }) as [Ledger, Ledger]);
 
   // Only what a promise says and whether it holds: a new date or check name keeps nothing up to date
@@ -184,8 +188,9 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
 export function followMain(root: string, ref: string, configPath: string): number {
   const git = (...a: string[]): string =>
     execFileSync("git", ["-C", root, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 256 << 20 });
-  let base: string, changed: string[], messages: string, tree: Record<Side, Set<string>>;
+  let base: string, changed: string[], messages: string, tree: Record<Side, Set<string>>, inside: string;
   try {
+    inside = git("rev-parse", "--show-prefix").trim();
     base = git("merge-base", ref, "HEAD").trim();
     changed = git("diff", "--name-only", "--no-renames", "-z", base, "HEAD").split("\0").filter(Boolean);
     messages = git("log", "--format=%B", `${base}..HEAD`);
@@ -195,6 +200,7 @@ export function followMain(root: string, ref: string, configPath: string): numbe
     // Not looking is not a pass (a shallow clone has no merge base) / 見られないことを、そろっていると読まない
     throw new DataError(`${ref} と比べられない（浅い clone か、名が違う） / cannot compare with ${ref} (a shallow clone, or a wrong name)`);
   }
+  if (inside) throw new DataError(`--root は git の木の根を指す（${inside} の中を指している） / --root must be the top of the git tree`);
   const read: ReadSide = (side, path) => (tree[side].has(path) ? git("show", `${side === "base" ? base : "HEAD"}:${path}`) : null);
   const text = read("head", configPath);
   if (text === null) throw new DataError(`${configPath} が枝の先に無い / ${configPath} is not in HEAD`);
@@ -205,9 +211,12 @@ export function followMain(root: string, ref: string, configPath: string): numbe
     throw new DataError(`${configPath} を JSON として読めない`);
   }
   const config = checkFollowConfig(raw, configPath);
-  // A pattern that fits no file looks at nothing for ever / どの file にも当たらない code は、ずっと何も見ない
-  const idle = config.units.filter((u) => { const re = new RegExp(u.code, "u"); return ![...tree.head, ...tree.base].some((f) => re.test(f)); });
-  if (idle.length) throw new DataError(`${configPath} の code がどの file にも当たらない: ${idle.map((u) => u.code).join("・")}`);
+  // A unit that fits no file looks at nothing for ever / どの file にも当てはまらない組は、ずっと何も見ない
+  const idle = config.units.filter((u) => {
+    const re = new RegExp(u.code, "u");
+    return ![...tree.head, ...tree.base].some((f) => { const m = re.exec(f); return m && (u.ifFile === undefined || tree.head.has(fill(u.ifFile, m))); });
+  });
+  if (idle.length) throw new DataError(`${configPath} の code（と ifFile）がどの file にも当たらない: ${idle.map((u) => [u.code, u.ifFile].filter(Boolean).join(" + ")).join("・")}`);
 
   const r = follow(config, changed, read, messages);
   const out = r.missing.map((m) => `✗ ${m.name}: ${m.needs.join(", ")} did not change with the code / コードと一緒に変わっていない（${m.files.join("・")}）`);

@@ -109,13 +109,14 @@ test("follow: a wrong setting is refused by name", () => {
   bad({ mode: "fail", units: [{ ...unit, needs: { promise: { by: "all" } } }] }, /promise/u);
   bad({ mode: "fail", units: [{ ...unit, needs: { page: ["("] } }] }, /page/u);
   bad({ mode: "fail", units: [{ ...unit, needs: { requirement: [{ file: "a" }] } }] }, /requirement/u);
+  bad({ mode: "fail", units: [{ ...unit, needs: { requirement: [{ file: "a", at: "rows", wher: { gate: "$1" } }] } }] }, /requirement\[0\]\.wher/u);
 });
 
 test("drift.ts --pr: 1 when the code changed alone, 0 in list mode or with a reason, 2 when it cannot look", () => {
   const d = mkdtempSync(join(tmpdir(), "follow-"));
   const git = (...a: string[]) => execFileSync("git", ["-C", d, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=/dev/null", ...a], { stdio: "pipe" });
   const put = (f: string, t: string) => { mkdirSync(dirname(join(d, f)), { recursive: true }); writeFileSync(join(d, f), t); };
-  const settings = (mode: string, code = "^src/") => JSON.stringify({ mode, units: [{ code, name: "$0", needs: { promise: { by: "targets" } } }] });
+  const settings = (mode: string, code = "^src/", more = {}) => JSON.stringify({ mode, units: [{ code, ...more, name: "$0", needs: { promise: { by: "targets" } } }] });
   const pr = (...more: string[]) => {
     let out = "";
     const so = process.stdout.write, se = process.stderr.write;
@@ -129,6 +130,7 @@ test("drift.ts --pr: 1 when the code changed alone, 0 in list mode or with a rea
     put(".vicara/follow.json", settings("fail"));
     put("list.json", settings("list"));
     put("idle.json", settings("fail", "^source/"));
+    put("idle-page.json", settings("fail", "^src/", { ifFile: "doc/a.md" }));
     git("add", "."); git("commit", "-qm", "base"); git("checkout", "-qb", "work");
     assert.equal(pr().code, 0);
     put("src/a.ts", "2"); git("commit", "-qam", "change");
@@ -141,12 +143,18 @@ test("drift.ts --pr: 1 when the code changed alone, 0 in list mode or with a rea
     const idle = pr("--config", "idle.json");
     assert.equal(idle.code, 2);
     assert.match(idle.out, /\^source\//u);
+    const idlePage = pr("--config", "idle-page.json");
+    assert.equal(idlePage.code, 2);
+    assert.match(idlePage.out, /doc\/a\.md/u);
     assert.equal(pr("--config", "gone.json").code, 2);
+    assert.equal(pr("--root", join(d, "src")).code, 2);
     assert.equal(pr("--pr", "no-such-branch").code, 2);
     assert.equal(pr("--ledger", "x").code, 2);
     git("commit", "-q", "--allow-empty", "-m", "note", "-m", "No-Change: src/a.ts: renamed a local variable");
     const excused = pr();
     assert.equal(excused.code, 0);
     assert.match(excused.out, /^- No-Change src\/a\.ts promise: renamed a local variable$/mu);
+    put(M, "{}"); git("commit", "-qam", "a ledger of another form");
+    assert.equal(pr().code, 2);
   } finally { rmSync(d, { recursive: true, force: true }); }
 });

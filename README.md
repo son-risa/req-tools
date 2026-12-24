@@ -83,7 +83,7 @@ node drift.ts --pr <base branch, such as origin/main> --root <the system's tree>
 
 When code changes, its promise, its requirement and its page should change in the same pull request. This looks at what the branch changed since it left the base, and names the code whose promise, requirement or page stayed as it was. The settings are the system's own, in `.vicara/follow.json` (another path with `--config`), read from the branch. Fetch the full history. The system's CI pins a version (commit) of req-tools.
 
-- The exit value is 0 when everything followed, 1 when something did not, and 2 when it could not look: no common commit with the base (a shallow clone), a missing or malformed setting, a `code` pattern that fits no file, or a file named in the settings that is not there. With `"mode": "list"` it prints the same lines and exits 0 instead of 1.
+- The exit value is 0 when everything followed, 1 when something did not, and 2 when it could not look: no common commit with the base (a shallow clone), a missing or malformed setting, a unit whose `code` (with its `ifFile`) fits no file, a file named in the settings that is not there, a ledger of another form, or a `--root` that is not the top of the git tree. With `"mode": "list"` it prints the same lines and exits 0 instead of 1.
 - When the behaviour stays as it was, say so in a commit message of the branch, one line for each name, with a reason of 10 characters or more on the same line: `No-Change: <name> [promise|requirement|page|all]: <reason>` (nothing between the name and the colon means all). These lines are printed too, so that they can be read and counted.
 - It does not read whether the new text is right. That is the reviewer's to judge.
 
