@@ -1289,7 +1289,7 @@
   "find": "if (promise.by === \"named\") g.named.add(fill(promise.in, m));",
   "replace": "if (false) {}",
   "expect_red": [
-   "TST-86"
+   "TST-103"
   ],
   "why": "名指しの file で見た組にも、的を足せと案内する",
   "by": "ledger-2026-12-26"
@@ -1300,7 +1300,7 @@
   "find": "movedIds().filter(active) : []",
   "replace": "movedIds() : []",
   "expect_red": [
-   "TST-86"
+   "TST-103"
   ],
   "why": "引退させた約束の番号まで、書けと案内する",
   "by": "ledger-2026-12-26"
