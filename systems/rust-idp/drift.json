@@ -22,5 +22,6 @@
   "ledgerOnly": ["kani:"],
   "code": "src/",
   "textLang": ["en"],
+  "unboundMax": {"tests": 0,  "routes": 0},
   "howto": "the section \"Fixing things not yet linked\" of req-tools `README.md`"
 }
