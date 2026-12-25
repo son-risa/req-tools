@@ -589,5 +589,125 @@
   "promises": [
    "PRM-53"
   ]
+ },
+ "TST-85": {
+  "name": "build.test.ts > the steps check reads the permission columns from the config's actors, not from a fixed layout",
+  "runner": "node",
+  "promises": [
+   "PRM-20"
+  ]
+ },
+ "TST-86": {
+  "name": "build.test.ts > a config that gives the operator its own column builds 17 cells and checks operator steps against that column and the settings it sets",
+  "runner": "node",
+  "promises": [
+   "PRM-20"
+  ]
+ },
+ "TST-87": {
+  "name": "drift.test.ts > (b) a test whose runner has no list",
+  "runner": "node",
+  "promises": [
+   "PRM-2"
+  ]
+ },
+ "TST-88": {
+  "name": "drift.test.ts > a key that only the object prototype has is not a promise or a test",
+  "runner": "node",
+  "promises": [
+   "PRM-3"
+  ]
+ },
+ "TST-89": {
+  "name": "drift.test.ts > (d) seven lists without any id, and a routes file without any route, exit 2",
+  "runner": "node",
+  "promises": [
+   "PRM-9"
+  ]
+ },
+ "TST-90": {
+  "name": "drift.test.ts > a code list lists commits that change any of its paths, with paths from the root, and checks every path is in the tree",
+  "runner": "node",
+  "promises": [
+   "PRM-9"
+  ]
+ },
+ "TST-91": {
+  "name": "drift.test.ts > newRoutes.show count gives only the number of untraced routes and leaves them out of the total",
+  "runner": "node",
+  "promises": [
+   "PRM-8"
+  ]
+ },
+ "TST-92": {
+  "name": "drift.test.ts > textLang picks the detail field(s) text_sha256 is checked against; any listed field may match, and --hashes uses the first",
+  "runner": "node",
+  "promises": [
+   "PRM-6",
+   "PRM-10"
+  ]
+ },
+ "TST-93": {
+  "name": "links.test.ts > the word for a manual check comes from the config",
+  "runner": "node",
+  "promises": [
+   "PRM-16"
+  ]
+ },
+ "TST-94": {
+  "name": "links.test.ts > a configured field that the ledger never fills is an error",
+  "runner": "node",
+  "promises": [
+   "PRM-15"
+  ]
+ },
+ "TST-95": {
+  "name": "links.test.ts > a nonfunctional link that names no row, promise or nonfunctional row is an error",
+  "runner": "node",
+  "promises": [
+   "PRM-15"
+  ]
+ },
+ "TST-96": {
+  "name": "links.test.ts > a nonfunctional verify that is not an array of {how, ref} is an error, not a row without a check",
+  "runner": "node",
+  "promises": [
+   "PRM-15"
+  ]
+ },
+ "TST-97": {
+  "name": "links.test.ts > a configured place field that the ledger never fills is reported by its path",
+  "runner": "node",
+  "promises": [
+   "PRM-17"
+  ]
+ },
+ "TST-98": {
+  "name": "pages.test.ts > a missing or unknown argument, and a root that is not a git tree, end with 2",
+  "runner": "node",
+  "promises": [
+   "PRM-39"
+  ]
+ },
+ "TST-99": {
+  "name": "placement.test.ts > checkAll: --self-repo checks that repo's paths on its own ref, and others on the main ref",
+  "runner": "node",
+  "promises": [
+   "PRM-29"
+  ]
+ },
+ "TST-100": {
+  "name": "places.test.ts > a mark that is once in its file becomes the file:line of the field, also inside arrays",
+  "runner": "node",
+  "promises": [
+   "PRM-24"
+  ]
+ },
+ "TST-101": {
+  "name": "places.test.ts > a mark that is not exactly once in its file, or whose file is missing, ends with 1 and names the row",
+  "runner": "node",
+  "promises": [
+   "PRM-24"
+  ]
  }
 }
