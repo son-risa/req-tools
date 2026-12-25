@@ -34,6 +34,17 @@
         "true"
       ],
       "line": "^(AmateMacTests/[A-Za-z0-9_]+/test[A-Za-z0-9_]+)$"
+    },
+    "xctest-desk": {
+      "list": [
+        "sh",
+        "-c",
+        "awk 'FNR==1{cls=\"\"} /^(final )?class [A-Za-z0-9_]+/{for(i=1;i<=NF;i++) if($i==\"class\"){c=$(i+1); sub(/[:{].*/,\"\",c); cls=c}} /func test[A-Za-z0-9_]*\\(/{match($0,/func test[A-Za-z0-9_]*/); f=substr($0,RSTART+5,RLENGTH-5); n=split(FILENAME,p,\"/\"); print p[1]\"/\"cls\"/\"f}' AmateDeskTests/*.swift"
+      ],
+      "ignored": [
+        "true"
+      ],
+      "line": "^(AmateDeskTests/[A-Za-z0-9_]+/test[A-Za-z0-9_]+)$"
     }
   },
   "textLang": ["en"],
@@ -47,6 +58,6 @@
   "newRoutes": {
     "show": "count"
   },
-  "unboundMax": {"tests": 0, "routes": 0},
+  "unboundMax": {"tests": 93, "routes": 0},
   "howto": "the section \"Fixing things not yet linked\" of req-tools `README.md`"
 }
