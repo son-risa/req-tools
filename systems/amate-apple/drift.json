@@ -47,6 +47,6 @@
   "newRoutes": {
     "show": "count"
   },
-  "unboundMax": {"tests": 115,  "routes": 110},
+  "unboundMax": {"tests": 115, "routes": 110},
   "howto": "the section \"Fixing things not yet linked\" of req-tools `README.md`"
 }
