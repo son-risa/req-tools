@@ -1063,5 +1063,214 @@
    "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
   },
   "text_sha256": "6a37dfba0a1cbf82927a4cb2a6dd82d00b10f0fb5578c31c73b21f900b696719"
+ },
+ "PRM-56": {
+  "detail": "RD-56",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "build",
+  "from": [
+   "A-006"
+  ],
+  "check": "build.test.ts > a retired promise leaves the screens and the external lists, and a row it alone held turns to なし",
+  "break": "引退した約束が頁に残る、または台帳に無い約束が手書きで頁に載る",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "2be7101",
+   "date": "2026-12-26",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "538ae3d9d7682025cca3768690ff418a2eeeea2f7b98ec66f0e57e0c8d8329e7"
+ },
+ "PRM-57": {
+  "detail": "RD-57",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "build",
+  "from": [
+   "A-006"
+  ],
+  "check": "build.test.ts > a row with no permission cells and no label stops the build when it carries only a status",
+  "break": "中身の無い行が状態だけを持って頁に載り、読む人が何の行か分からない",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "2be7101",
+   "date": "2026-12-26",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "7efb1438108e407b36bd3c8c1914d088e973b2e3dc1468cac88c2f9f9e7d13d3"
+ },
+ "PRM-58": {
+  "detail": "RD-58",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "build",
+  "from": [
+   "A-006"
+  ],
+  "check": "build.test.ts > a string in the lists that holds </script> does not close the script it is put in",
+  "break": "一覧の文に </script> があると頁が壊れ、後ろの文が台本として動く",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "2be7101",
+   "date": "2026-12-26",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "7f89232f9def6db55e3e6e1d6a189f77c0c3cc499123acb7ab950bf06bbf3829"
+ },
+ "PRM-59": {
+  "detail": "RD-59",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "drift",
+  "from": [
+   "A-001"
+  ],
+  "check": "drift.test.ts > (3) merge commits are not listed among the commits after synced",
+  "break": "merge の commit まで数えて、見直すべき commit の数がふくらむ",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "2be7101",
+   "date": "2026-12-26",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "02a8ec3249e16c66fe236e0e6cd49028aa9f0d353e650b9f4b0a8cd5840430de"
+ },
+ "PRM-60": {
+  "detail": "RD-60",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "drift",
+  "from": [
+   "A-001"
+  ],
+  "check": "drift.test.ts > (e) an unbound test that is also in the ledger, an unbound route that is not in the routes file, and a missing synced",
+  "break": "外す一覧や synced の書き損じが黙って通り、数えるべきものが数えられない",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "2be7101",
+   "date": "2026-12-26",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "ad230b4360dad9d9f29f5853d548e8f4fa6abe99fea54fb27b8f222be5a790c6"
+ },
+ "PRM-61": {
+  "detail": "RD-61",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "drift",
+  "from": [
+   "A-001"
+  ],
+  "check": "drift.test.ts > newRoutes.show count gives only the number of untraced routes and leaves them out of the total",
+  "break": "経路を数だけにした system で、たどれない経路が合計に入り CI が赤になる",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "2be7101",
+   "date": "2026-12-26",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "4862d3d04c06ca0ac1d638ffb1b21fb915a6cb68f30051c4ad2eef8e98e31f63"
+ },
+ "PRM-62": {
+  "detail": "RD-62",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "facts.ts",
+  "from": [
+   "A-017"
+  ],
+  "check": "facts.test.ts > a missing or unknown argument and a repo that is not owner/name end with 2",
+  "break": "引数の書き損じで、違う repo の数を書いた facts を出す",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "2be7101",
+   "date": "2026-12-26",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "1047bc2a265761c25c45587c9d398aadff3568ecdbbaaa8ef61de189b9f17712"
+ },
+ "PRM-63": {
+  "detail": "RD-63",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "nf-sort",
+  "from": [
+   "A-007"
+  ],
+  "check": "nf-sort.test.ts > a level, list or assurance row keeps its content only in the nonfunctional row, and its reason names no other row and no date",
+  "break": "非機能の中身が 2 か所に分かれて食い違う、または理由に古い日付が残る",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "2be7101",
+   "date": "2026-12-26",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "a55b7305d3cdf9efc43699d3f0a3b1219bc0060943649bd87b4cb4323476e466"
+ },
+ "PRM-64": {
+  "detail": "RD-64",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "nf-sort",
+  "from": [
+   "A-007"
+  ],
+  "check": "nf-sort.test.ts > a nonfunctional id given twice, and links that are not an array of strings, are errors",
+  "break": "形の崩れた入力で、どの項目か分からない TypeError で止まるか、黙って通る",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "2be7101",
+   "date": "2026-12-26",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "027dc70b240abacca4c5092b9cc27e601b0143dcf32283798d4660706cd7bda1"
+ },
+ "PRM-65": {
+  "detail": "RD-65",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "places.ts",
+  "from": [
+   "A-010"
+  ],
+  "check": "places.test.ts > missing arguments or a config without data.lists end with 2",
+  "break": "設定の誤りで、一覧を読まずに「ずれなし」と出す",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "2be7101",
+   "date": "2026-12-26",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "00a5b55fd8a9347900276efe004aa576726890d18cacd30ab8dac4b94c086f33"
+ },
+ "PRM-66": {
+  "detail": "RD-66",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "placement-table.ts",
+  "from": [
+   "A-014"
+  ],
+  "check": "placement.test.ts > table writes a header and one line per row, per language",
+  "break": "置き場の表が欠けた文や崩れた行のまま文書に書かれる",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "2be7101",
+   "date": "2026-12-26",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "001fa6730eacfe9122867c38666a47ada85c70032f3a4d94f880066d90969ace"
  }
 }

@@ -3,11 +3,11 @@
  "repo": "son-risa/req-tools",
  "counts": {
   "promises": {
-   "active": 54
+   "active": 65
   },
-  "tests": 102,
-  "mutations": 118,
-  "requirementDetails": 54,
+  "tests": 120,
+  "mutations": 139,
+  "requirementDetails": 65,
   "nonfunctional": 9,
   "routes": 43,
   "lists": [
@@ -421,6 +421,83 @@
    "detail": "RD-55",
    "en": "When a promise did not follow by the named file, drift.ts --pr names that file, says only the promises written in it count, and lists the active promises the branch changed, which it does not name. It does not advise adding a target for them.",
    "ja": "名指しの file で見て約束が一緒に変わっていないとき、drift.ts --pr は、その file と、数えるのはそこに番号の書いてある約束だけであることと、枝で変わった有効な約束のうち、そこに番号の無いものを出す。的を足せとは言わない"
+  },
+  {
+   "id": "PRM-56",
+   "state": "active",
+   "detail": "RD-56",
+   "en": "build.ts takes the promises of an operation or a setting only from the ledger's operations and settings fields, and only active ones. It takes a retired promise off every screen and external-system list, and a cell that only the retired promise held turns to なし. Promises written into the lists for an operation or a setting stop the build with that row.",
+   "ja": "build.ts は、操作と設定の約束を台帳の operations・settings の欄からだけ、有効なものだけ取る。引退した約束はどの画面・外部システムの一覧からも外し、それだけが持っていた欄は「なし」になる。一覧に操作や設定の約束が手で書いてあれば、その行を名指しして止まる"
+  },
+  {
+   "id": "PRM-57",
+   "state": "active",
+   "detail": "RD-57",
+   "en": "build.ts stops, naming the row, when a row of the lists has no permission cells and no label but carries a status.",
+   "ja": "一覧の行に権限の欄も名札も無いのに状態だけがあるとき、build.ts はその行を名指しして止まる"
+  },
+  {
+   "id": "PRM-58",
+   "state": "active",
+   "detail": "RD-58",
+   "en": "build.ts writes the lists into the page so that a string holding </script> does not close the script it is put in.",
+   "ja": "build.ts は一覧を頁に埋めるとき、</script> を含む文字列が、埋めた script を閉じないように書く"
+  },
+  {
+   "id": "PRM-59",
+   "state": "active",
+   "detail": "RD-59",
+   "en": "drift.ts leaves merge commits out of the commits after synced.",
+   "ja": "drift.ts は、synced の後の commit の一覧に merge の commit を入れない"
+  },
+  {
+   "id": "PRM-60",
+   "state": "active",
+   "detail": "RD-60",
+   "en": "drift.ts reports a drift when an excluded test is also in the ledger or no runner lists it, when an excluded route is not in the routes file, and when the synced commit is missing or not in the history.",
+   "ja": "外した試験が台帳にも在るか、どの runner の一覧にも無いとき、外した経路が経路の file に無いとき、synced の commit が無いか履歴の外にあるとき、drift.ts はずれとして出す"
+  },
+  {
+   "id": "PRM-61",
+   "state": "active",
+   "detail": "RD-61",
+   "en": "With newRoutes.show set to count, drift.ts gives only the number of untraced routes, does not list them, and leaves them out of the total.",
+   "ja": "newRoutes.show が count のとき、drift.ts は約束からたどれない経路の数だけを出し、一覧にせず、合計にも入れない"
+  },
+  {
+   "id": "PRM-62",
+   "state": "active",
+   "detail": "RD-62",
+   "en": "facts.ts ends with 2 when an argument is missing or unknown, or when --repo is not owner/name.",
+   "ja": "引数が足りないか知らないもののとき、または --repo が owner/name の形でないとき、facts.ts は 2 で終わる"
+  },
+  {
+   "id": "PRM-63",
+   "state": "active",
+   "detail": "RD-63",
+   "en": "nf-sort.ts ends with 1 when a level, list or assurance item has content of its own, when its reason names a nonfunctional row its links lack, or when a reason holds a date.",
+   "ja": "水準・一覧・保証の項目が自分の中身を持つとき、理由がつながりに無い非機能の行を名指すとき、理由に日付があるとき、nf-sort.ts は 1 で終わる"
+  },
+  {
+   "id": "PRM-64",
+   "state": "active",
+   "detail": "RD-64",
+   "en": "nf-sort.ts ends with 1, naming the item and not with a TypeError, when a nonfunctional id is given twice, when links is not an array of strings, when name, body or why is not a string, or when a needed reason or body is empty.",
+   "ja": "非機能の番号が 2 度あるとき、links が文字列の並びでないとき、name・body・why が文字列でないとき、要る理由や中身が空のとき、nf-sort.ts は TypeError ではなく、その項目を名指しして 1 で終わる"
+  },
+  {
+   "id": "PRM-65",
+   "state": "active",
+   "detail": "RD-65",
+   "en": "places.ts ends with 2 when arguments are missing or the config has no data.lists file list, and with 1, naming the file, when a lists file is not JSON.",
+   "ja": "引数が足りないとき、または設定に data.lists の file の並びが無いとき、places.ts は 2 で終わる。一覧の file が JSON でないときは、その file を名指しして 1 で終わる"
+  },
+  {
+   "id": "PRM-66",
+   "state": "active",
+   "detail": "RD-66",
+   "en": "placement-table.ts writes the table with a header and one line per row in each language. It refuses a missing text, a cell with a pipe, or no rows, and replaces only the text between the one pair of markers.",
+   "ja": "placement-table.ts は、言語ごとに見出しと 1 行ずつの表を書く。文の欠け、| を含む欄、行が無いことは断り、ただ 1 組の印の間だけを置き換える"
   }
  ]
 }

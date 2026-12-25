@@ -1304,5 +1304,236 @@
   ],
   "why": "引退させた約束の番号まで、書けと案内する",
   "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-56",
+  "file": "build.ts",
+  "find": "    if (promise.state !== \"current\") continue;",
+  "replace": "    if (false) continue;",
+  "expect_red": [
+   "TST-105"
+  ],
+  "why": "引退した約束まで操作・設定の欄に載せる",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-56",
+  "file": "build.ts",
+  "find": "      return promise.state === \"current\";",
+  "replace": "      return true;",
+  "expect_red": [
+   "TST-104"
+  ],
+  "why": "引退した約束が画面・外部の一覧に残る",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-56",
+  "file": "build.ts",
+  "find": "if (mark.s.length > 0) throw new Error(`the lists name promises for ${row}; the ledger's operations hold them`);",
+  "replace": "",
+  "expect_red": [
+   "TST-106"
+  ],
+  "why": "一覧に手で書いた操作の約束を黙って通す",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-56",
+  "file": "build.ts",
+  "find": "if (mark.t.startsWith(SUPPORTED) && had > 0 && mark.p.length === 0) mark.t = NONE;",
+  "replace": "if (false) mark.t = NONE;",
+  "expect_red": [
+   "TST-104"
+  ],
+  "why": "引退した約束だけが持っていた欄が「なし」にならない",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-57",
+  "file": "build.ts",
+  "find": "if (row.cells === undefined && row.label === undefined && row.status !== \"\")",
+  "replace": "if (false)",
+  "expect_red": [
+   "TST-107"
+  ],
+  "why": "状態だけの空の行を通す",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-58",
+  "file": "build.ts",
+  "find": "JSON.stringify(value).replace(/<\\//g, \"<\\\\/\")",
+  "replace": "JSON.stringify(value)",
+  "expect_red": [
+   "TST-108"
+  ],
+  "why": "</script> が埋めた script を閉じる",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-59",
+  "file": "drift.ts",
+  "find": "git(root, \"log\", \"--no-merges\", ",
+  "replace": "git(root, \"log\", ",
+  "expect_red": [
+   "TST-109"
+  ],
+  "why": "merge の commit も数える",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-60",
+  "file": "drift.ts",
+  "find": "if ([...testNames].some((n) => under(n, key))) bad(",
+  "replace": "if (false) bad(",
+  "expect_red": [
+   "TST-110"
+  ],
+  "why": "台帳にも在る外した試験を見逃す",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-60",
+  "file": "drift.ts",
+  "find": "if (![...allListed].some((n) => under(n, key))) bad(",
+  "replace": "if (false) bad(",
+  "expect_red": [
+   "TST-111"
+  ],
+  "why": "どの runner にも無い外した試験を見逃す",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-60",
+  "file": "drift.ts",
+  "find": "} else if (git(root, \"merge-base\", \"--is-ancestor\", synced, \"HEAD\").status !== 0) {",
+  "replace": "} else if (false) {",
+  "expect_red": [
+   "TST-111"
+  ],
+  "why": "履歴の外の synced を見逃す",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-61",
+  "file": "drift.ts",
+  "find": "const routesCounted = (config.newRoutes?.show ?? \"all\") === \"all\";",
+  "replace": "const routesCounted = true;",
+  "expect_red": [
+   "TST-112"
+  ],
+  "why": "数だけの設定でも経路を合計に入れる",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-62",
+  "file": "facts.ts",
+  "find": "if (!/^[A-Za-z0-9_.-]+\\/[A-Za-z0-9_.-]+$/.test(repo)) throw new FactsError(",
+  "replace": "if (false) throw new FactsError(",
+  "expect_red": [
+   "TST-113"
+  ],
+  "why": "owner/name でない repo を通す",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-63",
+  "file": "nf-sort.ts",
+  "find": "if (it.body !== \"\") fail(",
+  "replace": "if (false) fail(",
+  "expect_red": [
+   "TST-114"
+  ],
+  "why": "水準・一覧・保証の項目が自分の中身を持っても通す",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-63",
+  "file": "nf-sort.ts",
+  "find": "if (DATE.test(it.why)) fail(",
+  "replace": "if (false) fail(",
+  "expect_red": [
+   "TST-114"
+  ],
+  "why": "理由に日付があっても通す",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-64",
+  "file": "nf-sort.ts",
+  "find": "if (nfSeen.has(n.id)) fail(",
+  "replace": "if (false) fail(",
+  "expect_red": [
+   "TST-115"
+  ],
+  "why": "非機能の番号の重なりを通す",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-64",
+  "file": "nf-sort.ts",
+  "find": "if (!Array.isArray(it.links) || !it.links.every((l) => typeof l === \"string\")) {",
+  "replace": "if (!Array.isArray(it.links)) {",
+  "expect_red": [
+   "TST-115"
+  ],
+  "why": "文字列でない links を通す",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-64",
+  "file": "nf-sort.ts",
+  "find": "} else if (!it.body.trim()) fail(",
+  "replace": "} else if (false) fail(",
+  "expect_red": [
+   "TST-116"
+  ],
+  "why": "中身の空の項目を通す",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-65",
+  "file": "places.ts",
+  "find": "if (!Array.isArray(lists) || lists.length === 0 || ",
+  "replace": "if (!Array.isArray(lists) || ",
+  "expect_red": [
+   "TST-118"
+  ],
+  "why": "空の data.lists で何も読まずに通す",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-65",
+  "file": "places.ts",
+  "find": "throw new Stop(`${f} が JSON として読めない: ",
+  "replace": "throw new Error(`${f} が JSON として読めない: ",
+  "expect_red": [
+   "TST-117"
+  ],
+  "why": "JSON でない一覧の file で 1 で終わらない",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-66",
+  "file": "placement-table.ts",
+  "find": "if (typeof r[k]?.[lang] !== \"string\" || r[k][lang] === \"\") throw",
+  "replace": "if (typeof r[k]?.[lang] !== \"string\") throw",
+  "expect_red": [
+   "TST-120"
+  ],
+  "why": "空の文のまま表を書く",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-66",
+  "file": "placement-table.ts",
+  "find": "|| doc.indexOf(START, a + 1) !== -1 || doc.indexOf(END, b + 1) !== -1",
+  "replace": "",
+  "expect_red": [
+   "TST-119"
+  ],
+  "why": "印が 2 組あっても黙って置き換える",
+  "by": "ledger-2026-12-26"
  }
 ]
