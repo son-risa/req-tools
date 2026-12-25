@@ -716,5 +716,131 @@
   "promises": [
    "PRM-55"
   ]
+ },
+ "TST-104": {
+  "name": "build.test.ts > a retired promise leaves the screens and the external lists, and a row it alone held turns to なし",
+  "runner": "node",
+  "promises": [
+   "PRM-56"
+  ]
+ },
+ "TST-105": {
+  "name": "build.test.ts > operations and settings take their promises from the ledger's fields, current promises only",
+  "runner": "node",
+  "promises": [
+   "PRM-56"
+  ]
+ },
+ "TST-106": {
+  "name": "build.test.ts > promises written into the lists for an operation or a setting stop the sync with the row",
+  "runner": "node",
+  "promises": [
+   "PRM-56"
+  ]
+ },
+ "TST-107": {
+  "name": "build.test.ts > a row with no permission cells and no label stops the build when it carries only a status",
+  "runner": "node",
+  "promises": [
+   "PRM-57"
+  ]
+ },
+ "TST-108": {
+  "name": "build.test.ts > a string in the lists that holds </script> does not close the script it is put in",
+  "runner": "node",
+  "promises": [
+   "PRM-58"
+  ]
+ },
+ "TST-109": {
+  "name": "drift.test.ts > (3) merge commits are not listed among the commits after synced",
+  "runner": "node",
+  "promises": [
+   "PRM-59"
+  ]
+ },
+ "TST-110": {
+  "name": "drift.test.ts > (e) an unbound test that is also in the ledger, an unbound route that is not in the routes file, and a missing synced",
+  "runner": "node",
+  "promises": [
+   "PRM-60"
+  ]
+ },
+ "TST-111": {
+  "name": "drift.test.ts > (e) an unbound test that no runner lists, and a synced commit outside the history",
+  "runner": "node",
+  "promises": [
+   "PRM-60"
+  ]
+ },
+ "TST-112": {
+  "name": "drift.test.ts > newRoutes.show count gives only the number of untraced routes and leaves them out of the total",
+  "runner": "node",
+  "promises": [
+   "PRM-61"
+  ]
+ },
+ "TST-113": {
+  "name": "facts.test.ts > a missing or unknown argument and a repo that is not owner/name end with 2",
+  "runner": "node",
+  "promises": [
+   "PRM-62"
+  ]
+ },
+ "TST-114": {
+  "name": "nf-sort.test.ts > a level, list or assurance row keeps its content only in the nonfunctional row, and its reason names no other row and no date",
+  "runner": "node",
+  "promises": [
+   "PRM-63"
+  ]
+ },
+ "TST-115": {
+  "name": "nf-sort.test.ts > a nonfunctional id given twice, and links that are not an array of strings, are errors",
+  "runner": "node",
+  "promises": [
+   "PRM-64"
+  ]
+ },
+ "TST-116": {
+  "name": "nf-sort.test.ts > a row outside the nonfunctional sorts keeps its content, and every row has a reason",
+  "runner": "node",
+  "promises": [
+   "PRM-64"
+  ]
+ },
+ "TST-117": {
+  "name": "places.test.ts > a lists file that is not JSON ends with 1 and names the file",
+  "runner": "node",
+  "promises": [
+   "PRM-65"
+  ]
+ },
+ "TST-118": {
+  "name": "places.test.ts > missing arguments or a config without data.lists end with 2",
+  "runner": "node",
+  "promises": [
+   "PRM-65"
+  ]
+ },
+ "TST-119": {
+  "name": "placement.test.ts > splice replaces only between the markers, and needs exactly one pair",
+  "runner": "node",
+  "promises": [
+   "PRM-66"
+  ]
+ },
+ "TST-120": {
+  "name": "placement.test.ts > table refuses a missing text and a cell with a pipe",
+  "runner": "node",
+  "promises": [
+   "PRM-66"
+  ]
+ },
+ "TST-121": {
+  "name": "placement.test.ts > table writes a header and one line per row, per language",
+  "runner": "node",
+  "promises": [
+   "PRM-66"
+  ]
  }
 }

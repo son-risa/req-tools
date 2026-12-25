@@ -21,6 +21,7 @@
   "build.test.ts > a step that names a row of each list passes the sync and reaches the page": "2026-12-26: Positive case of step passing; display plumbing",
   "main.test.ts > the inventory runs to its end and lists every tool that asks isMain as a command": "2026-12-26: Goes red when inventory.sh fails or drops a command tool; checks the repo's own inventory script, not a behaviour users rely on, so no promise needed",
   "nf-sort.test.ts > the page names the system and the command that makes it": "2026-12-26: Wording of the generated sort page",
+  "placement.test.ts > the documents in this repo match placement.json": "2026-12-26: Checks this repo's own documents against placement.json, not a behavior of the tool; PRM-66 holds the table and the splice",
   "qa.test.ts > slug takes the ASCII name in the last brackets, else the whole name, with unsafe characters replaced": "2026-12-26: Helper for file name slugs",
   "qa.test.ts > plain turns the legend's HTML into Markdown text": "2026-12-26: Helper converting legend HTML to Markdown",
   "qa.test.ts > cellNames splits an actor with relations into one column per relation": "2026-12-26: Helper naming permission columns",
@@ -28,9 +29,6 @@
   "qa.test.ts > arrayIn reads a missing file as nothing and refuses a file without the array": "2026-12-26: Helper reading an optional data array; its refusal of a file without the array is a config error stop, no promise needed"
  },
  "routes": {
-  "cli placement-table.ts": "2026-12-18: placement.json から文書の表を書くだけの道具。表が合っていることは CI の placement-table.ts --check と試験 the documents in this repo match placement.json が見る。事実が GitHub と合うことの約束は PRM-29 が持つ",
-  "cli placement-table.ts --check": "2026-12-18: 同上。CI の段として表と placement.json のずれを赤にする",
-  "job test.yml#test placement-table.ts --check": "2026-12-18: 同上。CI の段",
   "job rust-idp-drift.yml#check gh issue": "2026-12-26: workflow の shell の段で、この repo の issue を 1 つに保つだけ。node の試験から届かない。一覧そのものの正しさは drift.ts の約束（PRM-1〜PRM-9・PRM-51〜PRM-53）が持ち、issue の誤りは毎日それを読む人に見える",
   "job pages-watch.yml#pages gh issue": "2026-12-26: 同上。頁の見直しの一覧の正しさは pages.ts の約束が持つ。issue は表に出すだけ"
  }
