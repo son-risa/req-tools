@@ -2,10 +2,36 @@
  "_why": [
   "drift.ts の「台帳にまだ結ばれていないもの」から外すもの。約束にしないと決めた試験・経路を、理由と日付を付けて書く"
  ],
- "tests": {},
+ "tests": {
+  "build.test.ts > without a ledger the marks in the lists stay as written and the page gives the promises no names": "2026-12-26: Display behavior when no ledger is given",
+  "build.test.ts > each script block of the page names exactly the promises its own lists hold, and a $ in a name reaches the page unchanged": "2026-12-26: Page rendering of promise names",
+  "build.test.ts > the page names a promise by its Japanese sentence in ja, and by name when the ledger has no ja": "2026-12-26: Display wording of promise names",
+  "build.test.ts > the HTML around the scripts takes the config's text and words, and an unknown slot stops the page": "2026-12-26: Template slot filling from config text",
+  "build.test.ts > the promise parts of the page stay with a promises config and leave without one": "2026-12-26: Page layout toggled by config",
+  "build.test.ts > the permission header has one group per actor: as many columns as relations for one that splits, one for one that does not": "2026-12-26: Table header layout from config",
+  "build.test.ts > the permission columns under the groups carry each relation's title, and an actor that does not split gets one column": "2026-12-26: Table column layout from config",
+  "build.test.ts > the page's people filter, label styles and closed words, promise options and setting classes come from the config": "2026-12-26: Page options and styles from config",
+  "build.test.ts > without marks or setting classes in the config, the page keeps the two closed labels and the four setting classes": "2026-12-26: Config defaults for display",
+  "build.test.ts > a part marked with a text key stays only when the config's text holds that key, and the no-path legend shows only when a cell is 口無し": "2026-12-26: Optional page parts from config text",
+  "build.test.ts > lists that leave out the derived and the linking lists get them built from the main lists or left empty": "2026-12-26: Derived helper lists built for the page",
+  "build.test.ts > the template built from small lists without promises fills every slot and leaves no promise column": "2026-12-26: Template slot filling, display only",
+  "build.test.ts > the promise legends and the screens' source come from the promises config, never from the page texts or the screens": "2026-12-26: Legend wording from config",
+  "build.test.ts > a promises config without the screens' source stops the page instead of showing undefined": "2026-12-26: A config error stops the page; a guard on the page's own setup, no promise needed",
+  "build.test.ts > a promise legend asked for outside the promise parts of the page names the missing key": "2026-12-26: A template error stops the page; a guard on the page's own setup, no promise needed",
+  "build.test.ts > a step that names a row of each list passes the sync and reaches the page": "2026-12-26: Positive case of step passing; display plumbing",
+  "main.test.ts > the inventory runs to its end and lists every tool that asks isMain as a command": "2026-12-26: Goes red when inventory.sh fails or drops a command tool; checks the repo's own inventory script, not a behaviour users rely on, so no promise needed",
+  "nf-sort.test.ts > the page names the system and the command that makes it": "2026-12-26: Wording of the generated sort page",
+  "qa.test.ts > slug takes the ASCII name in the last brackets, else the whole name, with unsafe characters replaced": "2026-12-26: Helper for file name slugs",
+  "qa.test.ts > plain turns the legend's HTML into Markdown text": "2026-12-26: Helper converting legend HTML to Markdown",
+  "qa.test.ts > cellNames splits an actor with relations into one column per relation": "2026-12-26: Helper naming permission columns",
+  "qa.test.ts > settingFile splits a head into first letters only past 60 settings": "2026-12-26: Helper choosing setting file names",
+  "qa.test.ts > arrayIn reads a missing file as nothing and refuses a file without the array": "2026-12-26: Helper reading an optional data array; its refusal of a file without the array is a config error stop, no promise needed"
+ },
  "routes": {
   "cli placement-table.ts": "2026-12-18: placement.json から文書の表を書くだけの道具。表が合っていることは CI の placement-table.ts --check と試験 the documents in this repo match placement.json が見る。事実が GitHub と合うことの約束は PRM-29 が持つ",
   "cli placement-table.ts --check": "2026-12-18: 同上。CI の段として表と placement.json のずれを赤にする",
-  "job test.yml#test placement-table.ts --check": "2026-12-18: 同上。CI の段"
+  "job test.yml#test placement-table.ts --check": "2026-12-18: 同上。CI の段",
+  "job rust-idp-drift.yml#check gh issue": "2026-12-26: workflow の shell の段で、この repo の issue を 1 つに保つだけ。node の試験から届かない。一覧そのものの正しさは drift.ts の約束（PRM-1〜PRM-9・PRM-51〜PRM-53）が持ち、issue の誤りは毎日それを読む人に見える",
+  "job pages-watch.yml#pages gh issue": "2026-12-26: 同上。頁の見直しの一覧の正しさは pages.ts の約束が持つ。issue は表に出すだけ"
  }
 }
