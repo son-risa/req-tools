@@ -275,6 +275,16 @@ test("(b) a test whose runner has no list", () => {
   );
 });
 
+test("(b) a runner in the config that the ledger's runners.json does not name", () => {
+  const r2 = { r1: runner("r1"), r2: runner("r2") };
+  one(
+    check({ config: { runners: r2 }, system: { "lists/r2.txt": "n::a: test\n", "lists/r2-ignored.txt": "" } }),
+    "試験",
+    "runner r2",
+    "台帳の runners.json に無い（この一覧の試験は数えられない）",
+  );
+});
+
 test("(c) every pointer inside the ledger is checked", () => {
   one(
     check({ ledger: { "tests.json": testsOf({ "TST-2": { name: "m::two", runner: "r1", promises: ["PRM-9"] } }) } }),

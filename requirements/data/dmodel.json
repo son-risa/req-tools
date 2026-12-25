@@ -39,7 +39,7 @@
     "file": "drift.ts",
     "find": "writeFileSync(values[\"new-out\"], result.markdown);"
    },
-   "at": "drift.ts:570"
+   "at": "drift.ts:574"
   },
   {
    "id": "nf-sort-md",

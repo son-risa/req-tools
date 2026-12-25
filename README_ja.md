@@ -1,4 +1,4 @@
-<!-- source: README.md@575920f1e817 -->
+<!-- source: README.md@734050acefae -->
 # req-tools
 
 要件 7 覧と非機能要件リストの、決まりと道具。どのシステムにも使える汎用の部分と、公開のシステムの照らしの設定を置く。
@@ -70,7 +70,7 @@ node drift.ts --config systems/rust-idp/drift.json --root <rust-idp の作業木
 |---|---|
 | `name` | 出力に出すシステムの名前 |
 | `links`（省ける） | links.ts の設定の道（この file から）。`data.lists`・`data.steps` を 7 覧、`promises` を要件詳細、`routes` を経路として読む。省くと (d)・(f)・経路を見ない（約束が自分の文と番号を持ち、経路の無い道具の形）。そのとき `newRoutes`・`unboundMax.routes`・`unbound.json` の経路・`--hashes` は links が要るので断る |
-| `runners` | 台帳の runners.json の名前ごとに、試験の一覧を出す命令 `list`、回らない試験の一覧を出す命令 `ignored`、行から名前を取る正規表現 `line`（1 つ目の組）。命令は木の根で、shell を通さずに走らせる |
+| `runners` | 台帳の runners.json の名前ごとに、試験の一覧を出す命令 `list`、回らない試験の一覧を出す命令 `ignored`、行から名前を取る正規表現 `line`（1 つ目の組）。命令は木の根で、shell を通さずに走らせる。ここにあって台帳の runners.json に無い runner は、その試験が数えられないので食い違いにする |
 | `skipped` | 回らない試験の呼び名（文に出る） |
 | `ledgerOnly` | 台帳の from にだけ書き、要件詳細の from には書かない由来の頭（rust-idp は Kani の harness の `kani:`） |
 | `code`（省ける） | synced の後の commit を並べる道。省くと synced と (3) を見ない（PR ごとの照らしは `drift.ts --pr` に任せる）。`unboundMax.commits` は断る。空でない文字列か、その配列（道ごとに木に在ること。無ければ 2）。1 つなら file の名前からその道を除いて出し、配列なら木の根からの道で出す |

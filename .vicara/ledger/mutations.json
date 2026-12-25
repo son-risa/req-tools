@@ -1205,5 +1205,16 @@
   ],
   "why": "links が無いとき unbound.json の経路を黙って通す",
   "by": "ledger-2026-12-25"
+ },
+ {
+  "promise": "PRM-53",
+  "file": "drift.ts",
+  "find": "if (!runners.includes(r)) bad(",
+  "replace": "if (false) bad(",
+  "expect_red": [
+   "TST-84"
+  ],
+  "why": "runners.json に無い runner を黙って通す",
+  "by": "ledger-2026-12-25"
  }
 ]
