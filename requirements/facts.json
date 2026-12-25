@@ -3,11 +3,11 @@
  "repo": "son-risa/req-tools",
  "counts": {
   "promises": {
-   "active": 53
+   "active": 54
   },
-  "tests": 85,
-  "mutations": 114,
-  "requirementDetails": 53,
+  "tests": 86,
+  "mutations": 118,
+  "requirementDetails": 54,
   "nonfunctional": 9,
   "routes": 43,
   "lists": [
@@ -412,8 +412,15 @@
    "id": "PRM-54",
    "state": "active",
    "detail": "RD-54",
-   "en": "With {\"by\": \"named\", \"in\": \"<path>\"} in follow.json, drift.ts --pr counts only a promise whose number is written in that file, before or after the change, and exits 2 when the file is missing or names no promise.",
-   "ja": "follow.json に {\"by\": \"named\", \"in\": \"<道>\"} と書くと、drift.ts --pr は、その file に（変える前か後に）番号の書いてある約束だけを数える。file が無いか番号が 1 つも無ければ 2 で終わる"
+   "en": "With {\"by\": \"named\", \"in\": \"<path>\"} in follow.json, drift.ts --pr counts only a promise whose number is written in that file, before or after the change. It exits 2 when the file is missing after the change, or names no promise on either side.",
+   "ja": "follow.json に {\"by\": \"named\", \"in\": \"<道>\"} と書くと、drift.ts --pr は、その file に（変える前か後に）番号の書いてある約束だけを数える。変えた後に file が無いか、前にも後にも番号が 1 つも無ければ 2 で終わる"
+  },
+  {
+   "id": "PRM-55",
+   "state": "active",
+   "detail": "RD-55",
+   "en": "When a promise did not follow by the named file, drift.ts --pr names that file, says only the promises written in it count, and lists the active promises the branch changed, which it does not name. It does not advise adding a target for them.",
+   "ja": "名指しの file で見て約束が一緒に変わっていないとき、drift.ts --pr は、その file と、数えるのはそこに番号の書いてある約束だけであることと、枝で変わったがそこに番号の無い約束を出す。的を足せとは言わない"
   }
  ]
 }

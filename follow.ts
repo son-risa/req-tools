@@ -13,9 +13,11 @@ export type Side = "base" | "head";
 /** The text of a file on one side of the branch, or null when it is not there / 枝の片側の file の中身。無ければ null */
 export type ReadSide = (side: Side, path: string) => string | null;
 export type Finding = { name: string; files: string[]; needs: string[] };
-/** untied: promises the branch added or changed that no target ties to a file; named only when a promise did not follow
- *  untied: 枝で足したか変えた約束のうち、どの file とも的で結ばれていないもの。約束の抜けがあるときだけ挙げる */
-export type FollowResult = { missing: Finding[]; excused: string[]; looked: number; untied: string[] };
+/** untied: promises the branch added or changed that no target ties to a file; only when a promise did not follow by target
+ *  unwritten: for each unit that did not follow by the named file, that file and the changed promises it does not name
+ *  untied: 枝で足したか変えた約束のうち、どの file とも的で結ばれていないもの。的で見て約束の抜けがあるときだけ挙げる
+ *  unwritten: 名指しの file で見て抜けた組ごとの、その file と、枝で変わったのにそこに番号の無い約束 */
+export type FollowResult = { missing: Finding[]; excused: string[]; looked: number; untied: string[]; unwritten: { name: string; in: string; ids: string[] }[] };
 
 const NEEDS = ["promise", "requirement", "page"] as const;
 // Within one line: a pattern that crosses the line break takes the next line (a trailer) for the reason
@@ -88,6 +90,8 @@ const fill = (s: string, m: RegExpExecArray, quote = false): string =>
 
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
+const numbers = (text: string): string[] => text.match(/PRM-\d+/gu) ?? [];
+
 type Ledger = { promises: Json; targets: Json[] };
 
 export function follow(config: FollowConfig, changed: string[], read: ReadSide, messages: string): FollowResult {
@@ -136,7 +140,7 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
       const at = fill(need.in, m);
       const texts = [read("base", at), read("head", at)];
       if (texts[1] === null) throw new DataError(`${at} が枝の先に無い（needs.promise.in）`);
-      const own = new Set(texts.flatMap((t) => t?.match(/PRM-\d+/gu) ?? []));
+      const own = new Set(texts.flatMap((t) => numbers(t ?? "")));
       // Taking any promise here would hide that the setting points at the wrong file / どの約束でもよいと読むと、設定の間違いが隠れる
       if (!own.size) throw new DataError(`${at} に約束の番号が 1 つも無い（needs.promise.in）`);
       return movedIds().some((id) => own.has(id));
@@ -164,7 +168,7 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
       return !same(rows("base"), rows("head"));
     });
 
-  type Group = { files: string[]; first: Map<string, string[]> };
+  type Group = { files: string[]; first: Map<string, string[]>; named: Set<string>; byTarget: boolean };
   const groups = new Map<string, Group>();
   let looked = 0;
   const compiled: [FollowUnit, RegExp][] = config.units.map((u) => [u, new RegExp(u.code, "u")]);
@@ -220,7 +224,7 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
       }
       looked++;
       const name = fill(unit.name, m);
-      const g = groups.get(name) ?? { files: [], first: new Map() };
+      const g = groups.get(name) ?? { files: [], first: new Map(), named: new Set(), byTarget: false };
       groups.set(name, g);
       g.files.push(file);
       const { promise, requirement, page } = unit.needs;
@@ -229,6 +233,10 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
         requirement && !rowsMoved(requirement, m) && "requirement",
         page && !page.every((p) => { const re = new RegExp(fill(p, m, true), "u"); return changed.some((f) => re.test(f)); }) && "page",
       ].filter((n): n is string => !!n);
+      if (promise && failed.includes("promise")) {
+        if (promise.by === "named") g.named.add(fill(promise.in, m));
+        else g.byTarget = true;
+      }
       for (const n of failed) g.first.set(n, [...(g.first.get(n) ?? []), file]);
       break; // the first unit that fits / 最初に当てはまった組だけ
     }
@@ -247,12 +255,17 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
     if (left.length) missing.push({ name, needs: left, files: [...new Set(left.flatMap((n) => g.first.get(n)!))] });
   }
   let untied: string[] = [];
-  if (missing.some((f) => f.needs.includes("promise"))) {
+  const lost = missing.filter((f) => f.needs.includes("promise")).map((f) => ({ name: f.name, ...groups.get(f.name)! }));
+  if (lost.some((g) => g.byTarget)) {
     const head = bothLedgers()[1];
     const tied = new Set(head.targets.map((t) => t.promise));
     untied = movedIds().filter((id) => isObject(head.promises[id]) && ["active", "current"].includes(head.promises[id].state) && !tied.has(id));
   }
-  return { missing, excused, looked, untied };
+  const active = (id: string): boolean => ["active", "current"].includes(bothLedgers()[1].promises[id]?.state);
+  // Had one of them been written in the file, the unit would have followed / 1 つでもその file に在れば、抜けにならなかった
+  const ids = lost.some((g) => g.named.size) ? movedIds().filter(active) : [];
+  const unwritten = lost.flatMap((g) => [...g.named].map((at) => ({ name: g.name, in: at, ids })));
+  return { missing, excused, looked, untied, unwritten };
 }
 
 /** The lines `drift.ts --pr` prints / drift.ts --pr が出す行 */
@@ -261,6 +274,9 @@ export function followLines(r: FollowResult): string {
   out.push(...r.excused.map((e) => `- No-Change ${e}`));
   if (r.untied.length) {
     out.push(`  ${r.untied.join(", ")}: added or changed here, but no target ties it to a file; a target to the file above counts it / この枝で足したか変えたが、的でどの file とも結ばれていない。上の file と的で結べば数える`);
+  }
+  for (const u of r.unwritten) {
+    out.push(`  ${u.name}: only the promises whose numbers are written in ${u.in} count${u.ids.length ? `; ${u.ids.join(", ")} changed here but is not written there` : ""} / 数えるのは、${u.in} に番号の書いてある約束だけ${u.ids.length ? `。${u.ids.join("・")} はこの枝で変わったが、そこに番号が無い` : ""}`);
   }
   if (r.missing.length) {
     out.push(
