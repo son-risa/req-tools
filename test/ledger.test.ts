@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { countLedger, countPromises, main } from "../ledger.ts";
+import { countLedger, countPromises, main, report } from "../ledger.ts";
 
 test("countPromises sorts promises by text shape and counts what each shape lacks", () => {
   const c = countPromises({
@@ -41,6 +41,12 @@ test("countPromises reports unknown states, ids that are not PRM-<number>, and f
   assert.equal(odd.stateAlias, 0);
   assert.deepEqual(odd.stateUnknown, ["PRM-1: toString"]);
   assert.equal(odd.unknownFields["__proto__"], 1);
+  const many = countPromises(Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((n) => [`X-${n}`, { state: `s${n}`, en: "a", ja: "あ" }])));
+  assert.equal(many.badIds.length, 7);
+  assert.equal(many.stateUnknown.length, 7);
+  const text = report(many);
+  assert.match(text, /ids not PRM-<number>: 7 \(X-1, X-2, X-3, X-4, X-5\)$/m);
+  assert.match(text, /state outside the core: 7 \(X-1: s1; X-2: s2; X-3: s3; X-4: s4; X-5: s5\)$/m);
 });
 
 test("countPromises stops on a file that is not an object or list of objects", () => {

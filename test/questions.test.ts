@@ -94,6 +94,9 @@ test("a folder as the route, broken JSON and an unknown flag give a line, not a 
     assert.doesNotMatch(broken.stderr, /at .*questions-check/);
     const flag = spawnSync(process.execPath, ["qa/questions-check.ts", "--foo"], { encoding: "utf8" });
     assert.equal(flag.status, 2);
+    const half = spawnSync(process.execPath, ["qa/questions-check.ts", "--qa", join(dir, "qa")], { encoding: "utf8" });
+    assert.equal(half.status, 2);
+    assert.match(half.stderr, /usage:/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
