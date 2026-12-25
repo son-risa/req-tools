@@ -1004,5 +1004,24 @@
    "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
   },
   "text_sha256": "bd425450c93c3317b8cd2f2e95552fcd169ee570026a0ace4670929cd2d57ed4"
+ },
+ "PRM-53": {
+  "detail": "RD-53",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "drift",
+  "from": [
+   "A-001"
+  ],
+  "check": "drift.test.ts > (b) a runner in the config that the ledger's runners.json does not name",
+  "break": "runners.json に無い runner の試験が黙って数えられない",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "674b00c",
+   "date": "2026-12-25",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "a4a15dd573d0824f2b45a30a6eeba8095c7bfcf124e4f210ffa64c3159ea4409"
  }
 }

@@ -3,11 +3,11 @@
  "repo": "son-risa/req-tools",
  "counts": {
   "promises": {
-   "active": 51
+   "active": 52
   },
-  "tests": 83,
-  "mutations": 109,
-  "requirementDetails": 51,
+  "tests": 84,
+  "mutations": 110,
+  "requirementDetails": 52,
   "nonfunctional": 9,
   "routes": 43,
   "lists": [
@@ -400,6 +400,13 @@
    "detail": "RD-52",
    "en": "When drift.json leaves out links, drift.ts does not check the seven lists, the requirement details or the routes, and refuses settings and unbound routes that need them; when it leaves out code, drift.ts does not check synced or list commits after it. The target's find, the test names, what the ledger points at and the tests unbound.json leaves out are still checked.",
    "ja": "drift.json に links が無いと、drift.ts は 7 覧・要件詳細・経路を見ず、それを要る設定と unbound.json の経路は断る。code が無いと、synced もその後の commit も見ない。的の find・試験の名前・台帳の指し先・unbound.json で外した試験は、そのときも照らす。"
+  },
+  {
+   "id": "PRM-53",
+   "state": "active",
+   "detail": "RD-53",
+   "en": "When drift.json names a runner that the ledger's runners.json does not name, drift.ts reports a drift for that runner, because the tests it lists would not be counted as bound or unbound.",
+   "ja": "drift.json にあって台帳の runners.json に無い runner があると、drift.ts はその runner を食い違いとして出す。その一覧の試験が、結んだものとも結ばれていないものとも数えられないため。"
   }
  ]
 }

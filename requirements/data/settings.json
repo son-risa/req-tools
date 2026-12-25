@@ -16,7 +16,7 @@
     "find": "for (const k of [\"name\", \"skipped\", \"howto\"])"
    },
    "parent": null,
-   "reader": "drift.ts:454"
+   "reader": "drift.ts:458"
   },
   {
    "id": "ST-002",
@@ -33,7 +33,7 @@
     "find": "const links = config.links === undefined ? null : (readJson(resolve(dirname(values.config), config.links)) as LinksConfig);"
    },
    "parent": null,
-   "reader": "drift.ts:553"
+   "reader": "drift.ts:557"
   },
   {
    "id": "ST-003",
@@ -87,7 +87,7 @@
     "find": "const skipFrom = [...links.promises.outside, ...config.ledgerOnly];"
    },
    "parent": null,
-   "reader": "drift.ts:223"
+   "reader": "drift.ts:227"
   },
   {
    "id": "ST-006",
@@ -107,7 +107,7 @@
    "ext": [
     "X-05"
    ],
-   "reader": "drift.ts:262"
+   "reader": "drift.ts:266"
   },
   {
    "id": "ST-007",
@@ -124,7 +124,7 @@
     "find": "直し方は ${config.howto}。"
    },
    "parent": null,
-   "reader": "drift.ts:375"
+   "reader": "drift.ts:379"
   },
   {
    "id": "ST-008",
@@ -141,7 +141,7 @@
     "find": "const routesCounted = (config.newRoutes?.show ?? \"all\") === \"all\";"
    },
    "parent": null,
-   "reader": "drift.ts:354"
+   "reader": "drift.ts:358"
   },
   {
    "id": "ST-009",

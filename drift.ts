@@ -190,6 +190,10 @@ export function checkDrift(
     else if (!l.has(t.name)) bad("試験", k, `runner ${r} の一覧に無い: ${t.name}`);
     else if (ignored.get(r)!.has(t.name)) bad("試験", k, `${config.skipped} で回っていない: ${t.name}`);
   }
+  // 設定にあって台帳の runners.json に無い runner は、その一覧の試験が結ばれていないと数えられないので食い違いにする
+  for (const r of listing.keys()) {
+    if (!runners.includes(r)) bad("試験", `runner ${r}`, "台帳の runners.json に無い（この一覧の試験は数えられない）");
+  }
 
   // (c) 台帳の中の指し先
   for (const [k, t] of Object.entries(tests)) {
