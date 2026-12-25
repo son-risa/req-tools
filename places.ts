@@ -60,7 +60,7 @@ function fill(root: string, x: unknown, where: string): void {
   }
 }
 
-const USAGE = "使い方: node places.ts --config <links.json> --root <システムの木> [--check]\n";
+const USAGE = "使い方: node places.ts --config <links.json> --root <システムの木> [--check]  (trial)\n";
 
 export function main(argv: string[]): number {
   let values: { config?: string; root?: string; check?: boolean };
