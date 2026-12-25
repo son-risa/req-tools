@@ -1176,7 +1176,7 @@
  {
   "promise": "PRM-50",
   "file": "follow.ts",
-  "find": "if (missing.some((f) => f.needs.includes(\"promise\"))) {",
+  "find": "if (lost.some((g) => g.byTarget)) {",
   "replace": "if (true) {",
   "expect_red": [
    "TST-81"
@@ -1216,5 +1216,93 @@
   ],
   "why": "runners.json に無い runner を黙って通す",
   "by": "ledger-2026-12-25"
+ },
+ {
+  "promise": "PRM-54",
+  "file": "follow.ts",
+  "find": "return movedIds().some((id) => own.has(id));",
+  "replace": "return movedIds().length > 0;",
+  "expect_red": [
+   "TST-85"
+  ],
+  "why": "名指しの file に無い約束でもよいことにする",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-54",
+  "file": "follow.ts",
+  "find": "const texts = [read(\"base\", at), read(\"head\", at)];",
+  "replace": "const texts = [null, read(\"head\", at)];",
+  "expect_red": [
+   "TST-85"
+  ],
+  "why": "枝で引退させて file から消した約束を数えない",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-54",
+  "file": "follow.ts",
+  "find": "if (!own.size) throw new DataError(",
+  "replace": "if (false) throw new DataError(",
+  "expect_red": [
+   "TST-85"
+  ],
+  "why": "番号の無い file を指す設定の間違いを、約束の抜けと言う",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-54",
+  "file": "follow.ts",
+  "find": "if (texts[1] === null) throw new DataError(",
+  "replace": "if (false) throw new DataError(",
+  "expect_red": [
+   "TST-85"
+  ],
+  "why": "名指しの file が無い設定の間違いを、別の誤りと言う",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-54",
+  "file": "follow.ts",
+  "find": "texts.flatMap((t) => numbers(t ?? \"\"))",
+  "replace": "texts.slice(0, 1).flatMap((t) => numbers(t ?? \"\"))",
+  "expect_red": [
+   "TST-85"
+  ],
+  "why": "枝で足して番号も書いた約束を数えない",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-54",
+  "file": "follow.ts",
+  "find": "if (!own.size) throw new DataError(",
+  "replace": "if (!own.size) throw new Error(",
+  "expect_red": [
+   "TST-85"
+  ],
+  "why": "2 で終わらず、道具の壊れとして落ちる",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-55",
+  "file": "follow.ts",
+  "find": "if (promise.by === \"named\") g.named.add(fill(promise.in, m));",
+  "replace": "if (false) {}",
+  "expect_red": [
+   "TST-103"
+  ],
+  "why": "名指しの file で見た組にも、的を足せと案内する",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-55",
+  "file": "follow.ts",
+  "find": "movedIds().filter(active) : []",
+  "replace": "movedIds() : []",
+  "expect_red": [
+   "TST-103"
+  ],
+  "why": "引退させた約束の番号まで、書けと案内する",
+  "by": "ledger-2026-12-26"
  }
 ]

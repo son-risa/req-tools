@@ -589,5 +589,19 @@
   "promises": [
    "PRM-53"
   ]
+ },
+ "TST-85": {
+  "name": "follow.test.ts > follow: by named, only a promise whose number is written in the named file counts",
+  "runner": "node",
+  "promises": [
+   "PRM-54"
+  ]
+ },
+ "TST-103": {
+  "name": "follow.test.ts > follow: by named, a promise that changed but is not written in the named file is told to be written there, not to get a target",
+  "runner": "node",
+  "promises": [
+   "PRM-55"
+  ]
  }
 }
