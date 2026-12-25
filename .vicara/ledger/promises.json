@@ -1577,5 +1577,24 @@
    "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
   },
   "text_sha256": "4581c6a1603c1dbd3a0e5cdd242d801f895a87c82464a8dbb8e5a0a9c567852f"
+ },
+ "PRM-83": {
+  "detail": "RD-83",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "entries.ts",
+  "from": [
+   "A-001"
+  ],
+  "check": "entries.test.ts > every entry point of this repo's inventory has a route in routes.md or a reason in the outside list",
+  "break": "道も外の理由も無い新しい道具・台本・job が緑のまま入り、どの約束も届かない入口が残る",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "1e45ae6",
+   "date": "2026-12-26",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "1ae9b3dfb0332087dbbd28ed764b084ebe4a6c415452d8af5e8fa66352d264c3"
  }
 }
