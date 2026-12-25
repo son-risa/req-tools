@@ -202,7 +202,7 @@
    ],
    "cells": [
     "可",
-    "口無し"
+    "可"
    ],
    "deny": "",
    "children": [
@@ -225,6 +225,27 @@
      "cond": "",
      "at": [
       "follow.ts:292"
+     ]
+    },
+    {
+     "kind": "内部のきっかけ（workflow）",
+     "name": "job test.yml#test drift.ts --pr",
+     "route": {
+      "key": "job test.yml#test drift.ts --pr"
+     },
+     "at_mark": [
+      {
+       "file": ".github/workflows/test.yml",
+       "find": "node drift.ts --pr \"origin/${GITHUB_BASE_REF}\" --root ."
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      ".github/workflows/test.yml:24"
      ]
     }
    ],
@@ -589,7 +610,7 @@
    ],
    "cells": [
     "可",
-    "口無し"
+    "可"
    ],
    "deny": "",
    "children": [
@@ -633,6 +654,27 @@
      "cond": "",
      "at": [
       "nf-sort.ts:175"
+     ]
+    },
+    {
+     "kind": "内部のきっかけ（workflow）",
+     "name": "job rust-idp-nonfunctional.yml#check nf-sort.ts --out",
+     "route": {
+      "key": "job rust-idp-nonfunctional.yml#check nf-sort.ts --out"
+     },
+     "at_mark": [
+      {
+       "file": ".github/workflows/rust-idp-nonfunctional.yml",
+       "find": "node nf-sort.ts target/rust-idp --name rust-idp"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      ".github/workflows/rust-idp-nonfunctional.yml:32"
      ]
     }
    ],
@@ -1474,6 +1516,144 @@
    "at": [
     ".github/workflows/pages-watch.yml:62"
    ]
+  },
+  {
+   "id": "A-022",
+   "obj": "台帳と ledger.md の核との隔たり（形ごとの数と、欠けたもの）",
+   "type": "追加",
+   "verb": "数える",
+   "orig": "ledger.ts",
+   "via": "直接",
+   "mid": "",
+   "status": "",
+   "at_mark": [
+    {
+     "file": "ledger.ts",
+     "find": "export function countLedger(dir: string): LedgerCount {"
+    }
+   ],
+   "cells": [
+    "可",
+    "可"
+   ],
+   "deny": "",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli ledger.ts",
+     "route": {
+      "key": "cli ledger.ts"
+     },
+     "at_mark": [
+      {
+       "file": "ledger.ts",
+       "find": "console.log(values.json ? JSON.stringify(c, null, 1) : report(c));"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "ledger.ts:145"
+     ]
+    },
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli ledger.ts --json",
+     "route": {
+      "key": "cli ledger.ts --json"
+     },
+     "at_mark": [
+      {
+       "file": "ledger.ts",
+       "find": "console.log(values.json ? JSON.stringify(c, null, 1) : report(c));"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "ledger.ts:145"
+     ]
+    },
+    {
+     "kind": "内部のきっかけ（workflow）",
+     "name": "job test.yml#test ledger.ts",
+     "route": {
+      "key": "job test.yml#test ledger.ts"
+     },
+     "at_mark": [
+      {
+       "file": ".github/workflows/test.yml",
+       "find": "- run: node ledger.ts --ledger .vicara/ledger"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      ".github/workflows/test.yml:29"
+     ]
+    }
+   ],
+   "note": "台帳の約束を文の形（その場・詳細・両方・無し）で分けて数え、欠けた en・ja・hash、知らない state・id・欄、名の無い試験、試験か約束の無い変異を数える。隔たりでは落ちず、読めない file だけ 2 で終わる",
+   "at": [
+    "ledger.ts:99"
+   ]
+  },
+  {
+   "id": "A-023",
+   "obj": "決めた問いと QA の資料の食い違い",
+   "type": "追加",
+   "verb": "照らす",
+   "orig": "qa/questions-check.ts",
+   "via": "直接",
+   "mid": "",
+   "status": "",
+   "at_mark": [
+    {
+     "file": "qa/questions-check.ts",
+     "find": "export function questionFailures("
+    }
+   ],
+   "cells": [
+    "可",
+    "口無し"
+   ],
+   "deny": "",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli qa/questions-check.ts",
+     "route": {
+      "key": "cli qa/questions-check.ts"
+     },
+     "at_mark": [
+      {
+       "file": "qa/questions-check.ts",
+       "find": "process.exit(r.ok ? 0 : 1);"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "qa/questions-check.ts:107"
+     ]
+    }
+   ],
+   "note": "問いの file（questions.json）の形を確かめ、問いごとに、道の file に要る事実があり、消えたはずの事実が無く、行の id がまるごと出るかを見る。1 つでも落ちるか、問いの file が読めないか形が違えば 1、引数の誤りは 2",
+   "at": [
+    "qa/questions-check.ts:56"
+   ]
   }
  ],
  "outside": [
@@ -1521,6 +1701,42 @@
     "find": "uses: actions/deploy-pages@"
    },
    "at": ".github/workflows/pages.yml:77"
+  },
+  {
+   "entry": "systems/amate-apple/amate-map.ts",
+   "why": "amate-apple が AMATE に送る要求を amate の 6 覧の行に写す、amate-apple の調べのための台本で、道具の操作でない",
+   "at_mark": {
+    "file": "systems/amate-apple/amate-map.ts",
+    "find": "const { values: a } = parseArgs({"
+   },
+   "at": "systems/amate-apple/amate-map.ts:13"
+  },
+  {
+   "entry": "systems/amate-apple/intake.sh",
+   "why": "端末だけの約束の取り込み口 6 つを数える、amate-apple の調べのための台本で、道具の操作でない",
+   "at_mark": {
+    "file": "systems/amate-apple/intake.sh",
+    "find": "for i in 1 2 3 4 5 6; do"
+   },
+   "at": "systems/amate-apple/intake.sh:14"
+  },
+  {
+   "entry": "job rust-idp-conformance.yml#conformance",
+   "why": "rust-idp の staging に OpenID の適合試験を当てるだけで、道具の操作を呼ばない",
+   "at_mark": {
+    "file": ".github/workflows/rust-idp-conformance.yml",
+    "find": "node run.mjs $TESTS"
+   },
+   "at": ".github/workflows/rust-idp-conformance.yml:58"
+  },
+  {
+   "entry": "job rust-idp-zap.yml#baseline",
+   "why": "rust-idp の staging に ZAP の基本の走査を当てるだけで、道具の操作を呼ばない",
+   "at_mark": {
+    "file": ".github/workflows/rust-idp-zap.yml",
+    "find": "baseline:"
+   },
+   "at": ".github/workflows/rust-idp-zap.yml:29"
   }
  ]
 }
