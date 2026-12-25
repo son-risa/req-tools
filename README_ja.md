@@ -1,4 +1,4 @@
-<!-- source: README.md@74de9d70fe73 -->
+<!-- source: README.md@a7ca1bd05394 -->
 # req-tools
 
 要件 7 覧と非機能要件リストの、決まりと道具。どのシステムにも使える汎用の部分と、公開のシステムの照らしの設定を置く。
@@ -29,6 +29,7 @@
 | `facts.ts` | システムの事実の file を書きます。約束の state ごとの数・試験・変異の的・要件詳細・非機能・経路・覧ごとの行の数と、約束ごとの id・state・要件詳細・文（`en`・`ja`）です。ほかの頁（docs.amate.ai のホーム）は、システムの 7 覧の代わりにこれを読みます。commit も日付も書かないので、同じ木からはいつも同じ file になります。各覧は、表示名の `name` の横に、`links.json` の items の道を `key` として持ちます（言葉によらず同じ）。正しく数えられないもの（有効な約束の要件詳細が無い、台帳の語でない state、id でない detail、`tests.json` か `mutations.json` の無い台帳）では、何も書かず 2 で止まります。`--check` は何も書かず、file が無いか違えば 1 で終わります。`--out` が読めないか書けなければ 2 です。`node facts.ts --config <links.json> --root <システムの木> --ledger <.vicara/ledger> --repo <owner/name> --out <file> [--check]`。システムの CI では `qa/generate.ts --check` と並べて `--check` を走らせます |
 | `pages.ts` | システムの頁ごとに、頁を最後に直した後か見直した後に、頁が説明するもの（`sources`）を変えた commit を並べます。対応表はシステムの `site/doc-sources.json`（`pages` → `sources`・`reviewed`・`reason`。言葉ごとの folder は `dirs` で、既定は `site/en` と `site/ja`）で、rust-idp の `scripts/doc-drift.py` が読む形と同じく数えます。1 行目は `<!-- pages: N -->` で、見直しの要る頁の数です。N がいくつでも 0、対応表が誤っていれば誤りをすべて名指して 1、使い方の誤り・浅い clone（先に履歴をすべて取ります）・ほかの失敗は 2 で終わります。`reviewed` は commit の 16 進の sha で書き、`HEAD` のような名は使いません。`node pages.ts --root <システムの木> [--sources <対応表>] [--label <名>] [--out <file>]`。頁を直したら、または直すところが無いと確かめたら、その頁の `reviewed` をそのときの commit に進めます |
 | `follow.ts` | `drift.ts` のうち、PR 1 本を見る部分（`--pr`）: コードと一緒に約束・要件・頁が変わったか。下の「PR を見る」 |
+| `entries.ts` | 命令ではない。`npm test`（`test/entries.test.ts`）がこれで、`requirements/inventory.sh` の 1 節の入口（命令・台本の sh・workflow の job）がどれも `requirements/routes.md` に道を持つか、`requirements/data/rows.json` の `outside` に理由を持つかを確かめる。どちらも無い新しい道具・台本・job は名指しされ、CI が赤になる |
 | `systems/<名>/links.json` | links.ts のシステムごとの設定（いまは rust-idp・amate-apple と、req-tools 自身） |
 | `systems/<名>/drift.json` | drift.ts のシステムごとの設定。7 覧の file・要件詳細・経路は、`links` で指す links.json から読む |
 | `systems/<名>/run.sh` | システムの木の `.vicara/ledger/` をそのまま `--ledger` で渡し、vicara の run-mutation で変異を当てる |

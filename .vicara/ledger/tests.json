@@ -1053,5 +1053,26 @@
    "PRM-80",
    "PRM-82"
   ]
+ },
+ "TST-152": {
+  "name": "entries.test.ts > the entries are the commands, scripts and jobs of section 1, and nothing from other sections",
+  "runner": "node",
+  "promises": [
+   "PRM-83"
+  ]
+ },
+ "TST-153": {
+  "name": "entries.test.ts > an entry with neither a route nor an outside reason is named, one of each kind",
+  "runner": "node",
+  "promises": [
+   "PRM-83"
+  ]
+ },
+ "TST-154": {
+  "name": "entries.test.ts > every entry point of this repo's inventory has a route in routes.md or a reason in the outside list",
+  "runner": "node",
+  "promises": [
+   "PRM-83"
+  ]
  }
 }

@@ -2208,5 +2208,72 @@
   ],
   "why": "--questions が無いとき、引数の誤りの 2 でなく 1 で終わる",
   "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-83",
+  "file": "entries.ts",
+  "find": "routes.some((r) => r === e || r.startsWith(`${e} `))",
+  "replace": "routes.some((r) => r.startsWith(e))",
+  "expect_red": [
+   "TST-153"
+  ],
+  "why": "道の鍵が入口の名で始まるだけで、別の job（check と checker）の道を数える",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-83",
+  "file": "entries.ts",
+  "find": "k === e || `cli ${k}` === e || `sh ${k}` === e",
+  "replace": "k === e || `cli ${k}` === e",
+  "expect_red": [
+   "TST-153"
+  ],
+  "why": "外の理由に書いた台本（sh）を数えず、理由のある台本を欠けと言う",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-83",
+  "file": "entries.ts",
+  "find": "o.entry.split(\"（\")[0].trim()",
+  "replace": "o.entry",
+  "expect_red": [
+   "TST-153"
+  ],
+  "why": "外の理由の括弧の注を落とさず、job の理由が入口に合わない",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-83",
+  "file": "entries.ts",
+  "find": "m[2].trim().split(/\\s+/)",
+  "replace": "m[2].trim().split(/\\s+/).slice(0, 1)",
+  "expect_red": [
+   "TST-152"
+  ],
+  "why": "workflow の 2 つ目からの job を入口に数えない",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-83",
+  "file": "entries.ts",
+  "find": "out.push(`sh ${m[1]}`)",
+  "replace": "void m",
+  "expect_red": [
+   "TST-152",
+   "TST-154"
+  ],
+  "why": "台本（sh）を入口に数えず、道の無い台本を見逃す",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-83",
+  "file": "entries.ts",
+  "find": "return inventoryEntries(inventory).filter((e) => !covered(e));",
+  "replace": "return [];",
+  "expect_red": [
+   "TST-153"
+  ],
+  "why": "欠けた入口を 1 つも名指ししない",
+  "by": "ledger-2026-12-26"
  }
 ]

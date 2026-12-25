@@ -3,11 +3,11 @@
  "repo": "son-risa/req-tools",
  "counts": {
   "promises": {
-   "active": 81
+   "active": 82
   },
-  "tests": 150,
-  "mutations": 200,
-  "requirementDetails": 81,
+  "tests": 153,
+  "mutations": 206,
+  "requirementDetails": 82,
   "nonfunctional": 9,
   "routes": 49,
   "lists": [
@@ -610,6 +610,13 @@
    "detail": "RD-82",
    "en": "qa/questions-check.ts ends with 0 when every question passes, with 1 when one fails or the questions file cannot be read (a line, not a stack), and with 2 on an unknown flag or a missing --qa or --questions.",
    "ja": "qa/questions-check.ts は、問いがみな通れば 0、1 つでも落ちるか問いの file が読めなければ 1（stack でなく 1 行で）、知らない引数か --qa・--questions が無ければ 2 で終わる"
+  },
+  {
+   "id": "PRM-83",
+   "state": "active",
+   "detail": "RD-83",
+   "en": "Every entry point that requirements/inventory.sh lists in section 1 (a command .ts, an sh script, a workflow job) has a route in requirements/routes.md or a reason in the outside list of rows.json; npm test names each one that has neither and turns CI red.",
+   "ja": "requirements/inventory.sh の 1 節が挙げる入口（命令の .ts・台本の sh・workflow の job）はどれも、requirements/routes.md に道があるか rows.json の outside に理由がある。どちらも無い入口は npm test が名指しし、CI を赤にする"
   }
  ]
 }
