@@ -553,6 +553,71 @@
    ],
    "en": "placement-table.ts writes the table with a header and one line per row in each language. It refuses a missing text, a cell with a pipe, or no rows, and replaces only the text between the one pair of markers.",
    "ja": "placement-table.ts は、言語ごとに見出しと 1 行ずつの表を書く。文の欠け、| を含む欄、行が無いことは断り、ただ 1 組の印の間だけを置き換える"
+  },
+  {
+   "id": "RD-67",
+   "from": [
+    "A-012"
+   ],
+   "en": "qa/generate.ts writes one file per object, screen surface, setting head, external system and data table, and lists each operation's permissions, promises, requirement details and screens. It writes the English text of a requirement detail, non-functional requirement or no-detail row when it has one, and the Japanese text otherwise. It counts active and current promises, keeps retired ones off the rows, and skips the ledger's keys that start with _.",
+   "ja": "qa/generate.ts は、物・画面の面・設定の頭・外部システム・データの表ごとに 1 つの file を書き、操作ごとに権限・約束・要件詳細・画面を並べる。要件詳細・非機能要件・詳細なしの行は、英語の文があれば英語を、無ければ日本語を書く。有効と current の約束を数え、引退した約束は行に載せず、台帳の _ で始まる鍵は飛ばす"
+  },
+  {
+   "id": "RD-68",
+   "from": [
+    "A-012"
+   ],
+   "en": "The legend qa/generate.ts writes explains every permission mark the rows use, and for a mark with no written meaning it tells the reader to answer that it has not been checked.",
+   "ja": "qa/generate.ts の書く凡例は、行が使う権限の印をすべて説明し、意味の書かれていない印には、確かめていないと答えるよう書く"
+  },
+  {
+   "id": "RD-69",
+   "from": [
+    "A-012"
+   ],
+   "en": "With config.page set, qa/generate.ts puts a Page line with that kind's anchor right under the heading of each of the nine kinds of ID; without it, no file but answering.md has a Page line. It stops on a config.page that is not an https URL ending with / and without #.",
+   "ja": "config.page があれば、qa/generate.ts は 9 種の番号の見出しのすぐ下に、種類ごとの錨つきの Page の行を置く。無ければ answering.md のほかに Page の行は無い。https で / で終わり # を含まない URL でない config.page では止まる"
+  },
+  {
+   "id": "RD-70",
+   "from": [
+    "A-012"
+   ],
+   "en": "config.fileNames gives objects and screen surfaces English file names. qa/generate.ts stops on a value that is not letters, digits, \".\", \"_\" or \"-\" or that ends in .md, on a key that names no object or screen surface, on two objects given the same name in any case, and on a name that takes another object's file name.",
+   "ja": "config.fileNames は物と画面の面に英語の file の名を与える。英数字・「.」「_」「-」でない値や .md で終わる値、どの物・面でもない鍵、大文字小文字を問わず同じ名を与えた 2 つの物、ほかの物の file の名を取る名で、qa/generate.ts は止まる"
+  },
+  {
+   "id": "RD-71",
+   "from": [
+    "A-012"
+   ],
+   "en": "qa/generate.ts stops instead of writing when a row's permission cells do not match the columns, when a promise has an unknown state, or when two file paths differ only in case, such as two screen surfaces whose names make the same file name.",
+   "ja": "行の権限の欄が列と合わないとき、約束の状態が知らないものであるとき、2 つの file の道が大文字小文字だけ違うとき（名が同じ file の名になる 2 つの画面の面など）、qa/generate.ts は書かずに止まる"
+  },
+  {
+   "id": "RD-72",
+   "from": [
+    "A-012",
+    "A-013"
+   ],
+   "en": "qa/generate.ts makes the same files every time for the same input. It orders file lists by code units, not by locale, and source.json records the sha256 of the tool's own files qa/generate.ts, qa/SKILL.template.md and qa/answering.md.",
+   "ja": "qa/generate.ts は同じ入力からいつも同じ file を作る。file の並びは言語の設定ではなく符号の順にし、source.json に道具自身の file（qa/generate.ts・qa/SKILL.template.md・qa/answering.md）の sha256 を書く"
+  },
+  {
+   "id": "RD-73",
+   "from": [
+    "A-012"
+   ],
+   "en": "The skill name in SKILL.md comes from the repo name, not the system name: spec-qa- and the repo name kept to lower-case letters, digits and single hyphens, cut to 64 characters with no trailing hyphen. It stops when no letter or digit is left.",
+   "ja": "SKILL.md のスキルの名は、システムの名ではなく repo の名から作る。spec-qa- と、小文字・数字・1 つずつの - だけにした repo の名を、64 字で切って末尾の - を落とす。文字も数字も残らなければ止まる"
+  },
+  {
+   "id": "RD-74",
+   "from": [
+    "A-012"
+   ],
+   "en": "qa/generate.ts stops while a hand-written file is still under its old name, 手書き/ or manual/決め.md, instead of dropping it silently.",
+   "ja": "手書きの file が古い名（手書き/ か manual/決め.md）のままなら、qa/generate.ts は黙って落とさずに止まる"
   }
  ]
 }
