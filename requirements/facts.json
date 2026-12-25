@@ -384,8 +384,8 @@
    "id": "PRM-50",
    "state": "active",
    "detail": "RD-50",
-   "en": "When a promise did not follow, drift.ts --pr names each promise the branch added or changed that no target ties to any file, and says that a target to the file would count it.",
-   "ja": "約束が一緒に変わっていないとき、drift.ts --pr は、枝で足したか変えた約束のうち、どの file とも的で結ばれていないものを挙げ、その file と的で結べば数えると書く"
+   "en": "When a promise did not follow in a unit that does not go by the named file, drift.ts --pr names each promise the branch added or changed that no target ties to any file, and says that a target to the file would count it.",
+   "ja": "名指しの file で見る組のほかで約束が一緒に変わっていないとき、drift.ts --pr は、枝で足したか変えた約束のうち、どの file とも的で結ばれていないものを挙げ、その file と的で結べば数えると書く"
   },
   {
    "id": "PRM-51",
@@ -420,7 +420,7 @@
    "state": "active",
    "detail": "RD-55",
    "en": "When a promise did not follow by the named file, drift.ts --pr names that file, says only the promises written in it count, and lists the active promises the branch changed, which it does not name. It does not advise adding a target for them.",
-   "ja": "名指しの file で見て約束が一緒に変わっていないとき、drift.ts --pr は、その file と、数えるのはそこに番号の書いてある約束だけであることと、枝で変わったがそこに番号の無い約束を出す。的を足せとは言わない"
+   "ja": "名指しの file で見て約束が一緒に変わっていないとき、drift.ts --pr は、その file と、数えるのはそこに番号の書いてある約束だけであることと、枝で変わった有効な約束のうち、そこに番号の無いものを出す。的を足せとは言わない"
   }
  ]
 }
