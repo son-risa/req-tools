@@ -1425,5 +1425,157 @@
    "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
   },
   "text_sha256": "66693ca59f5fc6ac73881ba0039bcdaabd0a4e4bd8aaf8f684386842749df131"
+ },
+ "PRM-75": {
+  "detail": "RD-75",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "ledger.ts",
+  "from": [
+   "A-022"
+  ],
+  "check": "ledger.test.ts > countPromises sorts promises by text shape and counts what each shape lacks",
+  "break": "引退した約束や text だけの約束を欠けと数えるか、hash の無い詳細の約束を見落とし、台帳の隔たりの数が狂う",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "0558bf3",
+   "date": "2026-12-26",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "7b203e80339ba699f82643591cc6412ffa8928a0d71a47b73afc9f126c0e97f9"
+ },
+ "PRM-76": {
+  "detail": "RD-76",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "ledger.ts",
+  "from": [
+   "A-022"
+  ],
+  "check": "ledger.test.ts > countPromises reports unknown states, ids that are not PRM-<number>, and fields outside the core and known extensions",
+  "break": "知らない state・形の違う id・知らない欄が黙って通り、台帳が核から離れても見えない",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "0558bf3",
+   "date": "2026-12-26",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "10f5f00e0b47747cd4111343575646737fad9ec422807a06edac0a4bff724092"
+ },
+ "PRM-77": {
+  "detail": "RD-77",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "ledger.ts",
+  "from": [
+   "A-022"
+  ],
+  "check": "ledger.test.ts > main ends with 0 when it can read the ledger, and with 2 on a missing flag, a missing promises.json or bad JSON",
+  "break": "壊れた台帳を 0 で通すか、読めない file で stack を出して落ち、CI が台帳の壊れを見逃す",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "0558bf3",
+   "date": "2026-12-26",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "db3fab0979f559208f44e64a2d8ac950702952b5d8639dfce404e839b10b5cbc"
+ },
+ "PRM-78": {
+  "detail": "RD-78",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "ledger.ts",
+  "from": [
+   "A-022"
+  ],
+  "check": "ledger.test.ts > countLedger counts tests with neither name nor file, and mutations without tests or without a promise",
+  "break": "名の無い試験や、赤くなる試験か約束の無い変異が数えられず、変異試験が何も確かめない札を見落とす",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "0558bf3",
+   "date": "2026-12-26",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "38a93572bd6249979726bdd9cab18afab05f9ffc4361a1a8021bab788d46c039"
+ },
+ "PRM-79": {
+  "detail": "RD-79",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "qa/questions-check.ts",
+  "from": [
+   "A-023"
+  ],
+  "check": "questions.test.ts > a missing fact, a fact that should be gone and a missing row each fail",
+  "break": "要る事実が消えたか古い事実が残った QA の資料、別の長い id しか無い資料を通し、問いへの答えが間違ったまま気づかない",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "0558bf3",
+   "date": "2026-12-26",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "0432de0e2c9798e2619eb9fe96180113b4ea7daedd2ba5c6c67d9dd3938c1d45"
+ },
+ "PRM-80": {
+  "detail": "RD-80",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "qa/questions-check.ts",
+  "from": [
+   "A-023"
+  ],
+  "check": "questions.test.ts > a route the index does not name fails; index.md itself needs no naming",
+  "break": "目次から辿れない file や無い file を道にした問いを通し、資料を読む AI が答えの file に着けない",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "0558bf3",
+   "date": "2026-12-26",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "720a3fc88ca86cd1b7622468b37b40fbcd4a9d0089a36ebc820a7bb81fbcab24"
+ },
+ "PRM-81": {
+  "detail": "RD-81",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "qa/questions-check.ts",
+  "from": [
+   "A-023"
+  ],
+  "check": "questions.test.ts > the shape check refuses unknown keys, empty facts, repeated ids and routes outside the folder",
+  "break": "綴りを誤った鍵や空の問いが黙って通り、何も確かめない問いの file が緑になる",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "0558bf3",
+   "date": "2026-12-26",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "b633ca84c3c41ef825d40d787e1fd77622e309b0451cc3a9856e434547f51842"
+ },
+ "PRM-82": {
+  "detail": "RD-82",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "qa/questions-check.ts",
+  "from": [
+   "A-023"
+  ],
+  "check": "questions.test.ts > the command exits 0 when all pass and 1 when one fails",
+  "break": "落ちた問いや読めない問いの file を 0 で通すか stack で落ち、呼んだ側が食い違いを見逃す",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "0558bf3",
+   "date": "2026-12-26",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "4581c6a1603c1dbd3a0e5cdd242d801f895a87c82464a8dbb8e5a0a9c567852f"
  }
 }

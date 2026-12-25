@@ -954,5 +954,104 @@
   "promises": [
    "PRM-74"
   ]
+ },
+ "TST-138": {
+  "name": "ledger.test.ts > countPromises sorts promises by text shape and counts what each shape lacks",
+  "runner": "node",
+  "promises": [
+   "PRM-75"
+  ]
+ },
+ "TST-139": {
+  "name": "ledger.test.ts > countPromises reports unknown states, ids that are not PRM-<number>, and fields outside the core and known extensions",
+  "runner": "node",
+  "promises": [
+   "PRM-76"
+  ]
+ },
+ "TST-140": {
+  "name": "ledger.test.ts > countPromises stops on a file that is not an object or list of objects",
+  "runner": "node",
+  "promises": [
+   "PRM-77"
+  ]
+ },
+ "TST-141": {
+  "name": "ledger.test.ts > countLedger counts tests with neither name nor file, and mutations without tests or without a promise",
+  "runner": "node",
+  "promises": [
+   "PRM-78"
+  ]
+ },
+ "TST-142": {
+  "name": "ledger.test.ts > main ends with 0 when it can read the ledger, and with 2 on a missing flag, a missing promises.json or bad JSON",
+  "runner": "node",
+  "promises": [
+   "PRM-77"
+  ]
+ },
+ "TST-143": {
+  "name": "questions.test.ts > a question whose facts are in the routed file passes",
+  "runner": "node",
+  "promises": [
+   "PRM-79"
+  ]
+ },
+ "TST-144": {
+  "name": "questions.test.ts > a missing fact, a fact that should be gone and a missing row each fail",
+  "runner": "node",
+  "promises": [
+   "PRM-79"
+  ]
+ },
+ "TST-145": {
+  "name": "questions.test.ts > a route the index does not name fails; index.md itself needs no naming",
+  "runner": "node",
+  "promises": [
+   "PRM-80"
+  ]
+ },
+ "TST-146": {
+  "name": "questions.test.ts > a route that is not a file stops that question",
+  "runner": "node",
+  "promises": [
+   "PRM-80"
+  ]
+ },
+ "TST-147": {
+  "name": "questions.test.ts > the shape check refuses unknown keys, empty facts, repeated ids and routes outside the folder",
+  "runner": "node",
+  "promises": [
+   "PRM-81"
+  ]
+ },
+ "TST-148": {
+  "name": "questions.test.ts > the command exits 0 when all pass and 1 when one fails",
+  "runner": "node",
+  "promises": [
+   "PRM-82"
+  ]
+ },
+ "TST-149": {
+  "name": "questions.test.ts > a row id is matched whole, not as the start of a longer id",
+  "runner": "node",
+  "promises": [
+   "PRM-79"
+  ]
+ },
+ "TST-150": {
+  "name": "questions.test.ts > an empty list and an unknown top key are refused",
+  "runner": "node",
+  "promises": [
+   "PRM-81"
+  ]
+ },
+ "TST-151": {
+  "name": "questions.test.ts > a folder as the route, broken JSON and an unknown flag give a line, not a stack",
+  "runner": "node",
+  "promises": [
+   "PRM-80",
+   "PRM-82"
+  ]
  }
 }

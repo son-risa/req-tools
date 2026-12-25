@@ -1755,5 +1755,426 @@
   ],
   "why": "古い名の手書きの file を黙って捨てる",
   "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-75",
+  "file": "ledger.ts",
+  "find": "if (p.state !== \"retired\" && !has(p, \"en\") && !has(p, \"name\")) c.inlineWithoutEn++;",
+  "replace": "if (!has(p, \"en\") && !has(p, \"name\")) c.inlineWithoutEn++;",
+  "expect_red": [
+   "TST-138"
+  ],
+  "why": "引退した約束も英語の欠けと数える",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-75",
+  "file": "ledger.ts",
+  "find": "if (p.state !== \"retired\" && !has(p, \"ja\") && !has(p, \"text\")) c.inlineWithoutJa++;",
+  "replace": "if (p.state !== \"retired\" && !has(p, \"ja\")) c.inlineWithoutJa++;",
+  "expect_red": [
+   "TST-138"
+  ],
+  "why": "text に日本語がある約束を日本語の欠けと数える",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-75",
+  "file": "ledger.ts",
+  "find": "if (!has(p, \"text_sha256\")) c.detailWithoutHash++;",
+  "replace": "if (false) c.detailWithoutHash++;",
+  "expect_red": [
+   "TST-138"
+  ],
+  "why": "hash の無い詳細の約束を見落とす",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-75",
+  "file": "ledger.ts",
+  "find": "if (inline && detail) c.both++;",
+  "replace": "if (false) c.both++;",
+  "expect_red": [
+   "TST-138"
+  ],
+  "why": "文が 2 つの形で書かれた約束をその場の約束と数える",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-76",
+  "file": "ledger.ts",
+  "find": "if (!/^PRM-\\d+$/.test(id)) c.badIds.push(id);",
+  "replace": "if (false) c.badIds.push(id);",
+  "expect_red": [
+   "TST-139"
+  ],
+  "why": "PRM-<番号> でない id を見落とす",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-76",
+  "file": "ledger.ts",
+  "find": "if (Object.hasOwn(STATE_ALIASES, state)) c.stateAlias++;",
+  "replace": "if (state in STATE_ALIASES) c.stateAlias++;",
+  "expect_red": [
+   "TST-139"
+  ],
+  "why": "toString のような継いだ名の state を別名と読む",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-76",
+  "file": "ledger.ts",
+  "find": "else if (!(STATES as readonly string[]).includes(state)) c.stateUnknown.push",
+  "replace": "else if (false) c.stateUnknown.push",
+  "expect_red": [
+   "TST-139"
+  ],
+  "why": "知らない state を見落とす",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-76",
+  "file": "ledger.ts",
+  "find": "for (const k of Object.keys(p)) if (!known.has(k)) unknownFields",
+  "replace": "for (const k of Object.keys(p)) if (false) unknownFields",
+  "expect_red": [
+   "TST-139"
+  ],
+  "why": "核と拡張の外の欄を見落とす",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-77",
+  "file": "ledger.ts",
+  "find": "for (const [k, v] of all) if (!isObject(v)) throw",
+  "replace": "for (const [k, v] of all) if (false) throw",
+  "expect_red": [
+   "TST-140"
+  ],
+  "why": "object でない項目を読み進める",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-77",
+  "file": "ledger.ts",
+  "find": "throw new ReadError(`${file} is neither an object nor a list`);",
+  "replace": "return [];",
+  "expect_red": [
+   "TST-140",
+   "TST-142"
+  ],
+  "why": "object でも list でもない file を空の台帳として 0 で通す",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-77",
+  "file": "ledger.ts",
+  "find": "throw new ReadError(`cannot read ${file} (${(e as Error).message})`);",
+  "replace": "throw e;",
+  "expect_red": [
+   "TST-142"
+  ],
+  "why": "壊れた JSON で 2 でなく stack を出して落ちる",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-77",
+  "file": "ledger.ts",
+  "find": "    if (e instanceof ReadError) {",
+  "replace": "    if (false) {",
+  "expect_red": [
+   "TST-142"
+  ],
+  "why": "読めない台帳で 2 でなく stack を出して落ちる",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-77",
+  "file": "ledger.ts",
+  "find": "  if (!values.ledger) {",
+  "replace": "  if (false) {",
+  "expect_red": [
+   "TST-142"
+  ],
+  "why": "--ledger が無いとき 2 でなく stack を出して落ちる",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-78",
+  "file": "ledger.ts",
+  "find": "testsMissing: tests.filter((t) => !has(t, \"name\") && !has(t, \"file\")).length,",
+  "replace": "testsMissing: tests.filter((t) => !has(t, \"name\")).length,",
+  "expect_red": [
+   "TST-141"
+  ],
+  "why": "file で名指しした試験を名の無い試験と数える",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-78",
+  "file": "ledger.ts",
+  "find": "m.expect_red.length === 0 || ",
+  "replace": "",
+  "expect_red": [
+   "TST-141"
+  ],
+  "why": "expect_red が空の変異を見落とす",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-78",
+  "file": "ledger.ts",
+  "find": "|| !m.expect_red.every(",
+  "replace": "|| false && !m.expect_red.every(",
+  "expect_red": [
+   "TST-141"
+  ],
+  "why": "TST-<番号> でない値の入った expect_red を見落とす",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-78",
+  "file": "ledger.ts",
+  "find": "mutationsWithoutPromise: mutations.filter((m) => !has(m, \"promise\")).length,",
+  "replace": "mutationsWithoutPromise: 0,",
+  "expect_red": [
+   "TST-141"
+  ],
+  "why": "約束の無い変異を見落とす",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-79",
+  "file": "qa/questions-check.ts",
+  "find": "for (const s of q.must_contain) if (!body.includes(s))",
+  "replace": "for (const s of q.must_contain) if (false)",
+  "expect_red": [
+   "TST-144",
+   "TST-148"
+  ],
+  "why": "要る事実の無い資料を通す",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-79",
+  "file": "qa/questions-check.ts",
+  "find": "for (const s of q.must_not_contain ?? []) if (body.includes(s))",
+  "replace": "for (const s of q.must_not_contain ?? []) if (false)",
+  "expect_red": [
+   "TST-144"
+  ],
+  "why": "消えたはずの事実が残る資料を通す",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-79",
+  "file": "qa/questions-check.ts",
+  "find": "for (const id of q.rows ?? []) if (!hasId(body, id))",
+  "replace": "for (const id of q.rows ?? []) if (!body.includes(id))",
+  "expect_red": [
+   "TST-149"
+  ],
+  "why": "長い id の頭だけで行があると読む",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-79",
+  "file": "qa/questions-check.ts",
+  "find": "(?![A-Za-z0-9_-])`",
+  "replace": "`",
+  "expect_red": [
+   "TST-149"
+  ],
+  "why": "A-035 の中に A-03 があると読む",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-79",
+  "file": "qa/questions-check.ts",
+  "find": "`(?<![A-Za-z0-9_-])${esc}",
+  "replace": "`${esc}",
+  "expect_red": [
+   "TST-149"
+  ],
+  "why": "RD-22 の中に D-22 があると読む",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-79",
+  "file": "qa/questions-check.ts",
+  "find": "return new RegExp(",
+  "replace": "return !new RegExp(",
+  "expect_red": [
+   "TST-143"
+  ],
+  "why": "行のある資料を行が無いとして落とす",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-80",
+  "file": "qa/questions-check.ts",
+  "find": "if (body === undefined) return [`${q.id}: route ${q.route} is not a file in the QA folder`];",
+  "replace": "",
+  "expect_red": [
+   "TST-146"
+  ],
+  "why": "無い file を道にした問いで 1 行でなく stack を出す",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-80",
+  "file": "qa/questions-check.ts",
+  "find": "if (q.route !== \"index.md\" && !index.includes(\"`\" + q.route + \"`\"))",
+  "replace": "if (false)",
+  "expect_red": [
+   "TST-145"
+  ],
+  "why": "目次が名指ししない file を道にした問いを通す",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-80",
+  "file": "qa/questions-check.ts",
+  "find": "if (q.route !== \"index.md\" && ",
+  "replace": "if (",
+  "expect_red": [
+   "TST-145"
+  ],
+  "why": "index.md を道にした問いに、index.md 自身の名指しを求める",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-80",
+  "file": "qa/questions-check.ts",
+  "find": "return existsSync(p) && statSync(p).isFile() ? readFileSync(p, \"utf8\") : undefined;",
+  "replace": "return existsSync(p) ? readFileSync(p, \"utf8\") : undefined;",
+  "expect_red": [
+   "TST-151"
+  ],
+  "why": "folder を道にした問いで 1 行でなく stack を出す",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-81",
+  "file": "qa/questions-check.ts",
+  "find": "for (const k of Object.keys(data)) if (k !== \"questions\") out.push",
+  "replace": "for (const k of Object.keys(data)) if (false) out.push",
+  "expect_red": [
+   "TST-150"
+  ],
+  "why": "上の段の綴りの違う鍵を黙って通す",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-81",
+  "file": "qa/questions-check.ts",
+  "find": "if (!(data as { questions: unknown[] }).questions.length) out.push",
+  "replace": "if (false) out.push",
+  "expect_red": [
+   "TST-150"
+  ],
+  "why": "問いの無い file を通し、何も確かめずに緑になる",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-81",
+  "file": "qa/questions-check.ts",
+  "find": "for (const k of Object.keys(r)) if (!KEYS.has(k)) out.push",
+  "replace": "for (const k of Object.keys(r)) if (false) out.push",
+  "expect_red": [
+   "TST-147"
+  ],
+  "why": "問いの綴りの違う鍵を黙って通す",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-81",
+  "file": "qa/questions-check.ts",
+  "find": "if (!strings(r.must_contain) || !(r.must_contain as string[]).length)",
+  "replace": "if (!strings(r.must_contain))",
+  "expect_red": [
+   "TST-147"
+  ],
+  "why": "must_contain が空の問いを通し、何も確かめない",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-81",
+  "file": "qa/questions-check.ts",
+  "find": "if (seen.has(r.id)) out.push",
+  "replace": "if (false) out.push",
+  "expect_red": [
+   "TST-147"
+  ],
+  "why": "重なる id の問いを通す",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-81",
+  "file": "qa/questions-check.ts",
+  "find": "if (isAbsolute(r.route) || n.startsWith(\"..\") || n !== r.route)",
+  "replace": "if (isAbsolute(r.route))",
+  "expect_red": [
+   "TST-147"
+  ],
+  "why": "QA の folder の外を指す道を通す",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-81",
+  "file": "qa/questions-check.ts",
+  "find": "return ['the file must be {\"questions\": [...]}'];",
+  "replace": "return [];",
+  "expect_red": [
+   "TST-147"
+  ],
+  "why": "questions の list でない file を通す",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-82",
+  "file": "qa/questions-check.ts",
+  "find": "return { ok: lines.length === 1, lines };",
+  "replace": "return { ok: true, lines };",
+  "expect_red": [
+   "TST-148",
+   "TST-151"
+  ],
+  "why": "落ちた問いがあっても 0 で終わる",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-82",
+  "file": "qa/questions-check.ts",
+  "find": "return { ok: false, lines: [`cannot read ${questionsPath}: ${(e as Error).message}`] };",
+  "replace": "throw e;",
+  "expect_red": [
+   "TST-151"
+  ],
+  "why": "壊れた問いの file で 1 行でなく stack を出す",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-82",
+  "file": "qa/questions-check.ts",
+  "find": "    process.exit(2);",
+  "replace": "    process.exit(1);",
+  "expect_red": [
+   "TST-151"
+  ],
+  "why": "引数の誤りを問いの落ちと同じ 1 で返す",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-82",
+  "file": "qa/questions-check.ts",
+  "find": "lines.push(`${qs.length} questions. ${lines.length} failures`);",
+  "replace": "",
+  "expect_red": [
+   "TST-148"
+  ],
+  "why": "終わりの数の行を書かず、みな通っても 1 で終わる",
+  "by": "ledger-2026-12-26"
  }
 ]

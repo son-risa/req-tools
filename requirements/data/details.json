@@ -618,6 +618,70 @@
    ],
    "en": "qa/generate.ts stops while a hand-written file is still under its old name, 手書き/ or manual/決め.md, instead of dropping it silently.",
    "ja": "手書きの file が古い名（手書き/ か manual/決め.md）のままなら、qa/generate.ts は黙って落とさずに止まる"
+  },
+  {
+   "id": "RD-75",
+   "from": [
+    "A-022"
+   ],
+   "en": "ledger.ts sorts each promise by the shape of its text (inline, detail, both, neither) and counts the inline promises that lack English (name counts as English) or Japanese (text counts as Japanese), leaving out retired ones, and the detail promises without text_sha256.",
+   "ja": "ledger.ts は約束を文の形（その場・詳細・両方・無し）で分け、引退したものを除いて英語（name も英語と数える）か日本語（text も日本語と数える）の無いその場の約束と、text_sha256 の無い詳細の約束を数える"
+  },
+  {
+   "id": "RD-76",
+   "from": [
+    "A-022"
+   ],
+   "en": "ledger.ts counts the alias state current, and lists states outside active, retired and candidate, ids that are not PRM-<number>, and fields outside the core and known extensions; a name an object inherits, such as toString or __proto__, is read as an unknown value, not as a known one.",
+   "ja": "ledger.ts は state の別名 current を数え、active・retired・candidate の外の state、PRM-<番号> でない id、核と既知の拡張の外の欄を挙げる。toString や __proto__ のような継いだ名は、既知でなく知らない値として読む"
+  },
+  {
+   "id": "RD-77",
+   "from": [
+    "A-022"
+   ],
+   "en": "ledger.ts never fails on a gap: it ends with 0 when it can read the ledger, and with 2 on a missing --ledger, a missing promises.json, broken JSON, a file that is neither an object nor a list, or an entry that is not an object.",
+   "ja": "ledger.ts は隔たりでは落ちない。台帳を読めれば 0、--ledger が無い・promises.json が無い・JSON が壊れている・file が object でも list でもない・項目が object でないときは 2 で終わる"
+  },
+  {
+   "id": "RD-78",
+   "from": [
+    "A-022"
+   ],
+   "en": "ledger.ts counts the tests with neither name nor file, the mutations whose expect_red is not a non-empty list of TST-<number> ids, and the mutations without a promise.",
+   "ja": "ledger.ts は、name も file も無い試験、expect_red が TST-<番号> の空でない list でない変異、promise の無い変異を数える"
+  },
+  {
+   "id": "RD-79",
+   "from": [
+    "A-023"
+   ],
+   "en": "qa/questions-check.ts passes a question only when its routed file holds every must_contain string, none of the must_not_contain strings, and every row id in rows as a whole id, not as the start of a longer one.",
+   "ja": "qa/questions-check.ts は、道の file に must_contain の文字列がみなあり、must_not_contain の文字列が 1 つも無く、rows の行の id がみな（長い id の頭としてでなく）まるごとあるときだけ、問いを通す"
+  },
+  {
+   "id": "RD-80",
+   "from": [
+    "A-023"
+   ],
+   "en": "qa/questions-check.ts fails a question whose route is not a file in the QA folder (a folder included), and one whose route index.md does not name in backticks, except index.md itself.",
+   "ja": "qa/questions-check.ts は、道が QA の folder の file でない（folder も含む）問いと、index.md が道を backtick で名指ししていない問い（index.md 自身は除く）を落とす"
+  },
+  {
+   "id": "RD-81",
+   "from": [
+    "A-023"
+   ],
+   "en": "qa/questions-check.ts refuses a questions file that is not {\"questions\": [...]}, has an unknown key at the top or in a question, has no questions, has a question with an empty must_contain, repeats an id, or has a route that is not a plain relative path inside the QA folder.",
+   "ja": "qa/questions-check.ts は、{\"questions\": [...]} でない、上か問いに知らない鍵がある、問いが無い、must_contain が空の問いがある、id が重なる、道が QA の folder の中の素の相対の道でない問いの file を受けない"
+  },
+  {
+   "id": "RD-82",
+   "from": [
+    "A-023"
+   ],
+   "en": "qa/questions-check.ts ends with 0 when every question passes, with 1 when one fails or the questions file cannot be read (a line, not a stack), and with 2 on an unknown flag or a missing --qa or --questions.",
+   "ja": "qa/questions-check.ts は、問いがみな通れば 0、1 つでも落ちるか問いの file が読めなければ 1（stack でなく 1 行で）、知らない引数か --qa・--questions が無ければ 2 で終わる"
   }
  ]
 }
