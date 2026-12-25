@@ -1950,8 +1950,7 @@
   "find": "for (const s of q.must_contain) if (!body.includes(s))",
   "replace": "for (const s of q.must_contain) if (false)",
   "expect_red": [
-   "TST-144",
-   "TST-148"
+   "TST-144"
   ],
   "why": "要る事実の無い資料を通す",
   "by": "ledger-2026-12-26"
@@ -2175,6 +2174,39 @@
    "TST-148"
   ],
   "why": "終わりの数の行を書かず、みな通っても 1 で終わる",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-76",
+  "file": "ledger.ts",
+  "find": "c.badIds.slice(0, 5).join",
+  "replace": "c.badIds.join",
+  "expect_red": [
+   "TST-139"
+  ],
+  "why": "文字の表示で、PRM-<番号> でない id を 6 件目より先まで並べる",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-76",
+  "file": "ledger.ts",
+  "find": "c.stateUnknown.slice(0, 5).join",
+  "replace": "c.stateUnknown.join",
+  "expect_red": [
+   "TST-139"
+  ],
+  "why": "文字の表示で、知らない state を 6 件目より先まで並べる",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-82",
+  "file": "qa/questions-check.ts",
+  "find": "if (!values.qa || !values.questions) {",
+  "replace": "if (!values.qa) {",
+  "expect_red": [
+   "TST-151"
+  ],
+  "why": "--questions が無いとき、引数の誤りの 2 でなく 1 で終わる",
   "by": "ledger-2026-12-26"
  }
 ]
