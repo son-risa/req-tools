@@ -1023,5 +1023,25 @@
    "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
   },
   "text_sha256": "a4a15dd573d0824f2b45a30a6eeba8095c7bfcf124e4f210ffa64c3159ea4409"
+ },
+ "PRM-54": {
+  "detail": "RD-54",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "follow.ts",
+  "from": [
+   "A-021",
+   "ST-049"
+  ],
+  "check": "follow.test.ts > follow: by named, only a promise whose number is written in the named file counts",
+  "break": "的で壊せない文（スキル・係の本文）を変えた PR が、関係の無い約束を変えただけで通る",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "8cb1938",
+   "date": "2026-12-26",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "96dc25d408de1f2cc68c7276626d9dbdec0c7f55b75208e153eacb6e7c1b44c7"
  }
 }

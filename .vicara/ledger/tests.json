@@ -589,5 +589,12 @@
   "promises": [
    "PRM-53"
   ]
+ },
+ "TST-85": {
+  "name": "follow.test.ts > follow: by named, only a promise whose number is written in the named file counts",
+  "runner": "node",
+  "promises": [
+   "PRM-54"
+  ]
  }
 }

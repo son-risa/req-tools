@@ -224,13 +224,13 @@
      "doubt": "",
      "cond": "",
      "at": [
-      "follow.ts:264"
+      "follow.ts:276"
      ]
     }
    ],
    "note": "システムの CI が PR のたびに走らせる。枝が分かれた所からの差分を読み、標準出力に出すだけで、何も書き換えない。設定はシステムの木の .vicara/follow.json",
    "at": [
-    "follow.ts:92"
+    "follow.ts:93"
    ]
   },
   {

@@ -1,4 +1,4 @@
-<!-- source: README.md@734050acefae -->
+<!-- source: README.md@58c11e802a86 -->
 # req-tools
 
 要件 7 覧と非機能要件リストの、決まりと道具。どのシステムにも使える汎用の部分と、公開のシステムの照らしの設定を置く。
@@ -101,7 +101,7 @@ node drift.ts --pr <比べる先の枝。origin/main など> --root <システ�
 | `units[].name` | 出力と `No-Change` の行に使う名。同じ名の file はまとめて出す。`$0` は file の道、`$1` からは `code` の組（下の欄でも使える） |
 | `units[].ifFile` | 無くてよい。この file が枝の先に在るときだけ、この組を使う |
 | `units[].testFrom` | 無くてよい。試験の項目が始まる行の正規表現（Rust なら `^#\\[cfg\\((?:all\\()?test[,)]`。`#[cfg(all(test, ...))]` にも合う）。項目は、開いた `{` がすべて閉じる行まで（`fn noop() {}` はその行で終わる）。`{` を開かないなら、`;` で終わる最初の行まで。試験の項目を除くと枝の両側で同じ file は、試験だけが変わったので見ない。項目の後ろのコードは比べ、終わりの無い項目があれば file 全体をコードとみる |
-| `units[].needs.promise` | `{"by": "any"}`: どれかの約束が変わった。`{"by": "targets"}`: `mutations.json` の的でその file と結ばれた約束が変わった。的の無い file は、どの約束でもよい。`"part": "<欄>"` を足すと、その欄の値が同じ約束を 1 つとみなす。約束が変わったとは、文（`text`・`name`・`ja`・`detail`・`text_sha256`・`requirement`）・部品・有効かどうかが違うこと |
+| `units[].needs.promise` | `{"by": "any"}`: どれかの約束が変わった。`{"by": "targets"}`: `mutations.json` の的でその file と結ばれた約束が変わった。的の無い file は、どの約束でもよい。`"part": "<欄>"` を足すと、その欄の値が同じ約束を 1 つとみなす。`{"by": "named", "in": "<道>"}`: その file に番号（`PRM-…`）が書いてある約束が変わった。道には `$0`・`$1`… を使える。file が無いか、番号が 1 つも無ければ誤り（終了 2）。約束が変わったとは、文（`text`・`name`・`ja`・`detail`・`text_sha256`・`requirement`）・部品・有効かどうかが違うこと |
 | `units[].needs.requirement` | `{"file", "at", "where"}` の配列。どれか 1 つでよい。JSON の `file` の配列 `at` のうち、`where` に合う行（欄がその値か、その値を含む配列）が違うこと |
 | `units[].needs.page` | 正規表現の配列。どれにも、枝で変わった file が当たること |
 

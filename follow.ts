@@ -59,9 +59,10 @@ export function checkFollowConfig(x: unknown, file: string): FollowConfig {
       known(n, [...NEEDS], `${at}needs.`);
       if (n.promise !== undefined) {
         const p = n.promise;
-        if (!isObject(p) || !["any", "targets"].includes(p.by) || (p.part !== undefined && !isText(p.part))) {
-          bad.push(`${at}needs.promise（by が any か targets の object。part は約束の欄の名）`);
-        } else known(p, ["by", "part"], `${at}needs.promise.`);
+        const named = isObject(p) && p.by === "named";
+        if (!isObject(p) || (named ? !isText(p.in) : !["any", "targets"].includes(p.by) || (p.part !== undefined && !isText(p.part)))) {
+          bad.push(`${at}needs.promise（by が any か targets か named の object。part は約束の欄の名。named には in が要る）`);
+        } else known(p, named ? ["by", "in"] : ["by", "part"], `${at}needs.promise.`);
       }
       if (n.requirement !== undefined) {
         const ok = (r: unknown) => isObject(r) && isText(r.file) && isText(r.at) &&
@@ -128,7 +129,18 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
     return [...new Set([...Object.keys(base.promises), ...Object.keys(head.promises)])]
       .filter((id) => id.startsWith("PRM-") && says(base.promises[id], part) !== says(head.promises[id], part));
   };
-  const promiseMoved = (need: NonNullable<FollowNeeds["promise"]>, file: string): boolean => {
+  const promiseMoved = (need: NonNullable<FollowNeeds["promise"]>, file: string, m: RegExpExecArray): boolean => {
+    if (need.by === "named") {
+      // For text no target can break (a skill, an agent): the file that tests it names its promises
+      // 的で壊せない文（スキル・係の本文）のため。その文を試す file に、約束の番号が書いてある
+      const at = fill(need.in, m);
+      const texts = [read("base", at), read("head", at)];
+      if (texts[1] === null) throw new DataError(`${at} が枝の先に無い（needs.promise.in）`);
+      const own = new Set(texts.flatMap((t) => t?.match(/PRM-\d+/gu) ?? []));
+      // Taking any promise here would hide that the setting points at the wrong file / どの約束でもよいと読むと、設定の間違いが隠れる
+      if (!own.size) throw new DataError(`${at} に約束の番号が 1 つも無い（needs.promise.in）`);
+      return movedIds().some((id) => own.has(id));
+    }
     const [base, head] = bothLedgers();
     const { part } = need;
     // The part a promise belongs to; with no `part` each promise stands alone / 約束の属する部品。part が無ければ約束 1 つずつ
@@ -213,7 +225,7 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
       g.files.push(file);
       const { promise, requirement, page } = unit.needs;
       const failed: string[] = [
-        promise && !promiseMoved(promise, file) && "promise",
+        promise && !promiseMoved(promise, file, m) && "promise",
         requirement && !rowsMoved(requirement, m) && "requirement",
         page && !page.every((p) => { const re = new RegExp(fill(p, m, true), "u"); return changed.some((f) => re.test(f)); }) && "page",
       ].filter((n): n is string => !!n);

@@ -3,11 +3,11 @@
  "repo": "son-risa/req-tools",
  "counts": {
   "promises": {
-   "active": 52
+   "active": 53
   },
-  "tests": 84,
-  "mutations": 110,
-  "requirementDetails": 52,
+  "tests": 85,
+  "mutations": 114,
+  "requirementDetails": 53,
   "nonfunctional": 9,
   "routes": 43,
   "lists": [
@@ -407,6 +407,13 @@
    "detail": "RD-53",
    "en": "When drift.json names a runner that the ledger's runners.json does not name, drift.ts reports a drift for that runner, because the tests it lists would not be counted as bound or unbound.",
    "ja": "drift.json にあって台帳の runners.json に無い runner があると、drift.ts はその runner を食い違いとして出す。その一覧の試験が、結んだものとも結ばれていないものとも数えられないため。"
+  },
+  {
+   "id": "PRM-54",
+   "state": "active",
+   "detail": "RD-54",
+   "en": "With {\"by\": \"named\", \"in\": \"<path>\"} in follow.json, drift.ts --pr counts only a promise whose number is written in that file, before or after the change, and exits 2 when the file is missing or names no promise.",
+   "ja": "follow.json に {\"by\": \"named\", \"in\": \"<道>\"} と書くと、drift.ts --pr は、その file に（変える前か後に）番号の書いてある約束だけを数える。file が無いか番号が 1 つも無ければ 2 で終わる"
   }
  ]
 }

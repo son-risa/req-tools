@@ -1216,5 +1216,49 @@
   ],
   "why": "runners.json に無い runner を黙って通す",
   "by": "ledger-2026-12-25"
+ },
+ {
+  "promise": "PRM-54",
+  "file": "follow.ts",
+  "find": "return movedIds().some((id) => own.has(id));",
+  "replace": "return movedIds().length > 0;",
+  "expect_red": [
+   "TST-85"
+  ],
+  "why": "名指しの file に無い約束でもよいことにする",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-54",
+  "file": "follow.ts",
+  "find": "const texts = [read(\"base\", at), read(\"head\", at)];",
+  "replace": "const texts = [null, read(\"head\", at)];",
+  "expect_red": [
+   "TST-85"
+  ],
+  "why": "枝で引退させて file から消した約束を数えない",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-54",
+  "file": "follow.ts",
+  "find": "if (!own.size) throw new DataError(",
+  "replace": "if (false) throw new DataError(",
+  "expect_red": [
+   "TST-85"
+  ],
+  "why": "番号の無い file を指す設定の間違いを、約束の抜けと言う",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-54",
+  "file": "follow.ts",
+  "find": "if (texts[1] === null) throw new DataError(",
+  "replace": "if (false) throw new DataError(",
+  "expect_red": [
+   "TST-85"
+  ],
+  "why": "名指しの file が無い設定の間違いを、別の誤りと言う",
+  "by": "ledger-2026-12-26"
  }
 ]

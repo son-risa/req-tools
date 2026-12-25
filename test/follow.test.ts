@@ -82,6 +82,26 @@ test("follow: with part, any promise of the file's part counts, and one of anoth
   assert.deepEqual(run(c, ["src/a.ts"], promises({ "PRM-3": card("new", { module: "b" }) })), ["a: promise"]);
 });
 
+test("follow: by named, only a promise whose number is written in the named file counts", () => {
+  const c = config({ promise: { by: "named", in: "tests/$1.ts" } });
+  const by = { "tests/a.ts": "// PRM-1 and PRM-20" };
+  const one = promises({ "PRM-1": card("one, and more", { module: "a" }) });
+  assert.deepEqual(run(c, ["src/a.ts"], by, "", by), ["a: promise"]);
+  assert.deepEqual(run(c, ["src/a.ts"], { ...by, ...one }, "", by), []);
+  // PRM-2 is not PRM-20, and the same part does not make it count / PRM-2 は PRM-20 ではなく、部品が同じでも数えない
+  assert.deepEqual(run(c, ["src/a.ts"], { ...by, ...promises({ "PRM-2": card("new", { module: "a" }) }) }, "", by), ["a: promise"]);
+  // a promise the branch retired and took out of the file still counts / 枝で引退させて file から消した約束も数える
+  const gone = promises({ "PRM-1": { ...card("one", { module: "a" }), state: "retired" } });
+  assert.deepEqual(run(c, ["src/a.ts"], { ...gone, "tests/a.ts": "// PRM-20" }, "", by), []);
+  assert.throws(() => run(c, ["src/a.ts"], one), /枝の先に無い/u);
+  assert.throws(() => run(c, ["src/a.ts"], { ...one, "tests/a.ts": "none" }), /番号が 1 つも無い/u);
+  const check = (promise: object) => () => checkFollowConfig({ mode: "fail", units: [{ code: "^src/", name: "s", needs: { promise } }] }, "f.json");
+  assert.doesNotThrow(check({ by: "named", in: "x" }));
+  assert.throws(check({ by: "named" }), /needs\.promise/u);
+  assert.throws(check({ by: "named", in: "x", part: "module" }), /part（知らない欄）/u);
+  assert.throws(check({ by: "any", in: "x" }), /in（知らない欄）/u);
+});
+
 test("follow: a file with no target, and by any, take any promise that changed", () => {
   const other = promises({ "PRM-3": card("new", { module: "b" }) });
   assert.deepEqual(run(config({ promise: { by: "targets" } }), ["src/c.ts"]), ["c: promise"]);
