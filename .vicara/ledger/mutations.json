@@ -1535,5 +1535,225 @@
   ],
   "why": "印が 2 組あっても黙って置き換える",
   "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-67",
+  "file": "qa/generate.ts",
+  "find": "if (scr.length > 0) out.push(`- Screens: ",
+  "replace": "if (false) out.push(`- Screens: ",
+  "expect_red": [
+   "TST-122"
+  ],
+  "why": "操作の file に画面の行を書かない",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-67",
+  "file": "qa/generate.ts",
+  "find": "    detailText.set(d.id, d.en ?? d.ja ?? \"\");",
+  "replace": "    detailText.set(d.id, d.ja ?? \"\");",
+  "expect_red": [
+   "TST-123"
+  ],
+  "why": "英語の文があっても日本語を書く",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-67",
+  "file": "qa/generate.ts",
+  "find": "      out.push(`- Text: ${d.en ?? d.ja ?? \"\"}`);",
+  "replace": "      out.push(`- Text: ${d.ja ?? \"\"}`);",
+  "expect_red": [
+   "TST-123"
+  ],
+  "why": "details.md に英語の文があっても日本語を書く",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-67",
+  "file": "qa/generate.ts",
+  "find": "    if (id.startsWith(\"_\")) continue;",
+  "replace": "    if (false) continue;",
+  "expect_red": [
+   "TST-124"
+  ],
+  "why": "台帳の _ の鍵を約束として数える",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-68",
+  "file": "qa/generate.ts",
+  "find": "for (const mark of [...used].filter((m) => !Object.hasOwn(MARKS, m)).sort()) out.push(",
+  "replace": "for (const mark of [...used].filter((m) => !Object.hasOwn(MARKS, m)).sort()) if (false) out.push(",
+  "expect_red": [
+   "TST-125"
+  ],
+  "why": "知らない印を凡例に書かず、読み手が勝手に意味を当てる",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-69",
+  "file": "qa/generate.ts",
+  "find": "if (!/^https:\\/\\/[^\\s#]+\\/$/.test(config.page)) throw",
+  "replace": "if (false) throw",
+  "expect_red": [
+   "TST-126"
+  ],
+  "why": "/ で終わらない・http・# つきの page を通す",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-69",
+  "file": "qa/generate.ts",
+  "find": "  return [`- Page: ${config.page}#${ANCHOR[kind]}${encodeURIComponent(id)}`];",
+  "replace": "  return [`- Page: ${config.page}${encodeURIComponent(id)}`];",
+  "expect_red": [
+   "TST-126"
+  ],
+  "why": "Page の行に種類の錨を付けない",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-70",
+  "file": "qa/generate.ts",
+  "find": "if (!objects.has(key) && !surfaces.has(key)) throw",
+  "replace": "if (false) throw",
+  "expect_red": [
+   "TST-127"
+  ],
+  "why": "どの物・面でもない fileNames の鍵を黙って捨てる",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-70",
+  "file": "qa/generate.ts",
+  "find": "if (other !== undefined) throw new Error(`config.fileNames gives ${key} and ${other} the same name: ${value}`);",
+  "replace": "",
+  "expect_red": [
+   "TST-127"
+  ],
+  "why": "2 つの物に同じ file の名を許し、片方が上書きされる",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-71",
+  "file": "qa/generate.ts",
+  "find": "if (cells.length !== names.length) throw",
+  "replace": "if (false) throw",
+  "expect_red": [
+   "TST-128"
+  ],
+  "why": "列と数の合わない権限の欄を通す",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-71",
+  "file": "qa/generate.ts",
+  "find": "if (!ACTIVE.has(p.state) && !RETIRED.has(p.state)) throw",
+  "replace": "if (false) throw",
+  "expect_red": [
+   "TST-129"
+  ],
+  "why": "綴りの違う状態の約束を黙って通す",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-71",
+  "file": "qa/generate.ts",
+  "find": "    if (have.toLowerCase() === low) throw",
+  "replace": "    if (have === path) throw",
+  "expect_red": [
+   "TST-130"
+  ],
+  "why": "大文字と小文字だけ違う道を別の file として書き、macOS で片方が消える",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-71",
+  "file": "qa/generate.ts",
+  "find": "    if (have.toLowerCase() === low) throw",
+  "replace": "    if (false) throw",
+  "expect_red": [
+   "TST-131"
+  ],
+  "why": "同じ file の名になる 2 つの面で、片方がもう片方を上書きする",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-72",
+  "file": "qa/generate.ts",
+  "find": "    promises: { active: ix.active, retired: ix.retired },",
+  "replace": "    promises: { active: ix.active, retired: ix.retired, at: Math.random() },",
+  "expect_red": [
+   "TST-132"
+  ],
+  "why": "同じ入力でも毎回違う file を作り、--check がいつも赤になる",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-72",
+  "file": "qa/generate.ts",
+  "find": "export const cmp = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);",
+  "replace": "export const cmp = (a: string, b: string): number => a.localeCompare(b);",
+  "expect_red": [
+   "TST-133"
+  ],
+  "why": "機械の言語の設定で source.json の順が変わる",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-72",
+  "file": "qa/generate.ts",
+  "find": "        [\"qa/answering.md\", RULES],",
+  "replace": "",
+  "expect_red": [
+   "TST-134"
+  ],
+  "why": "道具の file の変わりが source.json に残らない",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-73",
+  "file": "qa/generate.ts",
+  "find": "  const name = skillName(input.source.repo);",
+  "replace": "  const name = skillName(input.config.system);",
+  "expect_red": [
+   "TST-135"
+  ],
+  "why": "システムの名が同じ 2 つの repo が同じスキルの名になる",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-73",
+  "file": "qa/generate.ts",
+  "find": "    .replace(/[^a-z0-9]+/g, \"-\")",
+  "replace": "    .replace(/[^a-z0-9_]+/g, \"-\")",
+  "expect_red": [
+   "TST-136"
+  ],
+  "why": "スキルの名に _ が残る",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-73",
+  "file": "qa/generate.ts",
+  "find": "  return `spec-qa-${base}`.slice(0, 64).replace(/-+$/, \"\");",
+  "replace": "  return `spec-qa-${base}`.replace(/-+$/, \"\");",
+  "expect_red": [
+   "TST-136"
+  ],
+  "why": "64 字を超えるスキルの名を書く",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-74",
+  "file": "qa/generate.ts",
+  "find": "  for (const old of [join(args.out, \"手書き\"), join(args.out, HAND, \"決め.md\")]) {",
+  "replace": "  for (const old of []) {",
+  "expect_red": [
+   "TST-137"
+  ],
+  "why": "古い名の手書きの file を黙って捨てる",
+  "by": "ledger-2026-12-26"
  }
 ]

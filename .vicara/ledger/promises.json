@@ -1272,5 +1272,158 @@
    "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
   },
   "text_sha256": "001fa6730eacfe9122867c38666a47ada85c70032f3a4d94f880066d90969ace"
+ },
+ "PRM-67": {
+  "detail": "RD-67",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "qa/generate.ts",
+  "from": [
+   "A-012"
+  ],
+  "check": "qa.test.ts > generate writes one file per object, surface, setting head, external system and table, with promises and details",
+  "break": "QA の資料に操作の権限・約束・画面が欠ける、英語の文があっても日本語を書く、または引退した約束や台帳の _ の鍵を数える",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "2bb524b",
+   "date": "2026-12-26",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "3d2ba5f7b3ec8c6c8436f0fcbe0e09571b28aa5ef5b09af0b158d9cedeb3afba"
+ },
+ "PRM-68": {
+  "detail": "RD-68",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "qa/generate.ts",
+  "from": [
+   "A-012"
+  ],
+  "check": "qa.test.ts > the legend explains every mark the rows use, and marks it does not know tell the reader to answer that it has not been checked",
+  "break": "意味の書かれていない印を凡例から落とし、答える側が意味を当て推量する",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "2bb524b",
+   "date": "2026-12-26",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "fee1cb3a3ec7e8f7c0e51aa352102ade7083f3f9844f7ce4b065cd2ac1a467c4"
+ },
+ "PRM-69": {
+  "detail": "RD-69",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "qa/generate.ts",
+  "from": [
+   "A-012"
+  ],
+  "check": "qa.test.ts > with config.page set, each of the nine kinds of ID gets, right under its heading, a Page line with that kind's anchor; without it none does",
+  "break": "Page の行が頁の違う所を指す、または壊れた config.page のまま道を書く",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "2bb524b",
+   "date": "2026-12-26",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "3b3383e7346209cf7e4b9617e0aaa022ec3be07c91b09b6510dfe222d57ed874"
+ },
+ "PRM-70": {
+  "detail": "RD-70",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "qa/generate.ts",
+  "from": [
+   "A-012"
+  ],
+  "check": "qa.test.ts > config.fileNames names the QA files of objects and screen surfaces in English, and stops on a bad name or an unknown key",
+  "break": "fileNames の綴り違いの鍵を黙って捨てる、または 2 つの物に同じ file の名を与えて片方が上書きされる",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "2bb524b",
+   "date": "2026-12-26",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "62675d18b2bf3c31c5da8cf17634d461b8bce8fb1f9b2eb8e9affe72f366ff8c"
+ },
+ "PRM-71": {
+  "detail": "RD-71",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "qa/generate.ts",
+  "from": [
+   "A-012"
+  ],
+  "check": "qa.test.ts > generate refuses a row whose cells do not match the columns",
+  "break": "列と合わない権限、綴り違いの状態の約束、大文字小文字だけ違う道を黙って通し、資料が崩れるか macOS で file が消える",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "2bb524b",
+   "date": "2026-12-26",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "a2490c1566d770331584312439ac996471b5590c37e183fe1d178cb35b4ce8ae"
+ },
+ "PRM-72": {
+  "detail": "RD-72",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "qa/generate.ts",
+  "from": [
+   "A-012",
+   "A-013"
+  ],
+  "check": "qa.test.ts > the files the generator makes for the same input are the same every time",
+  "break": "同じ入力でも機械や回で資料が変わり、--check が理由なく赤になる。または道具の変わりが source.json に残らない",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "2bb524b",
+   "date": "2026-12-26",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "0af5344c2251dcbf36b30d55339631c6be03e5d57c2a7906f1684e60b23c33ff"
+ },
+ "PRM-73": {
+  "detail": "RD-73",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "qa/generate.ts",
+  "from": [
+   "A-012"
+  ],
+  "check": "qa.test.ts > the skill name comes from the repo name, so two repos whose systems share a name get different skills",
+  "break": "システムの名が同じ 2 つの repo が同じスキルの名になる、またはスキルに使えない名を書く",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "2bb524b",
+   "date": "2026-12-26",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "c2c549c4ab22f9a9888d2d90cd78f7320de1f20e9850ce3e401a9d62bb615aed"
+ },
+ "PRM-74": {
+  "detail": "RD-74",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "qa/generate.ts",
+  "from": [
+   "A-012"
+  ],
+  "check": "qa.test.ts > loadInput stops while a hand-written file still has its old name",
+  "break": "古い名のままの手書きの file を黙って落とし、人の決めが資料から消える",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "2bb524b",
+   "date": "2026-12-26",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "66693ca59f5fc6ac73881ba0039bcdaabd0a4e4bd8aaf8f684386842749df131"
  }
 }

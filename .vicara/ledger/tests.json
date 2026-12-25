@@ -842,5 +842,117 @@
   "promises": [
    "PRM-66"
   ]
+ },
+ "TST-122": {
+  "name": "qa.test.ts > generate writes one file per object, surface, setting head, external system and table, with promises and details",
+  "runner": "node",
+  "promises": [
+   "PRM-67"
+  ]
+ },
+ "TST-123": {
+  "name": "qa.test.ts > generate writes the English text of a requirement detail, non-functional requirement or no-detail row when it has one, and the Japanese text otherwise",
+  "runner": "node",
+  "promises": [
+   "PRM-67"
+  ]
+ },
+ "TST-124": {
+  "name": "qa.test.ts > indexLinks keeps active and current promises, skips retired ones and the ledger's _ keys",
+  "runner": "node",
+  "promises": [
+   "PRM-67"
+  ]
+ },
+ "TST-125": {
+  "name": "qa.test.ts > the legend explains every mark the rows use, and marks it does not know tell the reader to answer that it has not been checked",
+  "runner": "node",
+  "promises": [
+   "PRM-68"
+  ]
+ },
+ "TST-126": {
+  "name": "qa.test.ts > with config.page set, each of the nine kinds of ID gets, right under its heading, a Page line with that kind's anchor; without it none does",
+  "runner": "node",
+  "promises": [
+   "PRM-69"
+  ]
+ },
+ "TST-127": {
+  "name": "qa.test.ts > config.fileNames names the QA files of objects and screen surfaces in English, and stops on a bad name or an unknown key",
+  "runner": "node",
+  "promises": [
+   "PRM-70"
+  ]
+ },
+ "TST-128": {
+  "name": "qa.test.ts > generate refuses a row whose cells do not match the columns",
+  "runner": "node",
+  "promises": [
+   "PRM-71"
+  ]
+ },
+ "TST-129": {
+  "name": "qa.test.ts > a promise with an unknown state stops the generator",
+  "runner": "node",
+  "promises": [
+   "PRM-71"
+  ]
+ },
+ "TST-130": {
+  "name": "qa.test.ts > put refuses two paths that differ only in case",
+  "runner": "node",
+  "promises": [
+   "PRM-71"
+  ]
+ },
+ "TST-131": {
+  "name": "qa.test.ts > two surfaces whose names make the same file name stop the generator instead of one overwriting the other",
+  "runner": "node",
+  "promises": [
+   "PRM-71"
+  ]
+ },
+ "TST-132": {
+  "name": "qa.test.ts > the files the generator makes for the same input are the same every time",
+  "runner": "node",
+  "promises": [
+   "PRM-72"
+  ]
+ },
+ "TST-133": {
+  "name": "qa.test.ts > cmp orders by code units, and source.json lists its files in that order whatever the locale",
+  "runner": "node",
+  "promises": [
+   "PRM-72"
+  ]
+ },
+ "TST-134": {
+  "name": "qa.test.ts > source.json records the tool's own files, so a change in req-tools shows why a system's check went red",
+  "runner": "node",
+  "promises": [
+   "PRM-72"
+  ]
+ },
+ "TST-135": {
+  "name": "qa.test.ts > the skill name comes from the repo name, so two repos whose systems share a name get different skills",
+  "runner": "node",
+  "promises": [
+   "PRM-73"
+  ]
+ },
+ "TST-136": {
+  "name": "qa.test.ts > skillName keeps only lower letters, digits and single hyphens, fits 64 characters, and stops when nothing is left",
+  "runner": "node",
+  "promises": [
+   "PRM-73"
+  ]
+ },
+ "TST-137": {
+  "name": "qa.test.ts > loadInput stops while a hand-written file still has its old name",
+  "runner": "node",
+  "promises": [
+   "PRM-74"
+  ]
  }
 }
