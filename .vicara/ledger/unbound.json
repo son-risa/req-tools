@@ -16,16 +16,16 @@
   "build.test.ts > lists that leave out the derived and the linking lists get them built from the main lists or left empty": "2026-12-26: Derived helper lists built for the page",
   "build.test.ts > the template built from small lists without promises fills every slot and leaves no promise column": "2026-12-26: Template slot filling, display only",
   "build.test.ts > the promise legends and the screens' source come from the promises config, never from the page texts or the screens": "2026-12-26: Legend wording from config",
-  "build.test.ts > a promises config without the screens' source stops the page instead of showing undefined": "2026-12-26: Config error message for display setting",
-  "build.test.ts > a promise legend asked for outside the promise parts of the page names the missing key": "2026-12-26: Template slot error message",
+  "build.test.ts > a promises config without the screens' source stops the page instead of showing undefined": "2026-12-26: A config error stops the page; a guard on the page's own setup, no promise needed",
+  "build.test.ts > a promise legend asked for outside the promise parts of the page names the missing key": "2026-12-26: A template error stops the page; a guard on the page's own setup, no promise needed",
   "build.test.ts > a step that names a row of each list passes the sync and reaches the page": "2026-12-26: Positive case of step passing; display plumbing",
-  "main.test.ts > the inventory runs to its end and lists every tool that asks isMain as a command": "2026-12-26: Inventory script plumbing check",
+  "main.test.ts > the inventory runs to its end and lists every tool that asks isMain as a command": "2026-12-26: Goes red when inventory.sh fails or drops a command tool; checks the repo's own inventory script, not a behaviour users rely on, so no promise needed",
   "nf-sort.test.ts > the page names the system and the command that makes it": "2026-12-26: Wording of the generated sort page",
   "qa.test.ts > slug takes the ASCII name in the last brackets, else the whole name, with unsafe characters replaced": "2026-12-26: Helper for file name slugs",
   "qa.test.ts > plain turns the legend's HTML into Markdown text": "2026-12-26: Helper converting legend HTML to Markdown",
   "qa.test.ts > cellNames splits an actor with relations into one column per relation": "2026-12-26: Helper naming permission columns",
   "qa.test.ts > settingFile splits a head into first letters only past 60 settings": "2026-12-26: Helper choosing setting file names",
-  "qa.test.ts > arrayIn reads a missing file as nothing and refuses a file without the array": "2026-12-26: Helper reading an optional data array"
+  "qa.test.ts > arrayIn reads a missing file as nothing and refuses a file without the array": "2026-12-26: Helper reading an optional data array; its refusal of a file without the array is a config error stop, no promise needed"
  },
  "routes": {
   "cli placement-table.ts": "2026-12-18: placement.json から文書の表を書くだけの道具。表が合っていることは CI の placement-table.ts --check と試験 the documents in this repo match placement.json が見る。事実が GitHub と合うことの約束は PRM-29 が持つ",

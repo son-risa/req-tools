@@ -639,13 +639,6 @@
    "PRM-9"
   ]
  },
- "TST-92": {
-  "name": "drift.test.ts > newRoutes.show count gives only the number of untraced routes and leaves them out of the total",
-  "runner": "node",
-  "promises": [
-   "PRM-8"
-  ]
- },
  "TST-93": {
   "name": "drift.test.ts > textLang picks the detail field(s) text_sha256 is checked against; any listed field may match, and --hashes uses the first",
   "runner": "node",
