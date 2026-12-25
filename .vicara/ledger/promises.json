@@ -965,7 +965,7 @@
    "date": "2026-12-25",
    "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
   },
-  "text_sha256": "723af78a85ec97e461bdeaacb7fe06ccff97f66821d8eabbbc7e0b8ce3a2624d"
+  "text_sha256": "28804224d8a84621ba4470d24d3bb6cbe413ed494e71ea19de04c496ee61dea1"
  },
  "PRM-51": {
   "detail": "RD-51",
@@ -1023,5 +1023,45 @@
    "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
   },
   "text_sha256": "a4a15dd573d0824f2b45a30a6eeba8095c7bfcf124e4f210ffa64c3159ea4409"
+ },
+ "PRM-54": {
+  "detail": "RD-54",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "follow.ts",
+  "from": [
+   "A-021",
+   "ST-049"
+  ],
+  "check": "follow.test.ts > follow: by named, only a promise whose number is written in the named file counts",
+  "break": "的で壊せない文（スキル・係の本文）を変えた PR が、関係の無い約束を変えただけで通る",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "8cb1938",
+   "date": "2026-12-26",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "64112b456123169b9e377052bdf5253c5a67828b3da8a9a02665a5b815e00f3d"
+ },
+ "PRM-55": {
+  "detail": "RD-55",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "follow.ts",
+  "from": [
+   "A-021",
+   "X-05"
+  ],
+  "check": "follow.test.ts > follow: by named, a promise that changed but is not written in the named file is told to be written there, not to get a target",
+  "break": "約束を足して赤になった人が、効かない直し方（的を足す）を案内される",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "8cb1938",
+   "date": "2026-12-26",
+   "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
+  },
+  "text_sha256": "6a37dfba0a1cbf82927a4cb2a6dd82d00b10f0fb5578c31c73b21f900b696719"
  }
 }

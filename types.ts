@@ -352,8 +352,9 @@ export type FollowUnit = {
   needs: FollowNeeds;
 };
 export type FollowNeeds = {
-  /** any: どの約束でもよい。targets: 的（mutations.json）でその file と結ばれた約束。part は約束をまとめる欄の名（例 module） */
-  promise?: { by: "any" | "targets"; part?: string };
+  /** any: どの約束でもよい。targets: 的（mutations.json）でその file と結ばれた約束。part は約束をまとめる欄の名（例 module）。
+   *  named: in の file（$0・$1… を使える）に番号が書いてある約束 */
+  promise?: { by: "any" | "targets"; part?: string } | { by: "named"; in: string };
   /** どれか 1 つの file で、at の配列の、where（欄の値がその値か、その値を含む配列）に合う行が変わればよい */
   requirement?: { file: string; at: string; where?: Record<string, string> }[];
   /** 変わった file の道の正規表現。全部に、当たる file が要る */

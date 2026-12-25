@@ -3,11 +3,11 @@
  "repo": "son-risa/req-tools",
  "counts": {
   "promises": {
-   "active": 52
+   "active": 54
   },
-  "tests": 84,
-  "mutations": 110,
-  "requirementDetails": 52,
+  "tests": 103,
+  "mutations": 118,
+  "requirementDetails": 54,
   "nonfunctional": 9,
   "routes": 43,
   "lists": [
@@ -384,8 +384,8 @@
    "id": "PRM-50",
    "state": "active",
    "detail": "RD-50",
-   "en": "When a promise did not follow, drift.ts --pr names each promise the branch added or changed that no target ties to any file, and says that a target to the file would count it.",
-   "ja": "約束が一緒に変わっていないとき、drift.ts --pr は、枝で足したか変えた約束のうち、どの file とも的で結ばれていないものを挙げ、その file と的で結べば数えると書く"
+   "en": "When a promise did not follow in a unit that does not go by the named file, drift.ts --pr names each promise the branch added or changed that no target ties to any file, and says that a target to the file would count it.",
+   "ja": "名指しの file で見る組のほかで約束が一緒に変わっていないとき、drift.ts --pr は、枝で足したか変えた約束のうち、どの file とも的で結ばれていないものを挙げ、その file と的で結べば数えると書く"
   },
   {
    "id": "PRM-51",
@@ -407,6 +407,20 @@
    "detail": "RD-53",
    "en": "When drift.json names a runner that the ledger's runners.json does not name, drift.ts reports a drift for that runner, because the tests it lists would not be counted as bound or unbound.",
    "ja": "drift.json にあって台帳の runners.json に無い runner があると、drift.ts はその runner を食い違いとして出す。その一覧の試験が、結んだものとも結ばれていないものとも数えられないため。"
+  },
+  {
+   "id": "PRM-54",
+   "state": "active",
+   "detail": "RD-54",
+   "en": "With {\"by\": \"named\", \"in\": \"<path>\"} in follow.json, drift.ts --pr counts only a promise whose number is written in that file, before or after the change. It exits 2 when the file is missing after the change, or names no promise on either side.",
+   "ja": "follow.json に {\"by\": \"named\", \"in\": \"<道>\"} と書くと、drift.ts --pr は、その file に（変える前か後に）番号の書いてある約束だけを数える。変えた後に file が無いか、前にも後にも番号が 1 つも無ければ 2 で終わる"
+  },
+  {
+   "id": "PRM-55",
+   "state": "active",
+   "detail": "RD-55",
+   "en": "When a promise did not follow by the named file, drift.ts --pr names that file, says only the promises written in it count, and lists the active promises the branch changed, which it does not name. It does not advise adding a target for them.",
+   "ja": "名指しの file で見て約束が一緒に変わっていないとき、drift.ts --pr は、その file と、数えるのはそこに番号の書いてある約束だけであることと、枝で変わった有効な約束のうち、そこに番号の無いものを出す。的を足せとは言わない"
   }
  ]
 }

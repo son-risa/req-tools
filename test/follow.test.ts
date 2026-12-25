@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { checkFollowConfig, follow, followLines } from "../follow.ts";
 import { main } from "../drift.ts";
+import { DataError } from "../links.ts";
 import type { FollowConfig, FollowNeeds } from "../types.ts";
 
 const P = ".vicara/ledger/promises.json";
@@ -80,6 +81,44 @@ test("follow: with part, any promise of the file's part counts, and one of anoth
   const c = config({ promise: { by: "targets", part: "module" } });
   assert.deepEqual(run(c, ["src/a.ts"], promises({ "PRM-2": card("new", { module: "a" }) })), []);
   assert.deepEqual(run(c, ["src/a.ts"], promises({ "PRM-3": card("new", { module: "b" }) })), ["a: promise"]);
+});
+
+test("follow: by named, only a promise whose number is written in the named file counts", () => {
+  const c = config({ promise: { by: "named", in: "tests/$1.ts" } });
+  const by = { "tests/a.ts": "// PRM-1 and PRM-20" };
+  const one = promises({ "PRM-1": card("one, and more", { module: "a" }) });
+  assert.deepEqual(run(c, ["src/a.ts"], by, "", by), ["a: promise"]);
+  assert.deepEqual(run(c, ["src/a.ts"], { ...by, ...one }, "", by), []);
+  // PRM-2 is not PRM-20, and the same part does not make it count / PRM-2 は PRM-20 ではなく、部品が同じでも数えない
+  assert.deepEqual(run(c, ["src/a.ts"], { ...by, ...promises({ "PRM-2": card("new", { module: "a" }) }) }, "", by), ["a: promise"]);
+  // a promise the branch retired and took out of the file still counts / 枝で引退させて file から消した約束も数える
+  const gone = promises({ "PRM-1": { ...card("one", { module: "a" }), state: "retired" } });
+  assert.deepEqual(run(c, ["src/a.ts"], { ...gone, "tests/a.ts": "// PRM-20" }, "", by), []);
+  // a new promise whose number the branch wrote there counts / 枝で足して番号も書いた約束は数える
+  const four = promises({ "PRM-4": card("four", { module: "a" }) });
+  assert.deepEqual(run(c, ["src/a.ts"], { ...four, "tests/a.ts": "// PRM-1, PRM-4" }, "", by), []);
+  // DataError is what drift.ts ends with 2 for / drift.ts は DataError のとき 2 で終わる
+  const error = (head: Record<string, unknown>, word: RegExp) =>
+    assert.throws(() => run(c, ["src/a.ts"], head), (e: unknown) => e instanceof DataError && word.test(e.message));
+  error(one, /枝の先に無い/u);
+  error({ ...one, "tests/a.ts": "none" }, /番号が 1 つも無い/u);
+  const check = (promise: object) => () => checkFollowConfig({ mode: "fail", units: [{ code: "^src/", name: "s", needs: { promise } }] }, "f.json");
+  assert.doesNotThrow(check({ by: "named", in: "x" }));
+  assert.throws(check({ by: "named" }), /needs\.promise/u);
+  assert.throws(check({ by: "named", in: "x", part: "module" }), /part（知らない欄）/u);
+  assert.throws(check({ by: "any", in: "x" }), /in（知らない欄）/u);
+});
+
+test("follow: by named, a promise that changed but is not written in the named file is told to be written there, not to get a target", () => {
+  const c = config({ promise: { by: "named", in: "tests/$1.ts" } });
+  const by = { "tests/a.ts": "// PRM-1" };
+  const r = result(c, ["src/a.ts"], { ...by, ...promises({ "PRM-4": card("four"), "PRM-2": card("two", { state: "retired" }) }) }, "", by);
+  assert.deepEqual([r.untied, r.unwritten], [[], [{ name: "a", in: "tests/a.ts", ids: ["PRM-4"] }]]);
+  assert.match(followLines(r), /a: only the promises whose numbers are written in tests\/a\.ts count; PRM-4 changed here but is not written there/u);
+  assert.doesNotMatch(followLines(r), /a target to the file/u);
+  // nothing changed: the file is still named; a unit seen by target does not name one / 何も変わっていなくても file は示す。的で見る組は示さない
+  assert.match(followLines(result(c, ["src/a.ts"], by, "", by)), /written in tests\/a\.ts count \//u);
+  assert.deepEqual(result(config({ promise: { by: "targets" } }), ["src/a.ts"]).unwritten, []);
 });
 
 test("follow: a file with no target, and by any, take any promise that changed", () => {
