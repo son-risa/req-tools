@@ -169,7 +169,8 @@
   "from": [
    "A-001",
    "ST-003",
-   "ST-006"
+   "ST-006",
+   "ST-005"
   ],
   "check": "drift.test.ts > missing arguments exit 2",
   "break": "一覧の命令の失敗や設定の誤りを、食い違いと同じ 1 で終える",
@@ -365,7 +366,8 @@
   "category": "build",
   "from": [
    "A-006",
-   "ST-029"
+   "ST-029",
+   "ST-019"
   ],
   "check": "build.test.ts > a step that names a row no list holds, repeats an id, or carries an unknown proof stops the sync with the step",
   "break": "どの一覧にも無い行を名指す段で止まらない",
@@ -422,7 +424,8 @@
   "source": "expert",
   "category": "run.sh",
   "from": [
-   "A-009"
+   "A-009",
+   "ST-032"
   ],
   "check": "run.test.ts > run.sh passes the tracked ledger itself to run-mutation and does not write it",
   "break": "追跡下の台帳を書き換える",
@@ -993,7 +996,8 @@
   "source": "code",
   "category": "drift",
   "from": [
-   "A-002"
+   "A-002",
+   "ST-002"
   ],
   "check": "drift.test.ts > without links and code, drift checks only the ledger against the tests and the code: no seven lists, details, routes or synced",
   "break": "links の無い道具で経路を外しても赤にならないか、links や code が無いと照らせずに止まる",
@@ -1166,7 +1170,8 @@
   "source": "code",
   "category": "drift",
   "from": [
-   "A-001"
+   "A-001",
+   "ST-008"
   ],
   "check": "drift.test.ts > newRoutes.show count gives only the number of untraced routes and leaves them out of the total",
   "break": "経路を数だけにした system で、たどれない経路が合計に入り CI が赤になる",

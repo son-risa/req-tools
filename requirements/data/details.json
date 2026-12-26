@@ -73,7 +73,8 @@
    "from": [
     "A-001",
     "ST-003",
-    "ST-006"
+    "ST-006",
+    "ST-005"
    ],
    "en": "drift.ts ends with 2, not 1, when the arguments are wrong, a field of drift.json is missing or malformed, a list command fails or lists nothing, or a code path is not in the tree.",
    "ja": "引数の誤り・drift.json の欄の欠けや形の違い・一覧の命令の失敗や空の一覧・木に無い code の道のとき、drift.ts は 1 でなく 2 で終わる"
@@ -159,7 +160,8 @@
    "id": "RD-20",
    "from": [
     "A-006",
-    "ST-029"
+    "ST-029",
+    "ST-019"
    ],
    "en": "When a step names a row no list holds, repeats an id, or names an operation its actor may not call, build.ts stops with the step instead of making the page.",
    "ja": "手順の段が、どの一覧にも無い行を名指すか、id を 2 度使うか、段の誰に可でない操作を名指すとき、build.ts は頁を作らずに段を名指して止まる"
@@ -183,7 +185,8 @@
   {
    "id": "RD-23",
    "from": [
-    "A-009"
+    "A-009",
+    "ST-032"
    ],
    "en": "run.sh passes the tracked ledger in the tree (.vicara/ledger) to run-mutation as a path relative to the tree root. run.sh makes no copy of the ledger and does not write it.",
    "ja": "run.sh は、木の追跡下の台帳（.vicara/ledger）を、木の根からの相対の道のまま run-mutation に渡す。run.sh は台帳の写しを作らず、台帳を書き換えない"
@@ -435,7 +438,8 @@
   {
    "id": "RD-52",
    "from": [
-    "A-002"
+    "A-002",
+    "ST-002"
    ],
    "en": "When drift.json leaves out links, drift.ts does not check the seven lists, the requirement details or the routes, and refuses settings and unbound routes that need them; when it leaves out code, drift.ts does not check synced or list commits after it. The target's find, the test names, what the ledger points at and the tests unbound.json leaves out are still checked.",
    "ja": "drift.json に links が無いと、drift.ts は 7 覧・要件詳細・経路を見ず、それを要る設定と unbound.json の経路は断る。code が無いと、synced もその後の commit も見ない。的の find・試験の名前・台帳の指し先・unbound.json で外した試験は、そのときも照らす。"
@@ -509,7 +513,8 @@
   {
    "id": "RD-61",
    "from": [
-    "A-001"
+    "A-001",
+    "ST-008"
    ],
    "en": "With newRoutes.show set to count, drift.ts gives only the number of untraced routes, does not list them, and leaves them out of the total.",
    "ja": "newRoutes.show が count のとき、drift.ts は約束からたどれない経路の数だけを出し、一覧にせず、合計にも入れない"
