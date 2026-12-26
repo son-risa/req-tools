@@ -1074,5 +1074,40 @@
   "promises": [
    "PRM-83"
   ]
+ },
+ "TST-155": {
+  "name": "issue-steps.test.ts > issue steps: when no issue of the title exists, both workflows make one titled TITLE with the list as body",
+  "runner": "node",
+  "promises": [
+   "PRM-84"
+  ]
+ },
+ "TST-156": {
+  "name": "issue-steps.test.ts > issue steps: both workflows replace the body of the newest same-titled issue they made, and leave others' issues alone",
+  "runner": "node",
+  "promises": [
+   "PRM-84"
+  ]
+ },
+ "TST-157": {
+  "name": "issue-steps.test.ts > issue steps: both workflows reopen a closed issue of theirs rather than make a new one",
+  "runner": "node",
+  "promises": [
+   "PRM-84"
+  ]
+ },
+ "TST-158": {
+  "name": "issue-steps.test.ts > issue steps: when the count is 0, both workflows close their open issue, and touch none if it is already closed or missing",
+  "runner": "node",
+  "promises": [
+   "PRM-84"
+  ]
+ },
+ "TST-159": {
+  "name": "issue-steps.test.ts > issue steps: with no list file (the check failed before writing it), both workflows touch no issue and pass",
+  "runner": "node",
+  "promises": [
+   "PRM-84"
+  ]
  }
 }

@@ -2298,5 +2298,183 @@
   ],
   "why": "欠けた入口を 1 つも名指ししない",
   "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-84",
+  "file": ".github/workflows/rust-idp-drift.yml",
+  "find": "select(.title == env.TITLE and .author.login == \"app/github-actions\")",
+  "replace": "select(.title == env.TITLE)",
+  "expect_red": [
+   "TST-156"
+  ],
+  "why": "ほかの人が作った同じ題の issue も拾う",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-84",
+  "file": ".github/workflows/rust-idp-drift.yml",
+  "find": "gh issue list --state all --author",
+  "replace": "gh issue list --author",
+  "expect_red": [
+   "TST-157"
+  ],
+  "why": "閉じた issue を探さず、開き直す代わりに新しく作る",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-84",
+  "file": ".github/workflows/rust-idp-drift.yml",
+  "find": "sort_by(-.number)",
+  "replace": "sort_by(.number)",
+  "expect_red": [
+   "TST-156"
+  ],
+  "why": "workflow 自身の issue のうちいちばん古いものを選ぶ",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-84",
+  "file": ".github/workflows/rust-idp-drift.yml",
+  "find": "gh issue reopen \"$num\"",
+  "replace": ": \"$num\"",
+  "expect_red": [
+   "TST-157"
+  ],
+  "why": "閉じた issue を開き直さずに本文だけ書く",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-84",
+  "file": ".github/workflows/rust-idp-drift.yml",
+  "find": "|| gh issue close \"$num\"",
+  "replace": "|| : \"$num\"",
+  "expect_red": [
+   "TST-158"
+  ],
+  "why": "数が 0 でも開いた issue を閉じない",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-84",
+  "file": ".github/workflows/rust-idp-drift.yml",
+  "find": "gh issue create --title \"$TITLE\"",
+  "replace": "gh issue create --title \"$RUN_URL\"",
+  "expect_red": [
+   "TST-155"
+  ],
+  "why": "作る issue の題を TITLE にしない",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-84",
+  "file": ".github/workflows/rust-idp-drift.yml",
+  "find": "gh issue edit \"$num\" --body-file",
+  "replace": ": \"$num\" --body-file",
+  "expect_red": [
+   "TST-156",
+   "TST-157"
+  ],
+  "why": "見つけた issue の本文を差し替えない",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-84",
+  "file": ".github/workflows/rust-idp-drift.yml",
+  "find": "[ -f \"$md\" ] || { echo \"一覧が無い（照らす前に落ちた）ので issue に触らない\"; exit 0; }",
+  "replace": "true",
+  "expect_red": [
+   "TST-159"
+  ],
+  "why": "一覧が無い回に手順が落ちる",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-84",
+  "file": ".github/workflows/pages-watch.yml",
+  "find": "select(.title == env.TITLE and .author.login == \"app/github-actions\")",
+  "replace": "select(.title == env.TITLE)",
+  "expect_red": [
+   "TST-156"
+  ],
+  "why": "ほかの人が作った同じ題の issue も拾う",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-84",
+  "file": ".github/workflows/pages-watch.yml",
+  "find": "gh issue list --state all --author",
+  "replace": "gh issue list --author",
+  "expect_red": [
+   "TST-157"
+  ],
+  "why": "閉じた issue を探さず、開き直す代わりに新しく作る",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-84",
+  "file": ".github/workflows/pages-watch.yml",
+  "find": "sort_by(-.number)",
+  "replace": "sort_by(.number)",
+  "expect_red": [
+   "TST-156"
+  ],
+  "why": "workflow 自身の issue のうちいちばん古いものを選ぶ",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-84",
+  "file": ".github/workflows/pages-watch.yml",
+  "find": "gh issue reopen \"$num\"",
+  "replace": ": \"$num\"",
+  "expect_red": [
+   "TST-157"
+  ],
+  "why": "閉じた issue を開き直さずに本文だけ書く",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-84",
+  "file": ".github/workflows/pages-watch.yml",
+  "find": "|| gh issue close \"$num\"",
+  "replace": "|| : \"$num\"",
+  "expect_red": [
+   "TST-158"
+  ],
+  "why": "数が 0 でも開いた issue を閉じない",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-84",
+  "file": ".github/workflows/pages-watch.yml",
+  "find": "gh issue create --title \"$TITLE\"",
+  "replace": "gh issue create --title \"$RUN_URL\"",
+  "expect_red": [
+   "TST-155"
+  ],
+  "why": "作る issue の題を TITLE にしない",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-84",
+  "file": ".github/workflows/pages-watch.yml",
+  "find": "gh issue edit \"$num\" --body-file",
+  "replace": ": \"$num\" --body-file",
+  "expect_red": [
+   "TST-156",
+   "TST-157"
+  ],
+  "why": "見つけた issue の本文を差し替えない",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-84",
+  "file": ".github/workflows/pages-watch.yml",
+  "find": "[ -f \"$md\" ] || { echo \"一覧が無い（数える前に落ちた）ので issue に触らない\"; exit 0; }",
+  "replace": "true",
+  "expect_red": [
+   "TST-159"
+  ],
+  "why": "一覧が無い回に手順が落ちる",
+  "by": "ledger-2026-12-26"
  }
 ]
