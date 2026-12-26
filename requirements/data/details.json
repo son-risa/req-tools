@@ -90,7 +90,10 @@
   {
    "id": "RD-12",
    "from": [
-    "A-004"
+    "A-004",
+    "ST-010",
+    "ST-011",
+    "ST-014"
    ],
    "en": "links.ts counts a row that no detail reaches, directly, through its operations or through a verified nonfunctional row, as a hole, each row once.",
    "ja": "links.ts は、要件詳細が直接にも、結ぶ操作を通しても、確かめ方の有る非機能を通しても届かない行を、1 行 1 回ずつ穴に数える"
@@ -125,7 +128,8 @@
    "id": "RD-16",
    "from": [
     "A-004",
-    "ST-012"
+    "ST-012",
+    "ST-015"
    ],
    "en": "links.ts counts nonfunctional rows without a check apart from rows whose checks are all manual.",
    "ja": "links.ts は、確かめ方の無い非機能と、確かめ方が手だけの非機能を分けて数える"
