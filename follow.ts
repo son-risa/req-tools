@@ -5,6 +5,7 @@
 // It does not read whether the new text is right: that is the reviewer's to judge.
 // 設定はシステムの repo が持つ。書いた中身が正しいかは読まない（査読の仕事）。
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { DataError } from "./links.ts";
 import type { FollowConfig, FollowNeeds, FollowUnit } from "./types.ts";
 
@@ -17,7 +18,12 @@ export type Finding = { name: string; files: string[]; needs: string[] };
  *  unwritten: for each unit that did not follow by the named file, that file and the changed promises it does not name
  *  untied: 枝で足したか変えた約束のうち、どの file とも的で結ばれていないもの。的で見て約束の抜けがあるときだけ挙げる
  *  unwritten: 名指しの file で見て抜けた組ごとの、その file と、枝で変わったのにそこに番号の無い約束 */
-export type FollowResult = { missing: Finding[]; excused: string[]; looked: number; untied: string[]; unwritten: { name: string; in: string; ids: string[] }[] };
+/** One field of a promise, or of its requirement detail row, that the branch changed; for the reviewer to read, never a failure
+ *  約束か、その要件詳細の行の、枝で変わった欄 1 つ。査読する人が読むためで、抜けにはしない */
+/** `before` and `after` are the values as shown, cut when long; `many`: the id has more than one row on a side, so they list each row's value in the order written
+ *  before・after は出す形の値（長ければ切る）。many: 片側に同じ番号の行が 2 つ以上あるとき、行ごとの値を書いた順に並べる */
+export type Change = { id: string; field: string; in?: string; of?: string[]; many?: true; before: string; after: string };
+export type FollowResult = { missing: Finding[]; excused: string[]; looked: number; untied: string[]; unwritten: { name: string; in: string; ids: string[] }[]; changes: Change[]; changesError?: string };
 
 const NEEDS = ["promise", "requirement", "page"] as const;
 // Within one line: a pattern that crosses the line break takes the next line (a trailer) for the reason
@@ -265,7 +271,237 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
   // Had one of them been written in the file, the unit would have followed / 1 つでもその file に在れば、抜けにならなかった
   const ids = lost.some((g) => g.named.size) ? movedIds().filter(active) : [];
   const unwritten = lost.flatMap((g) => [...g.named].map((at) => ({ name: g.name, in: at, ids })));
-  return { missing, excused, looked, untied, unwritten };
+  // The before → after lines only inform: if making them fails, say so and keep the result / 前 → 後の行は知らせるだけ。作れなくても結果は変えず、そう書く
+  try {
+    return { missing, excused, looked, untied, unwritten, changes: changes(read, dir, changed, says) };
+  } catch (e) {
+    return { missing, excused, looked, untied, unwritten, changes: [], changesError: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+// The ledger fields that say what a promise is; a check name or a date is left out / 約束が何かを言う欄。試験の名や日付は出さない
+const SAYS = ["state", "text", "name", "ja", "detail", "text_sha256", "requirement"];
+// The text fields of a requirement detail row / 要件詳細の行の文の欄
+const ROW = ["ja", "en", "text"];
+
+// JSON read keeping what JSON.parse loses: the order of keys as written (JSON.parse puts keys like "2" first), -0 and Infinity
+// JSON.parse がなくすものを残して読む: 書いた順の鍵（JSON.parse は "2" のような鍵を先にする）、-0、Infinity
+type Node = null | boolean | number | string | Node[] | Obj;
+type Obj = { o: [string, Node][] };
+const isObj = (n: unknown): n is Obj => !!n && typeof n === "object" && !Array.isArray(n);
+// The value of a key as JSON.parse reads it: the last one written / JSON.parse と同じく、同じ鍵は後に書いた値
+const get = (n: Node | undefined, key: string): Node | undefined => {
+  if (!isObj(n)) return undefined;
+  for (let i = n.o.length - 1; i >= 0; i--) if (n.o[i][0] === key) return n.o[i][1];
+  return undefined;
+};
+// The entries JSON.parse keeps (the last of a repeated key), in the order written / JSON.parse が残す組（同じ鍵は最後）を書いた順に
+const entries = (n: Obj): [string, Node][] => {
+  const last = new Map<string, number>();
+  n.o.forEach(([k], i) => last.set(k, i));
+  return last.size === n.o.length ? n.o : n.o.filter(([k], i) => last.get(k) === i);
+};
+
+/** Text that is not JSON throws, as JSON.parse does; one level at a time in a list, so deep JSON cannot overflow the stack
+ *  JSON でなければ JSON.parse と同じく投げる。段ごとに呼ばず並びで読むので、深い JSON でも stack があふれない */
+export function ordered(text: string): Node {
+  JSON.parse(text);
+  let i = 0;
+  const ws = () => { while (" \t\n\r".includes(text[i] ?? "x")) i++; };
+  const str = (): string => {
+    const s = i++;
+    while (text[i] !== '"') i += text[i] === "\\" ? 2 : 1;
+    return JSON.parse(text.slice(s, ++i));
+  };
+  const SCALAR = /-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null/y;
+  const open: { n: Node[] | Obj; key?: string }[] = [];
+  let root: Node = null;
+  const put = (v: Node) => {
+    const top = open.at(-1);
+    if (!top) root = v;
+    else if (Array.isArray(top.n)) top.n.push(v);
+    else { top.n.o.push([top.key!, v]); top.key = undefined; }
+  };
+  for (;;) {
+    ws();
+    const c = text[i];
+    const top = open.at(-1);
+    if (c === ",") { i++; continue; }
+    if (c === "]" || c === "}") { i++; open.pop(); if (!open.length) return root; continue; }
+    if (top && !Array.isArray(top.n) && top.key === undefined) { top.key = str(); ws(); i++; continue; }
+    if (c === "[" || c === "{") { i++; const n: Node[] | Obj = c === "[" ? [] : { o: [] }; put(n); open.push({ n }); continue; }
+    if (c === '"') put(str());
+    else {
+      SCALAR.lastIndex = i;
+      const t = SCALAR.exec(text)![0];
+      i += t.length;
+      put(t === "true" ? true : t === "false" ? false : t === "null" ? null : Number(t));
+    }
+    if (!open.length) return root;
+  }
+}
+
+const num = (n: number): string => (Object.is(n, -0) ? "-0" : Number.isFinite(n) ? String(n) : n > 0 ? "Infinity" : "-Infinity");
+const leaf = (n: Node | undefined): string =>
+  n === undefined ? "(none / 無し)" : typeof n === "number" ? num(n) : JSON.stringify(n);
+
+/** A key for each value that is equal when the values are: -0 and Infinity kept, the order of keys ignored. Every container
+ *  is keyed once, from the inside out, so rows inside rows cost no more than the file.
+ *  値が等しいときに等しい鍵。-0 と Infinity は区別し、鍵の順は見ない。入れ物ごとに内から 1 回だけ作るので、行の中の行があっても file の大きさで済む */
+function keys(root: Node): (n: Node | undefined) => string {
+  const memo = new WeakMap<object, string>();
+  const key = (n: Node | undefined): string => (n !== null && typeof n === "object" ? memo.get(n)! : n === undefined ? "u" : `${typeof n}:${leaf(n)}`);
+  const todo: [Node, boolean][] = [[root, false]];
+  while (todo.length) {
+    const [n, done] = todo.pop()!;
+    if (n === null || typeof n !== "object" || memo.has(n)) continue;
+    const kids = Array.isArray(n) ? n : entries(n).map(([, v]) => v);
+    if (!done) {
+      todo.push([n, true]);
+      for (const k of kids) todo.push([k, false]);
+      continue;
+    }
+    const body = Array.isArray(n)
+      ? `[${n.map(key).join(",")}]`
+      : `{${entries(n).map(([k, v]) => `${JSON.stringify(k)}:${key(v)}`).sort().join(",")}}`;
+    memo.set(n, createHash("sha256").update(body).digest("hex"));
+  }
+  return key;
+}
+
+// The most characters shown for one value, and for one line of rows / 1 つの値、1 行の行の並びで出す字の上限
+const CUT = 2000;
+const CUT_LINE = 8000;
+const CUT_NOTE = " … (cut / 以下略)";
+
+/** A value as written, -0 and Infinity as JavaScript writes them, cut at `cut` characters / 値を書いたとおりに。-0 と Infinity は JavaScript の書き方で。cut 字で切る */
+function shown(n: Node | undefined, cut = CUT): string {
+  if (n === null || typeof n !== "object") { const t = leaf(n); return t.length > cut ? t.slice(0, cut) + CUT_NOTE : t; }
+  let out = "";
+  const todo: (Node | { t: string })[] = [n];
+  const isTok = (x: unknown): x is { t: string } => isObj(x) && !("o" in x);
+  while (todo.length && out.length <= cut) {
+    const x = todo.pop()!;
+    if (isTok(x)) out += x.t;
+    else if (Array.isArray(x)) {
+      todo.push({ t: "]" });
+      for (let k = x.length - 1; k >= 0; k--) { todo.push(x[k]); if (k) todo.push({ t: "," }); }
+      todo.push({ t: "[" });
+    } else if (isObj(x)) {
+      const e = entries(x);
+      todo.push({ t: "}" });
+      for (let k = e.length - 1; k >= 0; k--) { todo.push(e[k][1]); todo.push({ t: `${JSON.stringify(e[k][0])}:` }); if (k) todo.push({ t: "," }); }
+      todo.push({ t: "{" });
+    } else out += leaf(x);
+  }
+  return out.length > cut || todo.length ? out.slice(0, cut) + CUT_NOTE : out;
+}
+
+/** Before and after of what the changed promises say, so a reviewer reads the words and not only the numbers.
+ *  A ledger that is not there or not JSON shows nothing here; the checks that need it still stop on it.
+ *  変わった約束の前と後の文。番号だけでなく文を査読で読めるようにする。台帳が無い・読めないときはここに何も出さない（要る確かめは別に止まる） */
+function changes(read: ReadSide, dir: string, changed: string[], says: (c: Json | undefined) => string): Change[] {
+  // A file git cannot give (too big, a submodule) or that is not JSON shows as not there; these lines only inform
+  // git が出せない file（大きすぎる・submodule）や JSON でない file は無いものとして出す。ここの行は知らせるだけ
+  const parse = (side: Side, path: string): { plain: any; tree: Node } | undefined => {
+    try {
+      const text = read(side, path);
+      return text === null ? undefined : { plain: JSON.parse(text), tree: ordered(text) };
+    } catch {
+      return undefined;
+    }
+  };
+  const ledger = { base: parse("base", `${dir}/promises.json`), head: parse("head", `${dir}/promises.json`) };
+  if (!isObject(ledger.head?.plain)) return [];
+  const key = { base: keys(ledger.base?.tree ?? null), head: keys(ledger.head.tree) };
+  const card = (side: Side, id: string): Json | undefined => {
+    const p = ledger[side]?.plain;
+    return isObject(p) && isObject(p[id]) ? p[id] : undefined;
+  };
+  const out: Change[] = [];
+  const ids = new Set([...Object.keys(isObject(ledger.base?.plain) ? ledger.base!.plain : {}), ...Object.keys(ledger.head.plain)]);
+  for (const id of ids) {
+    // A promise that holds on neither side says nothing now / どちらの側でも有効でない約束は、いま何も言っていない
+    if (!id.startsWith("PRM-") || (says(card("base", id)) === "" && says(card("head", id)) === "")) continue;
+    const [b, h] = [card("base", id) && get(ledger.base!.tree, id), card("head", id) && get(ledger.head.tree, id)];
+    for (const field of SAYS) {
+      const [vb, vh] = [get(b, field), get(h, field)];
+      if (key.base(vb) !== key.head(vh)) out.push({ id, field, before: shown(vb), after: shown(vh) });
+    }
+  }
+  // The rows that hold the words of a promise kept outside the ledger, by its detail number / 台帳の外に文を置く約束の、detail の番号の行
+  const of = new Map<string, Set<string>>();
+  for (const side of ["base", "head"] as const) {
+    const p = ledger[side]?.plain;
+    if (!isObject(p)) continue;
+    for (const [id, c] of Object.entries(p as Json)) {
+      if (id.startsWith("PRM-") && isObject(c) && ["active", "current"].includes(c.state) && isText(c.detail)) {
+        of.set(c.detail, (of.get(c.detail) ?? new Set()).add(id));
+      }
+    }
+  }
+  if (!of.size) return out;
+  // Every row with the number, in the order written, rows inside rows too / 番号の行を書いた順にすべて、行の中の行も拾う
+  const rows = (v: Node): Map<string, Obj[]> => {
+    const found = new Map<string, Obj[]>();
+    const todo: Node[] = [v];
+    while (todo.length) {
+      const x = todo.pop()!;
+      const next = Array.isArray(x) ? x : isObj(x) ? entries(x).map(([, w]) => w) : [];
+      const id = get(x, "id");
+      if (isObj(x) && isText(id) && of.has(id)) {
+        const list = found.get(id);
+        if (list) list.push(x);
+        else found.set(id, [x]);
+      }
+      for (let i = next.length - 1; i >= 0; i--) todo.push(next[i]);
+    }
+    return found;
+  };
+  for (const file of changed) {
+    if (!file.endsWith(".json") || file.startsWith(`${dir}/`)) continue;
+    const [pb, ph] = [parse("base", file), parse("head", file)];
+    const [kb, kh] = [keys(pb?.tree ?? null), keys(ph?.tree ?? null)];
+    const [b, h] = [pb ? rows(pb.tree) : new Map<string, Obj[]>(), ph ? rows(ph.tree) : new Map<string, Obj[]>()];
+    for (const id of new Set([...b.keys(), ...h.keys()])) {
+      const [rb, rh] = [b.get(id) ?? [], h.get(id) ?? []];
+      const many = rb.length > 1 || rh.length > 1;
+      for (const field of ROW) {
+        const [vb, vh] = [rb.map((r) => get(r, field)), rh.map((r) => get(r, field))];
+        // a row missing on one side counts as a field that is not there / 片側に無い行は、欄が無いのと同じに数える
+        if (Array.from({ length: Math.max(vb.length, vh.length) }, (_, i) => kb(vb[i]) === kh(vh[i])).every(Boolean)) continue;
+        const of_ = [...of.get(id)!].sort();
+        const list = (vs: (Node | undefined)[]): string => {
+          let s = "[";
+          for (const [i, x] of vs.entries()) {
+            if (s.length > CUT_LINE) return `${s}${CUT_NOTE} (${vs.length} rows / 行)]`;
+            s += (i ? ", " : "") + shown(x);
+          }
+          return s + "]";
+        };
+        out.push(many ? { id, field, in: file, of: of_, many: true, before: list(vb), after: list(vh) } : { id, field, in: file, of: of_, before: shown(vb[0]), after: shown(vh[0]) });
+      }
+    }
+  }
+  return out;
+}
+
+/** At most this many before → after lines are printed / 前 → 後の行は、これだけまで出す */
+const CUT_CHANGES = 500;
+
+/** A name from the branch, with control characters, quotes and backslashes escaped so it cannot start a line of its own / 枝から来た名。制御文字・引用符・逆斜線を書き換え、自分で行を始められないようにする */
+function plain(s: string): string {
+  return JSON.stringify(s).slice(1, -1);
+}
+
+/** The promise numbers that share a row, cut at CUT characters / 行を共にする約束の番号。CUT 字で切る */
+function ids(of: string[]): string {
+  let s = "";
+  for (const [i, id] of of.entries()) {
+    if (s.length > CUT) return `${s}${CUT_NOTE} (${of.length} promises / 約束)`;
+    s += (i ? ", " : "") + plain(id);
+  }
+  return s;
 }
 
 /** The lines `drift.ts --pr` prints / drift.ts --pr が出す行 */
@@ -283,6 +519,14 @@ export function followLines(r: FollowResult): string {
       "Change them in this pull request, or say why the behaviour is the same in a commit message / この PR で直すか、動きが同じ理由を commit 文に書く:",
       "  No-Change: <name> [promise|requirement|page|all]: <reason, 10 characters or more / 理由を 10 字以上>",
     );
+  }
+  if (r.changes.length) {
+    out.push("Promises changed here, before → after; read the words / この枝で変わった約束の、前 → 後。文を読む:");
+    for (const c of r.changes.slice(0, CUT_CHANGES)) out.push(`  ${plain(c.id)} ${c.field}${c.in ? ` (${plain(c.in)}; ${ids(c.of!)}${c.many ? "; every row with the number, in file order / 番号の行すべて、file の順" : ""})` : ""}: ${c.before} → ${c.after}`);
+    if (r.changes.length > CUT_CHANGES) out.push(`  … ${r.changes.length - CUT_CHANGES} more lines not shown (cut / 以下略)`);
+  }
+  if (r.changesError) {
+    out.push(`  (the before → after lines could not be made: ${r.changesError} / 前 → 後の行を作れなかった)`);
   }
   out.push(`# code files ${r.looked}, not followed ${r.missing.length}, No-Change ${r.excused.length} / 見たコード ${r.looked} 本・抜け ${r.missing.length} 件・理由つき ${r.excused.length} 件`);
   return out.join("\n") + "\n";

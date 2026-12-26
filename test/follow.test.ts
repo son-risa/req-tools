@@ -189,6 +189,112 @@ test("follow: a wrong setting is refused by name", () => {
   bad({ mode: "fail", units: [{ ...unit, needs: { requirement: [{ file: "a", at: "rows", wher: { gate: "$1" } }] } }] }, /requirement\[0\]\.wher/u);
 });
 
+test("follow: the words of a changed promise are shown before and after, in the ledger and in its detail row, without failing", () => {
+  const c = config({ promise: { by: "any" } });
+  const D = "requirements/data/details.json";
+  const rd = (ja: string) => ({ [D]: { RD: [{ id: "RD-1", en: "one", ja }, { id: "RD-2", en: "two", ja: "二" }] } });
+  const withDetail = (over: object = {}) => promises({ "PRM-1": card("one", { module: "a", detail: "RD-1", text_sha256: "a1", ...over }), "PRM-2": card("two", { state: "retired", detail: "RD-2" }) });
+  const base = { ...withDetail(), ...rd("一") };
+  // the detail row is rewritten and the hash with it: both are shown / 要件詳細の行と hash を一緒に書き換えた。両方を出す
+  const r = result(c, ["src/a.ts", P, D], { ...withDetail({ text_sha256: "b2" }), ...rd("いち") }, "", base);
+  assert.deepEqual(r.missing, []);
+  assert.deepEqual(r.changes, [
+    { id: "PRM-1", field: "text_sha256", before: '"a1"', after: '"b2"' },
+    { id: "RD-1", field: "ja", in: D, of: ["PRM-1"], before: '"一"', after: '"いち"' },
+  ]);
+  const lines = followLines(r);
+  assert.match(lines, /^  PRM-1 text_sha256: "a1" → "b2"$/mu);
+  assert.match(lines, /^  RD-1 ja \(requirements\/data\/details\.json; PRM-1\): "一" → "いち"$/mu);
+  // the row rewritten with the ledger left alone is shown too; a retired promise's row is not / 台帳を変えずに行だけ書き換えても出す。引退した約束の行は出さない
+  const rowOnly = result(c, ["src/a.ts", D], { ...withDetail(), [D]: { RD: [{ id: "RD-1", en: "one!", ja: "一" }, { id: "RD-2", en: "two!", ja: "二" }] } }, "", base);
+  assert.deepEqual(rowOnly.changes.map((x) => `${x.id} ${x.field}`), ["RD-1 en"]);
+  assert.deepEqual(rowOnly.missing, [{ name: "a", needs: ["promise"], files: ["src/a.ts"] }]);
+  // a promise added, and one retired: the fields that say what it is, from none or to retired / 足した約束・引退した約束も、無し→・→retired で出す
+  const added = result(c, ["src/a.ts", P], promises({ "PRM-4": card("four"), "PRM-3": card("three", { module: "b", state: "retired" }) }));
+  assert.deepEqual(added.changes.map((x) => `${x.id} ${x.field}`), ["PRM-3 state", "PRM-4 state", "PRM-4 text"]);
+  assert.match(followLines(added), /^  PRM-4 text: \(none \/ 無し\) → "four"$/mu);
+  // a date or a check name is not shown, and nothing changed shows no heading / 日付・試験の名は出さない。変わっていなければ見出しも出さない
+  const dated = result(c, ["src/a.ts", P], promises({ "PRM-1": card("one", { module: "a", check: "x > y" }) }));
+  assert.deepEqual(dated.changes, []);
+  assert.doesNotMatch(followLines(dated), /before → after/u);
+  // no ledger, or one that is not JSON: nothing is shown and nothing stops here / 台帳が無い・JSON でないときは何も出さず、ここでは止めない
+  for (const ledger of [null, "{"]) {
+    const none = result(config({ page: ["^docs/"] }), ["src/a.ts"], { [P]: ledger });
+    assert.deepEqual([none.changes, none.changesError], [[], undefined]);
+  }
+});
+
+test("follow: every row with a promise's detail number is compared, nested or repeated, deep JSON does not throw, and Infinity and -0 are kept", () => {
+  const c = config({ promise: { by: "any" } });
+  const D = "requirements/data/details.json";
+  const ledger = promises({ "PRM-1": card("one", { module: "a", detail: "RD-1" }), "PRM-2": card("two", { module: "a", detail: "RD-2" }) });
+  const run = (base: unknown, head: unknown) => result(c, ["src/a.ts", D], { ...ledger, [D]: head }, "", { ...ledger, [D]: base });
+  // a decoy with the same number before the real row: the real row's change is still shown, every row in file order
+  // 同じ番号のおとりが本物の行の前にあっても、本物の行の変化を出す。行は file の順にすべて
+  const decoy = run({ index: [{ id: "RD-1" }], RD: [{ id: "RD-1", ja: "一" }] }, { index: [{ id: "RD-1" }], RD: [{ id: "RD-1", ja: "いち" }] });
+  assert.deepEqual(decoy.changes, [{ id: "RD-1", field: "ja", in: D, of: ["PRM-1"], many: true, before: '[(none / 無し), "一"]', after: '[(none / 無し), "いち"]' }]);
+  assert.match(followLines(decoy), /^  RD-1 ja \(requirements\/data\/details\.json; PRM-1; every row with the number, in file order \/ 番号の行すべて、file の順\): \[\(none \/ 無し\), "一"\] → \[\(none \/ 無し\), "いち"\]$/mu);
+  // two rows swapped: before and after are each side's own rows / 行を入れ替えても、前と後はそれぞれの側の行
+  const swapped = run({ RD: [{ id: "RD-1", ja: "a" }, { id: "RD-1", ja: "b" }] }, { RD: [{ id: "RD-1", ja: "b" }, { id: "RD-1", ja: "a" }] });
+  assert.deepEqual(swapped.changes.map((x) => [x.before, x.after]), [['["a", "b"]', '["b", "a"]']]);
+  // a row inside a row is read too / 行の中の行も読む
+  const nested = run({ RD: [{ id: "RD-1", ja: "一", sub: [{ id: "RD-2", ja: "二" }] }] }, { RD: [{ id: "RD-1", ja: "一", sub: [{ id: "RD-2", ja: "に" }] }] });
+  assert.deepEqual(nested.changes.map((x) => `${x.id} ${x.field} ${x.after}`), ['RD-2 ja "に"']);
+  // JSON nested 100000 deep does not overflow the stack / 10 万段の入れ子でも stack があふれない
+  const deep = "[".repeat(100000) + "]".repeat(100000);
+  assert.deepEqual(run(deep, `{"RD":[{"id":"RD-1","ja":"一"}],"x":${deep}}`).changes.map((x) => `${x.id} ${x.field}`), ["RD-1 ja"]);
+  // Infinity and -0 are not taken for null and 0 / Infinity と -0 を null と 0 と取り違えない
+  const odd = run('{"RD":[{"id":"RD-1","ja":null,"en":0}]}', '{"RD":[{"id":"RD-1","ja":1e999,"en":-0}]}');
+  assert.deepEqual(odd.changes.map((x) => `${x.id} ${x.field}`), ["RD-1 ja", "RD-1 en"]);
+  assert.match(followLines(odd), /^  RD-1 ja \(requirements\/data\/details\.json; PRM-1\): null → Infinity$/mu);
+  assert.match(followLines(odd), /^  RD-1 en \(requirements\/data\/details\.json; PRM-1\): 0 → -0$/mu);
+  // the rows are in the order written, even under keys JSON.parse puts first; two rows swapped under them are shown
+  // JSON.parse が先にする鍵の下でも、行は書いた順。その下で 2 行を入れ替えても出す
+  const keyed = run('{"b":{"id":"RD-1","ja":"x"},"2":{"id":"RD-1","ja":"y"}}', '{"2":{"id":"RD-1","ja":"y"},"b":{"id":"RD-1","ja":"x"}}');
+  assert.deepEqual(keyed.changes.map((x) => [x.before, x.after]), [['["x", "y"]', '["y", "x"]']]);
+  // -0 and Infinity inside a value are not taken for 0 and null, and are shown as JavaScript writes them
+  // 値の中の -0 と Infinity も 0 と null と取り違えず、JavaScript の書き方で出す
+  const inner = run('{"RD":[{"id":"RD-1","ja":[0,null]}]}', '{"RD":[{"id":"RD-1","ja":[-0,-1e999]}]}');
+  assert.deepEqual(inner.changes.map((x) => [x.before, x.after]), [["[0,null]", "[-0,-Infinity]"]]);
+  // the order of keys alone is not a change / 鍵の順だけの違いは変化にしない
+  assert.deepEqual(run('{"RD":[{"id":"RD-1","ja":{"a":1,"b":2}}]}', '{"RD":[{"id":"RD-1","ja":{"b":2,"a":1}}]}').changes, []);
+  // a repeated key counts as JSON.parse reads it, the last one / 同じ鍵は JSON.parse と同じく後の値
+  assert.deepEqual(run('{"RD":[{"id":"RD-1","ja":"a","ja":"b"}]}', '{"RD":[{"id":"RD-1","ja":"b"}]}').changes, []);
+  // rows inside rows with the same number, thousands deep: the output stays small and nothing throws
+  // 同じ番号の行の中の行が数千段でも、出力は小さいままで、投げない
+  const nest = (n: number, last: string) => '{"id":"RD-1","ja":'.repeat(n) + `"${last}"` + "}".repeat(n);
+  const deepRows = run(`{"RD":[${nest(6000, "a")}]}`, `{"RD":[${nest(6000, "b")}]}`);
+  assert.equal(deepRows.changesError, undefined);
+  assert.equal(deepRows.changes.length, 1);
+  assert.ok(followLines(deepRows).length < 40000, "the line is cut / 行は切る");
+  assert.match(followLines(deepRows), /cut \/ 以下略/u);
+});
+
+test("follow: names from the branch cannot start a line of their own, and the promise numbers and the lines are cut", () => {
+  const D = "requirements/data/details.json";
+  const c = config({ promise: { by: "any" } });
+  // a newline in a promise number is written as \n, so no line for PRM-2 appears / 約束の番号の改行は \n と書き、PRM-2 の行は出ない
+  const fake = "PRM-9\n  PRM-2 text: \"old\"";
+  const forged = followLines(result(c, ["src/a.ts", P], promises({ [fake]: card("b") }), "", promises({ [fake]: card("a") })));
+  assert.doesNotMatch(forged, /^  PRM-2 text/mu);
+  assert.match(forged, /^  PRM-9\\n  PRM-2 text: \\"old\\" text: "a" → "b"$/mu);
+  // thousands of promises on one row: the numbers are cut / 1 行に数千の約束があっても、番号は切る
+  const many: Record<string, unknown> = {};
+  for (let i = 0; i < 3000; i++) many[`PRM-${String(i).padStart(5, "0")}`] = card("x", { detail: "RD-1" });
+  const crowd = result(c, ["src/a.ts", D], { ...promises(many), [D]: { RD: [{ id: "RD-1", ja: "b" }] } }, "", { ...promises(many), [D]: { RD: [{ id: "RD-1", ja: "a" }] } });
+  const line = followLines(crowd).split("\n").find((l) => l.startsWith("  RD-1 ja"))!;
+  assert.ok(line.length < 3000, "the numbers are cut / 番号は切る");
+  assert.match(line, /cut \/ 以下略\) \(3000 promises \/ 約束\)/u);
+  // more than 500 lines: the rest is counted, not printed / 500 行を超えた分は数だけ出す
+  const lots: Record<string, unknown> = {};
+  for (let i = 0; i < 600; i++) lots[`PRM-${i}`] = card("x");
+  const lotsB: Record<string, unknown> = {};
+  for (let i = 0; i < 600; i++) lotsB[`PRM-${i}`] = card("y");
+  const longer = followLines(result(c, ["src/a.ts", P], promises(lotsB), "", promises(lots)));
+  assert.equal(longer.split("\n").filter((l) => / text: "x" → "y"$/u.test(l)).length, 500);
+  assert.match(longer, /… 100 more lines not shown/u);
+});
+
 test("drift.ts --pr: 1 when the code changed alone, 0 in list mode or with a reason, 2 when it cannot look", () => {
   const d = mkdtempSync(join(tmpdir(), "follow-"));
   const git = (...a: string[]) => execFileSync("git", ["-C", d, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=/dev/null", ...a], { stdio: "pipe" });
