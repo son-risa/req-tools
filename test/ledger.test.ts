@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { countLedger, countPromises, main, report } from "../ledger.ts";
@@ -142,7 +142,8 @@ test("countLedger counts current requirements that no active promise holds and t
 });
 
 test("countLedger counts test-index entries whose file is missing, whose requirement is unknown or retired, or whose kind is not A to D", () => {
-  const base = mkdtempSync(join(tmpdir(), "ledger-"));
+  // Real path, so a mutation that stops resolving symlinks fails on the link row, not on macOS's /var -> /private/var.
+  const base = realpathSync(mkdtempSync(join(tmpdir(), "ledger-")));
   const root = join(base, "repo");
   const dir = join(root, ".vicara", "ledger");
   try {
