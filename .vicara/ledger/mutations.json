@@ -2631,5 +2631,38 @@
   ],
   "why": "the report line shows the wrong count",
   "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-87",
+  "file": "facts.ts",
+  "find": "  if (noRow.length > 0)",
+  "replace": "  if (noRow.length < 0)",
+  "expect_red": [
+   "TST-162"
+  ],
+  "why": "an empty from passes unseen",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-87",
+  "file": "facts.ts",
+  "find": "        const reason = isObject(d.no_row) && text(d.no_row.en) !== undefined && text(d.no_row.ja) !== undefined;",
+  "replace": "        const reason = isObject(d.no_row);",
+  "expect_red": [
+   "TST-162"
+  ],
+  "why": "a no_row with only en, or with an empty en, passes as a reason",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-87",
+  "file": "facts.ts",
+  "find": "        if (state === \"active\" && !(Array.isArray(from) && from.length > 0) && !reason) noRow.push(`${id} → ${detail}`);",
+  "replace": "        if (!(Array.isArray(from) && from.length > 0) && !reason) noRow.push(`${id} → ${detail}`);",
+  "expect_red": [
+   "TST-162"
+  ],
+  "why": "a retired promise with an empty from stops the tool",
+  "by": "ledger-2026-12-26"
  }
 ]

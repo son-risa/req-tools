@@ -1667,5 +1667,25 @@
    "subject": "Base main of the PR that adds this promise; code and tests come in the same PR"
   },
   "text_sha256": "93f37b026b568912872709ff17aaf9dcedc228909f4c6650d4b3ea734d4e2aa6"
+ },
+ "PRM-87": {
+  "detail": "RD-87",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "facts.ts",
+  "from": [
+   "A-017",
+   "A-018"
+  ],
+  "check": "facts.test.ts > an active promise whose detail has an empty from stops the tool with 2, unless the detail gives a no_row reason in en and ja",
+  "break": "An active promise whose requirement detail names no list row and gives no reason is counted on the home page as if a row backed it, and links.ts allows the empty from without a word",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "b84e8a6",
+   "date": "2026-12-26",
+   "subject": "Base main of the PR that adds this promise; code and tests come in the same PR"
+  },
+  "text_sha256": "cd9a5e20b8894eb676eef43bfec3a72c88b80408618ff2ca4ab42e3e37e7daf7"
  }
 }

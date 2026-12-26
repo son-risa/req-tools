@@ -85,6 +85,7 @@ export function buildFacts(args: { root: string; ledger: string; config: LinksCo
 
   const states: Record<string, number> = {};
   const promises: FactPromise[] = [];
+  const noRow: string[] = [];
   for (const [id, p] of entries(promisesFile)) {
     // A state outside the ledger's words would be counted apart and drop out of the active number unseen.
     const raw = p.state;
@@ -104,6 +105,10 @@ export function buildFacts(args: { root: string; ledger: string; config: LinksCo
       } else {
         fact.en = text(d.en);
         fact.ja = text(d.ja);
+        // An active promise whose detail names no list row is promised by nothing on the lists: say why, or point it at a row.
+        const from = d[config.promises.from];
+        const reason = isObject(d.no_row) && text(d.no_row.en) !== undefined && text(d.no_row.ja) !== undefined;
+        if (state === "active" && !(Array.isArray(from) && from.length > 0) && !reason) noRow.push(`${id} → ${detail}`);
       }
     } else {
       fact.en = text(p.en) ?? text(p.name);
@@ -112,6 +117,10 @@ export function buildFacts(args: { root: string; ledger: string; config: LinksCo
     for (const k of ["en", "ja"] as const) if (fact[k] === undefined) delete fact[k];
     promises.push(fact);
   }
+  if (noRow.length > 0)
+    throw new FactsError(
+      `active promises whose detail has an empty ${config.promises.from} and no no_row reason (en and ja): ${noRow.join(", ")}`,
+    );
   promises.sort((a, b) => byNumber(a.id, b.id));
 
   return {
