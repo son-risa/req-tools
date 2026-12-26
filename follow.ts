@@ -19,7 +19,8 @@ export type Finding = { name: string; files: string[]; needs: string[] };
  *  unwritten: 名指しの file で見て抜けた組ごとの、その file と、枝で変わったのにそこに番号の無い約束 */
 /** One field of a promise, or of its requirement detail row, that the branch changed; for the reviewer to read, never a failure
  *  約束か、その要件詳細の行の、枝で変わった欄 1 つ。査読する人が読むためで、抜けにはしない */
-export type Change = { id: string; field: string; in?: string; of?: string[]; before: unknown; after: unknown };
+/** `many`: the id has more than one row on a side, so before and after list each row's value in file order / 片側に同じ番号の行が 2 つ以上あるとき、前と後は行ごとの値を file の順に並べる */
+export type Change = { id: string; field: string; in?: string; of?: string[]; many?: true; before: unknown; after: unknown };
 export type FollowResult = { missing: Finding[]; excused: string[]; looked: number; untied: string[]; unwritten: { name: string; in: string; ids: string[] }[]; changes: Change[] };
 
 const NEEDS = ["promise", "requirement", "page"] as const;
@@ -280,15 +281,19 @@ const ROW = ["ja", "en", "text"];
  *  A ledger that is not there or not JSON shows nothing here; the checks that need it still stop on it.
  *  変わった約束の前と後の文。番号だけでなく文を査読で読めるようにする。台帳が無い・読めないときはここに何も出さない（要る確かめは別に止まる） */
 function changes(read: ReadSide, dir: string, changed: string[], says: (c: Json | undefined) => string): Change[] {
+  // A file git cannot give (too big, a submodule) or that is not JSON shows as not there; these lines only inform
+  // git が出せない file（大きすぎる・submodule）や JSON でない file は無いものとして出す。ここの行は知らせるだけ
   const parse = (side: Side, path: string): any => {
-    const text = read(side, path);
-    if (text === null) return undefined;
     try {
-      return JSON.parse(text);
+      const text = read(side, path);
+      return text === null ? undefined : JSON.parse(text);
     } catch {
       return undefined;
     }
   };
+  // Infinity and -0 come back from JSON.parse but JSON.stringify writes them as null and 0, so plain values compare by Object.is
+  // JSON.parse が返す Infinity と -0 は JSON.stringify では null と 0 になるので、値どうしは Object.is で比べる
+  const eq = (a: unknown, b: unknown): boolean => (typeof a === "object" && a !== null) || (typeof b === "object" && b !== null) ? same(a, b) : Object.is(a, b);
   const ledger = { base: parse("base", `${dir}/promises.json`), head: parse("head", `${dir}/promises.json`) };
   if (!isObject(ledger.head)) return [];
   const card = (side: Side, id: string): Json | undefined => (isObject(ledger[side]) && isObject(ledger[side][id]) ? ledger[side][id] : undefined);
@@ -296,8 +301,9 @@ function changes(read: ReadSide, dir: string, changed: string[], says: (c: Json 
   const ids = new Set([...Object.keys(isObject(ledger.base) ? ledger.base : {}), ...Object.keys(ledger.head)]);
   for (const id of ids) {
     const [b, h] = [card("base", id), card("head", id)];
-    if (!id.startsWith("PRM-") || says(b) === says(h)) continue;
-    for (const field of SAYS) if (!same(b?.[field], h?.[field])) out.push({ id, field, before: b?.[field], after: h?.[field] });
+    // A promise that holds on neither side says nothing now / どちらの側でも有効でない約束は、いま何も言っていない
+    if (!id.startsWith("PRM-") || (says(b) === "" && says(h) === "")) continue;
+    for (const field of SAYS) if (!eq(b?.[field], h?.[field])) out.push({ id, field, before: b?.[field], after: h?.[field] });
   }
   // The rows that hold the words of a promise kept outside the ledger, by its detail number / 台帳の外に文を置く約束の、detail の番号の行
   const of = new Map<string, Set<string>>();
@@ -310,20 +316,35 @@ function changes(read: ReadSide, dir: string, changed: string[], says: (c: Json 
     }
   }
   if (!of.size) return out;
-  const rows = (v: unknown, found: Map<string, Json>): Map<string, Json> => {
-    if (Array.isArray(v)) for (const x of v) rows(x, found);
-    else if (isObject(v)) {
-      if (isText(v.id) && of.has(v.id) && !found.has(v.id)) found.set(v.id, v);
-      else for (const x of Object.values(v)) rows(x, found);
+  // Every row with the number, in file order, rows inside rows too; a list and not a call per level, so deep JSON cannot overflow the stack
+  // 番号の行を file の順にすべて、行の中の行も拾う。段ごとに呼ばず並びで歩くので、深い JSON でも stack があふれない
+  const rows = (v: unknown): Map<string, Json[]> => {
+    const found = new Map<string, Json[]>();
+    const todo: unknown[] = [v];
+    while (todo.length) {
+      const x = todo.pop();
+      const next = Array.isArray(x) ? x : isObject(x) ? Object.values(x) : [];
+      if (isObject(x) && isText(x.id) && of.has(x.id)) {
+        const list = found.get(x.id);
+        if (list) list.push(x);
+        else found.set(x.id, [x]);
+      }
+      for (let i = next.length - 1; i >= 0; i--) todo.push(next[i]);
     }
     return found;
   };
   for (const file of changed) {
     if (!file.endsWith(".json") || file.startsWith(`${dir}/`)) continue;
-    const [b, h] = [rows(parse("base", file), new Map()), rows(parse("head", file), new Map())];
+    const [b, h] = [rows(parse("base", file)), rows(parse("head", file))];
     for (const id of new Set([...b.keys(), ...h.keys()])) {
+      const [rb, rh] = [b.get(id) ?? [], h.get(id) ?? []];
+      const many = rb.length > 1 || rh.length > 1;
       for (const field of ROW) {
-        if (!same(b.get(id)?.[field], h.get(id)?.[field])) out.push({ id, field, in: file, of: [...of.get(id)!].sort(), before: b.get(id)?.[field], after: h.get(id)?.[field] });
+        const [vb, vh] = [rb.map((r) => r[field]), rh.map((r) => r[field])];
+        // a row missing on one side counts as a field that is not there / 片側に無い行は、欄が無いのと同じに数える
+        if (Array.from({ length: Math.max(vb.length, vh.length) }, (_, i) => eq(vb[i], vh[i])).every(Boolean)) continue;
+        const of_ = [...of.get(id)!].sort();
+        out.push(many ? { id, field, in: file, of: of_, many: true, before: vb, after: vh } : { id, field, in: file, of: of_, before: vb[0], after: vh[0] });
       }
     }
   }
@@ -347,9 +368,11 @@ export function followLines(r: FollowResult): string {
     );
   }
   if (r.changes.length) {
-    const shown = (v: unknown) => (v === undefined ? "(none / 無し)" : JSON.stringify(v));
+    // Infinity and -0 as JavaScript writes them; JSON would show null and 0 / Infinity と -0 は JSON では null と 0 になるので JavaScript の書き方で
+    const one = (v: unknown) => (v === undefined ? "(none / 無し)" : typeof v === "number" && (!Number.isFinite(v) || Object.is(v, -0)) ? (Object.is(v, -0) ? "-0" : String(v)) : JSON.stringify(v));
+    const shown = (v: unknown, many?: true) => (many ? `[${(v as unknown[]).map((x) => one(x)).join(", ")}]` : one(v));
     out.push("Promises changed here, before → after; read the words / この枝で変わった約束の、前 → 後。文を読む:");
-    for (const c of r.changes) out.push(`  ${c.id} ${c.field}${c.in ? ` (${c.in}; ${c.of!.join(", ")})` : ""}: ${shown(c.before)} → ${shown(c.after)}`);
+    for (const c of r.changes) out.push(`  ${c.id} ${c.field}${c.in ? ` (${c.in}; ${c.of!.join(", ")}${c.many ? "; every row with the number, in file order / 番号の行すべて、file の順" : ""})` : ""}: ${shown(c.before, c.many)} → ${shown(c.after, c.many)}`);
   }
   out.push(`# code files ${r.looked}, not followed ${r.missing.length}, No-Change ${r.excused.length} / 見たコード ${r.looked} 本・抜け ${r.missing.length} 件・理由つき ${r.excused.length} 件`);
   return out.join("\n") + "\n";

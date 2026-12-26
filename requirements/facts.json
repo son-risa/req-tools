@@ -5,8 +5,8 @@
   "promises": {
    "active": 88
   },
-  "tests": 163,
-  "mutations": 252,
+  "tests": 164,
+  "mutations": 257,
   "requirementDetails": 88,
   "nonfunctional": 9,
   "routes": 49,
@@ -657,8 +657,8 @@
    "id": "PRM-89",
    "state": "active",
    "detail": "RD-89",
-   "en": "drift.ts --pr prints, before and after, each field that says what an added, changed or retired promise is (state, text, name, ja, detail, text_sha256, requirement), and each text field (ja, en, text) of the row with an active promise's detail number in a changed JSON file outside the ledger, also when only that row changed; it shows nothing when the promises file is missing or not JSON, and it never changes the exit value.",
-   "ja": "drift.ts --pr は、足した・変えた・引退した約束の、何を約束するかを言う欄（state・text・name・ja・detail・text_sha256・requirement）と、台帳の外の変わった JSON の file にある、有効な約束の detail の番号の行の文の欄（ja・en・text）を、その行だけが変わったときも、前と後で出す。約束の file が無いか JSON でないときは何も出さず、終わりの値は変えない"
+   "en": "drift.ts --pr prints, before and after, each field that says what an added, changed or retired promise is (state, text, name, ja, detail, text_sha256, requirement), and each text field (ja, en, text) of every row, at any depth, with an active promise's detail number in a changed JSON file outside the ledger (all of that number's rows in file order when there is more than one), also when only that row changed; it shows nothing when the promises file is missing or not JSON, and it never changes the exit value.",
+   "ja": "drift.ts --pr は、足した・変えた・引退した約束の、何を約束するかを言う欄（state・text・name・ja・detail・text_sha256・requirement）と、台帳の外の変わった JSON の file にある、有効な約束の detail の番号の行すべて（深さを問わない。同じ番号の行が 2 つ以上なら、その番号の行すべてを file の順に）の文の欄（ja・en・text）を、その行だけが変わったときも、前と後で出す。約束の file が無いか JSON でないときは何も出さず、終わりの値は変えない"
   }
  ]
 }

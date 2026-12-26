@@ -2785,5 +2785,60 @@
   ],
   "why": "a missing or broken promises file stops the run instead of showing nothing",
   "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-89",
+  "file": "follow.ts",
+  "find": "const next = Array.isArray(x) ? x : isObject(x) ? Object.values(x) : [];",
+  "replace": "const next = Array.isArray(x) ? x : [];",
+  "expect_red": [
+   "TST-165"
+  ],
+  "why": "rows inside an object, and rows inside a row, are never read",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-89",
+  "file": "follow.ts",
+  "find": "if (list) list.push(x);",
+  "replace": "if (list) {}",
+  "expect_red": [
+   "TST-165"
+  ],
+  "why": "a decoy with the same number before the real row hides the real row's change",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-89",
+  "file": "follow.ts",
+  "find": "? same(a, b) : Object.is(a, b);",
+  "replace": "? same(a, b) : same(a, b);",
+  "expect_red": [
+   "TST-165"
+  ],
+  "why": "null to Infinity, or 0 to -0, is taken for no change",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-89",
+  "file": "follow.ts",
+  "find": "(Object.is(v, -0) ? \"-0\" : String(v))",
+  "replace": "JSON.stringify(v)",
+  "expect_red": [
+   "TST-165"
+  ],
+  "why": "Infinity and -0 are printed as null and 0",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-89",
+  "file": "follow.ts",
+  "find": "Math.max(vb.length, vh.length)",
+  "replace": "Math.min(vb.length, vh.length)",
+  "expect_red": [
+   "TST-165"
+  ],
+  "why": "a row added on one side is not compared",
+  "by": "ledger-2026-12-26"
  }
 ]

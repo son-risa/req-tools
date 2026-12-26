@@ -222,6 +222,32 @@ test("follow: the words of a changed promise are shown before and after, in the 
   assert.deepEqual(result(config({ page: ["^docs/"] }), ["src/a.ts"], { [P]: "{" }).changes, []);
 });
 
+test("follow: every row with a promise's detail number is compared, nested or repeated, deep JSON does not throw, and Infinity and -0 are kept", () => {
+  const c = config({ promise: { by: "any" } });
+  const D = "requirements/data/details.json";
+  const ledger = promises({ "PRM-1": card("one", { module: "a", detail: "RD-1" }), "PRM-2": card("two", { module: "a", detail: "RD-2" }) });
+  const run = (base: unknown, head: unknown) => result(c, ["src/a.ts", D], { ...ledger, [D]: head }, "", { ...ledger, [D]: base });
+  // a decoy with the same number before the real row: the real row's change is still shown, every row in file order
+  // 同じ番号のおとりが本物の行の前にあっても、本物の行の変化を出す。行は file の順にすべて
+  const decoy = run({ index: [{ id: "RD-1" }], RD: [{ id: "RD-1", ja: "一" }] }, { index: [{ id: "RD-1" }], RD: [{ id: "RD-1", ja: "いち" }] });
+  assert.deepEqual(decoy.changes, [{ id: "RD-1", field: "ja", in: D, of: ["PRM-1"], many: true, before: [undefined, "一"], after: [undefined, "いち"] }]);
+  assert.match(followLines(decoy), /^  RD-1 ja \(requirements\/data\/details\.json; PRM-1; every row with the number, in file order \/ 番号の行すべて、file の順\): \[\(none \/ 無し\), "一"\] → \[\(none \/ 無し\), "いち"\]$/mu);
+  // two rows swapped: before and after are each side's own rows / 行を入れ替えても、前と後はそれぞれの側の行
+  const swapped = run({ RD: [{ id: "RD-1", ja: "a" }, { id: "RD-1", ja: "b" }] }, { RD: [{ id: "RD-1", ja: "b" }, { id: "RD-1", ja: "a" }] });
+  assert.deepEqual(swapped.changes.map((x) => [x.before, x.after]), [[["a", "b"], ["b", "a"]]]);
+  // a row inside a row is read too / 行の中の行も読む
+  const nested = run({ RD: [{ id: "RD-1", ja: "一", sub: [{ id: "RD-2", ja: "二" }] }] }, { RD: [{ id: "RD-1", ja: "一", sub: [{ id: "RD-2", ja: "に" }] }] });
+  assert.deepEqual(nested.changes.map((x) => `${x.id} ${x.field} ${x.after}`), ["RD-2 ja に"]);
+  // JSON nested 100000 deep does not overflow the stack / 10 万段の入れ子でも stack があふれない
+  const deep = "[".repeat(100000) + "]".repeat(100000);
+  assert.deepEqual(run(deep, `{"RD":[{"id":"RD-1","ja":"一"}],"x":${deep}}`).changes.map((x) => `${x.id} ${x.field}`), ["RD-1 ja"]);
+  // Infinity and -0 are not taken for null and 0 / Infinity と -0 を null と 0 と取り違えない
+  const odd = run('{"RD":[{"id":"RD-1","ja":null,"en":0}]}', '{"RD":[{"id":"RD-1","ja":1e999,"en":-0}]}');
+  assert.deepEqual(odd.changes.map((x) => `${x.id} ${x.field}`), ["RD-1 ja", "RD-1 en"]);
+  assert.match(followLines(odd), /^  RD-1 ja \(requirements\/data\/details\.json; PRM-1\): null → Infinity$/mu);
+  assert.match(followLines(odd), /^  RD-1 en \(requirements\/data\/details\.json; PRM-1\): 0 → -0$/mu);
+});
+
 test("drift.ts --pr: 1 when the code changed alone, 0 in list mode or with a reason, 2 when it cannot look", () => {
   const d = mkdtempSync(join(tmpdir(), "follow-"));
   const git = (...a: string[]) => execFileSync("git", ["-C", d, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=/dev/null", ...a], { stdio: "pipe" });
