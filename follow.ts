@@ -17,7 +17,10 @@ export type Finding = { name: string; files: string[]; needs: string[] };
  *  unwritten: for each unit that did not follow by the named file, that file and the changed promises it does not name
  *  untied: 枝で足したか変えた約束のうち、どの file とも的で結ばれていないもの。的で見て約束の抜けがあるときだけ挙げる
  *  unwritten: 名指しの file で見て抜けた組ごとの、その file と、枝で変わったのにそこに番号の無い約束 */
-export type FollowResult = { missing: Finding[]; excused: string[]; looked: number; untied: string[]; unwritten: { name: string; in: string; ids: string[] }[] };
+/** One field of a promise, or of its requirement detail row, that the branch changed; for the reviewer to read, never a failure
+ *  約束か、その要件詳細の行の、枝で変わった欄 1 つ。査読する人が読むためで、抜けにはしない */
+export type Change = { id: string; field: string; in?: string; of?: string[]; before: unknown; after: unknown };
+export type FollowResult = { missing: Finding[]; excused: string[]; looked: number; untied: string[]; unwritten: { name: string; in: string; ids: string[] }[]; changes: Change[] };
 
 const NEEDS = ["promise", "requirement", "page"] as const;
 // Within one line: a pattern that crosses the line break takes the next line (a trailer) for the reason
@@ -265,7 +268,66 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
   // Had one of them been written in the file, the unit would have followed / 1 つでもその file に在れば、抜けにならなかった
   const ids = lost.some((g) => g.named.size) ? movedIds().filter(active) : [];
   const unwritten = lost.flatMap((g) => [...g.named].map((at) => ({ name: g.name, in: at, ids })));
-  return { missing, excused, looked, untied, unwritten };
+  return { missing, excused, looked, untied, unwritten, changes: changes(read, dir, changed, says) };
+}
+
+// The ledger fields that say what a promise is; a check name or a date is left out / 約束が何かを言う欄。試験の名や日付は出さない
+const SAYS = ["state", "text", "name", "ja", "detail", "text_sha256", "requirement"];
+// The text fields of a requirement detail row / 要件詳細の行の文の欄
+const ROW = ["ja", "en", "text"];
+
+/** Before and after of what the changed promises say, so a reviewer reads the words and not only the numbers.
+ *  A ledger that is not there or not JSON shows nothing here; the checks that need it still stop on it.
+ *  変わった約束の前と後の文。番号だけでなく文を査読で読めるようにする。台帳が無い・読めないときはここに何も出さない（要る確かめは別に止まる） */
+function changes(read: ReadSide, dir: string, changed: string[], says: (c: Json | undefined) => string): Change[] {
+  const parse = (side: Side, path: string): any => {
+    const text = read(side, path);
+    if (text === null) return undefined;
+    try {
+      return JSON.parse(text);
+    } catch {
+      return undefined;
+    }
+  };
+  const ledger = { base: parse("base", `${dir}/promises.json`), head: parse("head", `${dir}/promises.json`) };
+  if (!isObject(ledger.head)) return [];
+  const card = (side: Side, id: string): Json | undefined => (isObject(ledger[side]) && isObject(ledger[side][id]) ? ledger[side][id] : undefined);
+  const out: Change[] = [];
+  const ids = new Set([...Object.keys(isObject(ledger.base) ? ledger.base : {}), ...Object.keys(ledger.head)]);
+  for (const id of ids) {
+    const [b, h] = [card("base", id), card("head", id)];
+    if (!id.startsWith("PRM-") || says(b) === says(h)) continue;
+    for (const field of SAYS) if (!same(b?.[field], h?.[field])) out.push({ id, field, before: b?.[field], after: h?.[field] });
+  }
+  // The rows that hold the words of a promise kept outside the ledger, by its detail number / 台帳の外に文を置く約束の、detail の番号の行
+  const of = new Map<string, Set<string>>();
+  for (const side of ["base", "head"] as const) {
+    if (!isObject(ledger[side])) continue;
+    for (const [id, c] of Object.entries(ledger[side] as Json)) {
+      if (id.startsWith("PRM-") && isObject(c) && ["active", "current"].includes(c.state) && isText(c.detail)) {
+        of.set(c.detail, (of.get(c.detail) ?? new Set()).add(id));
+      }
+    }
+  }
+  if (!of.size) return out;
+  const rows = (v: unknown, found: Map<string, Json>): Map<string, Json> => {
+    if (Array.isArray(v)) for (const x of v) rows(x, found);
+    else if (isObject(v)) {
+      if (isText(v.id) && of.has(v.id) && !found.has(v.id)) found.set(v.id, v);
+      else for (const x of Object.values(v)) rows(x, found);
+    }
+    return found;
+  };
+  for (const file of changed) {
+    if (!file.endsWith(".json") || file.startsWith(`${dir}/`)) continue;
+    const [b, h] = [rows(parse("base", file), new Map()), rows(parse("head", file), new Map())];
+    for (const id of new Set([...b.keys(), ...h.keys()])) {
+      for (const field of ROW) {
+        if (!same(b.get(id)?.[field], h.get(id)?.[field])) out.push({ id, field, in: file, of: [...of.get(id)!].sort(), before: b.get(id)?.[field], after: h.get(id)?.[field] });
+      }
+    }
+  }
+  return out;
 }
 
 /** The lines `drift.ts --pr` prints / drift.ts --pr が出す行 */
@@ -283,6 +345,11 @@ export function followLines(r: FollowResult): string {
       "Change them in this pull request, or say why the behaviour is the same in a commit message / この PR で直すか、動きが同じ理由を commit 文に書く:",
       "  No-Change: <name> [promise|requirement|page|all]: <reason, 10 characters or more / 理由を 10 字以上>",
     );
+  }
+  if (r.changes.length) {
+    const shown = (v: unknown) => (v === undefined ? "(none / 無し)" : JSON.stringify(v));
+    out.push("Promises changed here, before → after; read the words / この枝で変わった約束の、前 → 後。文を読む:");
+    for (const c of r.changes) out.push(`  ${c.id} ${c.field}${c.in ? ` (${c.in}; ${c.of!.join(", ")})` : ""}: ${shown(c.before)} → ${shown(c.after)}`);
   }
   out.push(`# code files ${r.looked}, not followed ${r.missing.length}, No-Change ${r.excused.length} / 見たコード ${r.looked} 本・抜け ${r.missing.length} 件・理由つき ${r.excused.length} 件`);
   return out.join("\n") + "\n";

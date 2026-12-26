@@ -2730,5 +2730,60 @@
   ],
   "why": "a promise in state current is not checked",
   "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-89",
+  "file": "follow.ts",
+  "find": "for (const field of ROW) {",
+  "replace": "for (const field of [\"en\"]) {",
+  "expect_red": [
+   "TST-164"
+  ],
+  "why": "a rewritten ja of a detail row is not shown",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-89",
+  "file": "follow.ts",
+  "find": "[\"active\", \"current\"].includes(c.state) && isText(c.detail)",
+  "replace": "isText(c.detail)",
+  "expect_red": [
+   "TST-164"
+  ],
+  "why": "the row of a retired promise is shown as if it still held",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-89",
+  "file": "follow.ts",
+  "find": "const SAYS = [\"state\", \"text\", \"name\", \"ja\", \"detail\", \"text_sha256\", \"requirement\"];",
+  "replace": "const SAYS = [\"state\", \"text\", \"name\", \"ja\", \"detail\", \"requirement\"];",
+  "expect_red": [
+   "TST-164"
+  ],
+  "why": "a changed hash is not shown",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-89",
+  "file": "follow.ts",
+  "find": "  if (r.changes.length) {",
+  "replace": "  if (false) {",
+  "expect_red": [
+   "TST-164"
+  ],
+  "why": "the changes are found but never printed, so CI shows nothing",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-89",
+  "file": "follow.ts",
+  "find": "  if (!isObject(ledger.head)) return [];",
+  "replace": "  if (false) return [];",
+  "expect_red": [
+   "TST-164"
+  ],
+  "why": "a missing or broken promises file stops the run instead of showing nothing",
+  "by": "ledger-2026-12-26"
  }
 ]

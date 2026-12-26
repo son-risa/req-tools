@@ -189,6 +189,39 @@ test("follow: a wrong setting is refused by name", () => {
   bad({ mode: "fail", units: [{ ...unit, needs: { requirement: [{ file: "a", at: "rows", wher: { gate: "$1" } }] } }] }, /requirement\[0\]\.wher/u);
 });
 
+test("follow: the words of a changed promise are shown before and after, in the ledger and in its detail row, without failing", () => {
+  const c = config({ promise: { by: "any" } });
+  const D = "requirements/data/details.json";
+  const rd = (ja: string) => ({ [D]: { RD: [{ id: "RD-1", en: "one", ja }, { id: "RD-2", en: "two", ja: "二" }] } });
+  const withDetail = (over: object = {}) => promises({ "PRM-1": card("one", { module: "a", detail: "RD-1", text_sha256: "a1", ...over }), "PRM-2": card("two", { state: "retired", detail: "RD-2" }) });
+  const base = { ...withDetail(), ...rd("一") };
+  // the detail row is rewritten and the hash with it: both are shown / 要件詳細の行と hash を一緒に書き換えた。両方を出す
+  const r = result(c, ["src/a.ts", P, D], { ...withDetail({ text_sha256: "b2" }), ...rd("いち") }, "", base);
+  assert.deepEqual(r.missing, []);
+  assert.deepEqual(r.changes, [
+    { id: "PRM-1", field: "text_sha256", before: "a1", after: "b2" },
+    { id: "RD-1", field: "ja", in: D, of: ["PRM-1"], before: "一", after: "いち" },
+  ]);
+  const lines = followLines(r);
+  assert.match(lines, /^  PRM-1 text_sha256: "a1" → "b2"$/mu);
+  assert.match(lines, /^  RD-1 ja \(requirements\/data\/details\.json; PRM-1\): "一" → "いち"$/mu);
+  // the row rewritten with the ledger left alone is shown too; a retired promise's row is not / 台帳を変えずに行だけ書き換えても出す。引退した約束の行は出さない
+  const rowOnly = result(c, ["src/a.ts", D], { ...withDetail(), [D]: { RD: [{ id: "RD-1", en: "one!", ja: "一" }, { id: "RD-2", en: "two!", ja: "二" }] } }, "", base);
+  assert.deepEqual(rowOnly.changes.map((x) => `${x.id} ${x.field}`), ["RD-1 en"]);
+  assert.deepEqual(rowOnly.missing, [{ name: "a", needs: ["promise"], files: ["src/a.ts"] }]);
+  // a promise added, and one retired: the fields that say what it is, from none or to retired / 足した約束・引退した約束も、無し→・→retired で出す
+  const added = result(c, ["src/a.ts", P], promises({ "PRM-4": card("four"), "PRM-3": card("three", { module: "b", state: "retired" }) }));
+  assert.deepEqual(added.changes.map((x) => `${x.id} ${x.field}`), ["PRM-3 state", "PRM-4 state", "PRM-4 text"]);
+  assert.match(followLines(added), /^  PRM-4 text: \(none \/ 無し\) → "four"$/mu);
+  // a date or a check name is not shown, and nothing changed shows no heading / 日付・試験の名は出さない。変わっていなければ見出しも出さない
+  const dated = result(c, ["src/a.ts", P], promises({ "PRM-1": card("one", { module: "a", check: "x > y" }) }));
+  assert.deepEqual(dated.changes, []);
+  assert.doesNotMatch(followLines(dated), /before → after/u);
+  // no ledger, or one that is not JSON: nothing is shown and nothing stops here / 台帳が無い・JSON でないときは何も出さず、ここでは止めない
+  assert.deepEqual(result(config({ page: ["^docs/"] }), ["src/a.ts"], { [P]: null }).changes, []);
+  assert.deepEqual(result(config({ page: ["^docs/"] }), ["src/a.ts"], { [P]: "{" }).changes, []);
+});
+
 test("drift.ts --pr: 1 when the code changed alone, 0 in list mode or with a reason, 2 when it cannot look", () => {
   const d = mkdtempSync(join(tmpdir(), "follow-"));
   const git = (...a: string[]) => execFileSync("git", ["-C", d, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=/dev/null", ...a], { stdio: "pipe" });
