@@ -218,8 +218,10 @@ test("follow: the words of a changed promise are shown before and after, in the 
   assert.deepEqual(dated.changes, []);
   assert.doesNotMatch(followLines(dated), /before → after/u);
   // no ledger, or one that is not JSON: nothing is shown and nothing stops here / 台帳が無い・JSON でないときは何も出さず、ここでは止めない
-  assert.deepEqual(result(config({ page: ["^docs/"] }), ["src/a.ts"], { [P]: null }).changes, []);
-  assert.deepEqual(result(config({ page: ["^docs/"] }), ["src/a.ts"], { [P]: "{" }).changes, []);
+  for (const ledger of [null, "{"]) {
+    const none = result(config({ page: ["^docs/"] }), ["src/a.ts"], { [P]: ledger });
+    assert.deepEqual([none.changes, none.changesError], [[], undefined]);
+  }
 });
 
 test("follow: every row with a promise's detail number is compared, nested or repeated, deep JSON does not throw, and Infinity and -0 are kept", () => {

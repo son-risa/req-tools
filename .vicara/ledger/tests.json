@@ -1151,5 +1151,12 @@
   "promises": [
    "PRM-89"
   ]
+ },
+ "TST-166": {
+  "name": "follow.test.ts > follow: names from the branch cannot start a line of their own, and the promise numbers and the lines are cut",
+  "runner": "node",
+  "promises": [
+   "PRM-89"
+  ]
  }
 }

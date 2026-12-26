@@ -2778,18 +2778,18 @@
  {
   "promise": "PRM-89",
   "file": "follow.ts",
-  "find": "  if (!isObject(ledger.head)) return [];",
+  "find": "  if (!isObject(ledger.head?.plain)) return [];",
   "replace": "  if (false) return [];",
   "expect_red": [
    "TST-164"
   ],
-  "why": "a missing or broken promises file stops the run instead of showing nothing",
+  "why": "a missing or broken promises file prints an error line instead of showing nothing",
   "by": "ledger-2026-12-26"
  },
  {
   "promise": "PRM-89",
   "file": "follow.ts",
-  "find": "const next = Array.isArray(x) ? x : isObject(x) ? Object.values(x) : [];",
+  "find": "const next = Array.isArray(x) ? x : isObj(x) ? entries(x).map(([, w]) => w) : [];",
   "replace": "const next = Array.isArray(x) ? x : [];",
   "expect_red": [
    "TST-165"
@@ -2811,18 +2811,18 @@
  {
   "promise": "PRM-89",
   "file": "follow.ts",
-  "find": "? same(a, b) : Object.is(a, b);",
-  "replace": "? same(a, b) : same(a, b);",
+  "find": "`${typeof n}:${leaf(n)}`",
+  "replace": "`${typeof n}:${JSON.stringify(n)}`",
   "expect_red": [
    "TST-165"
   ],
-  "why": "null to Infinity, or 0 to -0, is taken for no change",
+  "why": "0 to -0, or Infinity to -Infinity, is taken for no change",
   "by": "ledger-2026-12-26"
  },
  {
   "promise": "PRM-89",
   "file": "follow.ts",
-  "find": "(Object.is(v, -0) ? \"-0\" : String(v))",
+  "find": "(Object.is(n, -0) ? \"-0\" : Number.isFinite(n) ? String(n) : n > 0 ? \"Infinity\" : \"-Infinity\")",
   "replace": "JSON.stringify(v)",
   "expect_red": [
    "TST-165"
