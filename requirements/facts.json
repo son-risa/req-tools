@@ -6,7 +6,7 @@
    "active": 82
   },
   "tests": 153,
-  "mutations": 206,
+  "mutations": 208,
   "requirementDetails": 82,
   "nonfunctional": 9,
   "routes": 49,
@@ -615,8 +615,8 @@
    "id": "PRM-83",
    "state": "active",
    "detail": "RD-83",
-   "en": "Every entry point that requirements/inventory.sh lists in section 1 (a command .ts, an sh script, a workflow job) has a route in requirements/routes.md or a reason in the outside list of rows.json; npm test names each one that has neither and turns CI red.",
-   "ja": "requirements/inventory.sh の 1 節が挙げる入口（命令の .ts・台本の sh・workflow の job）はどれも、requirements/routes.md に道があるか rows.json の outside に理由がある。どちらも無い入口は npm test が名指しし、CI を赤にする"
+   "en": "Every entry point that requirements/inventory.sh lists in section 1 (a command .ts, an sh script, a workflow job) has a route in requirements/routes.md or a reason (a non-blank why) in the outside list of rows.json; npm test names each one that has neither and turns CI red.",
+   "ja": "requirements/inventory.sh の 1 節が挙げる入口（命令の .ts・台本の sh・workflow の job）はどれも、requirements/routes.md に道があるか rows.json の outside に理由（空でない why）がある。どちらも無い入口は npm test が名指しし、CI を赤にする"
   }
  ]
 }

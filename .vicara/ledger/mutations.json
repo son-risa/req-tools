@@ -2234,7 +2234,7 @@
  {
   "promise": "PRM-83",
   "file": "entries.ts",
-  "find": "o.entry.split(\"（\")[0].trim()",
+  "find": "o.entry.split(/[（(]/)[0].trim()",
   "replace": "o.entry",
   "expect_red": [
    "TST-153"
@@ -2245,10 +2245,33 @@
  {
   "promise": "PRM-83",
   "file": "entries.ts",
+  "find": "split(/[（(]/)",
+  "replace": "split(/[（]/)",
+  "expect_red": [
+   "TST-153"
+  ],
+  "why": "半角の括弧 ( の注を落とさず、注の付いた理由が入口に合わない",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-83",
+  "file": "entries.ts",
+  "find": "outside.filter((o) => (o.why ?? \"\").trim() !== \"\")",
+  "replace": "outside",
+  "expect_red": [
+   "TST-153"
+  ],
+  "why": "理由（why）が空の外の行でも入口を覆ったと数える",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-83",
+  "file": "entries.ts",
   "find": "m[2].trim().split(/\\s+/)",
   "replace": "m[2].trim().split(/\\s+/).slice(0, 1)",
   "expect_red": [
-   "TST-152"
+   "TST-152",
+   "TST-154"
   ],
   "why": "workflow の 2 つ目からの job を入口に数えない",
   "by": "ledger-2026-12-26"
