@@ -33,6 +33,31 @@
 ## 拡張
 約束のほかの欄はすべて系統のもので、その系統での意味のまま使う。例は `kind`・`source`・`category`・`from`・`check`・`break`・`no_target`・`retirement`・`hole`・`module`・`spec`・`legacy_id`・`overlaps`・`requirement`・`operations`・`settings`・`closed`・`origin`。約束の新しい欄は、それを初めて書く PR で `ledger.ts` の一覧に足す。こうして、知らない欄の数を合図として使い続ける。試験・変異・runner の、芯の外の欄は、一覧にも数えにも入れない。
 
+## 任意の file
+`promises.json` の横に、次の 2 つの file を置いてよい。どちらも必須ではない。置いた repo では数える。
+
+### 約束の無い要件
+`requirements.json` は要件を id（`REQ-<数>`）ごとに持ち、各要件は `state` を持つ。`active` と `current` は生きている要件。約束は自分の要件を `requirement`（id か id の一覧）で名指す。どの有効な約束にも名指されない生きた要件は `no_promise` を持つ。中身は英語の理由で、たとえばどの別の約束が持つか、または要件ごと引退させるべきか。理由が無いのは、埋めるべき足りない所であって、理由ではない。
+
+### 上流の試験の索引
+`test-index.json` は、上流から来た試験を file ごとに引く。
+
+```json
+{
+ "_note": "keys starting with _ are notes",
+ "tests/oauth/token.test.ts": { "requirements": ["REQ-12"], "kind": "A" }
+}
+```
+
+鍵は repo の根からの試験の file の道。`requirements` はその file が確かめる生きた要件の一覧。`kind` は次のどれか。
+
+- `A`：入口（HTTP の道・CLI・組み上げたアプリ・画面の描画）を通る。
+- `B`：本物のデータベースを使うが、部品を直に呼ぶ。
+- `C`：偽の相手か子のプロセスを使い、部品を呼ぶ。
+- `D`：単体の試験。
+
+索引は結びではない。約束はいまも `tests.json` で試験と結ぶ。約束は `A` の試験を選ぶ。無いときは `B` の試験を選び、理由を書く。`C` と `D` の試験は走らせるが、約束とは結ばない。
+
 ## 言葉
 - 新しく書く散文（`break`・`why`・`no_target`・`note`・`_why`）と、新しい列挙の値（新しい `category` など）は英語。列挙の値の日本語の呼び名は語の表に置く。
 - いまある日本語の散文は、訳すためだけには訳さない。hash も照らしも読まないため。
@@ -49,5 +74,7 @@
 - 芯でも既知の拡張でもない欄
 
 `tests.json` では、`name` も `file` も無い試験を数える。`mutations.json` では、`expect_red` が `TST-<数>` の id の空でない一覧でない変異を数え、別に `promise` の無い変異を数える。
+
+`requirements.json` があれば、どの有効な約束にも名指されず、`no_promise` も無い生きた要件を数える。`test-index.json` があれば、repo の中の file でない鍵（根は台帳の folder の 2 つ上）、`requirements.json` で生きていない要件の id（空の一覧は 1 つと数える）、`A`〜`D` でない kind を数える。
 
 足りない所がいくつあっても 0 で終わる。file が読めないか、object か object の一覧でなければ 2 で終わる。各 repo は CI で出してよい。足りない所で build は落ちないが、壊れた file では落ちる。
