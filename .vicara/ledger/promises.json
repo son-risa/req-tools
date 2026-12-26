@@ -208,7 +208,10 @@
   "source": "expert",
   "category": "links",
   "from": [
-   "A-004"
+   "A-004",
+   "ST-010",
+   "ST-011",
+   "ST-014"
   ],
   "check": "links.test.ts > rows are covered directly, through their operations, through a verified nonfunctional row, or counted as holes, each row once",
   "break": "確かめ方の有る非機能を通して届く行を穴に数える",
@@ -287,7 +290,8 @@
   "category": "links",
   "from": [
    "A-004",
-   "ST-012"
+   "ST-012",
+   "ST-015"
   ],
   "check": "links.test.ts > routes without a row and routes whose rows have no promise are counted, and nonfunctional rows without a check or with only manual checks are listed",
   "break": "確かめ方の無い非機能を、手だけの非機能にも数える",
