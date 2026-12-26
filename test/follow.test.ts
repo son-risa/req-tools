@@ -199,8 +199,8 @@ test("follow: the words of a changed promise are shown before and after, in the 
   const r = result(c, ["src/a.ts", P, D], { ...withDetail({ text_sha256: "b2" }), ...rd("いち") }, "", base);
   assert.deepEqual(r.missing, []);
   assert.deepEqual(r.changes, [
-    { id: "PRM-1", field: "text_sha256", before: "a1", after: "b2" },
-    { id: "RD-1", field: "ja", in: D, of: ["PRM-1"], before: "一", after: "いち" },
+    { id: "PRM-1", field: "text_sha256", before: '"a1"', after: '"b2"' },
+    { id: "RD-1", field: "ja", in: D, of: ["PRM-1"], before: '"一"', after: '"いち"' },
   ]);
   const lines = followLines(r);
   assert.match(lines, /^  PRM-1 text_sha256: "a1" → "b2"$/mu);
@@ -230,14 +230,14 @@ test("follow: every row with a promise's detail number is compared, nested or re
   // a decoy with the same number before the real row: the real row's change is still shown, every row in file order
   // 同じ番号のおとりが本物の行の前にあっても、本物の行の変化を出す。行は file の順にすべて
   const decoy = run({ index: [{ id: "RD-1" }], RD: [{ id: "RD-1", ja: "一" }] }, { index: [{ id: "RD-1" }], RD: [{ id: "RD-1", ja: "いち" }] });
-  assert.deepEqual(decoy.changes, [{ id: "RD-1", field: "ja", in: D, of: ["PRM-1"], many: true, before: [undefined, "一"], after: [undefined, "いち"] }]);
+  assert.deepEqual(decoy.changes, [{ id: "RD-1", field: "ja", in: D, of: ["PRM-1"], many: true, before: '[(none / 無し), "一"]', after: '[(none / 無し), "いち"]' }]);
   assert.match(followLines(decoy), /^  RD-1 ja \(requirements\/data\/details\.json; PRM-1; every row with the number, in file order \/ 番号の行すべて、file の順\): \[\(none \/ 無し\), "一"\] → \[\(none \/ 無し\), "いち"\]$/mu);
   // two rows swapped: before and after are each side's own rows / 行を入れ替えても、前と後はそれぞれの側の行
   const swapped = run({ RD: [{ id: "RD-1", ja: "a" }, { id: "RD-1", ja: "b" }] }, { RD: [{ id: "RD-1", ja: "b" }, { id: "RD-1", ja: "a" }] });
-  assert.deepEqual(swapped.changes.map((x) => [x.before, x.after]), [[["a", "b"], ["b", "a"]]]);
+  assert.deepEqual(swapped.changes.map((x) => [x.before, x.after]), [['["a", "b"]', '["b", "a"]']]);
   // a row inside a row is read too / 行の中の行も読む
   const nested = run({ RD: [{ id: "RD-1", ja: "一", sub: [{ id: "RD-2", ja: "二" }] }] }, { RD: [{ id: "RD-1", ja: "一", sub: [{ id: "RD-2", ja: "に" }] }] });
-  assert.deepEqual(nested.changes.map((x) => `${x.id} ${x.field} ${x.after}`), ["RD-2 ja に"]);
+  assert.deepEqual(nested.changes.map((x) => `${x.id} ${x.field} ${x.after}`), ['RD-2 ja "に"']);
   // JSON nested 100000 deep does not overflow the stack / 10 万段の入れ子でも stack があふれない
   const deep = "[".repeat(100000) + "]".repeat(100000);
   assert.deepEqual(run(deep, `{"RD":[{"id":"RD-1","ja":"一"}],"x":${deep}}`).changes.map((x) => `${x.id} ${x.field}`), ["RD-1 ja"]);
@@ -246,6 +246,26 @@ test("follow: every row with a promise's detail number is compared, nested or re
   assert.deepEqual(odd.changes.map((x) => `${x.id} ${x.field}`), ["RD-1 ja", "RD-1 en"]);
   assert.match(followLines(odd), /^  RD-1 ja \(requirements\/data\/details\.json; PRM-1\): null → Infinity$/mu);
   assert.match(followLines(odd), /^  RD-1 en \(requirements\/data\/details\.json; PRM-1\): 0 → -0$/mu);
+  // the rows are in the order written, even under keys JSON.parse puts first; two rows swapped under them are shown
+  // JSON.parse が先にする鍵の下でも、行は書いた順。その下で 2 行を入れ替えても出す
+  const keyed = run('{"b":{"id":"RD-1","ja":"x"},"2":{"id":"RD-1","ja":"y"}}', '{"2":{"id":"RD-1","ja":"y"},"b":{"id":"RD-1","ja":"x"}}');
+  assert.deepEqual(keyed.changes.map((x) => [x.before, x.after]), [['["x", "y"]', '["y", "x"]']]);
+  // -0 and Infinity inside a value are not taken for 0 and null, and are shown as JavaScript writes them
+  // 値の中の -0 と Infinity も 0 と null と取り違えず、JavaScript の書き方で出す
+  const inner = run('{"RD":[{"id":"RD-1","ja":[0,null]}]}', '{"RD":[{"id":"RD-1","ja":[-0,-1e999]}]}');
+  assert.deepEqual(inner.changes.map((x) => [x.before, x.after]), [["[0,null]", "[-0,-Infinity]"]]);
+  // the order of keys alone is not a change / 鍵の順だけの違いは変化にしない
+  assert.deepEqual(run('{"RD":[{"id":"RD-1","ja":{"a":1,"b":2}}]}', '{"RD":[{"id":"RD-1","ja":{"b":2,"a":1}}]}').changes, []);
+  // a repeated key counts as JSON.parse reads it, the last one / 同じ鍵は JSON.parse と同じく後の値
+  assert.deepEqual(run('{"RD":[{"id":"RD-1","ja":"a","ja":"b"}]}', '{"RD":[{"id":"RD-1","ja":"b"}]}').changes, []);
+  // rows inside rows with the same number, thousands deep: the output stays small and nothing throws
+  // 同じ番号の行の中の行が数千段でも、出力は小さいままで、投げない
+  const nest = (n: number, last: string) => '{"id":"RD-1","ja":'.repeat(n) + `"${last}"` + "}".repeat(n);
+  const deepRows = run(`{"RD":[${nest(6000, "a")}]}`, `{"RD":[${nest(6000, "b")}]}`);
+  assert.equal(deepRows.changesError, undefined);
+  assert.equal(deepRows.changes.length, 1);
+  assert.ok(followLines(deepRows).length < 40000, "the line is cut / 行は切る");
+  assert.match(followLines(deepRows), /cut \/ 以下略/u);
 });
 
 test("drift.ts --pr: 1 when the code changed alone, 0 in list mode or with a reason, 2 when it cannot look", () => {
