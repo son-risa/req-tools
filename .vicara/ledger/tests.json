@@ -1109,5 +1109,19 @@
   "promises": [
    "PRM-84"
   ]
+ },
+ "TST-160": {
+  "name": "ledger.test.ts > countLedger counts current requirements that no active promise holds and that carry no no_promise reason",
+  "runner": "node",
+  "promises": [
+   "PRM-85"
+  ]
+ },
+ "TST-161": {
+  "name": "ledger.test.ts > countLedger counts test-index entries whose file is missing, whose requirement is unknown or retired, or whose kind is not A to D",
+  "runner": "node",
+  "promises": [
+   "PRM-86"
+  ]
  }
 }
