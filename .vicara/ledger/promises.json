@@ -1607,5 +1607,27 @@
    "subject": "この約束を足した PR の土台の main。コードと試験は同じ PR で入る"
   },
   "text_sha256": "f6aa66d32fa82a377206b0d2b871086a1d31f4f6a0bef0ea4b9d2297575d5aaf"
+ },
+ "PRM-84": {
+  "detail": "RD-84",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": ".github/workflows",
+  "from": [
+   "A-003",
+   "A-020",
+   "ST-035",
+   "ST-043"
+  ],
+  "check": "issue-steps.test.ts > issue steps: both workflows replace the body of the newest same-titled issue they made, and leave others' issues alone",
+  "break": "同じ題の issue が回ごとに増える、ほかの人の issue を書き換える、0 件でも開いたまま残る、照らす前に落ちた回に issue を閉じる、のどれかが緑のまま入る",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "5e96158",
+   "date": "2026-12-26",
+   "subject": "この約束を足した PR の土台の main。試験は同じ PR で入る"
+  },
+  "text_sha256": "f2d9a91590b7a96944b42d3d811305b5a02fa1f270276db2d272a08aa2c113ee"
  }
 }

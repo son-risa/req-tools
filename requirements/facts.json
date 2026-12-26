@@ -3,11 +3,11 @@
  "repo": "son-risa/req-tools",
  "counts": {
   "promises": {
-   "active": 82
+   "active": 83
   },
-  "tests": 153,
-  "mutations": 208,
-  "requirementDetails": 82,
+  "tests": 158,
+  "mutations": 222,
+  "requirementDetails": 83,
   "nonfunctional": 9,
   "routes": 49,
   "lists": [
@@ -617,6 +617,13 @@
    "detail": "RD-83",
    "en": "Every entry point that requirements/inventory.sh lists in section 1 (a command .ts, an sh script, a workflow job) has a route in requirements/routes.md or a reason (a non-blank why) in the outside list of rows.json; npm test names each one that has neither and turns CI red.",
    "ja": "requirements/inventory.sh の 1 節が挙げる入口（命令の .ts・台本の sh・workflow の job）はどれも、requirements/routes.md に道があるか rows.json の outside に理由（空でない why）がある。どちらも無い入口は npm test が名指しし、CI を赤にする"
+  },
+  {
+   "id": "PRM-84",
+   "state": "active",
+   "detail": "RD-84",
+   "en": "The issue steps of rust-idp-drift.yml and pages-watch.yml keep one issue per title (the step's env TITLE) among the issues github-actions made in this repo: with a count of 0 they close the open one; otherwise they reopen a closed one and replace its body, or make one titled TITLE when there is none. Same-titled issues made by others are never picked, the newest of the workflow's own is, and with no list file (the check failed before writing it) no issue is touched.",
+   "ja": "rust-idp-drift.yml と pages-watch.yml の issue の手順は、この repo で github-actions が作った issue のうち、題（手順の env の TITLE）ごとに 1 つを保つ。数が 0 なら開いているものを閉じる。そうでなければ、閉じたものを開き直して本文を差し替えるか、無ければ題を TITLE にして作る。ほかの人が作った同じ題の issue は選ばず、workflow 自身のもののうち番号のいちばん大きいものを選ぶ。一覧の file が無い（照らす前に落ちた）回は、どの issue にも触らない"
   }
  ]
 }
