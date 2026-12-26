@@ -2827,7 +2827,7 @@
   "expect_red": [
    "TST-165"
   ],
-  "why": "Infinity and -0 are printed as null and 0",
+  "why": "a whole value of Infinity or -0 is printed as null or 0",
   "by": "ledger-2026-12-26"
  },
  {
