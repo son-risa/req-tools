@@ -33,18 +33,13 @@
   },
   {
    "id": "ST-020",
-   "en": "Only decides how the page shows rows (peopleActor); the display tests that use it were decided not to be promises (#69).",
-   "ja": "頁の見せ方（peopleActor）を決めるだけで、それを使う表示の試験は約束にしないと決めた（#69）"
-  },
-  {
-   "id": "ST-021",
-   "en": "Only decides how the page shows rows (relations); the display tests that use it were decided not to be promises (#69).",
-   "ja": "頁の見せ方（relations）を決めるだけで、それを使う表示の試験は約束にしないと決めた（#69）"
+   "en": "Decides which column the page's people filter uses (peopleActor); a value not in actors already stops the build, and the display test that covers it was decided not to be a promise (#69).",
+   "ja": "頁の人の絞り込みが使う列（peopleActor）を決める。actors に無い値ならもう build が止まり、それを試す表示の試験は約束にしないと決めた（#69）"
   },
   {
    "id": "ST-023",
-   "en": "Only decides how the page shows rows (marks); the display tests that use it were decided not to be promises (#69).",
-   "ja": "頁の見せ方（marks）を決めるだけで、それを使う表示の試験は約束にしないと決めた（#69）"
+   "en": "Decides the labels for operations with no entry (marks); an unknown label already stops the build, and the display test that covers it was decided not to be a promise (#69).",
+   "ja": "入口の無い操作の札（marks）を決める。知らない札ならもう build が止まり、それを試す表示の試験は約束にしないと決めた（#69）"
   },
   {
    "id": "ST-024",
@@ -78,8 +73,8 @@
   },
   {
    "id": "ST-033",
-   "en": "Only where the run records of a mutation run are kept; no result changes with it.",
-   "ja": "変異の走行の記録を残す場所だけで、変えても結果は変わらない"
+   "en": "Only whether and where the run records of a mutation run are kept; the mutation results do not change with it.",
+   "ja": "変異の走行の記録を残すかどうかと、その場所だけで、変えても変異の結果は変わらない"
   },
   {
    "id": "ST-034",

@@ -165,7 +165,8 @@
    "from": [
     "A-006",
     "ST-029",
-    "ST-019"
+    "ST-019",
+    "ST-021"
    ],
    "en": "When a step names a row no list holds, repeats an id, or names an operation its actor may not call, build.ts stops with the step instead of making the page.",
    "ja": "手順の段が、どの一覧にも無い行を名指すか、id を 2 度使うか、段の誰に可でない操作を名指すとき、build.ts は頁を作らずに段を名指して止まる"

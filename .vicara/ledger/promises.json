@@ -371,7 +371,8 @@
   "from": [
    "A-006",
    "ST-029",
-   "ST-019"
+   "ST-019",
+   "ST-021"
   ],
   "check": "build.test.ts > a step that names a row no list holds, repeats an id, or carries an unknown proof stops the sync with the step",
   "break": "どの一覧にも無い行を名指す段で止まらない",
