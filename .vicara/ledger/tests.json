@@ -1123,5 +1123,12 @@
   "promises": [
    "PRM-86"
   ]
+ },
+ "TST-162": {
+  "name": "facts.test.ts > an active promise whose detail has an empty from stops the tool with 2, unless the detail gives a no_row reason in en and ja",
+  "runner": "node",
+  "promises": [
+   "PRM-87"
+  ]
  }
 }

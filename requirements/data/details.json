@@ -728,6 +728,15 @@
    ],
    "en": "When the ledger has test-index.json, ledger.ts counts and names the keys that are not a file inside the repository (two levels above the ledger), the requirement ids that are not active or current in requirements.json (an empty list counts once), and the kinds other than A, B, C and D; an entry that is not an object ends it with 2.",
    "ja": "台帳に test-index.json があれば、ledger.ts は、repo（台帳の 2 つ上）の中の file でない鍵、requirements.json で active でも current でもない要件の id（空の一覧は 1 つと数える）、A・B・C・D でない kind を数え、名を出す。object でない項目があれば 2 で終わる"
+  },
+  {
+   "id": "RD-87",
+   "from": [
+    "A-017",
+    "A-018"
+   ],
+   "en": "facts.ts stops with 2, writing nothing, when an active promise points to a requirement detail whose from (the field links.json names) is empty or missing and that gives no no_row reason with non-empty en and ja; a retired promise is not checked, so a detail that names no list row is either tied to a row or says why it has none.",
+   "ja": "facts.ts は、有効な約束の指す要件詳細の from（links.json が名指す欄）が空か無く、en と ja の両方が空でない no_row の理由も無いとき、何も書かず 2 で止まる。引退した約束は見ない。だから表の行を名指さない要件詳細は、行に結ぶか、行が無い理由を書くかのどちらかになる"
   }
  ]
 }

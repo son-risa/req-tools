@@ -85,6 +85,47 @@ test("an active promise whose requirement detail is missing stops the tool with 
   }
 });
 
+test("an active promise whose detail has an empty from stops the tool with 2, unless the detail gives a no_row reason in en and ja", () => {
+  const dir = mkdtempSync(join(tmpdir(), "facts-from-"));
+  try {
+    cpSync(join(ROOT, "requirements"), join(dir, "requirements"), { recursive: true });
+    const file = join(dir, "requirements", "data", "details.json");
+    const data = JSON.parse(readFileSync(file, "utf8"));
+    const ledger = ledgerWith({ "PRM-1": { state: "active", detail: "RD-1" }, "PRM-2": { state: "retired", detail: "RD-2" } });
+    const out = join(dir, "facts.json");
+    const args = ["--config", CONFIG, "--root", dir, "--ledger", ledger, "--repo", "son-risa/req-tools", "--out", out];
+    try {
+      const rd = (id: string) => data.RD.find((d: { id: string }) => d.id === id);
+      // A retired promise may keep a detail with an empty from; only the active one stops the tool.
+      rd("RD-2").from = [];
+      for (const empty of [[], undefined]) {
+        rd("RD-1").from = empty;
+        writeFileSync(file, JSON.stringify(data));
+        const r = run(args);
+        assert.equal(r.status, 2, `from ${JSON.stringify(empty)}`);
+        assert.match(r.stderr, /empty from and no no_row reason.*PRM-1 → RD-1/);
+        assert.doesNotMatch(r.stderr, /PRM-2/);
+        assert.equal(existsSync(out), false);
+      }
+      rd("RD-1").from = [];
+      for (const half of [{ en: "Only English." }, { en: "", ja: "空の en" }, "not an object"]) {
+        rd("RD-1").no_row = half;
+        writeFileSync(file, JSON.stringify(data));
+        assert.equal(run(args).status, 2, `no_row ${JSON.stringify(half)}`);
+      }
+      rd("RD-1").no_row = { en: "An assurance requirement with no list row.", ja: "表の行を持たない保証の要件" };
+      writeFileSync(file, JSON.stringify(data));
+      const r = run(args);
+      assert.equal(r.status, 0, r.stderr);
+      assert.equal(existsSync(out), true);
+    } finally {
+      rmSync(dirname(ledger), { recursive: true, force: true });
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("--check writes nothing, ends with 0 when the file matches, and 1 when it differs or is missing", () => {
   const dir = mkdtempSync(join(tmpdir(), "facts-check-"));
   try {
