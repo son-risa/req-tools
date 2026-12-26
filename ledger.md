@@ -28,6 +28,8 @@ A detail-shaped promise does not also hold `text`, `en` or `ja`, so the text has
 ### Links to tests and mutations
 - `tests.json`: each test has `name` (its identifier in the runner's test list), or `file` for a test counted per file. Test names are identifiers and are not translated or renamed for language; new tests get English names. Which field ties a test to its promises (`promises` in the test, or `check` in the promise) and how a runner is named belong to the family.
 - `mutations.json`: each mutation has `expect_red` (the ids of the tests, `TST-<number>`, that the mutation should turn red), and `promise` (the id it checks) when it guards a promise. A mutation that guards a gate rather than a promise has no `promise`.
+- Every active promise has a mutation that names it, or a reason in `no_target` (English) why it has none. `drift.ts` reports one with neither.
+- Every active promise names its requirement in one of `from`, `requirement` or `spec`, or holds `detail`. `drift.ts` reports one that names none.
 
 ## Extensions
 Every other field of a promise belongs to a family and keeps its meaning there, for example `kind`, `source`, `category`, `from`, `check`, `break`, `no_target`, `retirement`, `hole`, `module`, `spec`, `legacy_id`, `overlaps`, `requirement`, `operations`, `settings`, `closed` and `origin`. A new promise field is added to the list in `ledger.ts` in the same PR, so the count of unknown fields stays a signal. Fields of tests, mutations and runners other than those in the core are not listed or counted.

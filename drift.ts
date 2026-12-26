@@ -6,6 +6,7 @@ import { parseArgs } from "node:util";
 import { followMain } from "./follow.ts";
 import { DataError, readRoutes, rowsOfRoutes } from "./links.ts";
 import type { DriftConfig, LinksConfig } from "./types.ts";
+import { STATE_ALIASES } from "./ledger.ts";
 import { isMain } from "./main.ts";
 
 // 台帳（ratchet の形の promises・tests・mutations・runners・target・unbound）が、システムの木と食い違っていないかを照らす。
@@ -18,6 +19,8 @@ import { isMain } from "./main.ts";
 //   (f) 約束と要件詳細が 1 対 1 か: 有効な約束ごとに同じ番号の要件詳細が在り detail がそれを指し text を持たないか、
 //       要件詳細ごとに有効な約束が在るか、引退した約束の番号が要件詳細に出ていないか、from（ledgerOnly を除く）が同じか、
 //       約束が text_sha256 を持つなら、要件詳細の textLang の欄（既定は ja）のどれかの hash と同じか（持たない約束は照らさず、数だけ出す）
+//   (g) 有効な約束ごとに、それを守る的（mutations.json の promise）が在るか、的の無い理由（no_target）を書いているか
+//   (h) 有効な約束ごとに、要件の番号（from・requirement・spec のどれか、または detail）を書いているか
 // 並べるもの（台帳にまだ結ばれていないもの。赤にしない）: (1) 新しい試験 (2) 約束からたどれない経路 (3) synced の後に code を変えた commit
 // drift.json の links を省くと (d)・(f)・経路（(e) の経路と (2)）を見ない。code を省くと synced と (3) を見ない（PR ごとの照らしは --pr）。
 
@@ -211,6 +214,18 @@ export function checkDrift(
   for (const [k, v] of Object.entries(promises)) {
     if (v.check && !testNames.has(v.check)) bad("指し先", k, `check の試験が tests.json に無い: ${v.check}`);
     for (const s of v.retirement?.successors ?? []) if (!Object.hasOwn(promises, s)) bad("指し先", k, `在らない後継を指す: ${s}`);
+  }
+
+  // (g)・(h) 有効な約束が的と要件の番号を持つか。番号の欄は系統ごとに違う（from・requirement・spec、要件詳細の形なら detail）
+  const named = (v: unknown) => (Array.isArray(v) ? v.length > 0 : typeof v === "string" && v.trim() !== "");
+  const guarded = new Set(mutations.map((m) => m.promise));
+  for (const [k, v] of Object.entries(promises)) {
+    const state = Object.hasOwn(STATE_ALIASES, v.state) ? STATE_ALIASES[v.state] : (v.state ?? "active");
+    if (state !== "active") continue;
+    if (!guarded.has(k) && !named(v.no_target)) bad("的", k, "的が無く、的の無い理由（no_target）も無い");
+    if (!["from", "requirement", "spec", "detail"].some((f) => named(v[f]))) {
+      bad("番号", k, "要件の番号（from・requirement・spec・detail のどれか）が無い");
+    }
   }
 
   // (d) 約束の from が指す 7 覧の行。links の outside（前提など）と ledgerOnly は、ここでは見ない。links が無ければ見ない

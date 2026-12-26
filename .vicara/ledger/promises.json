@@ -1687,5 +1687,24 @@
    "subject": "Base main of the PR that adds this promise; code and tests come in the same PR"
   },
   "text_sha256": "cd9a5e20b8894eb676eef43bfec3a72c88b80408618ff2ca4ab42e3e37e7daf7"
+ },
+ "PRM-88": {
+  "detail": "RD-88",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "drift",
+  "from": [
+   "A-001"
+  ],
+  "check": "drift.test.ts > (g) an active promise with no target and no no_target reason; (h) one with no requirement number",
+  "break": "An active promise that no mutation guards and that gives no reason, or that names no requirement, passes CI without a word, so a hole that only a person would notice stays open",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "b9986a7",
+   "date": "2026-12-26",
+   "subject": "Base main of the PR that adds this promise; code and tests come in the same PR"
+  },
+  "text_sha256": "35f357a868fcdf40241760ee526f974e9318075b17db64745c398a341fb9cb77"
  }
 }

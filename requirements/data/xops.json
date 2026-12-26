@@ -152,7 +152,7 @@
     "A-001"
    ],
    "certainty": "確か",
-   "tool": "drift.ts:116"
+   "tool": "drift.ts:119"
   },
   {
    "id": "XO-009",
@@ -171,7 +171,7 @@
     "A-001"
    ],
    "certainty": "確か",
-   "tool": "drift.ts:279"
+   "tool": "drift.ts:294"
   },
   {
    "id": "XO-010",

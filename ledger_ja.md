@@ -1,4 +1,4 @@
-<!-- source: ledger.md@5357d9418c07 -->
+<!-- source: ledger.md@ed031aa4e5b9 -->
 # 台帳の形
 
 台帳（各 repo の `.vicara/ledger/`）は、約束ごとに、それを確かめる試験と、その試験を赤にするはずの変異を結ぶ。いまの repo は 3 つの系統の形で書いている。この頁は、全 repo が共にする小さな芯を決め、残りは系統ごとの拡張として任せる。`ledger.ts` は台帳が芯からどれだけ離れているかを数える。足りない所で build は落ちない。
@@ -29,6 +29,8 @@
 ### 試験と変異との結び
 - `tests.json`: 各試験は `name`（runner の試験の一覧での識別子）を持つ。file を単位に数える試験は、代わりに `file` を持つ。試験の名は識別子なので、言葉のために訳したり改名したりしない。新しい試験は英語の名にする。試験と約束をどの欄で結ぶか（試験の `promises` か、約束の `check` か）と、runner の名の付け方は系統に任せる。
 - `mutations.json`: 各変異は `expect_red`（その変異が赤にするはずの試験の id、`TST-<数>` の一覧）を持つ。約束を守る変異は `promise`（確かめる約束の id）も持つ。約束でなく門を守る変異は `promise` を持たない。
+- 有効な約束は、それを名指す変異を持つか、持たない理由を `no_target`（英語）に書く。どちらも無い約束を `drift.ts` が出す。
+- 有効な約束は、要件の番号を `from`・`requirement`・`spec` のどれかに書くか、`detail` を持つ。どれも無い約束を `drift.ts` が出す。
 
 ## 拡張
 約束のほかの欄はすべて系統のもので、その系統での意味のまま使う。例は `kind`・`source`・`category`・`from`・`check`・`break`・`no_target`・`retirement`・`hole`・`module`・`spec`・`legacy_id`・`overlaps`・`requirement`・`operations`・`settings`・`closed`・`origin`。約束の新しい欄は、それを初めて書く PR で `ledger.ts` の一覧に足す。こうして、知らない欄の数を合図として使い続ける。試験・変異・runner の、芯の外の欄は、一覧にも数えにも入れない。

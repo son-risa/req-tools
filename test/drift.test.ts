@@ -61,9 +61,9 @@ const system = (): Files => ({
 const ledger = (): Files => ({
   "promises.json": {
     _why: ["読まない"],
-    "PRM-1": { detail: "RD-1", from: ["A-1", "P-1", "kani:h"], check: "m::one" },
+    "PRM-1": { detail: "RD-1", from: ["A-1", "P-1", "kani:h"], check: "m::one", no_target: "例" },
     "PRM-2": { state: "retired", text: "引退した文", from: ["A-2"], retirement: { successors: ["PRM-1"] } },
-    "PRM-3": { detail: "RD-3", from: ["S-1"] },
+    "PRM-3": { no_target: "例", detail: "RD-3", from: ["S-1"] },
   },
   "tests.json": {
     "TST-1": { name: "m::one", runner: "r1", promises: ["PRM-1"] },
@@ -208,7 +208,7 @@ test("(c) a test that points at a retired promise", () => {
 });
 
 test("(d) a promise from that is not a row of the seven lists", () => {
-  const promises = { ...(ledger()["promises.json"] as object), "PRM-3": { detail: "RD-3", from: ["S-9"] } };
+  const promises = { ...(ledger()["promises.json"] as object), "PRM-3": { no_target: "例", detail: "RD-3", from: ["S-9"] } };
   const details = { RD: [{ id: "RD-1", from: ["A-1", "P-1"] }, { id: "RD-3", from: ["S-9"] }] };
   one(check({ ledger: { "promises.json": promises }, system: { "data/details.json": details } }), "7 覧", "PRM-3", "from の行が 7 覧に無い: S-9");
 });
@@ -301,7 +301,7 @@ test("(c) every pointer inside the ledger is checked", () => {
     "在らない試験を待つ: TST-9",
   );
   one(
-    check({ ledger: { "promises.json": promisesOf({ "PRM-3": { detail: "RD-3", from: ["S-1"], check: "m::gone" } }) } }),
+    check({ ledger: { "promises.json": promisesOf({ "PRM-3": { no_target: "例", detail: "RD-3", from: ["S-1"], check: "m::gone" } }) } }),
     "指し先",
     "PRM-3",
     "check の試験が tests.json に無い: m::gone",
@@ -331,14 +331,14 @@ test("a key that only the object prototype has is not a promise or a test", () =
 
 test("(d) rows of the steps file count as rows of the seven lists", () => {
   const ok = check({
-    ledger: { "promises.json": promisesOf({ "PRM-3": { detail: "RD-3", from: ["S-1", "T-1-1"] } }) },
+    ledger: { "promises.json": promisesOf({ "PRM-3": { no_target: "例", detail: "RD-3", from: ["S-1", "T-1-1"] } }) },
     system: { "data/details.json": details(rd1, { id: "RD-3", from: ["S-1", "T-1-1"] }) },
   });
   assert.deepEqual(driftLines(ok), []);
   assert.equal(ok.code, 0);
   one(
     check({
-      ledger: { "promises.json": promisesOf({ "PRM-3": { detail: "RD-3", from: ["S-1", "T-1-9"] } }) },
+      ledger: { "promises.json": promisesOf({ "PRM-3": { no_target: "例", detail: "RD-3", from: ["S-1", "T-1-9"] } }) },
       system: { "data/details.json": details(rd1, { id: "RD-3", from: ["S-1", "T-1-9"] }) },
     }),
     "7 覧",
@@ -350,14 +350,14 @@ test("(d) rows of the steps file count as rows of the seven lists", () => {
 test("(d) the D-xxx number of a data model table counts as a row of the seven lists", () => {
   const screens = { SCREENS: [{ id: "S-1" }], DMR: [{ id: "drafts", did: "D-2" }] };
   const ok = check({
-    ledger: { "promises.json": promisesOf({ "PRM-3": { detail: "RD-3", from: ["S-1", "D-2"] } }) },
+    ledger: { "promises.json": promisesOf({ "PRM-3": { no_target: "例", detail: "RD-3", from: ["S-1", "D-2"] } }) },
     system: { "data/screens.json": screens, "data/details.json": details(rd1, { id: "RD-3", from: ["S-1", "D-2"] }) },
   });
   assert.deepEqual(driftLines(ok), []);
   assert.equal(ok.code, 0);
   one(
     check({
-      ledger: { "promises.json": promisesOf({ "PRM-3": { detail: "RD-3", from: ["S-1", "D-9"] } }) },
+      ledger: { "promises.json": promisesOf({ "PRM-3": { no_target: "例", detail: "RD-3", from: ["S-1", "D-9"] } }) },
       system: { "data/screens.json": screens, "data/details.json": details(rd1, { id: "RD-3", from: ["S-1", "D-9"] }) },
     }),
     "7 覧",
@@ -411,9 +411,9 @@ test("(f) every side of the one-to-one between promises and details is checked",
     "PRM-2",
     "引退した約束の番号が sys に出ている: RD-2",
   );
-  one(check({ ledger: { "promises.json": promisesOf({ "PRM-3": { from: ["S-1"] } }) } }), "要件詳細", "PRM-3", "detail が RD-3 でない: None");
+  one(check({ ledger: { "promises.json": promisesOf({ "PRM-3": { no_target: "例", from: ["S-1"] } }) } }), "要件詳細", "PRM-3", "detail が RD-3 でない: None");
   one(
-    check({ ledger: { "promises.json": promisesOf({ "PRM-3": { detail: "RD-3", from: ["S-1"], text: "文" } }) } }),
+    check({ ledger: { "promises.json": promisesOf({ "PRM-3": { no_target: "例", detail: "RD-3", from: ["S-1"], text: "文" } }) } }),
     "要件詳細",
     "PRM-3",
     "有効な約束が text を持つ（文の原本は sys の要件詳細）",
@@ -527,7 +527,7 @@ test("(f) a promise with text_sha256 is checked against the ja of its detail; on
   // 全部の約束が hash を持てば、数の行は出ない
   const all = promisesOf({
     "PRM-1": { ...prm1, text_sha256: textHash(ja) },
-    "PRM-3": { detail: "RD-3", from: ["S-1"], text_sha256: textHash("文") },
+    "PRM-3": { no_target: "例", detail: "RD-3", from: ["S-1"], text_sha256: textHash("文") },
   });
   const quiet = check({ ledger: { "promises.json": all }, system: { "data/details.json": details({ ...rd1, ja }, { ...rd3, ja: "文" }) } });
   assert.equal(quiet.out, "# 約束 3・試験 2・的 1 を照らした。食い違い 0 件\n");
@@ -624,7 +624,7 @@ test("without links and code, drift checks only the ledger against the tests and
   const own = {
     "promises.json": {
       "PRM-1": { text: "自分の文", from: ["X-9"], check: "m::one" },
-      "PRM-3": { text: "自分の文", detail: "Z-7" },
+      "PRM-3": { no_target: "例", text: "自分の文", detail: "Z-7" },
     },
   };
   const bare = { links: undefined, code: undefined };
@@ -662,4 +662,33 @@ test("without links and code, drift checks only the ledger against the tests and
   const h = check({ config: bare, ledger: own, hashes: true });
   assert.equal(h.code, 2);
   assert.match(h.err, /--hashes は links が要る/);
+});
+
+test("(g) an active promise with no target and no no_target reason; (h) one with no requirement number", () => {
+  const prm3 = { detail: "RD-3", from: ["S-1"] };
+  one(check({ ledger: { "promises.json": promisesOf({ "PRM-3": prm3 }) } }), "的", "PRM-3", "的が無く、的の無い理由（no_target）も無い");
+  one(
+    check({ ledger: { "promises.json": promisesOf({ "PRM-3": { ...prm3, no_target: " " } }) } }),
+    "的",
+    "PRM-3",
+    "的が無く、的の無い理由（no_target）も無い",
+  );
+  // a target that guards the promise is enough, and so is a reason; retired and candidate promises are not checked
+  const guarded = [...(ledger()["mutations.json"] as object[]), { promise: "PRM-3", file: "src/a.rs", find: "x + 1", expect_red: ["TST-2"] }];
+  assert.deepEqual(driftLines(check({ ledger: { "promises.json": promisesOf({ "PRM-3": prm3 }), "mutations.json": guarded } })), []);
+  assert.deepEqual(driftLines(check({ ledger: { "promises.json": promisesOf({ "PRM-3": { ...prm3, state: "candidate" } }) } })), []);
+  // (h): from, requirement, spec or detail names the requirement; current is read as active
+  const own = (over: Record<string, unknown>) =>
+    check({
+      config: { links: undefined },
+      ledger: {
+        "promises.json": { "PRM-1": { text: "自分の文", check: "m::one", ...over }, "PRM-3": { text: "自分の文", no_target: "例", from: ["S-1"] } },
+        "unbound.json": { tests: { "skip::": "外す" } },
+      },
+    });
+  one(own({ state: "current" }), "番号", "PRM-1", "要件の番号（from・requirement・spec・detail のどれか）が無い");
+  one(own({ from: [] }), "番号", "PRM-1", "要件の番号（from・requirement・spec・detail のどれか）が無い");
+  for (const f of ["from", "requirement", "spec"]) assert.deepEqual(driftLines(own({ [f]: ["X-1"] })), []);
+  assert.deepEqual(driftLines(own({ requirement: "REQ-1" })), []);
+  assert.deepEqual(driftLines(own({ state: "candidate" })), []);
 });
