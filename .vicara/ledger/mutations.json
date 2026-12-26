@@ -2822,8 +2822,8 @@
  {
   "promise": "PRM-89",
   "file": "follow.ts",
-  "find": "(Object.is(n, -0) ? \"-0\" : Number.isFinite(n) ? String(n) : n > 0 ? \"Infinity\" : \"-Infinity\")",
-  "replace": "JSON.stringify(n)",
+  "find": "{ const t = leaf(n); return",
+  "replace": "{ const t = n === undefined ? leaf(n) : JSON.stringify(n); return",
   "expect_red": [
    "TST-165"
   ],
