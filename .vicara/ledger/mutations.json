@@ -2476,5 +2476,160 @@
   ],
   "why": "一覧が無い回に手順が落ちる",
   "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-85",
+  "file": "ledger.ts",
+  "find": "requirements.filter(([id, r]) => isActive(r) && !held.has(id) && !has(r, \"no_promise\"))",
+  "replace": "requirements.filter(([id, r]) => isActive(r) && !has(r, \"no_promise\"))",
+  "expect_red": [
+   "TST-160"
+  ],
+  "why": "counts requirements an active promise holds",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-85",
+  "file": "ledger.ts",
+  "find": "const held = new Set(promiseEntries.filter(([, p]) => isActive(p)).flatMap",
+  "replace": "const held = new Set(promiseEntries.flatMap",
+  "expect_red": [
+   "TST-160"
+  ],
+  "why": "a retired promise still holds its requirement",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-85",
+  "file": "ledger.ts",
+  "find": "requirements.filter(([id, r]) => isActive(r) && !held.has(id)",
+  "replace": "requirements.filter(([id, r]) => !held.has(id)",
+  "expect_red": [
+   "TST-160"
+  ],
+  "why": "counts retired and planned requirements",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-85",
+  "file": "ledger.ts",
+  "find": ": Array.isArray(x) ? x.filter((y): y is string => typeof y === \"string\") : []",
+  "replace": ": []",
+  "expect_red": [
+   "TST-160",
+   "TST-161"
+  ],
+  "why": "a requirement named in a list is not seen",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-85",
+  "file": "ledger.ts",
+  "find": "&& !has(r, \"no_promise\"))",
+  "replace": "&& r.no_promise === undefined)",
+  "expect_red": [
+   "TST-160"
+  ],
+  "why": "an empty no_promise is taken as a reason",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-86",
+  "file": "ledger.ts",
+  "find": "const out = rel === \"..\" || rel.startsWith(`..${sep}`);",
+  "replace": "const out = false;",
+  "expect_red": [
+   "TST-161"
+  ],
+  "why": "a key that climbs out of the repo counts as present",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-86",
+  "file": "ledger.ts",
+  "find": "const out = rel === \"..\" || rel.startsWith(`..${sep}`);",
+  "replace": "const out = rel.startsWith(\"..\");",
+  "expect_red": [
+   "TST-161"
+  ],
+  "why": "a real file whose name starts with .. is counted as missing",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-86",
+  "file": "ledger.ts",
+  "find": "real = realpathSync(resolve(root, key));",
+  "replace": "real = resolve(root, key);",
+  "expect_red": [
+   "TST-161"
+  ],
+  "why": "a symlink that points out of the repo counts as present",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-86",
+  "file": "ledger.ts",
+  "find": " && statSync(real, { throwIfNoEntry: false })?.isFile() === true",
+  "replace": " && statSync(real, { throwIfNoEntry: false }) !== undefined",
+  "expect_red": [
+   "TST-161"
+  ],
+  "why": "a folder counts as a test file",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-86",
+  "file": "ledger.ts",
+  "find": "reqs.length === 0 ? [`${k}: (none)`] :",
+  "replace": "false ? [] :",
+  "expect_red": [
+   "TST-161"
+  ],
+  "why": "an entry with no requirement passes",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-86",
+  "file": "ledger.ts",
+  "find": ".filter((r) => !live.has(r))",
+  "replace": ".filter((r) => false)",
+  "expect_red": [
+   "TST-161"
+  ],
+  "why": "unknown or retired requirement ids pass",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-86",
+  "file": "ledger.ts",
+  "find": "const live = new Set(requirements.filter(([, r]) => isActive(r)).map",
+  "replace": "const live = new Set(requirements.map",
+  "expect_red": [
+   "TST-161"
+  ],
+  "why": "a retired requirement counts as live",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-86",
+  "file": "ledger.ts",
+  "find": "!(TEST_KINDS as readonly unknown[]).includes(t.kind)",
+  "replace": "false",
+  "expect_red": [
+   "TST-161"
+  ],
+  "why": "a kind outside A-D passes",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-86",
+  "file": "ledger.ts",
+  "find": "file missing ${c.indexFileMissing.length}",
+  "replace": "file missing ${c.indexEntries}",
+  "expect_red": [
+   "TST-161"
+  ],
+  "why": "the report line shows the wrong count",
+  "by": "ledger-2026-12-26"
  }
 ]

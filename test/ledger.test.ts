@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { countLedger, countPromises, main, report } from "../ledger.ts";
@@ -99,5 +99,86 @@ test("main ends with 0 when it can read the ledger, and with 2 on a missing flag
     console.error = err;
     console.log = log;
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("countLedger counts current requirements that no active promise holds and that carry no no_promise reason", () => {
+  const root = mkdtempSync(join(tmpdir(), "ledger-"));
+  const dir = join(root, ".vicara", "ledger");
+  try {
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(
+      join(dir, "promises.json"),
+      JSON.stringify({
+        "PRM-1": { state: "active", en: "a", ja: "あ", requirement: "REQ-1" },
+        "PRM-2": { state: "retired", en: "b", ja: "い", requirement: "REQ-2" },
+        "PRM-3": { state: "current", en: "c", ja: "う", requirement: ["REQ-5"] },
+      }),
+    );
+    let c = countLedger(dir);
+    assert.equal(c.requirements, 0, "no requirements.json: nothing to count");
+    assert.deepEqual(c.requirementsWithoutPromise, []);
+    writeFileSync(
+      join(dir, "requirements.json"),
+      JSON.stringify({
+        _note: "notes are not requirements",
+        "REQ-1": { state: "current", name: "held by PRM-1" },
+        "REQ-2": { state: "current", name: "only a retired promise" },
+        "REQ-3": { state: "active", name: "no promise, but a reason", no_promise: "PRM-1 holds it" },
+        "REQ-4": { state: "active", name: "no promise and no reason" },
+        "REQ-5": { state: "active", name: "held through a list" },
+        "REQ-6": { state: "retired", name: "retired is not counted" },
+        "REQ-7": { state: "planned", name: "planned is not counted" },
+        "REQ-8": { state: "active", name: "an empty reason is no reason", no_promise: "" },
+      }),
+    );
+    c = countLedger(dir);
+    assert.equal(c.requirements, 8);
+    assert.deepEqual(c.requirementsWithoutPromise, ["REQ-2", "REQ-4", "REQ-8"]);
+    assert.match(report(c), /^requirements without an active promise or no_promise: 3 \(REQ-2, REQ-4, REQ-8\)$/m);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("countLedger counts test-index entries whose file is missing, whose requirement is unknown or retired, or whose kind is not A to D", () => {
+  // Real path, so a mutation that stops resolving symlinks fails on the link row, not on macOS's /var -> /private/var.
+  const base = realpathSync(mkdtempSync(join(tmpdir(), "ledger-")));
+  const root = join(base, "repo");
+  const dir = join(root, ".vicara", "ledger");
+  try {
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(base, "outside.test.ts"), "");
+    mkdirSync(join(root, "tests"));
+    writeFileSync(join(root, "tests", "login.test.ts"), "");
+    writeFileSync(join(root, "tests", "unit.test.ts"), "");
+    writeFileSync(join(root, "..dots.test.ts"), "");
+    symlinkSync(join(base, "outside.test.ts"), join(root, "tests", "link.test.ts"));
+    writeFileSync(join(dir, "promises.json"), JSON.stringify({ "PRM-1": { state: "active", en: "a", ja: "あ", requirement: "REQ-1" } }));
+    writeFileSync(join(dir, "requirements.json"), JSON.stringify({ "REQ-1": { state: "current" }, "REQ-2": { state: "retired" } }));
+    writeFileSync(
+      join(dir, "test-index.json"),
+      JSON.stringify({
+        _note: "an index, not a tie",
+        "tests/login.test.ts": { requirements: ["REQ-1"], kind: "A" },
+        "tests/unit.test.ts": { requirements: ["REQ-2", "REQ-9"], kind: "E" },
+        "tests/gone.test.ts": { requirements: [], kind: "B" },
+        "../outside.test.ts": { requirements: ["REQ-1"], kind: "C" },
+        "tests/link.test.ts": { requirements: ["REQ-1"], kind: "A" },
+        tests: { requirements: ["REQ-1"], kind: "A" },
+        "..dots.test.ts": { requirements: ["REQ-1"], kind: "A" },
+      }),
+    );
+    const c = countLedger(dir);
+    assert.equal(c.indexEntries, 7);
+    assert.deepEqual(c.indexFileMissing, ["tests/gone.test.ts", "../outside.test.ts", "tests/link.test.ts", "tests"]);
+    assert.deepEqual(c.indexBadRequirement, ["tests/unit.test.ts: REQ-2", "tests/unit.test.ts: REQ-9", "tests/gone.test.ts: (none)"]);
+    assert.deepEqual(c.indexBadKind, ["tests/unit.test.ts: E"]);
+    const text = report(c);
+    assert.match(text, /^test-index: 7 files; file missing 4, requirement unknown or retired 3, kind not A-D 1$/m);
+    writeFileSync(join(dir, "test-index.json"), JSON.stringify({ "tests/login.test.ts": "A" }));
+    assert.throws(() => countLedger(dir), /entry tests\/login.test.ts is not an object/);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
   }
 });

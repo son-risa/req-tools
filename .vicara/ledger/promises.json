@@ -1629,5 +1629,43 @@
    "subject": "この約束を足した PR の土台の main。試験は同じ PR で入る"
   },
   "text_sha256": "a47e4686b70596a600042808911e12747fcbcec5c7cf6bfeae1d959a4efe6fd9"
+ },
+ "PRM-85": {
+  "detail": "RD-85",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "ledger.ts",
+  "from": [
+   "A-022"
+  ],
+  "check": "ledger.test.ts > countLedger counts current requirements that no active promise holds and that carry no no_promise reason",
+  "break": "A live requirement left with no active promise and no reason is not counted, so a hole after retiring promises stays unseen",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "7940451",
+   "date": "2026-12-26",
+   "subject": "Base main of the PR that adds this promise; code and tests come in the same PR"
+  },
+  "text_sha256": "a6a905da1c5b59dfd501e4327da9e2bd5adeea4d46de8e2fee06e8c1b3d31e19"
+ },
+ "PRM-86": {
+  "detail": "RD-86",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "ledger.ts",
+  "from": [
+   "A-022"
+  ],
+  "check": "ledger.test.ts > countLedger counts test-index entries whose file is missing, whose requirement is unknown or retired, or whose kind is not A to D",
+  "break": "An index entry naming a gone file, a path outside the repo, a retired or unknown requirement, or a kind outside A-D passes uncounted",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "7940451",
+   "date": "2026-12-26",
+   "subject": "Base main of the PR that adds this promise; code and tests come in the same PR"
+  },
+  "text_sha256": "93f37b026b568912872709ff17aaf9dcedc228909f4c6650d4b3ea734d4e2aa6"
  }
 }
