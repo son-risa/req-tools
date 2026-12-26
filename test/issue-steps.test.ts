@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -54,8 +54,14 @@ const FAKE_GH = [
   'printf \'%s\\n\' "$*" >> "$GH_LOG"',
   'if [ "$1" = issue ] && [ "$2" = list ]; then',
   "  shift 2",
+  "  state=open",
   '  while [ $# -gt 0 ]; do',
-  '    if [ "$1" = --jq ]; then exec jq -r "$2" "$GH_LIST"; fi',
+  '    [ "$1" = --state ] && state=$2',
+  '    if [ "$1" = --jq ]; then',
+  "      # like gh: without --state all, only open issues are listed",
+  '      if [ "$state" = all ]; then exec jq -r "$2" "$GH_LIST"; fi',
+  '      exec jq -r "[.[] | select(.state == \\"OPEN\\")] | $2" "$GH_LIST"',
+  "    fi",
   "    shift",
   "  done",
   "fi",
@@ -83,9 +89,11 @@ function runStep(flow: Flow, count: number | undefined, issues: (title: string) 
     env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, RUNNER_TEMP: dir, TITLE: title, RUN_URL: "https://example.invalid/run/1", GH_LOG: log, GH_LIST: join(dir, "list.json") },
   });
   const calls = readFileSync(log, "utf8").split("\n").filter((c) => c !== "");
+  const body = existsSync(join(dir, "body.md")) ? readFileSync(join(dir, "body.md"), "utf8") : undefined;
+  rmSync(dir, { recursive: true, force: true });
   const lists = calls.filter((c) => c.startsWith("issue list "));
   for (const c of lists) assert.match(c, /--author github-actions\[bot\]/, `${flow.file}: issue list is not narrowed to the workflow's own issues`);
-  return { status: r.status, stderr: r.stderr, title, dir, calls: calls.filter((c) => !c.startsWith("issue list ")).map((c) => c.replaceAll(dir, "$RUNNER_TEMP")) };
+  return { status: r.status, stderr: r.stderr, title, body, calls: calls.filter((c) => !c.startsWith("issue list ")).map((c) => c.replaceAll(dir, "$RUNNER_TEMP")) };
 }
 
 test("issue steps: when no issue of the title exists, both workflows make one titled TITLE with the list as body", () => {
@@ -93,7 +101,7 @@ test("issue steps: when no issue of the title exists, both workflows make one ti
     const r = runStep(flow, 2, () => []);
     assert.equal(r.status, 0, `${flow.file}: ${r.stderr}`);
     assert.deepEqual(r.calls, [`issue create --title ${r.title} --body-file $RUNNER_TEMP/body.md`], flow.file);
-    assert.match(readFileSync(join(r.dir, "body.md"), "utf8"), /- one row/, flow.file);
+    assert.match(r.body ?? "", /- one row/, flow.file);
   }
 });
 

@@ -6,7 +6,7 @@
    "active": 83
   },
   "tests": 158,
-  "mutations": 222,
+  "mutations": 224,
   "requirementDetails": 83,
   "nonfunctional": 9,
   "routes": 49,
@@ -622,8 +622,8 @@
    "id": "PRM-84",
    "state": "active",
    "detail": "RD-84",
-   "en": "The issue steps of rust-idp-drift.yml and pages-watch.yml keep one issue per title (the step's env TITLE) among the issues github-actions made in this repo: with a count of 0 they close the open one; otherwise they reopen a closed one and replace its body, or make one titled TITLE when there is none. Same-titled issues made by others are never picked, the newest of the workflow's own is, and with no list file (the check failed before writing it) no issue is touched.",
-   "ja": "rust-idp-drift.yml と pages-watch.yml の issue の手順は、この repo で github-actions が作った issue のうち、題（手順の env の TITLE）ごとに 1 つを保つ。数が 0 なら開いているものを閉じる。そうでなければ、閉じたものを開き直して本文を差し替えるか、無ければ題を TITLE にして作る。ほかの人が作った同じ題の issue は選ばず、workflow 自身のもののうち番号のいちばん大きいものを選ぶ。一覧の file が無い（照らす前に落ちた）回は、どの issue にも触らない"
+   "en": "The issue steps of rust-idp-drift.yml and pages-watch.yml keep one issue per title (the step's env TITLE) among the issues github-actions made: with a count of 0 they close the open one; otherwise they reopen a closed one and replace its body, or make one titled TITLE when there is none. Same-titled issues made by others are never picked, the newest of the workflow's own is, and with no list file (the check failed before writing it) no issue is touched.",
+   "ja": "rust-idp-drift.yml と pages-watch.yml の issue の手順は、github-actions が作った issue のうち、題（手順の env の TITLE）ごとに 1 つを保つ。数が 0 なら開いているものを閉じる。そうでなければ、閉じたものを開き直して本文を差し替えるか、無ければ題を TITLE にして作る。ほかの人が作った同じ題の issue は選ばず、workflow 自身のもののうち番号のいちばん大きいものを選ぶ。一覧の file が無い（照らす前に落ちた）回は、どの issue にも触らない"
   }
  ]
 }

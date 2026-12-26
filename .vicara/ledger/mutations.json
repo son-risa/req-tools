@@ -2313,6 +2313,17 @@
  {
   "promise": "PRM-84",
   "file": ".github/workflows/rust-idp-drift.yml",
+  "find": "gh issue list --state all --author",
+  "replace": "gh issue list --author",
+  "expect_red": [
+   "TST-157"
+  ],
+  "why": "閉じた issue を探さず、開き直す代わりに新しく作る",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-84",
+  "file": ".github/workflows/rust-idp-drift.yml",
   "find": "sort_by(-.number)",
   "replace": "sort_by(.number)",
   "expect_red": [
@@ -2386,6 +2397,17 @@
    "TST-156"
   ],
   "why": "ほかの人が作った同じ題の issue も拾う",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-84",
+  "file": ".github/workflows/pages-watch.yml",
+  "find": "gh issue list --state all --author",
+  "replace": "gh issue list --author",
+  "expect_red": [
+   "TST-157"
+  ],
+  "why": "閉じた issue を探さず、開き直す代わりに新しく作る",
   "by": "ledger-2026-12-26"
  },
  {
