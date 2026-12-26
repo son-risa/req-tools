@@ -4,6 +4,7 @@
 
 export interface OutsideEntry {
   entry: string;
+  why?: string;
 }
 
 function section(inventory: string, head: string): string {
@@ -26,10 +27,11 @@ export function routeKeys(routesMd: string): string[] {
   return [...routesMd.matchAll(/^\| `([^`]+)`/gm)].map((m) => m[1]);
 }
 
-/** Entry points with no route and no outside reason. A route counts when it is the entry or starts with it and a space. */
+/** Entry points with no route and no outside reason. A route counts when it is the entry or starts with it and a space.
+ * An outside row counts only when its `why` is not blank; the note after the entry, in （ or (, is not part of the entry. */
 export function uncoveredEntries(inventory: string, routesMd: string, outside: OutsideEntry[]): string[] {
   const routes = routeKeys(routesMd);
-  const reasons = outside.map((o) => o.entry.split("（")[0].trim());
+  const reasons = outside.filter((o) => (o.why ?? "").trim() !== "").map((o) => o.entry.split(/[（(]/)[0].trim());
   const covered = (e: string) =>
     routes.some((r) => r === e || r.startsWith(`${e} `)) ||
     reasons.some((k) => k === e || `cli ${k}` === e || `sh ${k}` === e);
