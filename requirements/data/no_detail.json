@@ -32,6 +32,26 @@
    "ja": "頁の見た目だけ（title）。雛形が求める鍵の欠けは既に頁を止める"
   },
   {
+   "id": "ST-020",
+   "en": "Only decides how the page shows rows (peopleActor); the display tests that use it were decided not to be promises (#69).",
+   "ja": "頁の見せ方（peopleActor）を決めるだけで、それを使う表示の試験は約束にしないと決めた（#69）"
+  },
+  {
+   "id": "ST-021",
+   "en": "Only decides how the page shows rows (relations); the display tests that use it were decided not to be promises (#69).",
+   "ja": "頁の見せ方（relations）を決めるだけで、それを使う表示の試験は約束にしないと決めた（#69）"
+  },
+  {
+   "id": "ST-023",
+   "en": "Only decides how the page shows rows (marks); the display tests that use it were decided not to be promises (#69).",
+   "ja": "頁の見せ方（marks）を決めるだけで、それを使う表示の試験は約束にしないと決めた（#69）"
+  },
+  {
+   "id": "ST-024",
+   "en": "Only decides how the page shows rows (settingClasses); the display tests that use it were decided not to be promises (#69).",
+   "ja": "頁の見せ方（settingClasses）を決めるだけで、それを使う表示の試験は約束にしないと決めた（#69）"
+  },
+  {
    "id": "ST-025",
    "en": "Only how the page looks (detail); a missing key already stops the page.",
    "ja": "頁の見た目だけ（detail）。雛形が求める鍵の欠けは既に頁を止める"
@@ -55,6 +75,16 @@
    "id": "ST-030",
    "en": "Only how the page looks (text); a missing key already stops the page.",
    "ja": "頁の見た目だけ（text）。雛形が求める鍵の欠けは既に頁を止める"
+  },
+  {
+   "id": "ST-033",
+   "en": "Only where the run records of a mutation run are kept; no result changes with it.",
+   "ja": "変異の走行の記録を残す場所だけで、変えても結果は変わらない"
+  },
+  {
+   "id": "ST-034",
+   "en": "Only where cargo puts its build for rust-idp mutations; no result changes with it.",
+   "ja": "rust-idp の変異で cargo が build を置く場所だけで、変えても結果は変わらない"
   },
   {
    "id": "D-005",

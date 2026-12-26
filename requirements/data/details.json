@@ -173,7 +173,8 @@
   {
    "id": "RD-21",
    "from": [
-    "A-007"
+    "A-007",
+    "ST-031"
    ],
    "en": "nf-sort.ts ends with 1 when the table's links to a nonfunctional row and that row's ipa do not agree in both directions.",
    "ja": "振り分けの表が非機能の行を結ぶことと、その行の ipa に項番が在ることが両向きに一致しないとき、nf-sort.ts は 1 で終わる"
