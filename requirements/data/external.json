@@ -145,7 +145,7 @@
   },
   {
    "id": "X-04",
-   "name": "vicara の run-mutation（手元の plugin）",
+   "name": "vicara の run-mutation（手元の plugin と、GitHub の手押しの通し）",
    "kind": "外部の相手",
    "dir": "出る",
    "uses": [
@@ -176,10 +176,18 @@
       "find": "node \"$vicara/packages/core/bin/run-mutation.ts\""
      },
      "at": "systems/amate-apple/run.sh:14"
+    },
+    {
+     "entry": "node vicara/packages/core/bin/run-mutation.ts（公開の vicara を commit で固定して取り出す）",
+     "at_mark": {
+      "file": ".github/workflows/mutation.yml",
+      "find": "node vicara/packages/core/bin/run-mutation.ts"
+     },
+     "at": ".github/workflows/mutation.yml:49"
     }
    ],
    "outside": [],
-   "note": "vicara は非公開。この repo は道と引数だけを持つ"
+   "note": "vicara は公開の repo。この repo は道・commit の番号・引数だけを持つ"
   },
   {
    "id": "X-05",

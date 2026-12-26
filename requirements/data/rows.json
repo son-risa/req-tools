@@ -1737,6 +1737,24 @@
     "find": "baseline:"
    },
    "at": ".github/workflows/rust-idp-zap.yml:29"
+  },
+  {
+   "entry": "job mutation.yml#shard（変異試験の通し）",
+   "why": "vicara の道具でこの repo の的を 1 本ずつ当てるだけで、req-tools の道具の操作を呼ばない",
+   "at_mark": {
+    "file": ".github/workflows/mutation.yml",
+    "find": "- name: Break the code and expect red"
+   },
+   "at": ".github/workflows/mutation.yml:41"
+  },
+  {
+   "entry": "job mutation.yml#merge（変異試験の結果のまとめ）",
+   "why": "vicara の道具で結果を 1 つにまとめるだけで、req-tools の道具の操作を呼ばない",
+   "at_mark": {
+    "file": ".github/workflows/mutation.yml",
+    "find": "- name: Put the shards together"
+   },
+   "at": ".github/workflows/mutation.yml:86"
   }
  ]
 }

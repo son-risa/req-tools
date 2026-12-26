@@ -1,4 +1,4 @@
-<!-- source: README.md@a7ca1bd05394 -->
+<!-- source: README.md@499d59d4eb5c -->
 # req-tools
 
 要件 7 覧と非機能要件リストの、決まりと道具。どのシステムにも使える汎用の部分と、公開のシステムの照らしの設定を置く。
@@ -34,6 +34,7 @@
 | `systems/<名>/drift.json` | drift.ts のシステムごとの設定。7 覧の file・要件詳細・経路は、`links` で指す links.json から読む |
 | `systems/<名>/run.sh` | システムの木の `.vicara/ledger/` をそのまま `--ledger` で渡し、vicara の run-mutation で変異を当てる |
 | `.github/workflows/systems.yml` | 毎日、公開のシステムの main を取り出し、links.ts（amate-apple は drift.ts も）で照らす。req-tools 自身も places.ts・links.ts・drift.ts で照らす |
+| `.github/workflows/mutation.yml` | 手で起こす。`.vicara/ledger/mutations.json` のすべての的で、8 つに分けてコードを壊し、結果を `mutation_results.json`（成果物）にまとめる。`.vicara/ledger/` へは PR で入れる（workflow は repo に書き込めない）。生き残りか判定できない的があれば、run は赤になる |
 | `.github/workflows/placement.yml` | PR ごと・毎週月曜・手で、`placement-check.ts` を走らせる |
 | `.github/workflows/pages-watch.yml` | 毎日、載せたシステム（いまは rust-idp と amate-apple。どちらも `site/doc-sources.json` を持つ）の main で `pages.ts` を流し、見直しの要る頁を job の summary に書きます。毎日の run と手で起こした run では、この repo にシステムごとに 1 つの issue（「<名> の頁の見直し（req-tools）」）を置きます。見直しの要る頁があれば作るか本文を差し替え、0 になれば閉じ、また出れば開き直します。対応表の誤りや取り出しの失敗では job を赤にし、issue には触りません |
 | `.github/workflows/rust-idp-drift.yml` | 毎日、rust-idp の `.vicara/ledger/` と rust-idp の main を drift.ts で照らし、結ばれていないものを job の summary とログに出す。毎日の run と手で起こした run では、issue「rust-idp の台帳にまだ結ばれていないもの（req-tools）」に書く |
