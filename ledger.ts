@@ -1,6 +1,6 @@
 // Counts how far a ledger (.vicara/ledger) is from the core in ledger.md. A gap never fails a build; a broken file ends with 2.
-import { readFileSync, existsSync } from "node:fs";
-import { dirname, join, relative, resolve, isAbsolute } from "node:path";
+import { readFileSync, existsSync, realpathSync, statSync } from "node:fs";
+import { dirname, join, relative, resolve, isAbsolute, sep } from "node:path";
 import { parseArgs } from "node:util";
 import { isMain } from "./main.ts";
 
@@ -133,10 +133,19 @@ export function countLedger(dir: string, root = dirname(dirname(resolve(dir)))):
   const held = new Set(promiseEntries.filter(([, p]) => isActive(p)).flatMap(([, p]) => ids(p.requirement)));
   const live = new Set(requirements.filter(([, r]) => isActive(r)).map(([id]) => id));
   const index = pairs("test-index.json");
+  // Compare real paths, so a symlink that points out of the repository is not inside it.
+  const realRoot = existsSync(root) ? realpathSync(root) : root;
   const inside = (key: string): boolean => {
     if (isAbsolute(key)) return false;
-    const rel = relative(root, resolve(root, key));
-    return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel) && existsSync(join(root, rel));
+    let real: string;
+    try {
+      real = realpathSync(resolve(root, key));
+    } catch {
+      return false;
+    }
+    const rel = relative(realRoot, real);
+    const out = rel === ".." || rel.startsWith(`..${sep}`);
+    return rel !== "" && !out && !isAbsolute(rel) && statSync(real, { throwIfNoEntry: false })?.isFile() === true;
   };
   return {
     ...counted,

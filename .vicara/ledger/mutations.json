@@ -2536,12 +2536,45 @@
  {
   "promise": "PRM-86",
   "file": "ledger.ts",
-  "find": "return rel !== \"\" && !rel.startsWith(\"..\") && ",
-  "replace": "return rel !== \"\" && ",
+  "find": "const out = rel === \"..\" || rel.startsWith(`..${sep}`);",
+  "replace": "const out = false;",
   "expect_red": [
    "TST-161"
   ],
   "why": "a key that climbs out of the repo counts as present",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-86",
+  "file": "ledger.ts",
+  "find": "const out = rel === \"..\" || rel.startsWith(`..${sep}`);",
+  "replace": "const out = rel.startsWith(\"..\");",
+  "expect_red": [
+   "TST-161"
+  ],
+  "why": "a real file whose name starts with .. is counted as missing",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-86",
+  "file": "ledger.ts",
+  "find": "real = realpathSync(resolve(root, key));",
+  "replace": "real = resolve(root, key);",
+  "expect_red": [
+   "TST-161"
+  ],
+  "why": "a symlink that points out of the repo counts as present",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-86",
+  "file": "ledger.ts",
+  "find": " && statSync(real, { throwIfNoEntry: false })?.isFile() === true",
+  "replace": " && statSync(real, { throwIfNoEntry: false }) !== undefined",
+  "expect_red": [
+   "TST-161"
+  ],
+  "why": "a folder counts as a test file",
   "by": "ledger-2026-12-26"
  },
  {

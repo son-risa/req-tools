@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { countLedger, countPromises, main, report } from "../ledger.ts";
@@ -151,6 +151,8 @@ test("countLedger counts test-index entries whose file is missing, whose require
     mkdirSync(join(root, "tests"));
     writeFileSync(join(root, "tests", "login.test.ts"), "");
     writeFileSync(join(root, "tests", "unit.test.ts"), "");
+    writeFileSync(join(root, "..dots.test.ts"), "");
+    symlinkSync(join(base, "outside.test.ts"), join(root, "tests", "link.test.ts"));
     writeFileSync(join(dir, "promises.json"), JSON.stringify({ "PRM-1": { state: "active", en: "a", ja: "あ", requirement: "REQ-1" } }));
     writeFileSync(join(dir, "requirements.json"), JSON.stringify({ "REQ-1": { state: "current" }, "REQ-2": { state: "retired" } }));
     writeFileSync(
@@ -161,15 +163,18 @@ test("countLedger counts test-index entries whose file is missing, whose require
         "tests/unit.test.ts": { requirements: ["REQ-2", "REQ-9"], kind: "E" },
         "tests/gone.test.ts": { requirements: [], kind: "B" },
         "../outside.test.ts": { requirements: ["REQ-1"], kind: "C" },
+        "tests/link.test.ts": { requirements: ["REQ-1"], kind: "A" },
+        tests: { requirements: ["REQ-1"], kind: "A" },
+        "..dots.test.ts": { requirements: ["REQ-1"], kind: "A" },
       }),
     );
     const c = countLedger(dir);
-    assert.equal(c.indexEntries, 4);
-    assert.deepEqual(c.indexFileMissing, ["tests/gone.test.ts", "../outside.test.ts"]);
+    assert.equal(c.indexEntries, 7);
+    assert.deepEqual(c.indexFileMissing, ["tests/gone.test.ts", "../outside.test.ts", "tests/link.test.ts", "tests"]);
     assert.deepEqual(c.indexBadRequirement, ["tests/unit.test.ts: REQ-2", "tests/unit.test.ts: REQ-9", "tests/gone.test.ts: (none)"]);
     assert.deepEqual(c.indexBadKind, ["tests/unit.test.ts: E"]);
     const text = report(c);
-    assert.match(text, /^test-index: 4 files; file missing 2, requirement unknown or retired 3, kind not A-D 1$/m);
+    assert.match(text, /^test-index: 7 files; file missing 4, requirement unknown or retired 3, kind not A-D 1$/m);
     writeFileSync(join(dir, "test-index.json"), JSON.stringify({ "tests/login.test.ts": "A" }));
     assert.throws(() => countLedger(dir), /entry tests\/login.test.ts is not an object/);
   } finally {
