@@ -3,11 +3,11 @@
  "repo": "son-risa/req-tools",
  "counts": {
   "promises": {
-   "active": 87
+   "active": 88
   },
-  "tests": 162,
-  "mutations": 247,
-  "requirementDetails": 87,
+  "tests": 164,
+  "mutations": 257,
+  "requirementDetails": 88,
   "nonfunctional": 9,
   "routes": 49,
   "lists": [
@@ -652,6 +652,13 @@
    "detail": "RD-88",
    "en": "drift.ts reports, and turns the run red, an active promise (state active or current) that no mutation names and that gives no non-blank no_target reason, and an active promise that names no requirement in from, requirement or spec (a non-empty list or string) and holds no detail; candidate and retired promises are not checked.",
    "ja": "drift.ts は、どの変異も名指さず、空でない no_target の理由も無い有効な約束（state が active か current）と、from・requirement・spec のどれにも要件を名指さず（空でない一覧か文字列）、detail も持たない有効な約束を報告し、run を赤にする。候補と引退した約束は見ない"
+  },
+  {
+   "id": "PRM-89",
+   "state": "active",
+   "detail": "RD-89",
+   "en": "drift.ts --pr prints, before and after, each field that says what an added, changed or retired promise is (state, text, name, ja, detail, text_sha256, requirement), and each text field (ja, en, text) of every row, at any depth, with an active promise's detail number in a changed JSON file outside the ledger (all of that number's rows in file order when there is more than one), also when only that row changed; it shows nothing when the promises file is missing or not JSON, and it never changes the exit value.",
+   "ja": "drift.ts --pr は、足した・変えた・引退した約束の、何を約束するかを言う欄（state・text・name・ja・detail・text_sha256・requirement）と、台帳の外の変わった JSON の file にある、有効な約束の detail の番号の行すべて（深さを問わない。同じ番号の行が 2 つ以上なら、その番号の行すべてを file の順に）の文の欄（ja・en・text）を、その行だけが変わったときも、前と後で出す。約束の file が無いか JSON でないときは何も出さず、終わりの値は変えない"
   }
  ]
 }

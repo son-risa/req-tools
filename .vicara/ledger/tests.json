@@ -1137,5 +1137,19 @@
   "promises": [
    "PRM-88"
   ]
+ },
+ "TST-164": {
+  "name": "follow.test.ts > follow: the words of a changed promise are shown before and after, in the ledger and in its detail row, without failing",
+  "runner": "node",
+  "promises": [
+   "PRM-89"
+  ]
+ },
+ "TST-165": {
+  "name": "follow.test.ts > follow: every row with a promise's detail number is compared, nested or repeated, deep JSON does not throw, and Infinity and -0 are kept",
+  "runner": "node",
+  "promises": [
+   "PRM-89"
+  ]
  }
 }

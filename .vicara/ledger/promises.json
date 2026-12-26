@@ -1706,5 +1706,24 @@
    "subject": "Base main of the PR that adds this promise; code and tests come in the same PR"
   },
   "text_sha256": "35f357a868fcdf40241760ee526f974e9318075b17db64745c398a341fb9cb77"
+ },
+ "PRM-89": {
+  "detail": "RD-89",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "follow.ts",
+  "from": [
+   "A-021"
+  ],
+  "check": "follow.test.ts > follow: the words of a changed promise are shown before and after, in the ledger and in its detail row, without failing",
+  "break": "A pull request that rewrites what a promise says, with its hash fixed too, shows the reviewer only the promise number, so the new words pass unread",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "23b10fc",
+   "date": "2026-12-26",
+   "subject": "Base main of the PR that adds this promise; code and tests come in the same PR"
+  },
+  "text_sha256": "0e0940333916201ee1746f2aefa4ed90c8bf2b45e9e1cc440a5a4247f648697c"
  }
 }
