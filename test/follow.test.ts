@@ -268,6 +268,31 @@ test("follow: every row with a promise's detail number is compared, nested or re
   assert.match(followLines(deepRows), /cut \/ 以下略/u);
 });
 
+test("follow: names from the branch cannot start a line of their own, and the promise numbers and the lines are cut", () => {
+  const D = "requirements/data/details.json";
+  const c = config({ promise: { by: "any" } });
+  // a newline in a promise number is written as \n, so no line for PRM-2 appears / 約束の番号の改行は \n と書き、PRM-2 の行は出ない
+  const fake = "PRM-9\n  PRM-2 text: \"old\"";
+  const forged = followLines(result(c, ["src/a.ts", P], promises({ [fake]: card("b") }), "", promises({ [fake]: card("a") })));
+  assert.doesNotMatch(forged, /^  PRM-2 text/mu);
+  assert.match(forged, /^  PRM-9\\n  PRM-2 text: \\"old\\" text: "a" → "b"$/mu);
+  // thousands of promises on one row: the numbers are cut / 1 行に数千の約束があっても、番号は切る
+  const many: Record<string, unknown> = {};
+  for (let i = 0; i < 3000; i++) many[`PRM-${String(i).padStart(5, "0")}`] = card("x", { detail: "RD-1" });
+  const crowd = result(c, ["src/a.ts", D], { ...promises(many), [D]: { RD: [{ id: "RD-1", ja: "b" }] } }, "", { ...promises(many), [D]: { RD: [{ id: "RD-1", ja: "a" }] } });
+  const line = followLines(crowd).split("\n").find((l) => l.startsWith("  RD-1 ja"))!;
+  assert.ok(line.length < 3000, "the numbers are cut / 番号は切る");
+  assert.match(line, /cut \/ 以下略\) \(3000 promises \/ 約束\)/u);
+  // more than 500 lines: the rest is counted, not printed / 500 行を超えた分は数だけ出す
+  const lots: Record<string, unknown> = {};
+  for (let i = 0; i < 600; i++) lots[`PRM-${i}`] = card("x");
+  const lotsB: Record<string, unknown> = {};
+  for (let i = 0; i < 600; i++) lotsB[`PRM-${i}`] = card("y");
+  const longer = followLines(result(c, ["src/a.ts", P], promises(lotsB), "", promises(lots)));
+  assert.equal(longer.split("\n").filter((l) => / text: "x" → "y"$/u.test(l)).length, 500);
+  assert.match(longer, /… 100 more lines not shown/u);
+});
+
 test("drift.ts --pr: 1 when the code changed alone, 0 in list mode or with a reason, 2 when it cannot look", () => {
   const d = mkdtempSync(join(tmpdir(), "follow-"));
   const git = (...a: string[]) => execFileSync("git", ["-C", d, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=/dev/null", ...a], { stdio: "pipe" });

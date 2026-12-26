@@ -486,6 +486,24 @@ function changes(read: ReadSide, dir: string, changed: string[], says: (c: Json 
   return out;
 }
 
+/** At most this many before → after lines are printed / 前 → 後の行は、これだけまで出す */
+const CUT_CHANGES = 500;
+
+/** A name from the branch, with control characters, quotes and backslashes escaped so it cannot start a line of its own / 枝から来た名。制御文字・引用符・逆斜線を書き換え、自分で行を始められないようにする */
+function plain(s: string): string {
+  return JSON.stringify(s).slice(1, -1);
+}
+
+/** The promise numbers that share a row, cut at CUT characters / 行を共にする約束の番号。CUT 字で切る */
+function ids(of: string[]): string {
+  let s = "";
+  for (const [i, id] of of.entries()) {
+    if (s.length > CUT) return `${s}${CUT_NOTE} (${of.length} promises / 約束)`;
+    s += (i ? ", " : "") + plain(id);
+  }
+  return s;
+}
+
 /** The lines `drift.ts --pr` prints / drift.ts --pr が出す行 */
 export function followLines(r: FollowResult): string {
   const out = r.missing.map((m) => `✗ ${m.name}: ${m.needs.join(", ")} did not change with the code / コードと一緒に変わっていない（${m.files.join("・")}）`);
@@ -504,7 +522,8 @@ export function followLines(r: FollowResult): string {
   }
   if (r.changes.length) {
     out.push("Promises changed here, before → after; read the words / この枝で変わった約束の、前 → 後。文を読む:");
-    for (const c of r.changes) out.push(`  ${c.id} ${c.field}${c.in ? ` (${c.in}; ${c.of!.join(", ")}${c.many ? "; every row with the number, in file order / 番号の行すべて、file の順" : ""})` : ""}: ${c.before} → ${c.after}`);
+    for (const c of r.changes.slice(0, CUT_CHANGES)) out.push(`  ${plain(c.id)} ${c.field}${c.in ? ` (${plain(c.in)}; ${ids(c.of!)}${c.many ? "; every row with the number, in file order / 番号の行すべて、file の順" : ""})` : ""}: ${c.before} → ${c.after}`);
+    if (r.changes.length > CUT_CHANGES) out.push(`  … ${r.changes.length - CUT_CHANGES} more lines not shown (cut / 以下略)`);
   }
   if (r.changesError) {
     out.push(`  (the before → after lines could not be made: ${r.changesError} / 前 → 後の行を作れなかった)`);
