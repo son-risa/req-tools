@@ -165,7 +165,8 @@
    "from": [
     "A-006",
     "ST-029",
-    "ST-019"
+    "ST-019",
+    "ST-021"
    ],
    "en": "When a step names a row no list holds, repeats an id, or names an operation its actor may not call, build.ts stops with the step instead of making the page.",
    "ja": "手順の段が、どの一覧にも無い行を名指すか、id を 2 度使うか、段の誰に可でない操作を名指すとき、build.ts は頁を作らずに段を名指して止まる"
@@ -173,7 +174,8 @@
   {
    "id": "RD-21",
    "from": [
-    "A-007"
+    "A-007",
+    "ST-031"
    ],
    "en": "nf-sort.ts ends with 1 when the table's links to a nonfunctional row and that row's ipa do not agree in both directions.",
    "ja": "振り分けの表が非機能の行を結ぶことと、その行の ipa に項番が在ることが両向きに一致しないとき、nf-sort.ts は 1 で終わる"

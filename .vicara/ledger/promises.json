@@ -371,7 +371,8 @@
   "from": [
    "A-006",
    "ST-029",
-   "ST-019"
+   "ST-019",
+   "ST-021"
   ],
   "check": "build.test.ts > a step that names a row no list holds, repeats an id, or carries an unknown proof stops the sync with the step",
   "break": "どの一覧にも無い行を名指す段で止まらない",
@@ -390,7 +391,8 @@
   "source": "expert",
   "category": "nf-sort",
   "from": [
-   "A-007"
+   "A-007",
+   "ST-031"
   ],
   "check": "nf-sort.test.ts > the table's links to a nonfunctional row and that row's ipa agree in both directions",
   "break": "表が結ぶ NF の ipa に項番が無くても赤にしない",
