@@ -1529,7 +1529,7 @@
    "at_mark": [
     {
      "file": "ledger.ts",
-     "find": "export function countLedger(dir: string): LedgerCount {"
+     "find": "export function countLedger(dir: string, root = dirname(dirname(resolve(dir)))): LedgerCount {"
     }
    ],
    "cells": [
@@ -1556,7 +1556,7 @@
      "doubt": "",
      "cond": "",
      "at": [
-      "ledger.ts:145"
+      "ledger.ts:192"
      ]
     },
     {
@@ -1577,7 +1577,7 @@
      "doubt": "",
      "cond": "",
      "at": [
-      "ledger.ts:145"
+      "ledger.ts:192"
      ]
     },
     {
@@ -1604,7 +1604,7 @@
    ],
    "note": "台帳の約束を文の形（その場・詳細・両方・無し）で分けて数え、欠けた en・ja・hash、知らない state・id・欄、名の無い試験、試験か約束の無い変異を数える。隔たりでは落ちず、読めない file だけ 2 で終わる",
    "at": [
-    "ledger.ts:99"
+    "ledger.ts:122"
    ]
   },
   {

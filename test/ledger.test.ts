@@ -142,10 +142,12 @@ test("countLedger counts current requirements that no active promise holds and t
 });
 
 test("countLedger counts test-index entries whose file is missing, whose requirement is unknown or retired, or whose kind is not A to D", () => {
-  const root = mkdtempSync(join(tmpdir(), "ledger-"));
+  const base = mkdtempSync(join(tmpdir(), "ledger-"));
+  const root = join(base, "repo");
   const dir = join(root, ".vicara", "ledger");
   try {
     mkdirSync(dir, { recursive: true });
+    writeFileSync(join(base, "outside.test.ts"), "");
     mkdirSync(join(root, "tests"));
     writeFileSync(join(root, "tests", "login.test.ts"), "");
     writeFileSync(join(root, "tests", "unit.test.ts"), "");
@@ -171,6 +173,6 @@ test("countLedger counts test-index entries whose file is missing, whose require
     writeFileSync(join(dir, "test-index.json"), JSON.stringify({ "tests/login.test.ts": "A" }));
     assert.throws(() => countLedger(dir), /entry tests\/login.test.ts is not an object/);
   } finally {
-    rmSync(root, { recursive: true, force: true });
+    rmSync(base, { recursive: true, force: true });
   }
 });
