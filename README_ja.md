@@ -1,4 +1,4 @@
-<!-- source: README.md@d2e2db8a99d4 -->
+<!-- source: README.md@9a9f0676a503 -->
 # req-tools
 
 要件 7 覧と非機能要件リストの、決まりと道具。どのシステムにも使える汎用の部分と、公開のシステムの照らしの設定を置く。
@@ -55,7 +55,7 @@ node drift.ts --config systems/rust-idp/drift.json --root <rust-idp の作業木
 - 台帳にまだ結ばれていないもの（新しい試験・約束からたどれない経路・synced の後に `code` を変えた commit）を Markdown で、`--new-out` の file か、無ければ標準出力の末尾へ出す。
 - 終わりの値は、食い違い無しで 0、有りで 1。使い方の誤り・`drift.json` の欄の欠けや形の違い・一覧の命令が落ちた・一覧が空・file が読めない・7 覧の id や経路が 1 つも読めないときは 2。
 
-照らすものは (a) 的の find が file にちょうど 1 回在る (b) 試験の名前が runner の一覧に在り、回らない試験でない (c) 台帳の中の番号の指し先が在り、引退した約束を指さない (d) 約束の from が 7 覧の行に在る (e) unbound.json で外したものが在り、synced が木の履歴に在る (f) 約束と要件詳細が 1 対 1 で、from が同じ。約束が `text_sha256` を持つなら、要件詳細の `textLang` の欄（既定は `ja`）の文の hash と同じ。
+照らすものは (a) 的の find が file にちょうど 1 回在る (b) 試験の名前が runner の一覧に在り、回らない試験でない (c) 台帳の中の番号の指し先が在り、引退した約束を指さない (d) 約束の from が 7 覧の行に在る (e) unbound.json で外したものが在り、synced が木の履歴に在る (f) 約束と要件詳細が 1 対 1 で、from が同じ。約束が `text_sha256` を持つなら、要件詳細の `textLang` の欄（既定は `ja`）の文の hash と同じ。`links` の有無によらず、(g) 有効な約束ごとに、それを名指す変異か、空でない `no_target` の理由が在る (h) 有効な約束ごとに、要件を `from`・`requirement`・`spec`（欄の名はシステムで違う）のどれかで名指すか、`detail` を持つ、も照らす。
 
 ### 文の hash（`text_sha256`）
 

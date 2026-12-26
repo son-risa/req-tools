@@ -2664,5 +2664,71 @@
   ],
   "why": "a retired promise with an empty from stops the tool",
   "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-88",
+  "file": "drift.ts",
+  "find": "    if (!guarded.has(k) && !named(v.no_target)) bad(",
+  "replace": "    if (false && !guarded.has(k) && !named(v.no_target)) bad(",
+  "expect_red": [
+   "TST-163"
+  ],
+  "why": "a promise with no target and no reason passes",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-88",
+  "file": "drift.ts",
+  "find": "    if (!guarded.has(k) && !named(v.no_target)) bad(",
+  "replace": "    if (!guarded.has(k) && v.no_target === undefined) bad(",
+  "expect_red": [
+   "TST-163"
+  ],
+  "why": "a blank no_target counts as a reason",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-88",
+  "file": "drift.ts",
+  "find": "  const guarded = new Set(mutations.map((m) => m.promise));",
+  "replace": "  const guarded = new Set<string>();",
+  "expect_red": [
+   "TST-163"
+  ],
+  "why": "a promise that a mutation guards is still reported",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-88",
+  "file": "drift.ts",
+  "find": "    if (![\"from\", \"requirement\", \"spec\", \"detail\"].some((f) => named(v[f]))) {",
+  "replace": "    if (![\"from\", \"requirement\", \"detail\"].some((f) => named(v[f]))) {",
+  "expect_red": [
+   "TST-163"
+  ],
+  "why": "a promise that names its requirement in spec is reported",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-88",
+  "file": "drift.ts",
+  "find": "    if (state !== \"active\") continue;",
+  "replace": "    if (state === \"retired\") continue;",
+  "expect_red": [
+   "TST-163"
+  ],
+  "why": "a candidate promise is checked",
+  "by": "ledger-2026-12-26"
+ },
+ {
+  "promise": "PRM-88",
+  "file": "drift.ts",
+  "find": "    const state = Object.hasOwn(STATE_ALIASES, v.state) ? STATE_ALIASES[v.state] : (v.state ?? \"active\");",
+  "replace": "    const state = v.state ?? \"active\";",
+  "expect_red": [
+   "TST-163"
+  ],
+  "why": "a promise in state current is not checked",
+  "by": "ledger-2026-12-26"
  }
 ]

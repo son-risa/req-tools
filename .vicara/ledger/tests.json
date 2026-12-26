@@ -1130,5 +1130,12 @@
   "promises": [
    "PRM-87"
   ]
+ },
+ "TST-163": {
+  "name": "drift.test.ts > (g) an active promise with no target and no no_target reason; (h) one with no requirement number",
+  "runner": "node",
+  "promises": [
+   "PRM-88"
+  ]
  }
 }
