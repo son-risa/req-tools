@@ -216,6 +216,13 @@ test("follow: with textNeedsCode, a promise whose words changed needs a file a t
   const after = promises({ "PRM-1": card("one", { module: "a", en: { b: "1", a: "one" } }) });
   assert.deepEqual(run(c, [P], after, "", before), []);
   assert.deepEqual(run(config({ promise: { by: "targets" } }), ["src/a.ts"], after, "", before), ["a: promise"]);
+  // the same for keys that look like integers, and a value that is null is no words, as a missing one is /
+  // 整数に見える鍵でも同じ。null の値は、無い値と同じく文が無い
+  const ints = promises({ "PRM-1": card("one", { module: "a", en: { 10: "ten", 2: "two", a: "one" } }) });
+  const intsMoved = { [P]: JSON.stringify(ints[P]).replace('{"2":"two","10":"ten","a":"one"}', '{"a":"one","10":"ten","2":"two"}') };
+  assert.notEqual(intsMoved[P], JSON.stringify(ints[P]));
+  assert.deepEqual(run(c, [P], intsMoved, "", ints), []);
+  assert.deepEqual(run(c, [P], promises({ "PRM-1": card("one", { module: "a", en: null }) })), []);
   // words nested deep do not overflow the stack on any Node: the ledger is given as text, since a nested JSON.stringify
   // in this test would overflow first on some versions / 深く入れ子になった文でも、どの Node でも stack があふれない。
   // 入れ子の JSON.stringify は版によって先にあふれるので、台帳は文で渡す
