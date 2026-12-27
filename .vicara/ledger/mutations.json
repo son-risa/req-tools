@@ -2998,6 +2998,17 @@
  {
   "promise": "PRM-91",
   "file": "follow.ts",
+  "find": "[...new Set(l.map((r) => canon([r])))].sort()",
+  "replace": "[...l.map((r) => canon([r]))].sort()",
+  "expect_red": [
+   "TST-168"
+  ],
+  "why": "an identical row added again in the same file counts as changed words",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-91",
+  "file": "follow.ts",
   "find": "found.set(x.id, [...(found.get(x.id) ?? []), ROW.map((f) => x[f])]);",
   "replace": "found.set(x.id, [...(found.get(x.id) ?? []), ROW.map((f) => f === \"ja\" ? null : x[f])]);",
   "expect_red": [

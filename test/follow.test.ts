@@ -282,6 +282,8 @@ test("follow: with textNeedsCode, a change to only the ja words of a promise's r
   const twice = (a: string, b: string) => side({ RD: [{ id: "RD-1", en: a, ja: "一" }, { id: "RD-1", en: b, ja: "一" }] });
   assert.deepEqual(run(c, [R], twice("uno", "one"), "", twice("one", "uno")), []);
   assert.deepEqual(run(c, [R], twice("one", "eins"), "", twice("one", "uno")), ["PRM-1: code"]);
+  // a row added again with the same words in the same file is no change / 同じ file に同じ文の行をもう 1 つ足しても変化でない
+  assert.deepEqual(run(c, [R], twice("one", "one"), "", row("一")), []);
   // the ledger itself and a file that was not changed are not read for rows / 台帳と、変わっていない file は行として読まない
   assert.deepEqual(run(c, [], jaOnly, "", base), []);
   // a promise retired, added, or whose detail moved is left to the other checks / 引退した・足した・detail の変わった約束は、ほかの確かめに任せる
