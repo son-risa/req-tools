@@ -3,10 +3,10 @@
  "repo": "son-risa/req-tools",
  "counts": {
   "promises": {
-   "active": 89
+   "active": 90
   },
-  "tests": 166,
-  "mutations": 267,
+  "tests": 167,
+  "mutations": 272,
   "requirementDetails": 90,
   "nonfunctional": 9,
   "routes": 49,
@@ -666,6 +666,13 @@
    "detail": "RD-90",
    "en": "With textNeedsCode set to true in follow.json, drift.ts --pr reports under its number, and fails the run, a promise that is active on both sides of the branch and whose words (text, en, name, ja, detail, text_sha256, requirement) changed while the branch changed none of the files that a target ties to it before or after; a No-Change line with code or all for that number excuses it, and a promise that was added, retired or is tied by no target is not looked at this way.",
    "ja": "follow.json の textNeedsCode が true なら、drift.ts --pr は、枝の両側で有効で文（text・en・name・ja・detail・text_sha256・requirement）が変わったのに、変える前か後の的で結ばれた file を枝が 1 つも変えていない約束を、番号で挙げて run を赤にする。その番号の code か all の No-Change の行があれば通し、足した・引退した・的で結ばれていない約束はこの向きでは見ない"
+  },
+  {
+   "id": "PRM-91",
+   "state": "active",
+   "detail": "RD-91",
+   "en": "With textNeedsCode set to true in follow.json, drift.ts --pr also takes as changed words, for a promise active on both sides with the same detail number, a change to a text field (ja, en, text) of any row with that number in a changed JSON file outside the ledger, also when the ledger did not change, so a change to only the ja words of a requirement detail needs a file a target ties to the promise to change, or a No-Change line with code or all for that number; the line it prints names the files of those rows and says that a translation fix passes with such a line. Only a file that holds rows with that number on both sides counts, and the order of rows that repeat a number is no change, so a row copied into another file, moved to another file or removed gives no such line. With textNeedsCode off, nothing changes.",
+   "ja": "follow.json の textNeedsCode が true なら、drift.ts --pr は、枝の両側で有効で detail の番号が同じ約束について、台帳の外の変わった JSON の file にあるその番号の行の文の欄（ja・en・text）が変わったことも、台帳が変わっていなくても文の変化とみる。要件詳細の ja だけを変えても、的でその約束と結ばれた file を変えるか、その番号の code か all の No-Change の行が要る。出す行は、その行のある file を挙げ、訳の直しならその行で通ると書く。両側にその番号の行を持つ file だけを数え、同じ番号の行の並びは変化とみないので、別の file へ写した・移した・消した行ではこの行を出さない。textNeedsCode が無いか false なら何も変わらない"
   }
  ]
 }

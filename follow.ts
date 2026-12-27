@@ -303,9 +303,10 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
 }
 
 /** The promises, active on both sides with the same detail number, whose rows with that number changed a text field
- *  (ja, en, text) in a changed JSON file outside the ledger, with those files. A file that is not JSON on a side has no rows there.
+ *  (ja, en, text) in a changed JSON file outside the ledger, with those files. Only a file that holds rows of the number on both
+ *  sides counts, so a row copied into a file, moved to another or removed is no change here. A file that is not JSON on a side has no rows there.
  *  両側で有効で detail の番号が同じ約束のうち、台帳の外の変わった JSON の file で、その番号の行の文の欄（ja・en・text）が変わったものと、その file。
- *  片側で JSON でない file は、その側に行が無いとみる */
+ *  両側にその番号の行を持つ file だけを数え、写した・よそへ移した・消した行はここでは変化とみない。片側で JSON でない file は、その側に行が無いとみる */
 function detailRowsMoved(dir: string, changed: string[], read: ReadSide, base: Json, head: Json): Map<string, string[]> {
   const holds = (c: unknown): c is Json => isObject(c) && isText(c.detail) && ["active", "current"].includes(c.state);
   const of = new Map<string, string[]>();
@@ -339,8 +340,15 @@ function detailRowsMoved(dir: string, changed: string[], read: ReadSide, base: J
   for (const file of changed) {
     if (!file.endsWith(".json") || file.startsWith(`${dir}/`)) continue;
     const [b, h] = [rows("base", file), rows("head", file)];
+    // The distinct words of the rows, in a fixed order, so the order of rows that repeat a number is no change /
+    // 行の文の違うものだけを決まった順に並べる。同じ番号の行の並びが変わっても変化とみない
+    const kinds = (l: unknown[]): string => [...new Set(l.map((r) => canon([r])))].sort().join("\n");
     for (const detail of new Set([...b.keys(), ...h.keys()])) {
-      if (canon(b.get(detail) ?? []) === canon(h.get(detail) ?? [])) continue;
+      const [bb, hh] = [b.get(detail), h.get(detail)];
+      // Only a row held on both sides of this file was edited; a row copied in, moved away or removed is left to the other checks /
+      // この file の両側に在る行だけを直したとみる。写した・よそへ移した・消した行は、ほかの確かめに任せる
+      if (bb === undefined || hh === undefined) continue;
+      if (kinds(bb) === kinds(hh)) continue;
       for (const id of of.get(detail)!) out.set(id, [...(out.get(id) ?? []), file]);
     }
   }

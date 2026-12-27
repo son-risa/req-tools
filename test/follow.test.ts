@@ -268,10 +268,20 @@ test("follow: with textNeedsCode, a change to only the ja words of a promise's r
   assert.deepEqual(run(c, [R], row("一"), "", base), []);
   assert.deepEqual(run(c, [R], side({ RD: [{ id: "RD-1", en: "one", ja: "一", note: "x" }, { id: "RD-3", en: "three", ja: "三" }] }), "", base), []);
   assert.deepEqual(run(c, [R], side({ RD: [{ id: "RD-1", en: "one", ja: "一" }, { id: "RD-3", en: "three", ja: "さん" }] }), "", base), ["PRM-3: code"]);
-  // a row deep in the file, and a file that leaves no row of the number, count too / 深い行も、番号の行が無くなった file も数える
+  // a row deep in the file counts too / 深い行も数える
   const deep = (ja: string) => side({ a: { b: [{ rows: [{ id: "RD-1", en: "one", ja }] }] } });
   assert.deepEqual(run(c, [R], deep("いち"), "", deep("一")), ["PRM-1: code"]);
-  assert.deepEqual(run(c, [R], side({ RD: [] }), "", base), ["PRM-1: code", "PRM-3: code"]);
+  // only rows held on both sides of one file are edits: a removed row, a row copied into another file, or a row moved
+  // to another file is left to the other checks / 1 つの file の両側に在る行だけを直したとみる。消した行・別の file へ写した行・移した行は、ほかの確かめに任せる
+  assert.deepEqual(run(c, [R], side({ RD: [] }), "", base), []);
+  const X = "requirements/other.json";
+  assert.deepEqual(run(c, [X], { ...base, [X]: { E: [{ id: "RD-1", en: "one", ja: "一" }] } }, "", base), []);
+  const moved = { ...side({ RD: [{ id: "RD-3", en: "three", ja: "三" }] }), [X]: { RD: [{ id: "RD-1", en: "one", ja: "一" }] } };
+  assert.deepEqual(run(c, [R, X], moved, "", base), []);
+  // rows that repeat a number: their order is no change, their words are / 同じ番号の行が重なるとき、並びは変化でなく、文は変化
+  const twice = (a: string, b: string) => side({ RD: [{ id: "RD-1", en: a, ja: "一" }, { id: "RD-1", en: b, ja: "一" }] });
+  assert.deepEqual(run(c, [R], twice("uno", "one"), "", twice("one", "uno")), []);
+  assert.deepEqual(run(c, [R], twice("one", "eins"), "", twice("one", "uno")), ["PRM-1: code"]);
   // the ledger itself and a file that was not changed are not read for rows / 台帳と、変わっていない file は行として読まない
   assert.deepEqual(run(c, [], jaOnly, "", base), []);
   // a promise retired, added, or whose detail moved is left to the other checks / 引退した・足した・detail の変わった約束は、ほかの確かめに任せる
@@ -283,8 +293,8 @@ test("follow: with textNeedsCode, a change to only the ja words of a promise's r
   const both = { ...jaOnly, ...promises({ "PRM-1": { state: "active", detail: "RD-1", text_sha256: "h2", module: "a" }, "PRM-3": { state: "active", detail: "RD-3", module: "b" } }) };
   const r = result(c, [P, R], both, "", base);
   assert.deepEqual(r.missing.map((m) => [m.name, m.rows]), [["PRM-1", undefined]]);
-  // a changed file that is not JSON on a side has no rows there / 片側で JSON でない file は、その側に行が無い
-  assert.deepEqual(run(c, [R], { ...ledger, [R]: "{ not json" }, "", base), ["PRM-1: code", "PRM-3: code"]);
+  // a changed file that is not JSON on a side has no rows there, so it is not taken as an edit / 片側で JSON でない file はその側に行が無く、直したとはみない
+  assert.deepEqual(run(c, [R], { ...ledger, [R]: "{ not json" }, "", base), []);
   // off unless asked: nothing changes / 頼まなければ何も変わらない
   const off = config({ promise: { by: "targets" } });
   assert.deepEqual(run(off, [R], jaOnly, "", base), []);

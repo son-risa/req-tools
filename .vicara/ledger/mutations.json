@@ -2965,12 +2965,34 @@
  {
   "promise": "PRM-91",
   "file": "follow.ts",
-  "find": "if (canon(b.get(detail) ?? []) === canon(h.get(detail) ?? [])) continue;",
+  "find": "if (kinds(bb) === kinds(hh)) continue;",
   "replace": "continue;",
   "expect_red": [
    "TST-168"
   ],
   "why": "a changed row is never taken as changed words",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-91",
+  "file": "follow.ts",
+  "find": "if (bb === undefined || hh === undefined) continue;",
+  "replace": "",
+  "expect_red": [
+   "TST-168"
+  ],
+  "why": "a row removed, copied into another file or moved away is taken as changed words",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-91",
+  "file": "follow.ts",
+  "find": "[...new Set(l.map((r) => canon([r])))].sort().join(\"\\n\")",
+  "replace": "l.map((r) => canon([r])).join(\"\\n\")",
+  "expect_red": [
+   "TST-168"
+  ],
+  "why": "only the order of rows that repeat a number moved, and the words count as changed",
   "by": "ledger-2026-12-28"
  },
  {
