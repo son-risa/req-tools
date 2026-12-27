@@ -28,7 +28,7 @@ export type FollowResult = { missing: Finding[]; excused: string[]; looked: numb
 const NEEDS = ["promise", "requirement", "page"] as const;
 // Within one line: a pattern that crosses the line break takes the next line (a trailer) for the reason
 // 1 行の中だけ。改行を越えると、次の行（末尾の署名）を理由と読む
-const NOTE = /^No-Change:[ \t]*(\S+?)(?:[ \t]+(promise|requirement|page|all))?[ \t]*:[ \t]+(\S.{9,})$/gmu;
+const NOTE = /^No-Change:[ \t]*(\S+?)(?:[ \t]+(promise|requirement|page|code|all))?[ \t]*:[ \t]+(\S.{9,})$/gmu;
 
 const isObject = (v: unknown): v is Json => !!v && typeof v === "object" && !Array.isArray(v);
 const isText = (v: unknown): v is string => typeof v === "string" && v !== "";
@@ -49,8 +49,9 @@ export function checkFollowConfig(x: unknown, file: string): FollowConfig {
     for (const k of Object.keys(o)) if (!k.startsWith("_") && !keys.includes(k)) bad.push(`${at}${k}（知らない欄）`);
   };
   const c = isObject(x) ? x : {};
-  known(c, ["mode", "ledger", "units"], "");
+  known(c, ["mode", "ledger", "textNeedsCode", "units"], "");
   if (!["fail", "list"].includes(c.mode)) bad.push("mode（fail か list）");
+  if (c.textNeedsCode !== undefined && typeof c.textNeedsCode !== "boolean") bad.push("textNeedsCode（true か false）");
   if (c.ledger !== undefined && !isText(c.ledger)) bad.push("ledger（空でない文字列）");
   if (!Array.isArray(c.units) || !c.units.length) bad.push("units（空でない配列）");
   else
@@ -131,7 +132,7 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
   // 約束の文と、有効かどうかだけを比べる。日付や試験の名を直しても、約束を直したことにはならない
   const says = (c: Json | undefined, part?: string): string =>
     c && ["active", "current"].includes(c.state)
-      ? JSON.stringify([c.text, c.name, c.ja, c.detail, c.text_sha256, c.requirement, part ? c[part] : undefined])
+      ? canon([c.text, c.en, c.name, c.ja, c.detail, c.text_sha256, c.requirement, part ? c[part] : undefined])
       : "";
   // The promises whose words or state the branch changed / 枝で文か有効かが変わった約束
   const movedIds = (part?: string): string[] => {
@@ -260,6 +261,21 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
     }
     if (left.length) missing.push({ name, needs: left, files: [...new Set(left.flatMap((n) => g.first.get(n)!))] });
   }
+  // The other way: what an active promise says changed, but no file a target ties to it did.
+  // An added or retired promise is left to the check above; a promise no target ties is not looked at here.
+  // 逆向き: 有効な約束の文が変わったのに、的で結ばれた file が 1 つも変わっていない。
+  // 足した・引退した約束は上の確かめに任せる。的の無い約束はここでは見ない
+  if (config.textNeedsCode) {
+    const [base, head] = bothLedgers();
+    for (const id of movedIds()) {
+      if (!says(base.promises[id]) || !says(head.promises[id])) continue;
+      const files = [...new Set([base, head].flatMap((l) => l.targets.filter((t) => t.promise === id && isText(t.file)).map((t) => t.file as string)))];
+      if (!files.length || files.some((f) => changed.includes(f))) continue;
+      const note = notes.find((n) => n.name === id && (n.need === "code" || n.need === "all"));
+      if (note) excused.push(`${id} code: ${note.reason}`);
+      else missing.push({ name: id, needs: ["code"], files });
+    }
+  }
   let untied: string[] = [];
   const lost = missing.filter((f) => f.needs.includes("promise")).map((f) => ({ name: f.name, ...groups.get(f.name)! }));
   if (lost.some((g) => g.byTarget)) {
@@ -280,7 +296,7 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
 }
 
 // The ledger fields that say what a promise is; a check name or a date is left out / 約束が何かを言う欄。試験の名や日付は出さない
-const SAYS = ["state", "text", "name", "ja", "detail", "text_sha256", "requirement"];
+const SAYS = ["state", "text", "en", "name", "ja", "detail", "text_sha256", "requirement"];
 // The text fields of a requirement detail row / 要件詳細の行の文の欄
 const ROW = ["ja", "en", "text"];
 
@@ -367,6 +383,32 @@ function keys(root: Node): (n: Node | undefined) => string {
     memo.set(n, createHash("sha256").update(body).digest("hex"));
   }
   return key;
+}
+
+/** One key for a list of values: the text JSON.stringify writes, with the keys inside each object sorted, so it is equal
+ *  when the values are and the order of keys is ignored. The text is written from a list, not by recursion, and
+ *  JSON.stringify sees only single values, so deep JSON overflows no stack on any Node (a nested stringify can).
+ *  値の並びの鍵。JSON.stringify が書く文を、オブジェクトの中の鍵を並べて書く。値が等しいときに等しく、鍵の順は見ない。
+ *  再帰でなく並びで書き、JSON.stringify には 1 つの値しか渡さないので、どの Node でも深い JSON で stack があふれない */
+function canon(v: unknown[]): string {
+  let out = "";
+  // [text to write, or null and a value to write] / [書く字、または null と書く値]
+  const todo: [string | null, unknown][] = [[null, v]];
+  while (todo.length) {
+    const [t, x] = todo.pop()!;
+    if (t !== null) out += t;
+    else if (Array.isArray(x)) {
+      todo.push(["]", 0]);
+      for (let k = x.length - 1; k >= 0; k--) { todo.push([null, x[k] === undefined ? null : x[k]]); if (k) todo.push([",", 0]); }
+      todo.push(["[", 0]);
+    } else if (x !== null && typeof x === "object") {
+      const e = Object.entries(x).filter(([, y]) => y !== undefined).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+      todo.push(["}", 0]);
+      for (let k = e.length - 1; k >= 0; k--) { todo.push([null, e[k][1]]); todo.push([`${JSON.stringify(e[k][0])}:`, 0]); if (k) todo.push([",", 0]); }
+      todo.push(["{", 0]);
+    } else out += JSON.stringify(x);
+  }
+  return out;
 }
 
 // The most characters shown for one value, and for one line of rows / 1 つの値、1 行の行の並びで出す字の上限
@@ -506,7 +548,10 @@ function ids(of: string[]): string {
 
 /** The lines `drift.ts --pr` prints / drift.ts --pr が出す行 */
 export function followLines(r: FollowResult): string {
-  const out = r.missing.map((m) => `✗ ${m.name}: ${m.needs.join(", ")} did not change with the code / コードと一緒に変わっていない（${m.files.join("・")}）`);
+  const out = r.missing.map((m) =>
+    m.needs[0] === "code"
+      ? `✗ ${m.name}: the promise changed, but no file a target ties to it did / 約束が変わったのに、的で結ばれた file が 1 つも変わっていない（${m.files.join("・")}）`
+      : `✗ ${m.name}: ${m.needs.join(", ")} did not change with the code / コードと一緒に変わっていない（${m.files.join("・")}）`);
   out.push(...r.excused.map((e) => `- No-Change ${e}`));
   if (r.untied.length) {
     out.push(`  ${r.untied.join(", ")}: added or changed here, but no target ties it to a file; a target to the file above counts it / この枝で足したか変えたが、的でどの file とも結ばれていない。上の file と的で結べば数える`);
@@ -517,7 +562,7 @@ export function followLines(r: FollowResult): string {
   if (r.missing.length) {
     out.push(
       "Change them in this pull request, or say why the behaviour is the same in a commit message / この PR で直すか、動きが同じ理由を commit 文に書く:",
-      "  No-Change: <name> [promise|requirement|page|all]: <reason, 10 characters or more / 理由を 10 字以上>",
+      "  No-Change: <name> [promise|requirement|page|code|all]: <reason, 10 characters or more / 理由を 10 字以上>",
     );
   }
   if (r.changes.length) {

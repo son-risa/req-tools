@@ -1724,6 +1724,25 @@
    "date": "2026-12-26",
    "subject": "Base main of the PR that adds this promise; code and tests come in the same PR"
   },
-  "text_sha256": "39d2390c9a1f0f611061062d496c678300a61fe7bf81ef1b980dbca970c50b82"
+  "text_sha256": "2d183aa1588ab47c7c662a207c953e780ab1ef6ae1327e35958d5100dcb85bfe"
+ },
+ "PRM-90": {
+  "detail": "RD-90",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "follow.ts",
+  "from": [
+   "A-021"
+  ],
+  "check": "follow.test.ts > follow: with textNeedsCode, a promise whose words changed needs a file a target ties to it to change too",
+  "break": "A pull request that changes what a promise says, and leaves the code tied to it as it was, passes CI, so the requirement and the behaviour part without a word",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "4b0353f",
+   "date": "2026-12-27",
+   "subject": "Base main of the PR that adds this promise; code and tests come in the same PR"
+  },
+  "text_sha256": "355d9725b508fe0fd67aff70a7a7350189070fa9b2526878b26ef223dbd9421e"
  }
 }

@@ -189,6 +189,56 @@ test("follow: a wrong setting is refused by name", () => {
   bad({ mode: "fail", units: [{ ...unit, needs: { requirement: [{ file: "a", at: "rows", wher: { gate: "$1" } }] } }] }, /requirement\[0\]\.wher/u);
 });
 
+test("follow: with textNeedsCode, a promise whose words changed needs a file a target ties to it to change too", () => {
+  const c: FollowConfig = { ...config({ promise: { by: "targets" } }), textNeedsCode: true };
+  const moved = promises({ "PRM-1": card("one, now longer", { module: "a" }) });
+  assert.deepEqual(run(c, [P], moved), ["PRM-1: code"]);
+  assert.match(followLines(result(c, [P], moved)), /^✗ PRM-1: the promise changed, but no file a target ties to it did .*src\/a\.ts/mu);
+  assert.match(followLines(result(c, [P], moved)), /\[promise\|requirement\|page\|code\|all\]/u);
+  // the tied file changed with it / 結ばれた file も変わった
+  assert.deepEqual(run(c, [P, "src/a.ts"], moved), []);
+  // off unless asked / 頼まなければ見ない
+  assert.deepEqual(run(config({ promise: { by: "targets" } }), [P], moved), []);
+  // a target only on one side still ties the file / 片側にだけある的でも結ぶ
+  const away = { ...moved, [M]: [{ file: "src/c.ts", promise: "PRM-1" }, { file: "src/b.ts", promise: "PRM-3" }] };
+  assert.deepEqual(run(c, [P, M, "src/a.ts"], away), []);
+  assert.deepEqual(run(c, [P, M], away), ["PRM-1: code"]);
+  assert.deepEqual(result(c, [P, M], away).missing[0]!.files, ["src/a.ts", "src/c.ts"]);
+  // untied, added, retired, or only a check name changed: not this check / 的の無い・足した・引退した・試験の名だけ: ここでは見ない
+  assert.deepEqual(run(c, [P], promises({ "PRM-2": card("two, more") })), []);
+  assert.deepEqual(run(c, [P, M], { ...promises({ "PRM-4": card("four") }), [M]: [...(BASE[M] as object[]), { file: "src/d.ts", promise: "PRM-4" }] }), []);
+  assert.deepEqual(run(c, [P], promises({ "PRM-1": card("one", { module: "a", state: "retired" }) })), []);
+  assert.deepEqual(run(c, [P], promises({ "PRM-1": card("one", { module: "a", check: "t2" }) })), []);
+  // a promise that keeps its words inline in en counts them / 文を en に直に持つ約束も、その文を見る
+  assert.deepEqual(run(c, [P], promises({ "PRM-1": card("one", { module: "a", en: "one, in English" }) })), ["PRM-1: code"]);
+  // only the order of keys inside a value moved: the words did not change / 値の中の鍵の順だけが変わった: 文は変わっていない
+  const before = promises({ "PRM-1": card("one", { module: "a", en: { a: "one", b: "1" } }) });
+  const after = promises({ "PRM-1": card("one", { module: "a", en: { b: "1", a: "one" } }) });
+  assert.deepEqual(run(c, [P], after, "", before), []);
+  assert.deepEqual(run(config({ promise: { by: "targets" } }), ["src/a.ts"], after, "", before), ["a: promise"]);
+  // the same for keys that look like integers, and a value that is null is no words, as a missing one is /
+  // 整数に見える鍵でも同じ。null の値は、無い値と同じく文が無い
+  const ints = promises({ "PRM-1": card("one", { module: "a", en: { 10: "ten", 2: "two", a: "one" } }) });
+  const intsMoved = { [P]: JSON.stringify(ints[P]).replace('{"2":"two","10":"ten","a":"one"}', '{"a":"one","10":"ten","2":"two"}') };
+  assert.notEqual(intsMoved[P], JSON.stringify(ints[P]));
+  assert.deepEqual(run(c, [P], intsMoved, "", ints), []);
+  assert.deepEqual(run(c, [P], promises({ "PRM-1": card("one", { module: "a", en: null }) })), []);
+  // words nested deep do not overflow the stack on any Node: the ledger is given as text, since a nested JSON.stringify
+  // in this test would overflow first on some versions / 深く入れ子になった文でも、どの Node でも stack があふれない。
+  // 入れ子の JSON.stringify は版によって先にあふれるので、台帳は文で渡す
+  const n = 100_000;
+  const deep = `${'{"b":'.repeat(n)}{"a":"one"}${"}".repeat(n)}`;
+  const text = JSON.stringify(promises({ "PRM-1": card("one", { module: "a", en: "DEEP" }) })[P]).replace('"DEEP"', deep);
+  assert.deepEqual(run(c, [P], { [P]: text }), ["PRM-1: code"]);
+  // a No-Change line with code or all excuses it; another need does not / code か all の No-Change で通る。ほかの種類では通らない
+  const why = "fixed a typo in the words only";
+  assert.deepEqual(run(c, [P], moved, `No-Change: PRM-1 code: ${why}`), [`- PRM-1 code: ${why}`]);
+  assert.deepEqual(run(c, [P], moved, `No-Change: PRM-1: ${why}`), [`- PRM-1 code: ${why}`]);
+  assert.deepEqual(run(c, [P], moved, `No-Change: PRM-1 page: ${why}`), ["PRM-1: code"]);
+  assert.throws(() => checkFollowConfig({ mode: "fail", textNeedsCode: "yes", units: [{ code: "^src/", name: "s", needs: { promise: { by: "any" } } }] }, "f.json"), /textNeedsCode/u);
+  assert.doesNotThrow(() => checkFollowConfig({ mode: "fail", textNeedsCode: false, units: [{ code: "^src/", name: "s", needs: { promise: { by: "any" } } }] }, "f.json"));
+});
+
 test("follow: the words of a changed promise are shown before and after, in the ledger and in its detail row, without failing", () => {
   const c = config({ promise: { by: "any" } });
   const D = "requirements/data/details.json";
