@@ -2899,8 +2899,8 @@
  {
   "promise": "PRM-90",
   "file": "follow.ts",
-  "find": "(promise|requirement|page|code|all)",
-  "replace": "(promise|requirement|page|all)",
+  "find": "(promise|requirement|page|code|lang|all)",
+  "replace": "(promise|requirement|page|lang|all)",
   "expect_red": [
    "TST-167"
   ],
@@ -2954,8 +2954,8 @@
  {
   "promise": "PRM-91",
   "file": "follow.ts",
-  "find": "const byRows = detailRowsMoved(dir, changed, read, base.promises, head.promises);",
-  "replace": "const byRows = new Map<string, string[]>();",
+  "find": "const { moved: byRows, stale } = detailRowsMoved(dir, changed, read, base.promises, head.promises);",
+  "replace": "const { stale } = detailRowsMoved(dir, changed, read, base.promises, head.promises); const byRows = new Map<string, string[]>();",
   "expect_red": [
    "TST-168"
   ],
@@ -3114,6 +3114,72 @@
    "TST-172"
   ],
   "why": "a count over its cap still ends with 0",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-96",
+  "file": "follow.ts",
+  "find": "for (const id of of.get(detail)!) stale.set(id, [...(stale.get(id) ?? []), file]);",
+  "replace": "",
+  "expect_red": [
+   "TST-173"
+  ],
+  "why": "a stale translation is never reported",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-96",
+  "file": "follow.ts",
+  "find": "isText(he) && bj === hj && be !== he",
+  "replace": "isText(he) && be !== he",
+  "expect_red": [
+   "TST-173"
+  ],
+  "why": "a row whose en and ja both changed is reported as a stale translation",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-96",
+  "file": "follow.ts",
+  "find": "if (bb.length === 1 && hh.length === 1 && isText(bj)",
+  "replace": "if (isText(bj)",
+  "expect_red": [
+   "TST-173"
+  ],
+  "why": "a number held by two rows on a side is judged by its first row",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-96",
+  "file": "follow.ts",
+  "find": "isText(bj) && isText(hj) && isText(be)",
+  "replace": "isText(be)",
+  "expect_red": [
+   "TST-173"
+  ],
+  "why": "a row whose ja is not text is reported as a stale translation",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-96",
+  "file": "follow.ts",
+  "find": "(n.need === \"lang\" || n.need === \"all\")",
+  "replace": "n.need === \"all\"",
+  "expect_red": [
+   "TST-173"
+  ],
+  "why": "a No-Change line for lang does not excuse a stale translation",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-96",
+  "file": "follow.ts",
+  "find": "code|lang|all))",
+  "replace": "code|all))",
+  "expect_red": [
+   "TST-173"
+  ],
+  "why": "a No-Change line for lang is not read",
   "by": "ledger-2026-12-28"
  }
 ]
