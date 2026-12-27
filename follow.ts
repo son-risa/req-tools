@@ -385,10 +385,27 @@ function keys(root: Node): (n: Node | undefined) => string {
   return key;
 }
 
-/** One key for a list of values: equal when the values are, the order of keys inside an object ignored.
- *  値の並びの鍵。値が等しいときに等しく、オブジェクトの中の鍵の順は見ない */
-const canon = (v: unknown[]): string =>
-  JSON.stringify(v, (_, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) : x));
+/** One key for a list of values: equal when the values are, the order of keys inside an object ignored. The sorted copy is
+ *  built one level at a time in a list, from the inside out, so deep JSON cannot overflow the stack (a replacer would).
+ *  値の並びの鍵。値が等しいときに等しく、オブジェクトの中の鍵の順は見ない。鍵を並べた写しを並びで内から作るので、深い JSON でも
+ *  stack があふれない（replacer では あふれる） */
+function canon(v: unknown[]): string {
+  const copy = new Map<object, unknown>();
+  const get = (x: unknown) => (x !== null && typeof x === "object" ? copy.get(x) : x);
+  const todo: [unknown, boolean][] = [[v, false]];
+  while (todo.length) {
+    const [n, done] = todo.pop()!;
+    if (n === null || typeof n !== "object" || copy.has(n)) continue;
+    const kids = Array.isArray(n) ? n : Object.values(n);
+    if (!done) {
+      todo.push([n, true]);
+      for (const k of kids) todo.push([k, false]);
+      continue;
+    }
+    copy.set(n, Array.isArray(n) ? n.map(get) : Object.fromEntries(Object.entries(n).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([k, x]) => [k, get(x)])));
+  }
+  return JSON.stringify(copy.get(v));
+}
 
 // The most characters shown for one value, and for one line of rows / 1 つの値、1 行の行の並びで出す字の上限
 const CUT = 2000;

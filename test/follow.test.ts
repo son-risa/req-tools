@@ -216,6 +216,10 @@ test("follow: with textNeedsCode, a promise whose words changed needs a file a t
   const after = promises({ "PRM-1": card("one", { module: "a", en: { b: "1", a: "one" } }) });
   assert.deepEqual(run(c, [P], after, "", before), []);
   assert.deepEqual(run(config({ promise: { by: "targets" } }), ["src/a.ts"], after, "", before), ["a: promise"]);
+  // words nested deep do not overflow the stack / 深く入れ子になった文でも stack があふれない
+  let deep: object = { a: "one" };
+  for (let i = 0; i < 100_000; i++) deep = { b: deep };
+  assert.deepEqual(run(c, [P], promises({ "PRM-1": card("one", { module: "a", en: deep }) })), ["PRM-1: code"]);
   // a No-Change line with code or all excuses it; another need does not / code か all の No-Change で通る。ほかの種類では通らない
   const why = "fixed a typo in the words only";
   assert.deepEqual(run(c, [P], moved, `No-Change: PRM-1 code: ${why}`), [`- PRM-1 code: ${why}`]);
