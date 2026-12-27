@@ -196,7 +196,7 @@ export function countLedger(dir: string, root = dirname(dirname(resolve(dir)))):
   for (const [prm, p] of promiseEntries) for (const tst of ids(p.check)) if (/^TST-\d+$/.test(tst)) tie(prm, testById.get(tst));
   const needsEntry = (prm: string): boolean => {
     const kinds = (testFiles.get(prm) ?? []).map((f) => kindOf.get(f)).filter((k) => k !== undefined);
-    return kinds.length > 0 && !kinds.includes("A") && kinds.every((k) => k === "B" || k === "C" || k === "D");
+    return kinds.length > 0 && kinds.every((k) => k === "B" || k === "C" || k === "D");
   };
   // Compare real paths, so a symlink that points out of the repository is not inside it.
   const realRoot = existsSync(root) ? realpathSync(root) : root;
