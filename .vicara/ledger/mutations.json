@@ -2950,5 +2950,38 @@
   ],
   "why": "only the order of keys inside a value moved, and the words count as changed",
   "by": "ledger-2026-12-27"
+ },
+ {
+  "promise": "PRM-91",
+  "file": "follow.ts",
+  "find": "const byRows = detailRowsMoved(dir, changed, read, base.promises, head.promises);",
+  "replace": "const byRows = new Map<string, string[]>();",
+  "expect_red": [
+   "TST-168"
+  ],
+  "why": "requirement detail rows are never looked at",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-91",
+  "file": "follow.ts",
+  "find": "if (canon(b.get(detail) ?? []) === canon(h.get(detail) ?? [])) continue;",
+  "replace": "continue;",
+  "expect_red": [
+   "TST-168"
+  ],
+  "why": "a changed row is never taken as changed words",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-91",
+  "file": "follow.ts",
+  "find": "found.set(x.id, [...(found.get(x.id) ?? []), ROW.map((f) => x[f])]);",
+  "replace": "found.set(x.id, [...(found.get(x.id) ?? []), ROW.map((f) => f === \"ja\" ? null : x[f])]);",
+  "expect_red": [
+   "TST-168"
+  ],
+  "why": "a ja-only change goes unseen",
+  "by": "ledger-2026-12-28"
  }
 ]
