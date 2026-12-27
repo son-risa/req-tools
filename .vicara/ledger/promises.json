@@ -1839,5 +1839,24 @@
    "subject": "Base main of the PR that adds this promise; code and tests come in the same PR"
   },
   "text_sha256": "ffc95328251a3b9bf7ee0ca7108adb1a9b61c840c838e406b99a39fbfa740795"
+ },
+ "PRM-96": {
+  "detail": "RD-96",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "follow.ts",
+  "from": [
+   "A-021"
+  ],
+  "check": "follow.test.ts > follow: with textNeedsCode, a row whose en changed while its ja stayed is a stale translation",
+  "break": "A pull request changes the English of a requirement detail and leaves its Japanese as it was, and CI passes, so the Japanese pages keep the old meaning",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "ba6d83a",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; code and tests come in the same PR"
+  },
+  "text_sha256": "1de0408402fd5cb21a71498934d9fdf2f0838705f3e738b08ff3a7fd20fe849c"
  }
 }

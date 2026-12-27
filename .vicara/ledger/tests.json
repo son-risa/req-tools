@@ -1200,5 +1200,12 @@
   "promises": [
    "PRM-95"
   ]
+ },
+ "TST-173": {
+  "name": "follow.test.ts > follow: with textNeedsCode, a row whose en changed while its ja stayed is a stale translation",
+  "runner": "node",
+  "promises": [
+   "PRM-96"
+  ]
  }
 }
