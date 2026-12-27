@@ -264,6 +264,12 @@ test("follow: with textNeedsCode, a row whose en changed while its ja stayed is 
   assert.deepEqual(run(c, [R, "src/a.ts"], row("one, more", null), "", row("one", null)), ["a: promise"]);
   const twice = (a: string) => side({ RD: [{ id: "RD-1", en: a, ja: "一" }, { id: "RD-1", en: "uno", ja: "一" }] });
   assert.deepEqual(run(c, [R, "src/a.ts"], twice("one, more"), "", twice("one")), ["a: promise"]);
+  // one line for all passes both the code and the lang finding; another promise's lang line passes neither
+  // all の 1 行で code と lang の両方が通る。ほかの約束の lang の行ではどちらも通らない
+  assert.deepEqual(run(c, [R], row("one, more"), `No-Change: PRM-1: ${why}`, base), [`- PRM-1 code: ${why}`, `- PRM-1 lang: ${why}`]);
+  assert.deepEqual(run(c, [R], row("one, more"), `No-Change: PRM-2 lang: ${why}`, base), ["PRM-1: code", "PRM-1: lang"]);
+  // an en that is empty on a side is not text, so the row is not looked at / 片側で空の en は文字列でないので見ない
+  assert.deepEqual(run(c, [R, "src/a.ts"], row(""), "", base), ["a: promise"]);
   // off unless asked / 頼まなければ見ない
   assert.deepEqual(run(config({ promise: { by: "targets" } }), [R, "src/a.ts"], row("one, more"), "", base), ["a: promise"]);
 });

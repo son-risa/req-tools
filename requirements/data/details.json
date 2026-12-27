@@ -807,8 +807,8 @@
    "from": [
     "A-021"
    ],
-   "en": "With textNeedsCode set to true in follow.json, drift.ts --pr also reports under its number, and fails the run, a promise active on both sides with the same detail number when a changed JSON file outside the ledger holds exactly one row with that number on each side and that row's en changed while its ja, text on both sides, stayed the same, whether or not a file a target ties to the promise changed; a No-Change line with lang or all for that number excuses it. A change to the ja alone, a row whose ja is not text, or a number held by more than one row on a side gives no such line. With textNeedsCode off, nothing changes.",
-   "ja": "follow.json の textNeedsCode が true なら、drift.ts --pr は、枝の両側で有効で detail の番号が同じ約束について、台帳の外の変わった JSON の file の両側にその番号の行がちょうど 1 行ずつあり、その行の en が変わって ja（両側とも文字列）が同じままなら、的で結ばれた file が変わったかを問わず、番号で挙げて run を赤にする。その番号の lang か all の No-Change の行があれば通す。ja だけの変化、ja が文字列でない行、片側に 2 行以上ある番号ではこの行を出さない。textNeedsCode が無いか false なら何も変わらない"
+   "en": "With textNeedsCode set to true in follow.json, drift.ts --pr also reports under its number, and fails the run, a promise active on both sides with the same detail number when a changed JSON file outside the ledger holds exactly one row with that number on each side and that row's en and ja are non-empty text on both sides and its en changed while its ja stayed the same, whether or not a file a target ties to the promise changed or any target ties it at all; a No-Change line with lang or all for that number excuses it. A change to the ja alone, a row whose en or ja is not non-empty text on a side, or a number held by more than one row on a side gives no such line. With textNeedsCode off, nothing changes.",
+   "ja": "follow.json の textNeedsCode が true なら、drift.ts --pr は、枝の両側で有効で detail の番号が同じ約束について、台帳の外の変わった JSON の file の両側にその番号の行がちょうど 1 行ずつあり、その行の en と ja が両側とも空でない文字列で、en が変わって ja が同じままなら、的で結ばれた file が変わったかや的で結ばれているかを問わず、番号で挙げて run を赤にする。その番号の lang か all の No-Change の行があれば通す。ja だけの変化、片側で en か ja が空でない文字列でない行、片側に 2 行以上ある番号ではこの行を出さない。textNeedsCode が無いか false なら何も変わらない"
   }
  ]
 }
