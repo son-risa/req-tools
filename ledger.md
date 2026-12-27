@@ -89,7 +89,7 @@ When `requirements.json` is there, it counts live requirements that no active pr
 | `a_without_requirement` | `A` entries with no live requirement and no `no_requirement` (rule 2) |
 | `promise_without_entry` | active promises tied only to `B` to `D` tests, with no valid `no_entry` (rule 3) |
 
-Apart from these, it counts promises in any state whose `no_entry` is not of the shape in rule 3. A `_upstream` that is not a list of paths inside the repository is a broken file.
+Apart from these, and without a `--max` name, it counts active promises not yet judged by rule 3: none of their test files is indexed, at least one is unsorted under `_upstream`, and they carry no valid `no_entry`. They move to `promise_without_entry` or drop out as the index sorts their files. It also counts promises in any state whose `no_entry` is not of the shape in rule 3. A `_upstream` that is not a list of paths inside the repository is a broken file.
 
 Without `--max` it ends with 0 whatever the gaps are, and with 2 when a file cannot be read or is not an object or a list of objects. Each repo may print it in CI: a gap does not fail the build, a broken file does.
 

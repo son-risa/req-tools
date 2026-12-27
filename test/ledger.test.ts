@@ -297,6 +297,42 @@ test("countLedger counts active promises tied only to B-D tests that give no no_
   }
 });
 
+test("countLedger counts active promises tied only to unsorted upstream tests apart, as not yet judged", () => {
+  const ok = { en: "Could not trace the call", ja: "追えない" };
+  const r = repo(["up/u1.test.ts", "up/u2.test.ts", "up/b.test.ts", "up/a.test.ts", "t/own.test.ts"], {
+    "promises.json": {
+      "PRM-1": { state: "active", en: "only unsorted", ja: "あ" },
+      "PRM-2": { state: "active", en: "unsorted and B", ja: "い" },
+      "PRM-3": { state: "active", en: "unsorted and A", ja: "う" },
+      "PRM-4": { state: "active", en: "unsorted, with a reason", ja: "え", no_entry: ok },
+      "PRM-5": { state: "retired", en: "retired", ja: "お" },
+      "PRM-6": { state: "active", en: "unindexed outside upstream", ja: "か" },
+      "PRM-7": { state: "current", en: "unsorted via check", ja: "き", check: ["TST-6"] },
+    },
+    "tests.json": {
+      "TST-1": { file: "up/u1.test.ts", promises: ["PRM-1", "PRM-2", "PRM-3", "PRM-4", "PRM-5"] },
+      "TST-2": { file: "up/b.test.ts", promises: ["PRM-2"] },
+      "TST-3": { file: "up/a.test.ts", promises: ["PRM-3"] },
+      "TST-4": { file: "t/own.test.ts", promises: ["PRM-6"] },
+      "TST-6": { file: "up/u2.test.ts" },
+    },
+    "test-index.json": {
+      _upstream: ["up"],
+      "up/b.test.ts": { kind: "B" },
+      "up/a.test.ts": { kind: "A", no_requirement: "Requirement not yet decided" },
+    },
+  });
+  try {
+    const c = countLedger(r.dir);
+    assert.deepEqual(c.promisesPendingSort, ["PRM-1", "PRM-7"]);
+    assert.deepEqual(c.promisesWithoutEntry, ["PRM-2"], "a promise counted here is not also pending");
+    assert.match(report(c), /^active promises not yet judged, tied to unsorted _upstream tests only: 2 \(PRM-1, PRM-7\)$/m);
+    assert.doesNotMatch(report(c), /^# code files/m);
+  } finally {
+    r.done();
+  }
+});
+
 test("main --max ends with 1 only when a capped count is over its max, and with 2 on a bad --max", () => {
   const r = repo(["up/1.test.ts", "up/2.test.ts", "t/a.test.ts"], {
     "promises.json": { "PRM-1": { state: "active", en: "a", ja: "あ" } },

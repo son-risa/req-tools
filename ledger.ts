@@ -56,6 +56,8 @@ export type LedgerCount = {
   indexAWithoutRequirement: string[];
   /** Active promises whose tied test files are all indexed as B, C or D (none A, at least one indexed), with no valid `no_entry`. */
   promisesWithoutEntry: string[];
+  /** Active promises with no valid `no_entry` and no tied test file indexed, at least one tied file being unsorted under `_upstream`: not yet judged, and not capped by `--max`. */
+  promisesPendingSort: string[];
   /** Promises whose `no_entry` is not {en, ja} with `en` starting with one of NO_ENTRY_STARTS. */
   noEntryBadShape: string[];
 };
@@ -73,7 +75,7 @@ export const MAX_NAMES = {
   promise_without_entry: "promisesWithoutEntry",
 } as const;
 
-type Extra = "testsMissing" | "mutationsMissing" | "mutationsWithoutPromise" | "requirements" | "requirementsWithoutPromise" | "indexEntries" | "indexFileMissing" | "indexBadRequirement" | "indexBadKind" | "indexExcluded" | "indexUnsorted" | "indexAWithoutRequirement" | "promisesWithoutEntry" | "noEntryBadShape";
+type Extra = "testsMissing" | "mutationsMissing" | "mutationsWithoutPromise" | "requirements" | "requirementsWithoutPromise" | "indexEntries" | "indexFileMissing" | "indexBadRequirement" | "indexBadKind" | "indexExcluded" | "indexUnsorted" | "indexAWithoutRequirement" | "promisesWithoutEntry" | "promisesPendingSort" | "noEntryBadShape";
 
 export class ReadError extends Error {}
 
@@ -198,6 +200,13 @@ export function countLedger(dir: string, root = dirname(dirname(resolve(dir)))):
     const kinds = (testFiles.get(prm) ?? []).map((f) => kindOf.get(f)).filter((k) => k !== undefined);
     return kinds.length > 0 && kinds.every((k) => k === "B" || k === "C" || k === "D");
   };
+  const unsorted = upstreamFiles(root, upstreamPaths(indexData, file("test-index.json"))).filter((f) => !indexed.has(f));
+  const unsortedSet = new Set(unsorted);
+  // No tied file has a kind yet, and one waits under `_upstream`: needsEntry cannot judge it until the index sorts that file.
+  const pendingSort = (prm: string): boolean => {
+    const files = testFiles.get(prm) ?? [];
+    return files.every((f) => kindOf.get(f) === undefined) && files.some((f) => unsortedSet.has(f));
+  };
   // Compare real paths, so a symlink that points out of the repository is not inside it.
   const realRoot = existsSync(root) ? realpathSync(root) : root;
   const inside = (key: string): boolean => {
@@ -228,17 +237,18 @@ export function countLedger(dir: string, root = dirname(dirname(resolve(dir)))):
     }),
     indexBadKind: sorted.filter(([, t]) => !(TEST_KINDS as readonly unknown[]).includes(t.kind)).map(([k, t]) => `${k}: ${String(t.kind)}`),
     indexExcluded: index.length - sorted.length,
-    indexUnsorted: upstreamFiles(root, upstreamPaths(indexData, file("test-index.json"))).filter((f) => !indexed.has(f)),
+    indexUnsorted: unsorted,
     indexAWithoutRequirement: sorted
       .filter(([, t]) => t.kind === "A" && !ids(t.requirements).some((r) => live.has(r)) && !isText(t.no_requirement))
       .map(([k]) => k),
     promisesWithoutEntry: promiseEntries.filter(([id, p]) => isActive(p) && needsEntry(id) && !noEntryValid(p.no_entry)).map(([id]) => id),
+    promisesPendingSort: promiseEntries.filter(([id, p]) => isActive(p) && pendingSort(id) && !noEntryValid(p.no_entry)).map(([id]) => id),
     noEntryBadShape: promiseEntries.filter(([, p]) => p.no_entry !== undefined && !noEntryValid(p.no_entry)).map(([id]) => id),
   };
 }
 
 export function report(counted: Omit<LedgerCount, Extra> & Partial<LedgerCount>): string {
-  const c = { testsMissing: 0, mutationsMissing: 0, mutationsWithoutPromise: 0, requirements: 0, requirementsWithoutPromise: [], indexEntries: 0, indexFileMissing: [], indexBadRequirement: [], indexBadKind: [], indexExcluded: 0, indexUnsorted: [], indexAWithoutRequirement: [], promisesWithoutEntry: [], noEntryBadShape: [], ...counted };
+  const c = { testsMissing: 0, mutationsMissing: 0, mutationsWithoutPromise: 0, requirements: 0, requirementsWithoutPromise: [], indexEntries: 0, indexFileMissing: [], indexBadRequirement: [], indexBadKind: [], indexExcluded: 0, indexUnsorted: [], indexAWithoutRequirement: [], promisesWithoutEntry: [], promisesPendingSort: [], noEntryBadShape: [], ...counted };
   const some = (xs: string[]) => `${xs.length}${xs.length ? ` (${xs.slice(0, 5).join(", ")})` : ""}`;
   const unknown = Object.entries(c.unknownFields).sort().map(([k, n]) => `${k} ${n}`).join(", ") || "none";
   return [
@@ -259,6 +269,7 @@ export function report(counted: Omit<LedgerCount, Extra> & Partial<LedgerCount>)
     `upstream test files unsorted: ${some(c.indexUnsorted)}`,
     `test-index A without a live requirement or no_requirement: ${some(c.indexAWithoutRequirement)}`,
     `active promises tied only to B-D tests without no_entry: ${some(c.promisesWithoutEntry)}`,
+    `active promises not yet judged, tied to unsorted _upstream tests only: ${some(c.promisesPendingSort)}`,
     `no_entry not {en, ja} with a known start: ${some(c.noEntryBadShape)}`,
   ].join("\n");
 }
