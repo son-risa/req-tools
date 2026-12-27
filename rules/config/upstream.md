@@ -9,6 +9,7 @@ Status: a proposal. It becomes a rule after a rehearsal shows it is no worse tha
 3. When a list of your changes as patches is wanted (to review, to offer upstream), make it from the history (`git format-patch upstream/main..main`). Patches are an output, not a source kept by hand.
 4. When upstream adopts one of your changes, the next intake resolves it in the merge, or you revert your commit before the merge. Write which in the intake's pull request.
 5. Measure each intake: the upstream commits taken, the files that conflicted, the hours, the tokens, and the holes found after it. Compare per conflicting file, since intakes differ in size.
+6. Run the upstream tests at each intake, and sort every upstream test file by kind in `test-index.json` (see "Upstream-test index" in `../../ledger.md`). Only entrance (`A`) tests back promises; the others need no requirement.
 
 ## Why not keep patch files by hand
 
