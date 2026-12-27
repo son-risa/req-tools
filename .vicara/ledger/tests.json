@@ -1158,5 +1158,12 @@
   "promises": [
    "PRM-89"
   ]
+ },
+ "TST-167": {
+  "name": "follow.test.ts > follow: with textNeedsCode, a promise whose words changed needs a file a target ties to it to change too",
+  "runner": "node",
+  "promises": [
+   "PRM-90"
+  ]
  }
 }

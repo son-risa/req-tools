@@ -189,6 +189,35 @@ test("follow: a wrong setting is refused by name", () => {
   bad({ mode: "fail", units: [{ ...unit, needs: { requirement: [{ file: "a", at: "rows", wher: { gate: "$1" } }] } }] }, /requirement\[0\]\.wher/u);
 });
 
+test("follow: with textNeedsCode, a promise whose words changed needs a file a target ties to it to change too", () => {
+  const c: FollowConfig = { ...config({ promise: { by: "targets" } }), textNeedsCode: true };
+  const moved = promises({ "PRM-1": card("one, now longer", { module: "a" }) });
+  assert.deepEqual(run(c, [P], moved), ["PRM-1: code"]);
+  assert.match(followLines(result(c, [P], moved)), /^✗ PRM-1: the promise changed, but no file a target ties to it did .*src\/a\.ts/mu);
+  assert.match(followLines(result(c, [P], moved)), /\[promise\|requirement\|page\|code\|all\]/u);
+  // the tied file changed with it / 結ばれた file も変わった
+  assert.deepEqual(run(c, [P, "src/a.ts"], moved), []);
+  // off unless asked / 頼まなければ見ない
+  assert.deepEqual(run(config({ promise: { by: "targets" } }), [P], moved), []);
+  // a target only on one side still ties the file / 片側にだけある的でも結ぶ
+  const away = { ...moved, [M]: [{ file: "src/c.ts", promise: "PRM-1" }, { file: "src/b.ts", promise: "PRM-3" }] };
+  assert.deepEqual(run(c, [P, M, "src/a.ts"], away), []);
+  assert.deepEqual(run(c, [P, M], away), ["PRM-1: code"]);
+  assert.deepEqual(result(c, [P, M], away).missing[0]!.files, ["src/a.ts", "src/c.ts"]);
+  // untied, added, retired, or only a check name changed: not this check / 的の無い・足した・引退した・試験の名だけ: ここでは見ない
+  assert.deepEqual(run(c, [P], promises({ "PRM-2": card("two, more") })), []);
+  assert.deepEqual(run(c, [P, M], { ...promises({ "PRM-4": card("four") }), [M]: [...(BASE[M] as object[]), { file: "src/d.ts", promise: "PRM-4" }] }), []);
+  assert.deepEqual(run(c, [P], promises({ "PRM-1": card("one", { module: "a", state: "retired" }) })), []);
+  assert.deepEqual(run(c, [P], promises({ "PRM-1": card("one", { module: "a", check: "t2" }) })), []);
+  // a No-Change line with code or all excuses it; another need does not / code か all の No-Change で通る。ほかの種類では通らない
+  const why = "fixed a typo in the words only";
+  assert.deepEqual(run(c, [P], moved, `No-Change: PRM-1 code: ${why}`), [`- PRM-1 code: ${why}`]);
+  assert.deepEqual(run(c, [P], moved, `No-Change: PRM-1: ${why}`), [`- PRM-1 code: ${why}`]);
+  assert.deepEqual(run(c, [P], moved, `No-Change: PRM-1 page: ${why}`), ["PRM-1: code"]);
+  assert.throws(() => checkFollowConfig({ mode: "fail", textNeedsCode: "yes", units: [{ code: "^src/", name: "s", needs: { promise: { by: "any" } } }] }, "f.json"), /textNeedsCode/u);
+  assert.doesNotThrow(() => checkFollowConfig({ mode: "fail", textNeedsCode: false, units: [{ code: "^src/", name: "s", needs: { promise: { by: "any" } } }] }, "f.json"));
+});
+
 test("follow: the words of a changed promise are shown before and after, in the ledger and in its detail row, without failing", () => {
   const c = config({ promise: { by: "any" } });
   const D = "requirements/data/details.json";

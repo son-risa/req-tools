@@ -753,6 +753,14 @@
    ],
    "en": "drift.ts --pr prints, before and after, each field that says what an added, changed or retired promise is (state, text, name, ja, detail, text_sha256, requirement), and each text field (ja, en, text) of every row, at any depth, with an active promise's detail number in a changed JSON file outside the ledger (all of that number's rows in file order when there is more than one), also when only that row changed; it shows nothing when the promises file is missing or not JSON, and it never changes the exit value.",
    "ja": "drift.ts --pr は、足した・変えた・引退した約束の、何を約束するかを言う欄（state・text・name・ja・detail・text_sha256・requirement）と、台帳の外の変わった JSON の file にある、有効な約束の detail の番号の行すべて（深さを問わない。同じ番号の行が 2 つ以上なら、その番号の行すべてを file の順に）の文の欄（ja・en・text）を、その行だけが変わったときも、前と後で出す。約束の file が無いか JSON でないときは何も出さず、終わりの値は変えない"
+  },
+  {
+   "id": "RD-90",
+   "from": [
+    "A-021"
+   ],
+   "en": "With textNeedsCode set to true in follow.json, drift.ts --pr reports under its number, and fails the run, a promise that is active on both sides of the branch and whose words (text, name, ja, detail, text_sha256, requirement) changed while the branch changed none of the files that a target ties to it before or after; a No-Change line with code or all for that number excuses it, and a promise that was added, retired or is tied by no target is not looked at this way.",
+   "ja": "follow.json の textNeedsCode が true なら、drift.ts --pr は、枝の両側で有効で文（text・name・ja・detail・text_sha256・requirement）が変わったのに、変える前か後の的で結ばれた file を枝が 1 つも変えていない約束を、番号で挙げて run を赤にする。その番号の code か all の No-Change の行があれば通し、足した・引退した・的で結ばれていない約束はこの向きでは見ない"
   }
  ]
 }

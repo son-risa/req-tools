@@ -28,7 +28,7 @@ export type FollowResult = { missing: Finding[]; excused: string[]; looked: numb
 const NEEDS = ["promise", "requirement", "page"] as const;
 // Within one line: a pattern that crosses the line break takes the next line (a trailer) for the reason
 // 1 行の中だけ。改行を越えると、次の行（末尾の署名）を理由と読む
-const NOTE = /^No-Change:[ \t]*(\S+?)(?:[ \t]+(promise|requirement|page|all))?[ \t]*:[ \t]+(\S.{9,})$/gmu;
+const NOTE = /^No-Change:[ \t]*(\S+?)(?:[ \t]+(promise|requirement|page|code|all))?[ \t]*:[ \t]+(\S.{9,})$/gmu;
 
 const isObject = (v: unknown): v is Json => !!v && typeof v === "object" && !Array.isArray(v);
 const isText = (v: unknown): v is string => typeof v === "string" && v !== "";
@@ -49,8 +49,9 @@ export function checkFollowConfig(x: unknown, file: string): FollowConfig {
     for (const k of Object.keys(o)) if (!k.startsWith("_") && !keys.includes(k)) bad.push(`${at}${k}（知らない欄）`);
   };
   const c = isObject(x) ? x : {};
-  known(c, ["mode", "ledger", "units"], "");
+  known(c, ["mode", "ledger", "textNeedsCode", "units"], "");
   if (!["fail", "list"].includes(c.mode)) bad.push("mode（fail か list）");
+  if (c.textNeedsCode !== undefined && typeof c.textNeedsCode !== "boolean") bad.push("textNeedsCode（true か false）");
   if (c.ledger !== undefined && !isText(c.ledger)) bad.push("ledger（空でない文字列）");
   if (!Array.isArray(c.units) || !c.units.length) bad.push("units（空でない配列）");
   else
@@ -259,6 +260,21 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
       else left.push(need);
     }
     if (left.length) missing.push({ name, needs: left, files: [...new Set(left.flatMap((n) => g.first.get(n)!))] });
+  }
+  // The other way: what an active promise says changed, but no file a target ties to it did.
+  // An added or retired promise is left to the check above; a promise no target ties is named as untied.
+  // 逆向き: 有効な約束の文が変わったのに、的で結ばれた file が 1 つも変わっていない。
+  // 足した・引退した約束は上の確かめに任せる。的の無い約束は untied で挙げる
+  if (config.textNeedsCode) {
+    const [base, head] = bothLedgers();
+    for (const id of movedIds()) {
+      if (!says(base.promises[id]) || !says(head.promises[id])) continue;
+      const files = [...new Set([base, head].flatMap((l) => l.targets.filter((t) => t.promise === id && isText(t.file)).map((t) => t.file as string)))];
+      if (!files.length || files.some((f) => changed.includes(f))) continue;
+      const note = notes.find((n) => n.name === id && (n.need === "code" || n.need === "all"));
+      if (note) excused.push(`${id} code: ${note.reason}`);
+      else missing.push({ name: id, needs: ["code"], files });
+    }
   }
   let untied: string[] = [];
   const lost = missing.filter((f) => f.needs.includes("promise")).map((f) => ({ name: f.name, ...groups.get(f.name)! }));
@@ -506,7 +522,10 @@ function ids(of: string[]): string {
 
 /** The lines `drift.ts --pr` prints / drift.ts --pr が出す行 */
 export function followLines(r: FollowResult): string {
-  const out = r.missing.map((m) => `✗ ${m.name}: ${m.needs.join(", ")} did not change with the code / コードと一緒に変わっていない（${m.files.join("・")}）`);
+  const out = r.missing.map((m) =>
+    m.needs[0] === "code"
+      ? `✗ ${m.name}: the promise changed, but no file a target ties to it did / 約束が変わったのに、的で結ばれた file が 1 つも変わっていない（${m.files.join("・")}）`
+      : `✗ ${m.name}: ${m.needs.join(", ")} did not change with the code / コードと一緒に変わっていない（${m.files.join("・")}）`);
   out.push(...r.excused.map((e) => `- No-Change ${e}`));
   if (r.untied.length) {
     out.push(`  ${r.untied.join(", ")}: added or changed here, but no target ties it to a file; a target to the file above counts it / この枝で足したか変えたが、的でどの file とも結ばれていない。上の file と的で結べば数える`);
@@ -517,7 +536,7 @@ export function followLines(r: FollowResult): string {
   if (r.missing.length) {
     out.push(
       "Change them in this pull request, or say why the behaviour is the same in a commit message / この PR で直すか、動きが同じ理由を commit 文に書く:",
-      "  No-Change: <name> [promise|requirement|page|all]: <reason, 10 characters or more / 理由を 10 字以上>",
+      "  No-Change: <name> [promise|requirement|page|code|all]: <reason, 10 characters or more / 理由を 10 字以上>",
     );
   }
   if (r.changes.length) {
