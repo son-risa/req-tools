@@ -840,7 +840,7 @@
     "find": "return r.missing.length && config.mode === \"fail\" ? 1 : 0;"
    },
    "parent": null,
-   "reader": "follow.ts:616"
+   "reader": "follow.ts:677"
   },
   {
    "id": "ST-048",
@@ -857,7 +857,7 @@
     "find": "const dir = config.ledger ?? \".vicara/ledger\";"
    },
    "parent": null,
-   "reader": "follow.ts:119"
+   "reader": "follow.ts:121"
   },
   {
    "id": "ST-049",
@@ -874,7 +874,7 @@
     "find": "const compiled: [FollowUnit, RegExp][] = config.units.map("
    },
    "parent": null,
-   "reader": "follow.ts:181"
+   "reader": "follow.ts:183"
   },
   {
    "id": "ST-050",
@@ -885,13 +885,13 @@
    "entry": "無し（file を直して PR で入れる）",
    "kind": "config",
    "default": "false",
-   "effect": "true: 枝の両側で有効な約束の文が変わったのに、的で結ばれた file が 1 つも変わっていなければ、その約束を抜けにする（No-Change の種類は code）",
+   "effect": "true: 枝の両側で有効な約束の文（台帳の欄か、台帳の外の detail の番号の行の ja・en・text）が変わったのに、的で結ばれた file が 1 つも変わっていなければ、その約束を抜けにする（No-Change の種類は code）",
    "reader_mark": {
     "file": "follow.ts",
     "find": "if (config.textNeedsCode) {"
    },
    "parent": null,
-   "reader": "follow.ts:268"
+   "reader": "follow.ts:270"
   }
  ],
  "SCL": {

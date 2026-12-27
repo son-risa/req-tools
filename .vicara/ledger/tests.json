@@ -1165,5 +1165,12 @@
   "promises": [
    "PRM-90"
   ]
+ },
+ "TST-168": {
+  "name": "follow.test.ts > follow: with textNeedsCode, a change to only the ja words of a promise's requirement detail row needs a tied file to change too",
+  "runner": "node",
+  "promises": [
+   "PRM-91"
+  ]
  }
 }

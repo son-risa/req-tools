@@ -13,7 +13,9 @@ type Json = Record<string, any>;
 export type Side = "base" | "head";
 /** The text of a file on one side of the branch, or null when it is not there / 枝の片側の file の中身。無ければ null */
 export type ReadSide = (side: Side, path: string) => string | null;
-export type Finding = { name: string; files: string[]; needs: string[] };
+/** rows: for a promise found by textNeedsCode only because the rows with its detail number changed, the files those rows are in
+ *  rows: textNeedsCode が、detail の番号の行が変わったことだけで挙げた約束の、その行のある file */
+export type Finding = { name: string; files: string[]; needs: string[]; rows?: string[] };
 /** untied: promises the branch added or changed that no target ties to a file; only when a promise did not follow by target
  *  unwritten: for each unit that did not follow by the named file, that file and the changed promises it does not name
  *  untied: 枝で足したか変えた約束のうち、どの file とも的で結ばれていないもの。的で見て約束の抜けがあるときだけ挙げる
@@ -267,13 +269,18 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
   // 足した・引退した約束は上の確かめに任せる。的の無い約束はここでは見ない
   if (config.textNeedsCode) {
     const [base, head] = bothLedgers();
-    for (const id of movedIds()) {
+    const inLedger = new Set(movedIds());
+    // A promise whose words live in a requirement detail row (its `detail`) keeps only an English hash in the ledger,
+    // so a change to the row's ja alone leaves the ledger as it was: look at the rows too.
+    // 文を要件詳細の行（detail）に置く約束は、台帳には英語の hash しか持たない。行の ja だけが変わっても台帳は変わらないので、行も見る
+    const byRows = detailRowsMoved(dir, changed, read, base.promises, head.promises);
+    for (const id of [...new Set([...inLedger, ...byRows.keys()])].sort()) {
       if (!says(base.promises[id]) || !says(head.promises[id])) continue;
       const files = [...new Set([base, head].flatMap((l) => l.targets.filter((t) => t.promise === id && isText(t.file)).map((t) => t.file as string)))];
       if (!files.length || files.some((f) => changed.includes(f))) continue;
       const note = notes.find((n) => n.name === id && (n.need === "code" || n.need === "all"));
       if (note) excused.push(`${id} code: ${note.reason}`);
-      else missing.push({ name: id, needs: ["code"], files });
+      else missing.push({ name: id, needs: ["code"], files, ...(inLedger.has(id) ? {} : { rows: byRows.get(id)! }) });
     }
   }
   let untied: string[] = [];
@@ -293,6 +300,59 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
   } catch (e) {
     return { missing, excused, looked, untied, unwritten, changes: [], changesError: e instanceof Error ? e.message : String(e) };
   }
+}
+
+/** The promises, active on both sides with the same detail number, whose rows with that number changed a text field
+ *  (ja, en, text) in a changed JSON file outside the ledger, with those files. Only a file that holds rows of the number on both
+ *  sides counts, so a row copied into a file, moved to another or removed is no change here. A file that is not JSON on a side has no rows there.
+ *  両側で有効で detail の番号が同じ約束のうち、台帳の外の変わった JSON の file で、その番号の行の文の欄（ja・en・text）が変わったものと、その file。
+ *  両側にその番号の行を持つ file だけを数え、写した・よそへ移した・消した行はここでは変化とみない。片側で JSON でない file は、その側に行が無いとみる */
+function detailRowsMoved(dir: string, changed: string[], read: ReadSide, base: Json, head: Json): Map<string, string[]> {
+  const holds = (c: unknown): c is Json => isObject(c) && isText(c.detail) && ["active", "current"].includes(c.state);
+  const of = new Map<string, string[]>();
+  for (const [id, c] of Object.entries(head)) {
+    if (id.startsWith("PRM-") && holds(c) && holds(base[id]) && base[id].detail === c.detail) of.set(c.detail, [...(of.get(c.detail) ?? []), id]);
+  }
+  const out = new Map<string, string[]>();
+  if (!of.size) return out;
+  // Every row with one of the numbers, at any depth, in the order written / 番号の行を、深さを問わず書いた順に
+  const rows = (side: Side, file: string): Map<string, unknown[]> => {
+    const found = new Map<string, unknown[]>();
+    let v: unknown;
+    try {
+      const text = read(side, file);
+      if (text === null) return found;
+      v = JSON.parse(text);
+    } catch {
+      return found;
+    }
+    const todo: unknown[] = [v];
+    while (todo.length) {
+      const x = todo.pop();
+      if (Array.isArray(x)) for (let i = x.length - 1; i >= 0; i--) todo.push(x[i]);
+      else if (isObject(x)) {
+        if (isText(x.id) && of.has(x.id)) found.set(x.id, [...(found.get(x.id) ?? []), ROW.map((f) => x[f])]);
+        for (const w of Object.values(x).reverse()) todo.push(w);
+      }
+    }
+    return found;
+  };
+  for (const file of changed) {
+    if (!file.endsWith(".json") || file.startsWith(`${dir}/`)) continue;
+    const [b, h] = [rows("base", file), rows("head", file)];
+    // The distinct words of the rows, in a fixed order, so the order of rows that repeat a number is no change /
+    // 行の文の違うものだけを決まった順に並べる。同じ番号の行の並びが変わっても変化とみない
+    const kinds = (l: unknown[]): string => [...new Set(l.map((r) => canon([r])))].sort().join("\n");
+    for (const detail of new Set([...b.keys(), ...h.keys()])) {
+      const [bb, hh] = [b.get(detail), h.get(detail)];
+      // Only a row held on both sides of this file was edited; a row copied in, moved away or removed is left to the other checks /
+      // この file の両側に在る行だけを直したとみる。写した・よそへ移した・消した行は、ほかの確かめに任せる
+      if (bb === undefined || hh === undefined) continue;
+      if (kinds(bb) === kinds(hh)) continue;
+      for (const id of of.get(detail)!) out.set(id, [...(out.get(id) ?? []), file]);
+    }
+  }
+  return out;
 }
 
 // The ledger fields that say what a promise is; a check name or a date is left out / 約束が何かを言う欄。試験の名や日付は出さない
@@ -550,7 +610,8 @@ function ids(of: string[]): string {
 export function followLines(r: FollowResult): string {
   const out = r.missing.map((m) =>
     m.needs[0] === "code"
-      ? `✗ ${m.name}: the promise changed, but no file a target ties to it did / 約束が変わったのに、的で結ばれた file が 1 つも変わっていない（${m.files.join("・")}）`
+      ? `✗ ${m.name}: the promise changed${m.rows ? ` (the rows with its detail number in ${m.rows.join(", ")}; ja counts too)` : ""}, but no file a target ties to it did / 約束が変わったのに${m.rows ? `（${m.rows.join("・")} の detail の番号の行。ja も数える）` : ""}、的で結ばれた file が 1 つも変わっていない（${m.files.join("・")}）。` +
+        `If only the wording or a translation was fixed and the behaviour is the same: No-Change: ${m.name} code: <reason> / 文か訳を直しただけで動きが同じなら No-Change: ${m.name} code: <理由>`
       : `✗ ${m.name}: ${m.needs.join(", ")} did not change with the code / コードと一緒に変わっていない（${m.files.join("・")}）`);
   out.push(...r.excused.map((e) => `- No-Change ${e}`));
   if (r.untied.length) {

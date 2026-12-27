@@ -2950,5 +2950,71 @@
   ],
   "why": "only the order of keys inside a value moved, and the words count as changed",
   "by": "ledger-2026-12-27"
+ },
+ {
+  "promise": "PRM-91",
+  "file": "follow.ts",
+  "find": "const byRows = detailRowsMoved(dir, changed, read, base.promises, head.promises);",
+  "replace": "const byRows = new Map<string, string[]>();",
+  "expect_red": [
+   "TST-168"
+  ],
+  "why": "requirement detail rows are never looked at",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-91",
+  "file": "follow.ts",
+  "find": "if (kinds(bb) === kinds(hh)) continue;",
+  "replace": "continue;",
+  "expect_red": [
+   "TST-168"
+  ],
+  "why": "a changed row is never taken as changed words",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-91",
+  "file": "follow.ts",
+  "find": "if (bb === undefined || hh === undefined) continue;",
+  "replace": "",
+  "expect_red": [
+   "TST-168"
+  ],
+  "why": "a row removed, copied into another file or moved away is taken as changed words",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-91",
+  "file": "follow.ts",
+  "find": "[...new Set(l.map((r) => canon([r])))].sort().join(\"\\n\")",
+  "replace": "l.map((r) => canon([r])).join(\"\\n\")",
+  "expect_red": [
+   "TST-168"
+  ],
+  "why": "only the order of rows that repeat a number moved, and the words count as changed",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-91",
+  "file": "follow.ts",
+  "find": "[...new Set(l.map((r) => canon([r])))].sort()",
+  "replace": "[...l.map((r) => canon([r]))].sort()",
+  "expect_red": [
+   "TST-168"
+  ],
+  "why": "an identical row added again in the same file counts as changed words",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-91",
+  "file": "follow.ts",
+  "find": "found.set(x.id, [...(found.get(x.id) ?? []), ROW.map((f) => x[f])]);",
+  "replace": "found.set(x.id, [...(found.get(x.id) ?? []), ROW.map((f) => f === \"ja\" ? null : x[f])]);",
+  "expect_red": [
+   "TST-168"
+  ],
+  "why": "a ja-only change goes unseen",
+  "by": "ledger-2026-12-28"
  }
 ]

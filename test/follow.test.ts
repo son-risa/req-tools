@@ -239,6 +239,70 @@ test("follow: with textNeedsCode, a promise whose words changed needs a file a t
   assert.doesNotThrow(() => checkFollowConfig({ mode: "fail", textNeedsCode: false, units: [{ code: "^src/", name: "s", needs: { promise: { by: "any" } } }] }, "f.json"));
 });
 
+test("follow: with textNeedsCode, a change to only the ja words of a promise's requirement detail row needs a tied file to change too", () => {
+  const c: FollowConfig = { ...config({ promise: { by: "targets" } }), textNeedsCode: true };
+  // the words live in the requirement detail rows; the ledger keeps only the detail number and a hash of the English /
+  // 文は要件詳細の行に在り、台帳は detail の番号と英語の hash だけを持つ
+  const R = "requirements/details.json";
+  const ledger = promises({ "PRM-1": { state: "active", detail: "RD-1", text_sha256: "h1", module: "a" }, "PRM-3": { state: "active", detail: "RD-3", module: "b" } });
+  // one side of the branch: the same ledger and the given rows / 枝の片側: 同じ台帳と、渡した行
+  const side = (rows: unknown) => ({ ...ledger, [R]: rows });
+  const row = (ja: string, en = "one") => side({ RD: [{ id: "RD-1", en, ja }, { id: "RD-3", en: "three", ja: "三" }] });
+  const base = row("一");
+  const jaOnly = row("いち");
+  // the ledger did not change, only the ja of the row: red / 台帳は変わらず、行の ja だけが変わった: 赤
+  assert.deepEqual(run(c, [R], jaOnly, "", base), ["PRM-1: code"]);
+  const lines = followLines(result(c, [R], jaOnly, "", base));
+  assert.match(lines, /^✗ PRM-1: the promise changed \(the rows with its detail number in requirements\/details\.json; ja counts too\), but no file a target ties to it did .*src\/a\.ts/mu);
+  assert.match(lines, /a translation was fixed .*No-Change: PRM-1 code: <reason>/u);
+  // only the summary line starts with "# code files" / "# code files" で始まるのは数の行だけ
+  assert.deepEqual(lines.split("\n").filter((l) => l.startsWith("# code files")), [lines.split("\n").at(-2)]);
+  // a translation fix with its No-Change line passes; the tied file changing with it passes / No-Change の行があれば通る。結ばれた file も変われば通る
+  const why = "fixed the Japanese translation only";
+  assert.deepEqual(run(c, [R], jaOnly, `No-Change: PRM-1 code: ${why}`, base), [`- PRM-1 code: ${why}`]);
+  // (the code changing asks the other way for a promise to change; that is the check above, not this one / コードが変われば逆に約束を求める。それは上の確かめ)
+  assert.deepEqual(run(c, [R, "src/a.ts"], jaOnly, "", base), ["a: promise"]);
+  // en or text of the row counts as well; an untouched row, another field, or a row of another number does not /
+  // 行の en・text も数える。行が同じ・ほかの欄・ほかの番号の行は数えない
+  assert.deepEqual(run(c, [R], row("一", "one, more"), "", base), ["PRM-1: code"]);
+  assert.deepEqual(run(c, [R], row("一"), "", base), []);
+  assert.deepEqual(run(c, [R], side({ RD: [{ id: "RD-1", en: "one", ja: "一", note: "x" }, { id: "RD-3", en: "three", ja: "三" }] }), "", base), []);
+  assert.deepEqual(run(c, [R], side({ RD: [{ id: "RD-1", en: "one", ja: "一" }, { id: "RD-3", en: "three", ja: "さん" }] }), "", base), ["PRM-3: code"]);
+  // a row deep in the file counts too / 深い行も数える
+  const deep = (ja: string) => side({ a: { b: [{ rows: [{ id: "RD-1", en: "one", ja }] }] } });
+  assert.deepEqual(run(c, [R], deep("いち"), "", deep("一")), ["PRM-1: code"]);
+  // only rows held on both sides of one file are edits: a removed row, a row copied into another file, or a row moved
+  // to another file is left to the other checks / 1 つの file の両側に在る行だけを直したとみる。消した行・別の file へ写した行・移した行は、ほかの確かめに任せる
+  assert.deepEqual(run(c, [R], side({ RD: [] }), "", base), []);
+  const X = "requirements/other.json";
+  assert.deepEqual(run(c, [X], { ...base, [X]: { E: [{ id: "RD-1", en: "one", ja: "一" }] } }, "", base), []);
+  const moved = { ...side({ RD: [{ id: "RD-3", en: "three", ja: "三" }] }), [X]: { RD: [{ id: "RD-1", en: "one", ja: "一" }] } };
+  assert.deepEqual(run(c, [R, X], moved, "", base), []);
+  // rows that repeat a number: their order is no change, their words are / 同じ番号の行が重なるとき、並びは変化でなく、文は変化
+  const twice = (a: string, b: string) => side({ RD: [{ id: "RD-1", en: a, ja: "一" }, { id: "RD-1", en: b, ja: "一" }] });
+  assert.deepEqual(run(c, [R], twice("uno", "one"), "", twice("one", "uno")), []);
+  assert.deepEqual(run(c, [R], twice("one", "eins"), "", twice("one", "uno")), ["PRM-1: code"]);
+  // a row added again with the same words in the same file is no change / 同じ file に同じ文の行をもう 1 つ足しても変化でない
+  assert.deepEqual(run(c, [R], twice("one", "one"), "", row("一")), []);
+  // the ledger itself and a file that was not changed are not read for rows / 台帳と、変わっていない file は行として読まない
+  assert.deepEqual(run(c, [], jaOnly, "", base), []);
+  // a promise retired, added, or whose detail moved is left to the other checks / 引退した・足した・detail の変わった約束は、ほかの確かめに任せる
+  const retired = promises({ "PRM-1": { state: "retired", detail: "RD-1", module: "a" }, "PRM-3": { state: "active", detail: "RD-3", module: "b" } });
+  assert.deepEqual(run(c, [R], { ...jaOnly, ...retired }, "", { ...base, ...retired }), []);
+  // a promise with no target is not looked at / 的の無い約束は見ない
+  assert.deepEqual(run(c, [R], { ...jaOnly, [M]: [{ file: "src/b.ts", promise: "PRM-3" }] }, "", { ...base, [M]: [{ file: "src/b.ts", promise: "PRM-3" }] }), []);
+  // a promise whose ledger words changed too is reported once, as a ledger change / 台帳の文も変わった約束は、台帳の変化として 1 度だけ挙げる
+  const both = { ...jaOnly, ...promises({ "PRM-1": { state: "active", detail: "RD-1", text_sha256: "h2", module: "a" }, "PRM-3": { state: "active", detail: "RD-3", module: "b" } }) };
+  const r = result(c, [P, R], both, "", base);
+  assert.deepEqual(r.missing.map((m) => [m.name, m.rows]), [["PRM-1", undefined]]);
+  // a changed file that is not JSON on a side has no rows there, so it is not taken as an edit / 片側で JSON でない file はその側に行が無く、直したとはみない
+  assert.deepEqual(run(c, [R], { ...ledger, [R]: "{ not json" }, "", base), []);
+  // off unless asked: nothing changes / 頼まなければ何も変わらない
+  const off = config({ promise: { by: "targets" } });
+  assert.deepEqual(run(off, [R], jaOnly, "", base), []);
+  assert.deepEqual(result(off, [R], jaOnly, "", base).missing, []);
+});
+
 test("follow: the words of a changed promise are shown before and after, in the ledger and in its detail row, without failing", () => {
   const c = config({ promise: { by: "any" } });
   const D = "requirements/data/details.json";
