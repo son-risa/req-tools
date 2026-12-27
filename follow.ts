@@ -262,9 +262,9 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
     if (left.length) missing.push({ name, needs: left, files: [...new Set(left.flatMap((n) => g.first.get(n)!))] });
   }
   // The other way: what an active promise says changed, but no file a target ties to it did.
-  // An added or retired promise is left to the check above; a promise no target ties is named as untied.
+  // An added or retired promise is left to the check above; a promise no target ties is not looked at here.
   // 逆向き: 有効な約束の文が変わったのに、的で結ばれた file が 1 つも変わっていない。
-  // 足した・引退した約束は上の確かめに任せる。的の無い約束は untied で挙げる
+  // 足した・引退した約束は上の確かめに任せる。的の無い約束はここでは見ない
   if (config.textNeedsCode) {
     const [base, head] = bothLedgers();
     for (const id of movedIds()) {

@@ -337,7 +337,7 @@ export type FollowConfig = {
   mode: "fail" | "list";
   /** 台帳の folder（木の根から）。既定は .vicara/ledger */
   ledger?: string;
-  /** true: 枝の両側で有効な約束の文が変わったのに、的（mutations.json）で結ばれた file が 1 つも変わっていなければ、その約束を抜けとする（名は約束の番号、No-Change の種類は code）。既定は false */
+  /** true: 枝の両側で有効な約束の文が変わったのに、的（mutations.json）で結ばれた file が 1 つも変わっていなければ、その約束を抜けとする（名は約束の番号、No-Change の種類は code）。的の無い約束は見ない。既定は false */
   textNeedsCode?: boolean;
   /** 変わった file を上から当て、最初に当てはまった 1 つだけを使う */
   units: FollowUnit[];
