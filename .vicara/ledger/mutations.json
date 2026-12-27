@@ -2943,8 +2943,8 @@
  {
   "promise": "PRM-90",
   "file": "follow.ts",
-  "find": "Object.entries(n).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(",
-  "replace": "Object.entries(n).map(",
+  "find": ".filter(([, y]) => y !== undefined).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));",
+  "replace": ".filter(([, y]) => y !== undefined);",
   "expect_red": [
    "TST-167"
   ],
