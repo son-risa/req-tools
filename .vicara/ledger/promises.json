@@ -1744,5 +1744,24 @@
    "subject": "Base main of the PR that adds this promise; code and tests come in the same PR"
   },
   "text_sha256": "355d9725b508fe0fd67aff70a7a7350189070fa9b2526878b26ef223dbd9421e"
+ },
+ "PRM-91": {
+  "detail": "RD-91",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "follow.ts",
+  "from": [
+   "A-021"
+  ],
+  "check": "follow.test.ts > follow: with textNeedsCode, a change to only the ja words of a promise's requirement detail row needs a tied file to change too",
+  "break": "A pull request that changes only the Japanese words of a requirement detail, and leaves the code tied to its promise as it was, passes CI, because text_sha256 hashes English only",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "9aaedb2",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; code and tests come in the same PR"
+  },
+  "text_sha256": "1d3ef22c6396df44e199d9bb351e3cda23c015b9f39504cfcd3d254ad171fac4"
  }
 }
