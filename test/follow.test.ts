@@ -270,6 +270,7 @@ test("follow: with textNeedsCode, a row whose en changed while its ja stayed is 
   assert.deepEqual(run(c, [R], row("one, more"), `No-Change: PRM-2 lang: ${why}`, base), ["PRM-1: code", "PRM-1: lang"]);
   // an en that is empty on a side is not text, so the row is not looked at / 片側で空の en は文字列でないので見ない
   assert.deepEqual(run(c, [R, "src/a.ts"], row(""), "", base), ["a: promise"]);
+  assert.deepEqual(run(c, [R, "src/a.ts"], base, "", row("")), ["a: promise"]);
   // off unless asked / 頼まなければ見ない
   assert.deepEqual(run(config({ promise: { by: "targets" } }), [R, "src/a.ts"], row("one, more"), "", base), ["a: promise"]);
 });
