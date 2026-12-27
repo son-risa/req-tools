@@ -162,7 +162,7 @@ test("countLedger counts test-index entries whose file is missing, whose require
         _note: "an index, not a tie",
         "tests/login.test.ts": { requirements: ["REQ-1"], kind: "A" },
         "tests/unit.test.ts": { requirements: ["REQ-2", "REQ-9"], kind: "E" },
-        "tests/gone.test.ts": { requirements: [], kind: "B" },
+        "tests/gone.test.ts": { requirements: [] },
         "../outside.test.ts": { requirements: ["REQ-1"], kind: "C" },
         "tests/link.test.ts": { requirements: ["REQ-1"], kind: "A" },
         tests: { requirements: ["REQ-1"], kind: "A" },
@@ -173,12 +173,155 @@ test("countLedger counts test-index entries whose file is missing, whose require
     assert.equal(c.indexEntries, 7);
     assert.deepEqual(c.indexFileMissing, ["tests/gone.test.ts", "../outside.test.ts", "tests/link.test.ts", "tests"]);
     assert.deepEqual(c.indexBadRequirement, ["tests/unit.test.ts: REQ-2", "tests/unit.test.ts: REQ-9", "tests/gone.test.ts: (none)"]);
-    assert.deepEqual(c.indexBadKind, ["tests/unit.test.ts: E"]);
+    assert.deepEqual(c.indexBadKind, ["tests/unit.test.ts: E", "tests/gone.test.ts: undefined"]);
     const text = report(c);
-    assert.match(text, /^test-index: 7 files; file missing 4, requirement unknown or retired 3, kind not A-D 1$/m);
+    assert.match(text, /^test-index: 7 files; file missing 4, requirement unknown or retired 3, kind not A-D 2$/m);
     writeFileSync(join(dir, "test-index.json"), JSON.stringify({ "tests/login.test.ts": "A" }));
     assert.throws(() => countLedger(dir), /entry tests\/login.test.ts is not an object/);
   } finally {
     rmSync(base, { recursive: true, force: true });
+  }
+});
+
+/** A repository with a ledger in a temporary folder; `files` are written under the root, ledger files under .vicara/ledger. */
+const repo = (files: string[], ledger: Record<string, unknown>) => {
+  const base = realpathSync(mkdtempSync(join(tmpdir(), "ledger-")));
+  const dir = join(base, ".vicara", "ledger");
+  mkdirSync(dir, { recursive: true });
+  for (const f of files) {
+    mkdirSync(join(base, f, ".."), { recursive: true });
+    writeFileSync(join(base, f), "");
+  }
+  for (const [name, data] of Object.entries(ledger)) writeFileSync(join(dir, name), typeof data === "string" ? data : JSON.stringify(data));
+  return { base, dir, done: () => rmSync(base, { recursive: true, force: true }) };
+};
+
+test("countLedger counts upstream test files that are neither indexed nor excluded, and skips excluded entries in the other index counts", () => {
+  const r = repo(
+    ["up/a/one.test.ts", "up/a/two.test.ts", "up/b/three.test.ts", "up/b/notes.md", "up/single.test.ts", "other/four.test.ts", "own/x.spec.ts", "own/y.spec.ts"],
+    {
+      "promises.json": { "PRM-1": { state: "active", en: "a", ja: "あ" } },
+      "test-index.json": {
+        _upstream: ["up/a/", "./up/b", "up/single.test.ts", "own/*.spec.ts"],
+        "up/a/one.test.ts": { kind: "D" },
+        "./up/b/three.test.ts": { excluded: "Dev-tool test, not part of the product" },
+        "own/x.spec.ts": { excluded: "" },
+        "other/four.test.ts": { kind: "C" },
+      },
+    },
+  );
+  try {
+    const c = countLedger(r.dir);
+    assert.deepEqual(c.indexUnsorted, ["up/a/two.test.ts", "up/b/notes.md", "up/single.test.ts", "own/y.spec.ts"].sort());
+    assert.equal(c.indexExcluded, 1, "an empty excluded is no reason");
+    assert.deepEqual(c.indexBadKind, ["own/x.spec.ts: undefined"]);
+    assert.deepEqual(c.indexBadRequirement, ["own/x.spec.ts: (none)"], "B to D need no requirement; the excluded file is not checked");
+    assert.match(report(c), /^upstream test files unsorted: 4 \(own\/y.spec.ts, up\/a\/two.test.ts, up\/b\/notes.md, up\/single.test.ts\)$/m);
+    assert.match(report(c), /^test-index excluded: 1$/m);
+  } finally {
+    r.done();
+  }
+  for (const bad of ["up", ["../up"], ["/abs"], [""], [3]]) {
+    const b = repo([], { "promises.json": {}, "test-index.json": { _upstream: bad } });
+    try {
+      assert.throws(() => countLedger(b.dir), /_upstream/);
+    } finally {
+      b.done();
+    }
+  }
+});
+
+test("countLedger counts A entries with no live requirement and no no_requirement reason", () => {
+  const r = repo(["t/1.test.ts", "t/2.test.ts", "t/3.test.ts", "t/4.test.ts", "t/5.test.ts"], {
+    "promises.json": {},
+    "requirements.json": { "REQ-1": { state: "active" }, "REQ-2": { state: "retired" } },
+    "test-index.json": {
+      "t/1.test.ts": { kind: "A", requirements: ["REQ-1"] },
+      "t/2.test.ts": { kind: "A", requirements: ["REQ-2"] },
+      "t/3.test.ts": { kind: "A", no_requirement: "Requirement not yet decided" },
+      "t/4.test.ts": { kind: "A", requirements: [], no_requirement: "" },
+      "t/5.test.ts": { kind: "B" },
+    },
+  });
+  try {
+    const c = countLedger(r.dir);
+    assert.deepEqual(c.indexAWithoutRequirement, ["t/2.test.ts", "t/4.test.ts"]);
+    assert.deepEqual(c.indexBadRequirement, ["t/2.test.ts: REQ-2"]);
+    assert.match(report(c), /^test-index A without a live requirement or no_requirement: 2 \(t\/2.test.ts, t\/4.test.ts\)$/m);
+  } finally {
+    r.done();
+  }
+});
+
+test("countLedger counts active promises tied only to B-D tests that give no no_entry, and no_entry values of a bad shape", () => {
+  const ok = { en: "Internal mechanism: the cache is not reachable from a route", ja: "内部の仕組み" };
+  const r = repo(["t/a.test.ts", "t/b.test.ts", "t/c.test.ts", "t/d.test.ts"], {
+    "promises.json": {
+      "PRM-1": { state: "active", en: "has an A test", ja: "あ" },
+      "PRM-2": { state: "active", en: "only B and D", ja: "い" },
+      "PRM-3": { state: "active", en: "only C, with a reason", ja: "う", no_entry: ok },
+      "PRM-4": { state: "current", en: "only C via check", ja: "え", check: ["TST-3"] },
+      "PRM-5": { state: "retired", en: "retired is not counted", ja: "お" },
+      "PRM-6": { state: "active", en: "unindexed test only", ja: "か" },
+      "PRM-7": { state: "active", en: "reason with a wrong start", ja: "き", no_entry: { en: "Hard to reach", ja: "難しい" } },
+      "PRM-8": { state: "retired", en: "a string is a bad shape", ja: "く", no_entry: "Could not trace" },
+      "PRM-9": { state: "active", en: "no tests at all", ja: "け" },
+      "PRM-10": { state: "active", en: "every start works", ja: "こ", no_entry: { en: "Beyond an async boundary: a queue", ja: "非同期の先" } },
+      "PRM-11": { state: "active", en: "no ja", ja: "さ", no_entry: { en: "Could not trace the call" } },
+    },
+    "tests.json": {
+      "TST-1": { file: "t/a.test.ts", promises: ["PRM-1"] },
+      "TST-2": { file: "t/b.test.ts", promises: ["PRM-1", "PRM-2", "PRM-5", "PRM-7", "PRM-10", "PRM-11"] },
+      "TST-3": { file: "t/c.test.ts", promises: "PRM-3" },
+      "TST-4": { file: "t/d.test.ts", promises: ["PRM-2"] },
+      "TST-5": { file: "t/unindexed.test.ts", promises: ["PRM-6"] },
+      "TST-6": { name: "a named test", promises: ["PRM-9"] },
+    },
+    "test-index.json": {
+      "t/a.test.ts": { kind: "A", no_requirement: "Requirement not yet decided" },
+      "t/b.test.ts": { kind: "B" },
+      "t/c.test.ts": { kind: "C" },
+      "t/d.test.ts": { kind: "D" },
+    },
+  });
+  try {
+    const c = countLedger(r.dir);
+    assert.deepEqual(c.promisesWithoutEntry, ["PRM-2", "PRM-4", "PRM-7", "PRM-11"]);
+    assert.deepEqual(c.noEntryBadShape, ["PRM-7", "PRM-8", "PRM-11"]);
+    assert.equal(c.unknownFields["no_entry"], undefined, "no_entry is a known extension");
+    assert.match(report(c), /^active promises tied only to B-D tests without no_entry: 4 \(PRM-2, PRM-4, PRM-7, PRM-11\)$/m);
+    assert.match(report(c), /^no_entry not \{en, ja\} with a known start: 3 \(PRM-7, PRM-8, PRM-11\)$/m);
+    assert.doesNotMatch(report(c), /^# code files/m);
+  } finally {
+    r.done();
+  }
+});
+
+test("main --max ends with 1 only when a capped count is over its max, and with 2 on a bad --max", () => {
+  const r = repo(["up/1.test.ts", "up/2.test.ts", "t/a.test.ts"], {
+    "promises.json": { "PRM-1": { state: "active", en: "a", ja: "あ" } },
+    "tests.json": { "TST-1": { file: "t/a.test.ts", promises: ["PRM-1"] } },
+    "test-index.json": { _upstream: ["up"], "t/a.test.ts": { kind: "A" } },
+  });
+  const err = console.error;
+  const log = console.log;
+  const said: string[] = [];
+  console.error = (x: string) => said.push(x);
+  console.log = () => {};
+  try {
+    assert.equal(main(["--ledger", r.dir]), 0, "without --max a gap never fails");
+    assert.equal(main(["--ledger", r.dir, "--json"]), 0);
+    assert.equal(main(["--ledger", r.dir, "--max", "unsorted=2,a_without_requirement=1,promise_without_entry=0"]), 0, "equal to the max passes");
+    assert.equal(main(["--ledger", r.dir, "--max", "unsorted=1"]), 1);
+    assert.match(said.at(-1) ?? "", /^unsorted: 2 is over its max 1$/);
+    assert.equal(main(["--ledger", r.dir, "--max", "unsorted=5,a_without_requirement=0"]), 1);
+    assert.match(said.at(-1) ?? "", /^a_without_requirement: 1 is over its max 0$/);
+    for (const bad of ["unsorted", "unsorted=-1", "colour=1", "unsorted=1,", "toString=1"]) assert.equal(main(["--ledger", r.dir, "--max", bad]), 2, bad);
+    writeFileSync(join(r.dir, "promises.json"), "{");
+    assert.equal(main(["--ledger", r.dir, "--max", "unsorted=0"]), 2, "a broken file still ends with 2");
+  } finally {
+    console.error = err;
+    console.log = log;
+    r.done();
   }
 });

@@ -1,6 +1,6 @@
 # Ledger format
 
-The ledger (`.vicara/ledger/` in each repo) ties each promise to the tests that check it and the mutations that should turn those tests red. Repos write it in three families today. This page sets the small core that every repo shares, and leaves the rest to each family as extensions. `ledger.ts` counts how far a ledger is from the core; a gap never fails a build.
+The ledger (`.vicara/ledger/` in each repo) ties each promise to the tests that check it and the mutations that should turn those tests red. Repos write it in three families today. This page sets the small core that every repo shares, and leaves the rest to each family as extensions. `ledger.ts` counts how far a ledger is from the core; a gap fails a build only when the build caps it with `--max`.
 
 ## Core
 
@@ -30,9 +30,10 @@ A detail-shaped promise does not also hold `text`, `en` or `ja`, so the text has
 - `mutations.json`: each mutation has `expect_red` (the ids of the tests, `TST-<number>`, that the mutation should turn red), and `promise` (the id it checks) when it guards a promise. A mutation that guards a gate rather than a promise has no `promise`.
 - Every active promise has a mutation that names it, or a reason in `no_target` (English) why it has none. `drift.ts` reports one with neither.
 - Every active promise names its requirement in one of `from`, `requirement` or `spec`, or holds `detail`. `drift.ts` reports one that names none.
+- `no_entry` (in a promise) says why the promise has no entrance test; see "Upstream-test index".
 
 ## Extensions
-Every other field of a promise belongs to a family and keeps its meaning there, for example `kind`, `source`, `category`, `from`, `check`, `break`, `no_target`, `retirement`, `hole`, `module`, `spec`, `legacy_id`, `overlaps`, `requirement`, `operations`, `settings`, `closed` and `origin`. A new promise field is added to the list in `ledger.ts` in the same PR, so the count of unknown fields stays a signal. Fields of tests, mutations and runners other than those in the core are not listed or counted.
+Every other field of a promise belongs to a family and keeps its meaning there, for example `kind`, `source`, `category`, `from`, `check`, `break`, `no_target`, `retirement`, `hole`, `module`, `spec`, `legacy_id`, `overlaps`, `requirement`, `operations`, `settings`, `closed`, `origin` and `no_entry`. A new promise field is added to the list in `ledger.ts` in the same PR, so the count of unknown fields stays a signal. Fields of tests, mutations and runners other than those in the core are not listed or counted.
 
 ## Optional files
 Two files may sit next to `promises.json`. Neither is required; a repo that has them gets them counted.
@@ -46,18 +47,30 @@ Two files may sit next to `promises.json`. Neither is required; a repo that has 
 ```json
 {
  "_note": "keys starting with _ are notes",
- "tests/oauth/token.test.ts": { "requirements": ["REQ-12"], "kind": "A" }
+ "_upstream": ["tests/", "packages/*/test/**/*.test.ts"],
+ "tests/oauth/token.test.ts": { "requirements": ["REQ-12"], "kind": "A" },
+ "tests/oauth/new-flow.test.ts": { "kind": "A", "no_requirement": "Requirement not yet decided" },
+ "tests/db/pool.test.ts": { "kind": "B" },
+ "tests/tools/lint.test.ts": { "excluded": "Tests a developer tool, not the product" }
 }
 ```
 
-The key is the test file's path from the repository root. `requirements` lists the live requirements the file exercises. `kind` is one of:
+The key is the test file's path from the repository root. `kind` is one of:
 
 - `A`: goes through an entrance (an HTTP route, a CLI, the assembled app, a screen render).
 - `B`: uses the real database but calls parts directly.
 - `C`: uses a fake peer or a child process and calls parts.
 - `D`: a unit test.
 
-The index is not a tie: a promise still ties its tests through `tests.json`. A promise picks an `A` test; when there is none it picks a `B` test and says why. `C` and `D` tests are run but not tied to promises.
+Only `A` tests back promises. `B`, `C` and `D` tests are run at each intake, and may give hints for requirements, but cataloging them against requirements is not required.
+
+The index is not a tie: a promise still ties its tests through `tests.json`. These rules keep the index from leaving anything unsorted without saying so:
+
+1. **Every upstream file is sorted.** `_upstream` lists where the upstream tests live, as globs (with `*`, `?` or `[`) or as path prefixes (a file, or everything below a folder), from the repository root. Every file under them is an entry with a `kind`, or an entry `{"excluded": "<reason in English>"}`. A file that is neither is unsorted.
+2. **An `A` entry names its requirement.** It lists at least one live requirement in `requirements`, or gives a reason in `no_requirement` (English), for example that the requirement is not yet decided. `B`, `C` and `D` entries may leave `requirements` out.
+3. **A promise without an entrance test says why.** An active promise whose test files (the `file` of the tests tied to it in `tests.json`) are all indexed as `B`, `C` or `D` (at least one indexed, none `A`) carries `no_entry`: `{"en": "...", "ja": "..."}`, where `en` starts with one of `Internal mechanism`, `Beyond an async boundary` or `Could not trace`, followed by the details. New promises pick an `A` test.
+
+An excluded entry is not checked for `kind` or `requirements`. A reason that is empty is no reason.
 
 ## Language
 - New prose (`break`, `why`, `no_target`, `note`, `_why`) and new enum values (such as a new `category`) are English. Japanese names for enum values go in the glossary.
@@ -66,4 +79,18 @@ The index is not a tie: a promise still ties its tests through `tests.json`. A p
 - Write every ledger as if it were public, also in a private repo: ledgers of private repos are copied to public ones. No field (`en`, `ja`, prose, `origin`) holds a non-public value, a secret or a person's name.
 
 ## Counting
-`node ledger.ts --ledger <.vicara/ledger> [--json]` prints, for `promises.json`: the number of promises by shape (inline, detail, both, neither), inline promises with no `en` yet and with neither `ja` nor `text` (retired promises keep the text they had and are not counted), detail promises with no `text_sha256`, states outside the core and the `current` alias, ids not of the form `PRM-<number>`, and fields that are neither core nor a known extension. For `tests.json` it counts tests with neither `name` nor `file`; for `mutations.json`, mutations whose `expect_red` is not a non-empty list of `TST-<number>` ids, and, apart, mutations with no `promise`. It ends with 0 whatever the gaps are, and with 2 when a file cannot be read or is not an object or a list of objects. When `requirements.json` is there, it counts live requirements that no active promise names and that carry no `no_promise`. When `test-index.json` is there, it counts keys that are not a file inside the repository (the root is two levels above the ledger directory), requirement ids that are not live in `requirements.json` (an empty list counts once), and kinds other than `A` to `D`. Each repo may print it in CI: a gap never fails the build, a broken file does.
+`node ledger.ts --ledger <.vicara/ledger> [--json] [--max <name>=<n>,...]` prints, for `promises.json`: the number of promises by shape (inline, detail, both, neither), inline promises with no `en` yet and with neither `ja` nor `text` (retired promises keep the text they had and are not counted), detail promises with no `text_sha256`, states outside the core and the `current` alias, ids not of the form `PRM-<number>`, and fields that are neither core nor a known extension. For `tests.json` it counts tests with neither `name` nor `file`; for `mutations.json`, mutations whose `expect_red` is not a non-empty list of `TST-<number>` ids, and, apart, mutations with no `promise`.
+
+When `requirements.json` is there, it counts live requirements that no active promise names and that carry no `no_promise`. When `test-index.json` is there, it counts keys that are not a file inside the repository (the root is two levels above the ledger directory), requirement ids that are not live in `requirements.json` (an empty list counts once, only for a kind other than `A` to `D`), kinds other than `A` to `D`, and excluded entries. For the rules of the upstream-test index it counts, by name:
+
+| Name | What it counts |
+|---|---|
+| `unsorted` | files under `_upstream` that are neither an entry nor excluded (rule 1) |
+| `a_without_requirement` | `A` entries with no live requirement and no `no_requirement` (rule 2) |
+| `promise_without_entry` | active promises tied only to `B` to `D` tests, with no valid `no_entry` (rule 3) |
+
+Apart from these, it counts promises in any state whose `no_entry` is not of the shape in rule 3. A `_upstream` that is not a list of paths inside the repository is a broken file.
+
+Without `--max` it ends with 0 whatever the gaps are, and with 2 when a file cannot be read or is not an object or a list of objects. Each repo may print it in CI: a gap does not fail the build, a broken file does.
+
+So that a gap cannot grow, CI can cap these counts: `--max <name>=<n>[,<name>=<n>...]`, with the names of the table. The run then ends with 1 when a count is over its cap, and names it on standard error; a broken file or a bad `--max` still ends with 2. Set each cap to today's count, and lower it as the gaps are filled.
