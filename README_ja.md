@@ -1,4 +1,4 @@
-<!-- source: README.md@afee6d4cfd19 -->
+<!-- source: README.md@e8b299a43eca -->
 # req-tools
 
 要件 7 覧と非機能要件リストの、決まりと道具。どのシステムにも使える汎用の部分と、公開のシステムの照らしの設定を置く。
