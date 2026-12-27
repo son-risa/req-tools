@@ -1,4 +1,4 @@
-<!-- source: ledger.md@2b4b0e4ef707 -->
+<!-- source: ledger.md@cbdcbe5c19a7 -->
 # 台帳の形
 
 台帳（各 repo の `.vicara/ledger/`）は、約束ごとに、それを確かめる試験と、その試験を赤にするはずの変異を結ぶ。いまの repo は 3 つの系統の形で書いている。この頁は、全 repo が共にする小さな芯を決め、残りは系統ごとの拡張として任せる。`ledger.ts` は台帳が芯からどれだけ離れているかを数える。足りない所で build が落ちるのは、build が `--max` で上限を決めたときだけ。
@@ -98,7 +98,7 @@
 | `a_without_requirement` | 生きた要件も `no_requirement` も無い `A` の項目（決まり 2） |
 | `promise_without_entry` | `B`〜`D` の試験とだけ結ばれ、正しい `no_entry` の無い有効な約束（決まり 3） |
 
-ほかに、`no_entry` が決まり 3 の形でない約束を、状態によらず数える。`_upstream` が repo の中の道の一覧でなければ、壊れた file とする。
+ほかに、`--max` の名は持たずに、決まり 3 でまだ判じられない有効な約束を数える。その試験の file がどれも索引で kind を持たず（外した項目は kind を持たない）、1 つ以上が `_upstream` の下で仕分けられておらず、正しい `no_entry` も無いものである。索引がその file を仕分けるにつれ、`promise_without_entry` へ移るか数えから外れる。また、`no_entry` が決まり 3 の形でない約束を、状態によらず数える。`_upstream` が repo の中の道の一覧でなければ、壊れた file とする。
 
 `--max` が無ければ、足りない所がいくつあっても 0 で終わる。file が読めないか、object か object の一覧でなければ 2 で終わる。各 repo は CI で出してよい。足りない所で build は落ちないが、壊れた file では落ちる。
 
