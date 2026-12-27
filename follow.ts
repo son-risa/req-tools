@@ -132,7 +132,7 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
   // 約束の文と、有効かどうかだけを比べる。日付や試験の名を直しても、約束を直したことにはならない
   const says = (c: Json | undefined, part?: string): string =>
     c && ["active", "current"].includes(c.state)
-      ? JSON.stringify([c.text, c.name, c.ja, c.detail, c.text_sha256, c.requirement, part ? c[part] : undefined])
+      ? JSON.stringify([c.text, c.en, c.name, c.ja, c.detail, c.text_sha256, c.requirement, part ? c[part] : undefined])
       : "";
   // The promises whose words or state the branch changed / 枝で文か有効かが変わった約束
   const movedIds = (part?: string): string[] => {
@@ -296,7 +296,7 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
 }
 
 // The ledger fields that say what a promise is; a check name or a date is left out / 約束が何かを言う欄。試験の名や日付は出さない
-const SAYS = ["state", "text", "name", "ja", "detail", "text_sha256", "requirement"];
+const SAYS = ["state", "text", "en", "name", "ja", "detail", "text_sha256", "requirement"];
 // The text fields of a requirement detail row / 要件詳細の行の文の欄
 const ROW = ["ja", "en", "text"];
 

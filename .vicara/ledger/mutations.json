@@ -2928,5 +2928,16 @@
   ],
   "why": "a textNeedsCode that is not true or false is taken as a setting",
   "by": "ledger-2026-12-27"
+ },
+ {
+  "promise": "PRM-90",
+  "file": "follow.ts",
+  "find": "JSON.stringify([c.text, c.en, c.name,",
+  "replace": "JSON.stringify([c.text, c.name,",
+  "expect_red": [
+   "TST-167"
+  ],
+  "why": "a promise that keeps its words inline in en changes them unseen",
+  "by": "ledger-2026-12-27"
  }
 ]
