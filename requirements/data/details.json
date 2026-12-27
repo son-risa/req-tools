@@ -726,8 +726,8 @@
    "from": [
     "A-022"
    ],
-   "en": "When the ledger has test-index.json, ledger.ts counts and names the keys that are not a file inside the repository (two levels above the ledger), the requirement ids that are not active or current in requirements.json (an empty list counts once), and the kinds other than A, B, C and D; an entry that is not an object ends it with 2.",
-   "ja": "台帳に test-index.json があれば、ledger.ts は、repo（台帳の 2 つ上）の中の file でない鍵、requirements.json で active でも current でもない要件の id（空の一覧は 1 つと数える）、A・B・C・D でない kind を数え、名を出す。object でない項目があれば 2 で終わる"
+   "en": "When the ledger has test-index.json, ledger.ts counts and names the keys that are not a file inside the repository (two levels above the ledger), the requirement ids that are not active or current in requirements.json (an empty list counts once, only for an entry whose kind is not A, B, C or D), and the kinds other than A, B, C and D; entries with a non-empty excluded reason are not checked for kind or requirements, and an entry that is not an object ends it with 2.",
+   "ja": "台帳に test-index.json があれば、ledger.ts は、repo（台帳の 2 つ上）の中の file でない鍵、requirements.json で active でも current でもない要件の id（空の一覧は、kind が A・B・C・D でない項目に限り 1 つと数える）、A・B・C・D でない kind を数え、名を出す。空でない excluded の理由を持つ項目は kind と要件を照らさない。object でない項目があれば 2 で終わる"
   },
   {
    "id": "RD-87",
@@ -769,6 +769,38 @@
    ],
    "en": "With textNeedsCode set to true in follow.json, drift.ts --pr also takes as changed words, for a promise active on both sides with the same detail number, a change to a text field (ja, en, text) of any row with that number in a changed JSON file outside the ledger, also when the ledger did not change, so a change to only the ja words of a requirement detail needs a file a target ties to the promise to change, or a No-Change line with code or all for that number; the line it prints names the files of those rows and says that a translation fix passes with such a line. Only a file that holds rows with that number on both sides counts, and the order of rows that repeat a number is no change, so a row copied into another file, moved to another file or removed gives no such line. With textNeedsCode off, nothing changes.",
    "ja": "follow.json の textNeedsCode が true なら、drift.ts --pr は、枝の両側で有効で detail の番号が同じ約束について、台帳の外の変わった JSON の file にあるその番号の行の文の欄（ja・en・text）が変わったことも、台帳が変わっていなくても文の変化とみる。要件詳細の ja だけを変えても、的でその約束と結ばれた file を変えるか、その番号の code か all の No-Change の行が要る。出す行は、その行のある file を挙げ、訳の直しならその行で通ると書く。両側にその番号の行を持つ file だけを数え、同じ番号の行の並びは変化とみないので、別の file へ写した・移した・消した行ではこの行を出さない。textNeedsCode が無いか false なら何も変わらない"
+  },
+  {
+   "id": "RD-92",
+   "from": [
+    "A-022"
+   ],
+   "en": "When test-index.json has _upstream, a list of globs (with *, ? or [) or path prefixes inside the repository, ledger.ts counts and names, as unsorted, every file under those paths that is neither an index entry nor an entry with a non-empty excluded reason, and counts the excluded entries apart; an _upstream that is not a list of non-empty paths inside the repository ends it with 2.",
+   "ja": "test-index.json に _upstream（repo の中の glob（*・?・[ を含む）か道の頭の一覧）があれば、ledger.ts は、その下の file のうち、索引の項目でも、空でない excluded の理由を持つ項目でもないものを、仕分けていないものとして数え、名を出す。除外した項目は別に数える。_upstream が repo の中の空でない道の一覧でなければ 2 で終わる"
+  },
+  {
+   "id": "RD-93",
+   "from": [
+    "A-022"
+   ],
+   "en": "ledger.ts counts and names the test-index.json entries of kind A that list no requirement active or current in requirements.json and give no non-empty no_requirement reason; entries of kind B, C or D need no requirement and are not counted here.",
+   "ja": "ledger.ts は、test-index.json の kind が A の項目のうち、requirements.json で active か current の要件を 1 つも挙げず、空でない no_requirement の理由も無いものを数え、名を出す。kind が B・C・D の項目は要件が要らず、ここでは数えない"
+  },
+  {
+   "id": "RD-94",
+   "from": [
+    "A-022"
+   ],
+   "en": "ledger.ts counts and names the active promises (state active or current) whose tied test files (the file of each test in tests.json that names the promise in promises, or that the promise names by TST id in check) are indexed at least once and only as B, C or D, and that carry no valid no_entry; a valid no_entry is an object with non-empty en and ja whose en starts with Internal mechanism, Beyond an async boundary or Could not trace. Apart, it counts promises in any state whose no_entry is not valid, and no_entry is a known field.",
+   "ja": "ledger.ts は、有効な約束（state が active か current）のうち、結ばれた試験の file（tests.json で promises にその約束を挙げる試験と、約束が check で TST の番号で挙げる試験の file）が索引に 1 つ以上あり、どれも B・C・D で、正しい no_entry を持たないものを数え、名を出す。正しい no_entry は、en と ja が空でない object で、en が Internal mechanism・Beyond an async boundary・Could not trace のどれかで始まる。別に、state を問わず no_entry が正しくない約束を数える。no_entry は知っている欄とする"
+  },
+  {
+   "id": "RD-95",
+   "from": [
+    "A-022"
+   ],
+   "en": "ledger.ts --max <name>=<n>[,<name>=<n>...], with the names unsorted, a_without_requirement and promise_without_entry, ends with 1 and names each count on standard error when that count is over its cap, and with 0 when every count is at or under it; a --max that is not of that form, or names another name, ends it with 2, and a broken file still ends it with 2. Without --max a gap never fails.",
+   "ja": "ledger.ts --max <名>=<数>[,<名>=<数>...]（名は unsorted・a_without_requirement・promise_without_entry）は、その数が上限を超えたら標準エラーに名を出して 1 で終わり、どれも上限以下なら 0 で終わる。その形でない --max やほかの名は 2 で終わり、壊れた file も 2 で終わる。--max が無ければ隔たりでは落ちない"
   }
  ]
 }

@@ -1666,7 +1666,7 @@
    "date": "2026-12-26",
    "subject": "Base main of the PR that adds this promise; code and tests come in the same PR"
   },
-  "text_sha256": "93f37b026b568912872709ff17aaf9dcedc228909f4c6650d4b3ea734d4e2aa6"
+  "text_sha256": "608c6de5a96c7a3f0757f15be3f7d768ac9bc2d57752ff77b7afcefc6870546a"
  },
  "PRM-87": {
   "detail": "RD-87",
@@ -1763,5 +1763,81 @@
    "subject": "Base main of the PR that adds this promise; code and tests come in the same PR"
   },
   "text_sha256": "1d3ef22c6396df44e199d9bb351e3cda23c015b9f39504cfcd3d254ad171fac4"
+ },
+ "PRM-92": {
+  "detail": "RD-92",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "ledger.ts",
+  "from": [
+   "A-022"
+  ],
+  "check": "ledger.test.ts > countLedger counts upstream test files that are neither indexed nor excluded, and skips excluded entries in the other index counts",
+  "break": "An upstream test file that no index entry sorts and no excluded entry explains stays out of every count, so an intake can leave tests unsorted without saying so",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "36e5db8",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; code and tests come in the same PR"
+  },
+  "text_sha256": "391982a21e501b05a8c13ef4380b5a9c543a68fff1db3694b7fefcb2d874e360"
+ },
+ "PRM-93": {
+  "detail": "RD-93",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "ledger.ts",
+  "from": [
+   "A-022"
+  ],
+  "check": "ledger.test.ts > countLedger counts A entries with no live requirement and no no_requirement reason",
+  "break": "An entrance (A) test that names no live requirement and gives no reason passes uncounted, so the tests that should back promises drift away from the requirements",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "36e5db8",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; code and tests come in the same PR"
+  },
+  "text_sha256": "375c4341f271b9eee8bea277f2b0633d966684e91914432f343b34f81776aaa7"
+ },
+ "PRM-94": {
+  "detail": "RD-94",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "ledger.ts",
+  "from": [
+   "A-022"
+  ],
+  "check": "ledger.test.ts > countLedger counts active promises tied only to B-D tests that give no no_entry, and no_entry values of a bad shape",
+  "break": "A promise backed only by tests that skip the entrance, with no reason why, passes uncounted, and a no_entry of a wrong shape is taken as a reason",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "36e5db8",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; code and tests come in the same PR"
+  },
+  "text_sha256": "f6873baf1a582b746cbf3501a3295248a5cfcdc8aa439a0d748cb37a3146610b"
+ },
+ "PRM-95": {
+  "detail": "RD-95",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "ledger.ts",
+  "from": [
+   "A-022"
+  ],
+  "check": "ledger.test.ts > main --max ends with 1 only when a capped count is over its max, and with 2 on a bad --max",
+  "break": "A capped count grows past its cap and CI stays green, or a count equal to its cap fails, so the gaps of the upstream-test index can grow again unseen",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "36e5db8",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; code and tests come in the same PR"
+  },
+  "text_sha256": "ffc95328251a3b9bf7ee0ca7108adb1a9b61c840c838e406b99a39fbfa740795"
  }
 }

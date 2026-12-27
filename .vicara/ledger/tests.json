@@ -1172,5 +1172,33 @@
   "promises": [
    "PRM-91"
   ]
+ },
+ "TST-169": {
+  "name": "ledger.test.ts > countLedger counts upstream test files that are neither indexed nor excluded, and skips excluded entries in the other index counts",
+  "runner": "node",
+  "promises": [
+   "PRM-92"
+  ]
+ },
+ "TST-170": {
+  "name": "ledger.test.ts > countLedger counts A entries with no live requirement and no no_requirement reason",
+  "runner": "node",
+  "promises": [
+   "PRM-93"
+  ]
+ },
+ "TST-171": {
+  "name": "ledger.test.ts > countLedger counts active promises tied only to B-D tests that give no no_entry, and no_entry values of a bad shape",
+  "runner": "node",
+  "promises": [
+   "PRM-94"
+  ]
+ },
+ "TST-172": {
+  "name": "ledger.test.ts > main --max ends with 1 only when a capped count is over its max, and with 2 on a bad --max",
+  "runner": "node",
+  "promises": [
+   "PRM-95"
+  ]
  }
 }

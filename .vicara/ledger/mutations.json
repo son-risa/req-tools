@@ -3016,5 +3016,104 @@
   ],
   "why": "a ja-only change goes unseen",
   "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-92",
+  "file": "ledger.ts",
+  "find": ".filter((f) => !indexed.has(f))",
+  "replace": ".filter((f) => false)",
+  "expect_red": [
+   "TST-169"
+  ],
+  "why": "unsorted upstream test files are never counted",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-92",
+  "file": "ledger.ts",
+  "find": "const sorted = index.filter(([, t]) => !isExcluded(t));",
+  "replace": "const sorted = index;",
+  "expect_red": [
+   "TST-169"
+  ],
+  "why": "excluded entries are checked for kind and requirements and are not counted apart",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-93",
+  "file": "ledger.ts",
+  "find": "&& !isText(t.no_requirement))",
+  "replace": "&& true)",
+  "expect_red": [
+   "TST-170"
+  ],
+  "why": "a no_requirement reason does not excuse an A entry",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-94",
+  "file": "ledger.ts",
+  "find": "NO_ENTRY_STARTS.some((s) => (x.en as string).startsWith(s))",
+  "replace": "true",
+  "expect_red": [
+   "TST-171"
+  ],
+  "why": "a no_entry with any start is taken as a reason",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-94",
+  "file": "ledger.ts",
+  "find": "kinds.length > 0 && ",
+  "replace": "",
+  "expect_red": [
+   "TST-171"
+  ],
+  "why": "a promise with no indexed test is taken as tied only to B-D tests",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-94",
+  "file": "ledger.ts",
+  "find": "k === \"B\" || k === \"C\" || k === \"D\"",
+  "replace": "true",
+  "expect_red": [
+   "TST-171"
+  ],
+  "why": "a promise with an A test is still asked for no_entry",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-94",
+  "file": "ledger.ts",
+  "find": "\"no_entry\",\n",
+  "replace": "",
+  "expect_red": [
+   "TST-171"
+  ],
+  "why": "no_entry is counted as an unknown field",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-95",
+  "file": "ledger.ts",
+  "find": "if (n > max) {",
+  "replace": "if (n >= max) {",
+  "expect_red": [
+   "TST-172"
+  ],
+  "why": "a count equal to its cap fails",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-95",
+  "file": "ledger.ts",
+  "find": "return over ? 1 : 0;",
+  "replace": "return 0;",
+  "expect_red": [
+   "TST-172"
+  ],
+  "why": "a count over its cap still ends with 0",
+  "by": "ledger-2026-12-28"
  }
 ]
