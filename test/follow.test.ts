@@ -194,7 +194,7 @@ test("follow: with textNeedsCode, a promise whose words changed needs a file a t
   const moved = promises({ "PRM-1": card("one, now longer", { module: "a" }) });
   assert.deepEqual(run(c, [P], moved), ["PRM-1: code"]);
   assert.match(followLines(result(c, [P], moved)), /^✗ PRM-1: the promise changed, but no file a target ties to it did .*src\/a\.ts/mu);
-  assert.match(followLines(result(c, [P], moved)), /\[promise\|requirement\|page\|code\|all\]/u);
+  assert.match(followLines(result(c, [P], moved)), /\[promise\|requirement\|page\|code\|lang\|all\]/u);
   // the tied file changed with it / 結ばれた file も変わった
   assert.deepEqual(run(c, [P, "src/a.ts"], moved), []);
   // off unless asked / 頼まなければ見ない
@@ -239,6 +239,35 @@ test("follow: with textNeedsCode, a promise whose words changed needs a file a t
   assert.doesNotThrow(() => checkFollowConfig({ mode: "fail", textNeedsCode: false, units: [{ code: "^src/", name: "s", needs: { promise: { by: "any" } } }] }, "f.json"));
 });
 
+test("follow: with textNeedsCode, a row whose en changed while its ja stayed is a stale translation", () => {
+  const c: FollowConfig = { ...config({ promise: { by: "targets" } }), textNeedsCode: true };
+  const R = "requirements/details.json";
+  const ledger = promises({ "PRM-1": { state: "active", detail: "RD-1", text_sha256: "h1", module: "a" } });
+  const side = (rows: unknown) => ({ ...ledger, [R]: rows });
+  const row = (en: string, ja: unknown = "一") => side({ RD: [{ id: "RD-1", en, ja }] });
+  const base = row("one");
+  // en changed with the tied code, ja stayed: red for the translation only / コードと en が変わり ja が同じ: 訳だけ赤
+  assert.deepEqual(run(c, [R, "src/a.ts"], row("one, more"), "", base), ["a: promise", "PRM-1: lang"]);
+  // en changed without the code: both / コードも変わらなければ両方
+  assert.deepEqual(run(c, [R], row("one, more"), "", base), ["PRM-1: code", "PRM-1: lang"]);
+  const lines = followLines(result(c, [R, "src/a.ts"], row("one, more"), "", base));
+  assert.match(lines, /^✗ PRM-1: the en of the row with its detail number changed but its ja did not \(requirements\/details\.json\)/mu);
+  assert.match(lines, /No-Change: PRM-1 lang: <reason>/u);
+  assert.deepEqual(lines.split("\n").filter((l) => l.startsWith("# code files")), [lines.split("\n").at(-2)]);
+  // en and ja both changed, or only ja: no stale translation / en・ja とも変わった、ja だけ変わった: 訳は古くない
+  assert.deepEqual(run(c, [R, "src/a.ts"], row("one, more", "一つ以上"), "", base), ["a: promise"]);
+  assert.deepEqual(run(c, [R, "src/a.ts"], row("one", "いち"), "", base), ["a: promise"]);
+  // a No-Change line for lang passes / lang の No-Change の行で通る
+  const why = "the ja already says one or more";
+  assert.deepEqual(run(c, [R, "src/a.ts"], row("one, more"), `No-Change: PRM-1 lang: ${why}`, base), ["a: promise", `- PRM-1 lang: ${why}`]);
+  // a row without ja text, or a number held twice on a side, is not looked at / ja が文字列でない行・片側に 2 行ある番号は見ない
+  assert.deepEqual(run(c, [R, "src/a.ts"], row("one, more", null), "", row("one", null)), ["a: promise"]);
+  const twice = (a: string) => side({ RD: [{ id: "RD-1", en: a, ja: "一" }, { id: "RD-1", en: "uno", ja: "一" }] });
+  assert.deepEqual(run(c, [R, "src/a.ts"], twice("one, more"), "", twice("one")), ["a: promise"]);
+  // off unless asked / 頼まなければ見ない
+  assert.deepEqual(run(config({ promise: { by: "targets" } }), [R, "src/a.ts"], row("one, more"), "", base), ["a: promise"]);
+});
+
 test("follow: with textNeedsCode, a change to only the ja words of a promise's requirement detail row needs a tied file to change too", () => {
   const c: FollowConfig = { ...config({ promise: { by: "targets" } }), textNeedsCode: true };
   // the words live in the requirement detail rows; the ledger keeps only the detail number and a hash of the English /
@@ -264,7 +293,7 @@ test("follow: with textNeedsCode, a change to only the ja words of a promise's r
   assert.deepEqual(run(c, [R, "src/a.ts"], jaOnly, "", base), ["a: promise"]);
   // en or text of the row counts as well; an untouched row, another field, or a row of another number does not /
   // 行の en・text も数える。行が同じ・ほかの欄・ほかの番号の行は数えない
-  assert.deepEqual(run(c, [R], row("一", "one, more"), "", base), ["PRM-1: code"]);
+  assert.deepEqual(run(c, [R], row("一", "one, more"), "", base), ["PRM-1: code", "PRM-1: lang"]);
   assert.deepEqual(run(c, [R], row("一"), "", base), []);
   assert.deepEqual(run(c, [R], side({ RD: [{ id: "RD-1", en: "one", ja: "一", note: "x" }, { id: "RD-3", en: "three", ja: "三" }] }), "", base), []);
   assert.deepEqual(run(c, [R], side({ RD: [{ id: "RD-1", en: "one", ja: "一" }, { id: "RD-3", en: "three", ja: "さん" }] }), "", base), ["PRM-3: code"]);

@@ -30,7 +30,7 @@ export type FollowResult = { missing: Finding[]; excused: string[]; looked: numb
 const NEEDS = ["promise", "requirement", "page"] as const;
 // Within one line: a pattern that crosses the line break takes the next line (a trailer) for the reason
 // 1 行の中だけ。改行を越えると、次の行（末尾の署名）を理由と読む
-const NOTE = /^No-Change:[ \t]*(\S+?)(?:[ \t]+(promise|requirement|page|code|all))?[ \t]*:[ \t]+(\S.{9,})$/gmu;
+const NOTE = /^No-Change:[ \t]*(\S+?)(?:[ \t]+(promise|requirement|page|code|lang|all))?[ \t]*:[ \t]+(\S.{9,})$/gmu;
 
 const isObject = (v: unknown): v is Json => !!v && typeof v === "object" && !Array.isArray(v);
 const isText = (v: unknown): v is string => typeof v === "string" && v !== "";
@@ -273,7 +273,7 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
     // A promise whose words live in a requirement detail row (its `detail`) keeps only an English hash in the ledger,
     // so a change to the row's ja alone leaves the ledger as it was: look at the rows too.
     // 文を要件詳細の行（detail）に置く約束は、台帳には英語の hash しか持たない。行の ja だけが変わっても台帳は変わらないので、行も見る
-    const byRows = detailRowsMoved(dir, changed, read, base.promises, head.promises);
+    const { moved: byRows, stale } = detailRowsMoved(dir, changed, read, base.promises, head.promises);
     for (const id of [...new Set([...inLedger, ...byRows.keys()])].sort()) {
       if (!says(base.promises[id]) || !says(head.promises[id])) continue;
       const files = [...new Set([base, head].flatMap((l) => l.targets.filter((t) => t.promise === id && isText(t.file)).map((t) => t.file as string)))];
@@ -281,6 +281,13 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
       const note = notes.find((n) => n.name === id && (n.need === "code" || n.need === "all"));
       if (note) excused.push(`${id} code: ${note.reason}`);
       else missing.push({ name: id, needs: ["code"], files, ...(inLedger.has(id) ? {} : { rows: byRows.get(id)! }) });
+    }
+    // The English is the source: a row whose en changed while its ja stayed has a stale translation /
+    // 英語が元。en が変わり ja が同じままの行は、訳が古い
+    for (const [id, rows] of [...stale].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+      const note = notes.find((n) => n.name === id && (n.need === "lang" || n.need === "all"));
+      if (note) excused.push(`${id} lang: ${note.reason}`);
+      else missing.push({ name: id, needs: ["lang"], files: rows, rows });
     }
   }
   let untied: string[] = [];
@@ -307,14 +314,17 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
  *  sides counts, so a row copied into a file, moved to another or removed is no change here. A file that is not JSON on a side has no rows there.
  *  両側で有効で detail の番号が同じ約束のうち、台帳の外の変わった JSON の file で、その番号の行の文の欄（ja・en・text）が変わったものと、その file。
  *  両側にその番号の行を持つ file だけを数え、写した・よそへ移した・消した行はここでは変化とみない。片側で JSON でない file は、その側に行が無いとみる */
-function detailRowsMoved(dir: string, changed: string[], read: ReadSide, base: Json, head: Json): Map<string, string[]> {
+/** stale: of those, the promises with a row held once on each side of a file whose en changed while its ja (both text) stayed, with those files
+ *  stale: そのうち、file の両側に 1 行ずつ在り、en が変わって ja（両側とも文字列）が同じままの行を持つ約束と、その file */
+function detailRowsMoved(dir: string, changed: string[], read: ReadSide, base: Json, head: Json): { moved: Map<string, string[]>; stale: Map<string, string[]> } {
   const holds = (c: unknown): c is Json => isObject(c) && isText(c.detail) && ["active", "current"].includes(c.state);
   const of = new Map<string, string[]>();
   for (const [id, c] of Object.entries(head)) {
     if (id.startsWith("PRM-") && holds(c) && holds(base[id]) && base[id].detail === c.detail) of.set(c.detail, [...(of.get(c.detail) ?? []), id]);
   }
   const out = new Map<string, string[]>();
-  if (!of.size) return out;
+  const stale = new Map<string, string[]>();
+  if (!of.size) return { moved: out, stale };
   // Every row with one of the numbers, at any depth, in the order written / 番号の行を、深さを問わず書いた順に
   const rows = (side: Side, file: string): Map<string, unknown[]> => {
     const found = new Map<string, unknown[]>();
@@ -350,9 +360,15 @@ function detailRowsMoved(dir: string, changed: string[], read: ReadSide, base: J
       if (bb === undefined || hh === undefined) continue;
       if (kinds(bb) === kinds(hh)) continue;
       for (const id of of.get(detail)!) out.set(id, [...(out.get(id) ?? []), file]);
+      // ROW is [ja, en, text] / ROW の並びは ja・en・text
+      const [[bj, be]] = bb as unknown[][];
+      const [[hj, he]] = hh as unknown[][];
+      if (bb.length === 1 && hh.length === 1 && isText(bj) && isText(hj) && isText(be) && isText(he) && bj === hj && be !== he) {
+        for (const id of of.get(detail)!) stale.set(id, [...(stale.get(id) ?? []), file]);
+      }
     }
   }
-  return out;
+  return { moved: out, stale };
 }
 
 // The ledger fields that say what a promise is; a check name or a date is left out / 約束が何かを言う欄。試験の名や日付は出さない
@@ -609,7 +625,10 @@ function ids(of: string[]): string {
 /** The lines `drift.ts --pr` prints / drift.ts --pr が出す行 */
 export function followLines(r: FollowResult): string {
   const out = r.missing.map((m) =>
-    m.needs[0] === "code"
+    m.needs[0] === "lang"
+      ? `✗ ${m.name}: the en of the row with its detail number changed but its ja did not (${m.files.join(", ")}) / detail の番号の行の en が変わったのに ja が同じまま（${m.files.join("・")}）。` +
+        `Update the ja, or if the ja already says the same: No-Change: ${m.name} lang: <reason> / ja を直すか、ja がすでに同じ意味なら No-Change: ${m.name} lang: <理由>`
+      : m.needs[0] === "code"
       ? `✗ ${m.name}: the promise changed${m.rows ? ` (the rows with its detail number in ${m.rows.join(", ")}; ja counts too)` : ""}, but no file a target ties to it did / 約束が変わったのに${m.rows ? `（${m.rows.join("・")} の detail の番号の行。ja も数える）` : ""}、的で結ばれた file が 1 つも変わっていない（${m.files.join("・")}）。` +
         `If only the wording or a translation was fixed and the behaviour is the same: No-Change: ${m.name} code: <reason> / 文か訳を直しただけで動きが同じなら No-Change: ${m.name} code: <理由>`
       : `✗ ${m.name}: ${m.needs.join(", ")} did not change with the code / コードと一緒に変わっていない（${m.files.join("・")}）`);
@@ -623,7 +642,7 @@ export function followLines(r: FollowResult): string {
   if (r.missing.length) {
     out.push(
       "Change them in this pull request, or say why the behaviour is the same in a commit message / この PR で直すか、動きが同じ理由を commit 文に書く:",
-      "  No-Change: <name> [promise|requirement|page|code|all]: <reason, 10 characters or more / 理由を 10 字以上>",
+      "  No-Change: <name> [promise|requirement|page|code|lang|all]: <reason, 10 characters or more / 理由を 10 字以上>",
     );
   }
   if (r.changes.length) {
