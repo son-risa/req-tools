@@ -3181,5 +3181,60 @@
   ],
   "why": "a No-Change line for lang is not read",
   "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-97",
+  "file": "ledger.ts",
+  "find": "files.every((f) => kindOf.get(f) === undefined)",
+  "replace": "true",
+  "expect_red": [
+   "TST-174"
+  ],
+  "why": "a promise with a sorted test is also counted as not yet judged",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-97",
+  "file": "ledger.ts",
+  "find": "files.some((f) => unsortedSet.has(f))",
+  "replace": "true",
+  "expect_red": [
+   "TST-174"
+  ],
+  "why": "a promise with no unsorted upstream test is counted as not yet judged",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-97",
+  "file": "ledger.ts",
+  "find": "kindOf.get(f) === undefined) &&",
+  "replace": "!indexed.has(f)) &&",
+  "expect_red": [
+   "TST-174"
+  ],
+  "why": "an excluded test is taken as having a kind",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-97",
+  "file": "ledger.ts",
+  "find": "isActive(p) && pendingSort(id)",
+  "replace": "pendingSort(id)",
+  "expect_red": [
+   "TST-174"
+  ],
+  "why": "a retired promise is counted as not yet judged",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-97",
+  "file": "ledger.ts",
+  "find": "pendingSort(id) && !noEntryValid(p.no_entry)",
+  "replace": "pendingSort(id)",
+  "expect_red": [
+   "TST-174"
+  ],
+  "why": "a promise with a valid no_entry is counted as not yet judged",
+  "by": "ledger-2026-12-28"
  }
 ]

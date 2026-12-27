@@ -56,7 +56,7 @@ export type LedgerCount = {
   indexAWithoutRequirement: string[];
   /** Active promises whose tied test files are all indexed as B, C or D (none A, at least one indexed), with no valid `no_entry`. */
   promisesWithoutEntry: string[];
-  /** Active promises with no valid `no_entry` and no tied test file indexed, at least one tied file being unsorted under `_upstream`: not yet judged, and not capped by `--max`. */
+  /** Active promises with no valid `no_entry` where no tied test file has a kind in the index (an excluded entry has none) and at least one tied file is unsorted under `_upstream`: not yet judged, and not capped by `--max`. */
   promisesPendingSort: string[];
   /** Promises whose `no_entry` is not {en, ja} with `en` starting with one of NO_ENTRY_STARTS. */
   noEntryBadShape: string[];
@@ -269,7 +269,7 @@ export function report(counted: Omit<LedgerCount, Extra> & Partial<LedgerCount>)
     `upstream test files unsorted: ${some(c.indexUnsorted)}`,
     `test-index A without a live requirement or no_requirement: ${some(c.indexAWithoutRequirement)}`,
     `active promises tied only to B-D tests without no_entry: ${some(c.promisesWithoutEntry)}`,
-    `active promises not yet judged, tied to unsorted _upstream tests only: ${some(c.promisesPendingSort)}`,
+    `active promises not yet judged: no tied test has a kind, one is unsorted under _upstream: ${some(c.promisesPendingSort)}`,
     `no_entry not {en, ja} with a known start: ${some(c.noEntryBadShape)}`,
   ].join("\n");
 }

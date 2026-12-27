@@ -299,7 +299,7 @@ test("countLedger counts active promises tied only to B-D tests that give no no_
 
 test("countLedger counts active promises tied only to unsorted upstream tests apart, as not yet judged", () => {
   const ok = { en: "Could not trace the call", ja: "追えない" };
-  const r = repo(["up/u1.test.ts", "up/u2.test.ts", "up/b.test.ts", "up/a.test.ts", "t/own.test.ts"], {
+  const r = repo(["up/u1.test.ts", "up/u2.test.ts", "up/u3.test.ts", "up/b.test.ts", "up/a.test.ts", "up/x.test.ts", "t/own.test.ts"], {
     "promises.json": {
       "PRM-1": { state: "active", en: "only unsorted", ja: "あ" },
       "PRM-2": { state: "active", en: "unsorted and B", ja: "い" },
@@ -308,6 +308,8 @@ test("countLedger counts active promises tied only to unsorted upstream tests ap
       "PRM-5": { state: "retired", en: "retired", ja: "お" },
       "PRM-6": { state: "active", en: "unindexed outside upstream", ja: "か" },
       "PRM-7": { state: "current", en: "unsorted via check", ja: "き", check: ["TST-6"] },
+      "PRM-8": { state: "active", en: "unsorted and unindexed outside upstream", ja: "く" },
+      "PRM-9": { state: "active", en: "unsorted and excluded", ja: "け" },
     },
     "tests.json": {
       "TST-1": { file: "up/u1.test.ts", promises: ["PRM-1", "PRM-2", "PRM-3", "PRM-4", "PRM-5"] },
@@ -315,18 +317,22 @@ test("countLedger counts active promises tied only to unsorted upstream tests ap
       "TST-3": { file: "up/a.test.ts", promises: ["PRM-3"] },
       "TST-4": { file: "t/own.test.ts", promises: ["PRM-6"] },
       "TST-6": { file: "up/u2.test.ts" },
+      "TST-7": { file: "up/u3.test.ts", promises: ["PRM-8", "PRM-9"] },
+      "TST-8": { file: "t/own.test.ts", promises: ["PRM-8"] },
+      "TST-9": { file: "up/x.test.ts", promises: ["PRM-9"] },
     },
     "test-index.json": {
       _upstream: ["up"],
       "up/b.test.ts": { kind: "B" },
       "up/a.test.ts": { kind: "A", no_requirement: "Requirement not yet decided" },
+      "up/x.test.ts": { excluded: "Dev-tool test, not part of the product" },
     },
   });
   try {
     const c = countLedger(r.dir);
-    assert.deepEqual(c.promisesPendingSort, ["PRM-1", "PRM-7"]);
+    assert.deepEqual(c.promisesPendingSort, ["PRM-1", "PRM-7", "PRM-8", "PRM-9"], "an unindexed file outside _upstream or an excluded file gives no kind");
     assert.deepEqual(c.promisesWithoutEntry, ["PRM-2"], "a promise counted here is not also pending");
-    assert.match(report(c), /^active promises not yet judged, tied to unsorted _upstream tests only: 2 \(PRM-1, PRM-7\)$/m);
+    assert.match(report(c), /^active promises not yet judged: no tied test has a kind, one is unsorted under _upstream: 4 \(PRM-1, PRM-7, PRM-8, PRM-9\)$/m);
     assert.doesNotMatch(report(c), /^# code files/m);
   } finally {
     r.done();
