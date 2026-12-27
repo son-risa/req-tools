@@ -211,6 +211,11 @@ test("follow: with textNeedsCode, a promise whose words changed needs a file a t
   assert.deepEqual(run(c, [P], promises({ "PRM-1": card("one", { module: "a", check: "t2" }) })), []);
   // a promise that keeps its words inline in en counts them / 文を en に直に持つ約束も、その文を見る
   assert.deepEqual(run(c, [P], promises({ "PRM-1": card("one", { module: "a", en: "one, in English" }) })), ["PRM-1: code"]);
+  // only the order of keys inside a value moved: the words did not change / 値の中の鍵の順だけが変わった: 文は変わっていない
+  const before = promises({ "PRM-1": card("one", { module: "a", en: { a: "one", b: "1" } }) });
+  const after = promises({ "PRM-1": card("one", { module: "a", en: { b: "1", a: "one" } }) });
+  assert.deepEqual(run(c, [P], after, "", before), []);
+  assert.deepEqual(run(config({ promise: { by: "targets" } }), ["src/a.ts"], after, "", before), ["a: promise"]);
   // a No-Change line with code or all excuses it; another need does not / code か all の No-Change で通る。ほかの種類では通らない
   const why = "fixed a typo in the words only";
   assert.deepEqual(run(c, [P], moved, `No-Change: PRM-1 code: ${why}`), [`- PRM-1 code: ${why}`]);

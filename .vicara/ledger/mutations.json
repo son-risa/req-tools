@@ -901,7 +901,7 @@
  {
   "promise": "PRM-42",
   "file": "follow.ts",
-  "find": "JSON.stringify([c.text, c.en, c.name, c.ja, c.detail, c.text_sha256, c.requirement, part ? c[part] : undefined])",
+  "find": "canon([c.text, c.en, c.name, c.ja, c.detail, c.text_sha256, c.requirement, part ? c[part] : undefined])",
   "replace": "JSON.stringify(c)",
   "expect_red": [
    "TST-73"
@@ -2932,12 +2932,23 @@
  {
   "promise": "PRM-90",
   "file": "follow.ts",
-  "find": "JSON.stringify([c.text, c.en, c.name,",
-  "replace": "JSON.stringify([c.text, c.name,",
+  "find": "canon([c.text, c.en, c.name,",
+  "replace": "canon([c.text, c.name,",
   "expect_red": [
    "TST-167"
   ],
   "why": "a promise that keeps its words inline in en changes them unseen",
+  "by": "ledger-2026-12-27"
+ },
+ {
+  "promise": "PRM-90",
+  "file": "follow.ts",
+  "find": "Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))",
+  "replace": "Object.fromEntries(Object.entries(x))",
+  "expect_red": [
+   "TST-167"
+  ],
+  "why": "only the order of keys inside a value moved, and the words count as changed",
   "by": "ledger-2026-12-27"
  }
 ]

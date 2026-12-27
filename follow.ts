@@ -132,7 +132,7 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
   // 約束の文と、有効かどうかだけを比べる。日付や試験の名を直しても、約束を直したことにはならない
   const says = (c: Json | undefined, part?: string): string =>
     c && ["active", "current"].includes(c.state)
-      ? JSON.stringify([c.text, c.en, c.name, c.ja, c.detail, c.text_sha256, c.requirement, part ? c[part] : undefined])
+      ? canon([c.text, c.en, c.name, c.ja, c.detail, c.text_sha256, c.requirement, part ? c[part] : undefined])
       : "";
   // The promises whose words or state the branch changed / 枝で文か有効かが変わった約束
   const movedIds = (part?: string): string[] => {
@@ -384,6 +384,11 @@ function keys(root: Node): (n: Node | undefined) => string {
   }
   return key;
 }
+
+/** One key for a list of values: equal when the values are, the order of keys inside an object ignored.
+ *  値の並びの鍵。値が等しいときに等しく、オブジェクトの中の鍵の順は見ない */
+const canon = (v: unknown[]): string =>
+  JSON.stringify(v, (_, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) : x));
 
 // The most characters shown for one value, and for one line of rows / 1 つの値、1 行の行の並びで出す字の上限
 const CUT = 2000;
