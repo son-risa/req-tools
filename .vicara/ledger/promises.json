@@ -1953,5 +1953,24 @@
    "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
   },
   "text_sha256": "7b34087bd89c07ea8e4b33c3e5052a44e4e97b0b8c4d2edddb45c150b78e481a"
+ },
+ "PRM-102": {
+  "detail": "RD-102",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "links",
+  "from": [
+   "A-004"
+  ],
+  "check": "links.test.ts > with upstream, routes and route-list rows held by the other system's promises are not holes and are listed on their own",
+  "break": "A route the other system does not promise, or promises only for another method or another colon action, is read as held, so a real hole leaves the count and no step turns red",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "8e1cf95",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "eb05a6c60f8ed52bdf8e18a1fc50b619e04b409417d01a1e2110f969604f74a5"
  }
 }

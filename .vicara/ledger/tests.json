@@ -1263,5 +1263,26 @@
   "promises": [
    "PRM-101"
   ]
+ },
+ "TST-182": {
+  "name": "links.test.ts > with upstream, routes and route-list rows held by the other system's promises are not holes and are listed on their own",
+  "runner": "node",
+  "promises": [
+   "PRM-102"
+  ]
+ },
+ "TST-183": {
+  "name": "links.test.ts > without method, any method of the path is held; without upstream the report has no upstream fields",
+  "runner": "node",
+  "promises": [
+   "PRM-102"
+  ]
+ },
+ "TST-184": {
+  "name": "links.test.ts > an upstream file of the wrong shape, or a part that routes.parts lacks, is an error",
+  "runner": "node",
+  "promises": [
+   "PRM-102"
+  ]
  }
 }

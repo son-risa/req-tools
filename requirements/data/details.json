@@ -849,6 +849,14 @@
    ],
    "en": "links.ts --holes counts a system's holes (rows without a promise, routes without a row, routes whose rows have no promise, and nonfunctional rows without a check; nonfunctional rows with only manual checks are listed but not counted) and ends with 1 when links.json has no holesMax that is a whole number of 0 or more, or when the count is above holesMax; at or below it, it ends with 0 and says when the cap can be lowered, so a CI step turns red the moment a new hole appears while the existing ones are paid down.",
    "ja": "links.ts --holes は、システムの穴（約束の無い行、行の無い経路、行に約束の無い経路、確かめ方の無い非機能。手の確かめだけの非機能は一覧に出すが数えない）を数える。links.json に 0 以上の整数の holesMax が無いとき、または数が holesMax を超えたときは 1 で終わる。以下なら 0 で終わり、上限を下げてよいときはそう言う。こうして、今ある穴を返していく間に新しい穴が出たら、CI の段がすぐ赤になる"
+  },
+  {
+   "id": "RD-102",
+   "from": [
+    "A-004"
+   ],
+   "en": "With upstream in links.json, links.ts reads another system's table of routes and the promises that hold them, and a route whose path (and method, when upstream names one) matches a key with at least one promise is not a hole, nor is a row of the route list all of whose routes match; both are listed on their own line as the other system's promises. A whole \":name\" segment matches whatever its name, a segment with a second colon is compared as written, and a route of another method is not held when the method is compared, so a route the other system does not promise is never hidden. A table of the wrong shape, or an upstream part that routes.parts lacks, is an error, not an empty table.",
+   "ja": "links.json に upstream があると、links.ts は別のシステムの経路と、それを守る約束の表を読む。経路の道（upstream が method を名指すなら method も）が、約束が 1 つ以上ある鍵と合えば、その経路は穴にしない。経路の一覧の行で、経路が全部合うものも穴にしない。どちらも別の行に、別のシステムの約束として並べる。\":name\" の区間はまるごとなら名を問わず合い、2 つ目のコロンを持つ区間は書いたとおりに比べる。method を比べるときは別の method の経路を守らない。こうして、別のシステムが約束していない経路を隠さない。形の違う表や、routes.parts に無い部分を名指す upstream は、空の表とは読まずエラーにする"
   }
  ]
 }
