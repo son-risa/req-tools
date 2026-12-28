@@ -1934,5 +1934,24 @@
    "subject": "Base main of the PR that adds this promise; the skill and the test come in the same PR"
   },
   "text_sha256": "cdfc8fd3db5f54216edc6b3c3ffcf3fdde54ff6433ea419db057557480352c13"
+ },
+ "PRM-101": {
+  "detail": "RD-101",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "links",
+  "from": [
+   "A-004"
+  ],
+  "check": "links.test.ts > --holes ends with 1 when holesMax is missing or not a whole number at or above 0, or when the holes pass it, and with 0 at or below it",
+  "break": "A new row, route or nonfunctional row arrives without a promise or a check, the count goes up by one among hundreds, and no step turns red, so the hole is found only when someone reads the summary",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "5df3b6c",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "7b34087bd89c07ea8e4b33c3e5052a44e4e97b0b8c4d2edddb45c150b78e481a"
  }
 }

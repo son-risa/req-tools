@@ -51,5 +51,6 @@
   "places": {
     "extensions": ["ts", "sh", "yml", "json", "md"],
     "names": []
-  }
+  },
+  "holesMax": 9
 }

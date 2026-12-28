@@ -3,11 +3,11 @@
  "repo": "son-risa/req-tools",
  "counts": {
   "promises": {
-   "active": 99
+   "active": 100
   },
-  "tests": 178,
-  "mutations": 348,
-  "requirementDetails": 99,
+  "tests": 180,
+  "mutations": 352,
+  "requirementDetails": 100,
   "nonfunctional": 9,
   "routes": 49,
   "lists": [
@@ -736,6 +736,13 @@
    "detail": "RD-100",
    "en": "Every folder in skills/ holds a SKILL.md whose name is the folder's name and whose description is not empty; every file the skill points to as ${CLAUDE_PLUGIN_ROOT}/<file> is in the plugin; and every section it names in quotes is written right after the file it is in and is a heading of that file, so an agent that follows the skill does not reach a missing rule.",
    "ja": "skills/ の中の folder には、どれも SKILL.md があり、その name は folder の名と同じで、description は空でない。作法が ${CLAUDE_PLUGIN_ROOT}/<file> と指す file はどれもプラグインの中に在る。引用符で名指す節は、それが在る file のすぐ後に書かれ、その file の見出しに在る。作法のとおりに進む AI が、無い決まりに行き着かないようにする"
+  },
+  {
+   "id": "PRM-101",
+   "state": "active",
+   "detail": "RD-101",
+   "en": "links.ts --holes counts a system's holes (rows without a promise, routes without a row, routes whose rows have no promise, and nonfunctional rows without a check; nonfunctional rows with only manual checks are listed but not counted) and ends with 1 when links.json has no holesMax that is a whole number of 0 or more, or when the count is above holesMax; at or below it, it ends with 0 and says when the cap can be lowered, so a CI step turns red the moment a new hole appears while the existing ones are paid down.",
+   "ja": "links.ts --holes は、システムの穴（約束の無い行、行の無い経路、行に約束の無い経路、確かめ方の無い非機能。手の確かめだけの非機能は一覧に出すが数えない）を数える。links.json に 0 以上の整数の holesMax が無いとき、または数が holesMax を超えたときは 1 で終わる。以下なら 0 で終わり、上限を下げてよいときはそう言う。こうして、今ある穴を返していく間に新しい穴が出たら、CI の段がすぐ赤になる"
   }
  ]
 }
