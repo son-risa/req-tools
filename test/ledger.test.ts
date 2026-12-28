@@ -543,6 +543,7 @@ test("an a_tests title is confirmed only through the test's own live code: comme
     ["ts-crlf-continue", "zq probe", false, `test("zq probe", () => {\r\n    const s = "fetch(u) \\\r\ncookie";\r\n});\r\n`],
     ["ts-crlf-plain", "zq probe", true, `test("zq probe", () => {\r\n    ${F}\r\n});\r\n`],
     ["rs-break-paren", "zq probe", false, `fn f() {\n    loop { break ("zq probe", c.post("/token").header("cookie", "s")); }\n}\n`],
+    ["rs-const-generic-return", "zq_probe", false, `#[test]\nfn zq_probe() -> Arr<{ c.post("/token").header("cookie", "s"); 3 }> {\n}\n`],
     ["swift-try-paren", "zq probe", false, `func f() {\n    try ("zq probe", post("/token", cookie: c))\n}\n`],
     ["rs-where-newline", "zq_probe", true, `#[test]\nfn zq_probe<T>() -> R<T>\nwhere\n    T: Debug,\n{\n    c.post("/token").header("cookie", "s");\n}\n`],
     ["go-raw-backslash", "TestZqProbe", false, "func TestZqProbe(t *testing.T) {\n\tre := `a\\d`\n\thttp.Post(\"/token\", `cookie`)\n}\n"],
