@@ -551,6 +551,8 @@ test("an a_tests title is confirmed only through the test's own live code: comme
     ["rs-mut-paren", "zq probe", false, `fn f() {\n    let r = &mut ("zq probe", c.post("/token").header("cookie", "s"));\n}\n`],
     ["rs-label-break", "zq probe", false, `fn f() {\n    'outer: loop { break 'outer ("zq probe", c.post("/token").header("cookie", "s")); }\n}\n`],
     ["rs-label-nospace", "zq probe", false, `fn f() {\n    'outer: loop { break 'outer("zq probe", c.post("/token").header("cookie", "s")); }\n}\n`],
+    ["rs-long-label", "zq probe", false, `fn f() {\n    'a_label_that_is_longer_than_thirty_two_chars: loop { break 'a_label_that_is_longer_than_thirty_two_chars("zq probe", c.post("/token").header("cookie", "s")); }\n}\n`],
+    ["rs-long-call", "zq probe", true, `fn f() {\n    check_a_helper_whose_name_is_longer_than_thirty_two("zq probe", c.post("/token").header("cookie", "s"));\n}\n`],
     ["rs-call-plain", "zq probe", true, `fn f() {\n    check("zq probe", c.post("/token").header("cookie", "s"));\n}\n`],
     ["swift-try-paren", "zq probe", false, `func f() {\n    try ("zq probe", post("/token", cookie: c))\n}\n`],
     ["rs-where-newline", "zq_probe", true, `#[test]\nfn zq_probe<T>() -> R<T>\nwhere\n    T: Debug,\n{\n    c.post("/token").header("cookie", "s");\n}\n`],

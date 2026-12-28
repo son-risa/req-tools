@@ -351,8 +351,9 @@ const notCallee = /^(?:return|typeof|void|await|yield|in|of|case|delete|throw|in
 /** Whether the "(" whose last non-blank character before it is at `k` in `bare` calls something: a name that is not a keyword, or a ")" or "]" whose own opening bracket follows such a name, as in each(table)("title", ...). A ")" after if, while or for, or after no name at all, does not call. A name with a blank between it and the title's own "(", as in `mut (` or `with (`, does not call either: the list of keywords cannot be whole, and a test call is written without the blank. A name right after "'", such as a Rust label in break 'outer (, does not call. */
 const callsSomething = (bare: string, k: number, gap: boolean): boolean => {
   for (let n = 0; n < 8 && k >= 0; n++) {
-    const name = /[\w$]+$/.exec(bare.slice(Math.max(0, k - 30), k + 1))?.[0];
-    if (name !== undefined) return !(n === 0 && gap) && bare[k - name.length] !== "'" && !notCallee.test(name);
+    let start = k;
+    while (start >= 0 && /[\w$]/.test(bare[start])) start--;
+    if (start < k) return !(n === 0 && gap) && bare[start] !== "'" && !notCallee.test(bare.slice(start + 1, k + 1));
     if (bare[k] !== ")" && bare[k] !== "]") return false;
     let depth = 0;
     let o = k;
