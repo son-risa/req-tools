@@ -3355,7 +3355,7 @@
   "promise": "PRM-98",
   "file": "ledger.ts",
   "find": "if (bare[i] === \"{\") group();",
-  "replace": "",
+  "replace": "if (bare[i] === \"{\") {}",
   "expect_red": [
    "TST-176"
   ],
