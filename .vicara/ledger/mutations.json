@@ -4540,7 +4540,7 @@
   "by": "mutation-tools-2026-12-28"
  },
  {
-  "promise": "PRM-126",
+  "promise": "PRM-158",
   "file": "mutation/src/runner.ts",
   "find": "    const timer = setTimeout(() => { timedOut = true; killGroup(); }, r.timeout_s * 1000);",
   "replace": "    const timer = setTimeout(() => { timedOut = true; try { child.kill(\"SIGTERM\"); } catch { /* */ } }, r.timeout_s * 1000);",
@@ -5387,14 +5387,14 @@
   "by": "mutation-tools-2026-12-28"
  },
  {
-  "promise": "PRM-158",
+  "promise": "PRM-138",
   "file": "mutation/src/runner.ts",
   "find": "env: runnerEnv(r, tmp), detached: true,",
   "replace": "env: runnerEnv(r, tmp), detached: false,",
   "expect_red": [
    "TST-235"
   ],
-  "why": "the group is not stopped at the time limit",
+  "why": "the runner's group is not stopped when the tool gets a signal, and its children go on",
   "by": "mutation-tools-2026-12-28"
  },
  {

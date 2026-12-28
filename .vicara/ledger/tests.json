@@ -1641,8 +1641,7 @@
   "name": "mutation/parallel.test.ts > -j 4 の途中で SIGTERM: 子の組・写し・印のどれも残らず、終了値は 143",
   "runner": "mutation",
   "promises": [
-   "PRM-138",
-   "PRM-158"
+   "PRM-138"
   ]
  },
  "TST-236": {
@@ -2030,7 +2029,7 @@
   "name": "mutation/runner.test.ts > 時間切れでは、TERM を無視する子も上限で止まり、孫も残らない",
   "runner": "mutation",
   "promises": [
-   "PRM-126"
+   "PRM-158"
   ]
  },
  "TST-290": {
