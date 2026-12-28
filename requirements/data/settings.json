@@ -158,7 +158,7 @@
     "find": "const { promise, nonfunctional } = config.words;"
    },
    "parent": null,
-   "reader": "links.ts:296"
+   "reader": "links.ts:307"
   },
   {
    "id": "ST-010",
@@ -277,7 +277,7 @@
     "find": "config.places.extensions.map(escapeRe)"
    },
    "parent": null,
-   "reader": "links.ts:343"
+   "reader": "links.ts:354"
   },
   {
    "id": "ST-017",
@@ -689,7 +689,7 @@
    "ext": [
     "X-03"
    ],
-   "reader": ".github/workflows/test.yml:18"
+   "reader": ".github/workflows/test.yml:20"
   },
   {
    "id": "ST-040",
@@ -892,6 +892,23 @@
    },
    "parent": null,
    "reader": "follow.ts:270"
+  },
+  {
+   "id": "ST-051",
+   "name": "marketplace.json:plugins[].source",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（この repo の設定 file を書く人）",
+   "entry": "無し（file を直して PR で入れる）",
+   "kind": "config",
+   "default": "./（repo の全体）",
+   "effect": "Claude Code のプラグインとして入る範囲。version はどの file にも書かず、commit を版にする",
+   "reader_mark": {
+    "file": ".claude-plugin/marketplace.json",
+    "find": "\"source\": \"./\""
+   },
+   "parent": null,
+   "reader": ".claude-plugin/marketplace.json:14"
   }
  ],
  "SCL": {
@@ -1089,6 +1106,10 @@
   },
   "ST-049": {
    "c": "②結果",
+   "s": "確か"
+  },
+  "ST-051": {
+   "c": "④土台",
    "s": "確か"
   }
  },

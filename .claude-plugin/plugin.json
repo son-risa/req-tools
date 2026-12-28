@@ -1,0 +1,10 @@
+{
+  "name": "req-tools",
+  "description": "Skills for turning a system into requirements, promises that a test can turn red, and documents, next to the rules and tools they use.",
+  "author": {
+    "name": "son-risa",
+    "url": "https://github.com/son-risa"
+  },
+  "homepage": "https://github.com/son-risa/req-tools",
+  "license": "MIT"
+}

@@ -24,11 +24,12 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
-      # 実装の在処が外れていれば赤。穴の数は赤にせず、job の summary に出す。
+      # 実装の在処が外れていれば赤。穴の一覧は job の summary に出し、穴の数が links.json の holesMax を超えたら赤。
       - run: node links.ts --config systems/rust-idp/links.json --root target/rust-idp --places
       - run: |
           echo "rust-idp $(git -C target/rust-idp rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
           node links.ts --config systems/rust-idp/links.json --root target/rust-idp >> "$GITHUB_STEP_SUMMARY"
+      - run: node links.ts --config systems/rust-idp/links.json --root target/rust-idp --holes
   # amate-apple（iOS）の 7 覧と台帳（amate-apple の .vicara/ledger/）を照らす。issue はまだ作らない。
   amate-apple:
     runs-on: ubuntu-latest
@@ -50,6 +51,7 @@ jobs:
       - run: |
           echo "amate-apple $(git -C target/amate-apple rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
           node links.ts --config systems/amate-apple/links.json --root target/amate-apple >> "$GITHUB_STEP_SUMMARY"
+      - run: node links.ts --config systems/amate-apple/links.json --root target/amate-apple --holes
       # 食い違いがあれば赤。結ばれていないものは summary に出し、drift.json の unboundMax を超えた種類だけ赤
       - run: >-
           node drift.ts --config systems/amate-apple/drift.json --ledger target/amate-apple/.vicara/ledger --root target/amate-apple
@@ -75,6 +77,7 @@ jobs:
       - run: |
           echo "req-tools $(git rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
           node links.ts --config systems/req-tools/links.json --root . >> "$GITHUB_STEP_SUMMARY"
+      - run: node links.ts --config systems/req-tools/links.json --root . --holes
       # 食い違いがあれば赤。結ばれていないものは summary に出し、drift.json の unboundMax を超えた種類だけ赤
       - run: >-
           node drift.ts --config systems/req-tools/drift.json --ledger .vicara/ledger --root .

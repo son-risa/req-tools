@@ -14,6 +14,31 @@
       "checks": [{ "repo": "son-risa/req-tools", "visibility": "public", "paths": ["rules", "build.ts", "links.ts", "drift.ts", "nf-sort.ts"] }]
     },
     {
+      "what": {
+        "en": "Skills that guide an AI through requirements, promises and mutation tests (the req-tools plugin for Claude Code)",
+        "ja": "要件化・約束化・変異試験の手順を AI に渡す作法（Claude Code の req-tools プラグイン）"
+      },
+      "where": {
+        "en": "req-tools' `skills/<name>/SKILL.md`; the plugin's settings in `.claude-plugin/` (moving in one by one from maynae and vicara)",
+        "ja": "req-tools の `skills/<名>/SKILL.md`。プラグインの設定は `.claude-plugin/`（maynae と vicara から順に移す）"
+      },
+      "public": {
+        "en": "Public",
+        "ja": "公開"
+      },
+      "checks": [
+        {
+          "repo": "son-risa/req-tools",
+          "visibility": "public",
+          "paths": [
+            ".claude-plugin/plugin.json",
+            ".claude-plugin/marketplace.json",
+            "skills"
+          ]
+        }
+      ]
+    },
+    {
       "what": { "en": "Check settings, and the checks of the ledger against the system's tree (daily CI)", "ja": "照らしの設定と、台帳とシステムの木の照らし（毎日の CI）" },
       "where": { "en": "req-tools' `systems/<system>/` and `.github/workflows/`", "ja": "req-tools の `systems/<システム>/` と `.github/workflows/`" },
       "public": { "en": "Public", "ja": "公開" },

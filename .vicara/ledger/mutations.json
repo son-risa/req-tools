@@ -3355,7 +3355,7 @@
   "promise": "PRM-98",
   "file": "ledger.ts",
   "find": "if (bare[i] === \"{\") group();",
-  "replace": "",
+  "replace": "if (bare[i] === \"{\") {}",
   "expect_red": [
    "TST-176"
   ],
@@ -3769,5 +3769,160 @@
   ],
   "why": "a blank between a name and its bracket, as in each ([1])(...), hides the name, so the call is not seen",
   "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-99",
+  "file": ".claude-plugin/marketplace.json",
+  "find": "\"source\": \"./\"",
+  "replace": "\"source\": \"./skills\"",
+  "expect_red": [
+   "TST-178"
+  ],
+  "why": "the plugin is only the skills folder, so rules/ and the tools are not installed with it",
+  "by": "plugin-2026-12-28"
+ },
+ {
+  "promise": "PRM-99",
+  "file": ".claude-plugin/plugin.json",
+  "find": "\"license\": \"MIT\"",
+  "replace": "\"license\": \"MIT\",\n  \"version\": \"0.1.0\"",
+  "expect_red": [
+   "TST-178"
+  ],
+  "why": "a version in plugin.json pins everyone to it until someone raises it",
+  "by": "plugin-2026-12-28"
+ },
+ {
+  "promise": "PRM-99",
+  "file": ".claude-plugin/marketplace.json",
+  "find": "\"category\": \"workflow\",",
+  "replace": "\"category\": \"workflow\",\n      \"version\": \"0.1.0\",",
+  "expect_red": [
+   "TST-178"
+  ],
+  "why": "a version in the marketplace's entry pins everyone the same way",
+  "by": "plugin-2026-12-28"
+ },
+ {
+  "promise": "PRM-99",
+  "file": ".claude-plugin/marketplace.json",
+  "find": "  \"owner\": {",
+  "replace": "  \"version\": \"0.1.0\",\n  \"owner\": {",
+  "expect_red": [
+   "TST-178"
+  ],
+  "why": "a version at the top of marketplace.json looks like the plugin's and goes stale",
+  "by": "plugin-2026-12-28"
+ },
+ {
+  "promise": "PRM-100",
+  "file": "skills/requirements-manners/SKILL.md",
+  "find": "name: requirements-manners",
+  "replace": "name: requirement-manners",
+  "expect_red": [
+   "TST-179"
+  ],
+  "why": "the skill's name is not its folder's",
+  "by": "skill-2026-12-28"
+ },
+ {
+  "promise": "PRM-100",
+  "file": "skills/requirements-manners/SKILL.md",
+  "find": "description: >-",
+  "replace": "summary: >-",
+  "expect_red": [
+   "TST-179"
+  ],
+  "why": "the skill has no description, so nothing says when to use it",
+  "by": "skill-2026-12-28"
+ },
+ {
+  "promise": "PRM-100",
+  "file": "rules/rules.md",
+  "find": "## Building for CLI tools",
+  "replace": "## CLI tools",
+  "expect_red": [
+   "TST-179"
+  ],
+  "why": "a heading the skill names is renamed and the skill is left as it was",
+  "by": "skill-2026-12-28"
+ },
+ {
+  "promise": "PRM-100",
+  "file": "skills/requirements-manners/SKILL.md",
+  "find": "let `node ${CLAUDE_PLUGIN_ROOT}/places.ts` fill",
+  "replace": "let `node ${CLAUDE_PLUGIN_ROOT}/tools/places.ts` fill",
+  "expect_red": [
+   "TST-179"
+  ],
+  "why": "the skill points to a tool that is not at that path",
+  "by": "skill-2026-12-28"
+ },
+ {
+  "promise": "PRM-100",
+  "file": "skills/requirements-manners/SKILL.md",
+  "find": "steps 1 to 4 of `${CLAUDE_PLUGIN_ROOT}/README.md`, section",
+  "replace": "steps 1 to 4 of the README, section",
+  "expect_red": [
+   "TST-179"
+  ],
+  "why": "the skill names a section without the file it is in, so nothing checks that it exists",
+  "by": "skill-2026-12-28"
+ },
+ {
+  "promise": "PRM-100",
+  "file": "skills/requirements-manners/SKILL.md",
+  "find": "  Steps for turning an existing system into requirements, requirement details (rules that a test can turn red) and documents:\n  what to decide first, the order of the inventory, the seven lists, non-functional requirements, requirement details, the ledger, documents, CI and weekly upkeep.\n  The rules on what to write live beside it in this plugin (rules/rules.md, rules/nonfunctional.md, placement.md); this skill holds only the order and the stumbles met so far.\n  Use before starting requirements work on a system, before handing a stage of it to another agent, before adding a system's ledger or CI, before changing the behaviour of a system that already has them, and before taking in code from an upstream.\n",
+  "replace": "",
+  "expect_red": [
+   "TST-179"
+  ],
+  "why": "the description is there with no text, so nothing says when to use the skill",
+  "wide": "the description is one block of four lines; with any of them left it is not empty",
+  "by": "skill-2026-12-28"
+ },
+ {
+  "promise": "PRM-101",
+  "file": "links.ts",
+  "find": "if (n > max) {",
+  "replace": "if (n > max + 1) {",
+  "expect_red": [
+   "TST-180"
+  ],
+  "why": "one hole above the cap is let through",
+  "by": "holes-2026-12-28"
+ },
+ {
+  "promise": "PRM-101",
+  "file": "links.ts",
+  "find": "    h.routesWithoutRow.length +\n",
+  "replace": "",
+  "expect_red": [
+   "TST-181"
+  ],
+  "why": "routes without a row are not counted",
+  "by": "holes-2026-12-28"
+ },
+ {
+  "promise": "PRM-101",
+  "file": "links.ts",
+  "find": "    h.routesWithoutPromise.length +\n",
+  "replace": "",
+  "expect_red": [
+   "TST-181"
+  ],
+  "why": "routes whose rows have no promise are not counted",
+  "by": "holes-2026-12-28"
+ },
+ {
+  "promise": "PRM-101",
+  "file": "links.ts",
+  "find": "    h.nfWithoutVerify.length\n",
+  "replace": "    0\n",
+  "expect_red": [
+   "TST-181"
+  ],
+  "why": "nonfunctional rows without a check are not counted",
+  "by": "holes-2026-12-28"
  }
 ]

@@ -1235,5 +1235,33 @@
   "promises": [
    "PRM-98"
   ]
+ },
+ "TST-178": {
+  "name": "plugin.test.ts > the marketplace lists one plugin, req-tools, whose source is the whole repo, and no file pins a version",
+  "runner": "node",
+  "promises": [
+   "PRM-99"
+  ]
+ },
+ "TST-179": {
+  "name": "plugin.test.ts > every skill is named after its folder and says when to use it, and each file and section it points to in the plugin is there",
+  "runner": "node",
+  "promises": [
+   "PRM-100"
+  ]
+ },
+ "TST-180": {
+  "name": "links.test.ts > --holes ends with 1 when holesMax is missing or not a whole number at or above 0, or when the holes pass it, and with 0 at or below it",
+  "runner": "node",
+  "promises": [
+   "PRM-101"
+  ]
+ },
+ "TST-181": {
+  "name": "links.test.ts > the hole count adds rows without a promise, routes without a row or a promise, and nonfunctional rows without a check, but not manual-only ones",
+  "runner": "node",
+  "promises": [
+   "PRM-101"
+  ]
  }
 }

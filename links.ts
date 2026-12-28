@@ -292,6 +292,17 @@ export function deriveLinks(input: LinksInput, config: LinksConfig): LinksReport
   };
 }
 
+/** The holes --holes counts against holesMax: rows without a promise, routes without a row or a promise, and nonfunctional rows without a check. Nonfunctional rows with only manual checks are listed by the report but not counted. */
+export function countHoles(r: LinksReport): number {
+  const h = r.holes;
+  return (
+    h.rows.reduce((n, l) => n + l.without.length, 0) +
+    h.routesWithoutRow.length +
+    h.routesWithoutPromise.length +
+    h.nfWithoutVerify.length
+  );
+}
+
 export function renderLinks(r: LinksReport, config: LinksConfig): string {
   const { promise, nonfunctional } = config.words;
   const h = r.holes;
@@ -411,11 +422,12 @@ export function main(argv: string[]): number {
       root: { type: "string" },
       json: { type: "boolean", default: false },
       places: { type: "boolean", default: false },
+      holes: { type: "boolean", default: false },
     },
   });
   if (values.config === undefined || values.root === undefined) {
     process.stderr.write(
-      "usage: node links.ts --config <links.json> --root <システムの木> [--json] [--places]\n",
+      "usage: node links.ts --config <links.json> --root <システムの木> [--json] [--places] [--holes]\n",
     );
     return 2;
   }
@@ -439,6 +451,20 @@ export function main(argv: string[]): number {
       return 1;
     }
     process.stdout.write(`緑: 実装の在処 ${places}\n`);
+    return 0;
+  }
+  if (values.holes) {
+    const max = config.holesMax;
+    if (typeof max !== "number" || !Number.isInteger(max) || max < 0) {
+      process.stderr.write("赤: links.json に holesMax（0 以上の整数）が無い\n");
+      return 1;
+    }
+    const n = countHoles(report);
+    if (n > max) {
+      process.stderr.write(`赤: 穴 ${n} が上限 ${max} を超えた（約束を足すか、付けない理由を settled に書く）\n`);
+      return 1;
+    }
+    process.stdout.write(`緑: 穴 ${n}（上限 ${max}）${n < max ? `。上限を ${n} に下げてよい` : ""}\n`);
     return 0;
   }
   process.stdout.write(`${values.json ? JSON.stringify(report, null, 2) : renderLinks(report, config)}\n`);

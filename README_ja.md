@@ -1,4 +1,4 @@
-<!-- source: README.md@c7a2cc26a64b -->
+<!-- source: README.md@05fd82d46d3d -->
 # req-tools
 
 要件 7 覧と非機能要件リストの、決まりと道具。どのシステムにも使える汎用の部分と、公開のシステムの照らしの設定を置く。
@@ -13,6 +13,7 @@
 | `rules/nonfunctional.md` | 非機能要件リストの定義と決まり、規格の項目の振り分け |
 | `rules/config/` | 構成管理: repo に何を置くか、何を公開するか、git の置き場、上流の取り込み。まず `index_ja.md` を読む。repo・見える範囲・外に置く値・上流の取り込みを作る・変えるときだけ |
 | `rules/deploy/` | 新しい版がサーバへ届く型（押し込む・取りに行く）と CI の場所。まず `index_ja.md` を読む。配備を作る・変えるときだけ |
+| `.claude-plugin/`・`skills/` | Claude Code の req-tools プラグインの設定と、作法（skill）の置き場（`requirements-manners`）。プラグインは repo の全体で、`version` は書かず commit を版にする。入れ方: `claude plugin marketplace add son-risa/req-tools`、次に `claude plugin install req-tools@req-tools`。詳しくは `skills/README_ja.md` |
 | `placement.md` | 要件・約束・文書をどの repo に置くかの決まり |
 | `placement.json`・`placement-table.ts`・`placement-check.ts` | 置き場の事実（何を、どの repo のどの道に、公開か非公開か）。`node placement-table.ts [--check]` で、ここから `placement.md` と `placement_ja.md` の表を作る。`node placement-check.ts` で、各行を GitHub と照らす（公開・非公開、main に道があるか。token から見えない repo は非公開と数え、道は確かめない） |
 | `source-check.ts` | 各 `X_ja.md` の 1 行目が、`X.md` の今の hash を指すかを確かめる。`node source-check.ts [--write [--force]]`。`--write` は、訳そのものが HEAD から変わったときだけ 1 行目を書き直す |
@@ -34,7 +35,9 @@
 | `systems/<名>/drift.json` | drift.ts のシステムごとの設定。7 覧の file・要件詳細・経路は、`links` で指す links.json から読む |
 | `systems/<名>/run.sh` | システムの木の `.vicara/ledger/` をそのまま `--ledger` で渡し、vicara の run-mutation で変異を当てる |
 | `.github/workflows/systems.yml` | 毎日、公開のシステムの main を取り出し、links.ts（amate-apple は drift.ts も）で照らす。req-tools 自身も places.ts・links.ts・drift.ts で照らす |
-| `.github/workflows/mutation.yml` | 手で起こす。`.vicara/ledger/mutations.json` のすべての的で、8 つに分けてコードを壊し、結果を `mutation_results.json`（成果物）にまとめる。`.vicara/ledger/` へは PR で入れる（workflow は repo に書き込めない）。生き残りか判定できない的があれば、run は赤になる |
+| `.github/workflows/mutation.yml` | main への push のたびに `mutation-due.ts` が走らせる物を決める。最後の通しから `.vicara/ledger/mutations.json` の的の 10% 以上が変わったとき、7 日たって 1 本でも変わったとき、比べる通しが無いときは全部（通し）、それ以外は変わった的だけ、変わった的が無ければ何もしない。手で起こすと必ず通し。8 つに分けてコードを壊し、通しの後は結果を `mutation_results.json` にまとめ、`.vicara/ledger/` へ入れる PR を開く（main には書かない）。生き残りか判定できない的があれば、run は赤になる |
+| `.github/workflows/mutation-watch.yml` | 毎日。`mutation.yml` の結果の PR が 2 日以上待っていれば赤 |
+| `.github/workflows/flow-watch.yml` | 毎日。rust-idp・req-tools・amate-apple の workflow を読み、止められている、cron の物が 2 日（週 1 の物は 8 日）走っていない、main の最後の run が 1 日以上赤のまま、のどれかで赤。一覧は issue「Flow watch (req-tools)」1 つに保ち、0 件になれば閉じる |
 | `.github/workflows/placement.yml` | PR ごと・毎週月曜・手で、`placement-check.ts` を走らせる |
 | `.github/workflows/pages-watch.yml` | 毎日、載せたシステム（いまは rust-idp と amate-apple。どちらも `site/doc-sources.json` を持つ）の main で `pages.ts` を流し、見直しの要る頁を job の summary に書きます。毎日の run と手で起こした run では、この repo にシステムごとに 1 つの issue（「<名> の頁の見直し（req-tools）」）を置きます。見直しの要る頁があれば作るか本文を差し替え、0 になれば閉じ、また出れば開き直します。対応表の誤りや取り出しの失敗では job を赤にし、issue には触りません |
 | `.github/workflows/rust-idp-drift.yml` | 毎日、rust-idp の `.vicara/ledger/` と rust-idp の main を drift.ts で照らし、結ばれていないものを job の summary とログに出す。毎日の run と手で起こした run では、issue「rust-idp の台帳にまだ結ばれていないもの（req-tools）」に書く |
