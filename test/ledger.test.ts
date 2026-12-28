@@ -480,11 +480,22 @@ test("an a_tests title is confirmed only through the test's own live code: comme
     ["template-plain", true, [`${T}() => {`, "  const u = `/z${q}`;", `  ${F}`, "});"]],
     ["template-slash", false, [`${T}() => {`, "  const u = `/z${s.split(/a/)}`;", `  ${F}`, "});"]],
     ["slash-in-string", true, [`${T}() => { const u = "https://x/y"; ${F} });`]],
+    // In TypeScript and JavaScript a "/" reads as division or a regular expression from what comes before it; a regular expression is blanked like a string.
     ["regex-slashes", false, ['describe("d", () => {', `  ${T}() => { expect(s).toMatch(/^https:\\/\\//); });`, `  test("u", () => { ${F} });`, "});"]],
-    ["regex-brace", false, [`${T}() => { expect(s).toMatch(/[}]/); ${F} });`]],
-    ["plusplus-slash", false, [`${T}() => { const r = i++ / 2; ${F} });`]],
-    ["paren-divide", false, [`${T}() => { const r = (a + b) / 2 / c; ${F} });`]],
-    ["typeof-regex", false, [`${T}() => { const k = typeof /}/; ${F} });`]],
+    ["regex-brace", true, [`${T}() => { expect(s).toMatch(/[}]/); ${F} });`]],
+    ["plusplus-slash", true, [`${T}() => { const r = i++ / 2; const s = "/"; ${F} });`]],
+    ["paren-divide", true, [`${T}() => { const r = (a + b) / 2 / c; const s = "/"; ${F} });`]],
+    ["name-divide", true, [`${T}() => { const r = n / 2; const s = "/"; ${F} });`]],
+    ["number-divide", true, [`${T}() => { const r = 1.5 / 2; const s = "/"; ${F} });`]],
+    ["dot-keyword-divide", true, [`${T}() => { const r = o.return / 2; const s = "/"; ${F} });`]],
+    ["typeof-regex", true, [`${T}() => { const k = typeof /}/; ${F} });`]],
+    ["typeof-quote", true, [`${T}() => { const k = typeof /"/; ${F} const q = "x"; });`]],
+    ["regex-class-slash", true, [`${T}() => { const r = /[/"]/; ${F} });`]],
+    ["regex-escaped-slash", true, [`${T}() => { const r = /a\\/"/; ${F} });`]],
+    ["regex-call", false, [`${T}() => { const r = /fetch\\(u, cookie/; });`]],
+    ["if-regex", false, [`${T}() => { if (x) /a/.test(s); ${F} });`]],
+    ["brace-slash", false, [`${T}() => { {} /a/.test(s); ${F} });`]],
+    ["regex-open", false, [`${T}() => {`, "  const r = /a;", `  ${F}`, "});"]],
     // The call must be live code: a string that spells it, or a parenthesized expression that calls nothing, does not count.
     ["string-call", false, [`${T}() => { const s = "fetch(u, cookie"; });`]],
     ["paren-group", false, [`const x = ("zq probe", ${F.slice(0, -1)});`]],
@@ -580,7 +591,7 @@ test("an a_tests title is confirmed only through the test's own live code: comme
     const reasons = countLedger(dir).aTestsUnproven;
     const unproven = reasons.map((s: string) => s.slice(0, s.indexOf(":")));
     for (const [f, , want] of all) assert.equal(!unproven.includes(f), want, f);
-    const odd = ["template-quote.test.ts", "template-slash.test.ts", "regex-slashes.test.ts", "regex-brace.test.ts", "plusplus-slash.test.ts", "paren-divide.test.ts", "typeof-regex.test.ts", "tsx-plain.tsx", "rs-char-odd.rs", "swift-interp-quote.swift", "swift-multiline.swift", "swift-raw.swift", "swift-regex.swift", "swift-divide.swift", "swift-nested-comment.swift", "rs-raw.rs", "rs-raw-hash.rs", "rs-raw-byte.rs", "rs-raw-c.rs", "rs-nested-comment.rs", "go-raw-backslash.go"];
+    const odd = ["template-quote.test.ts", "template-slash.test.ts", "if-regex.test.ts", "brace-slash.test.ts", "regex-open.test.ts", "tsx-plain.tsx", "rs-char-odd.rs", "swift-interp-quote.swift", "swift-multiline.swift", "swift-raw.swift", "swift-regex.swift", "swift-divide.swift", "swift-nested-comment.swift", "rs-raw.rs", "rs-raw-hash.rs", "rs-raw-byte.rs", "rs-raw-c.rs", "rs-nested-comment.rs", "go-raw-backslash.go"];
     for (const f of odd) assert.match(reasons.find((s: string) => s.startsWith(`t/${f}:`)) ?? "", /: the file has .*, which the machine cannot read$/, f);
     for (const s of reasons) if (/cannot read$/.test(s)) assert.ok(odd.some((f) => s.startsWith(`t/${f}:`)), `only the odd forms are unreadable: ${s}`);
   } finally {
@@ -594,7 +605,7 @@ test("a file with a form the masks cannot read leaves every one of its a_tests t
   mkdirSync(dir, { recursive: true });
   mkdirSync(join(base, "t"));
   const F = 'fetch("/z", { headers: { cookie: "s=1" } });';
-  writeFileSync(join(base, "t", "odd.test.ts"), [`test("one", () => { ${F} });`, `test("two", () => { ${F} });`, "const r = i++ / 2;", ""].join("\n"));
+  writeFileSync(join(base, "t", "odd.test.ts"), [`test("one", () => { ${F} });`, `test("two", () => { ${F} });`, "if (x) /a/.test(s);", ""].join("\n"));
   const files = {
     "promises.json": { "PRM-1": { state: "active", en: "a", ja: "あ" } },
     "tests.json": { "TST-1": { name: "one", file: "t/odd.test.ts", promises: ["PRM-1"] } },
