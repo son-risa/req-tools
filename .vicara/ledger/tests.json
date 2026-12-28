@@ -1235,5 +1235,12 @@
   "promises": [
    "PRM-98"
   ]
+ },
+ "TST-178": {
+  "name": "plugin.test.ts > the marketplace lists one plugin, req-tools, whose source is the whole repo, and no file pins a version",
+  "runner": "node",
+  "promises": [
+   "PRM-99"
+  ]
  }
 }

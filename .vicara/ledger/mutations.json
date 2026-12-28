@@ -3736,5 +3736,49 @@
   ],
   "why": "a blank between a name and its bracket, as in each ([1])(...), hides the name, so the call is not seen",
   "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-99",
+  "file": ".claude-plugin/marketplace.json",
+  "find": "\"source\": \"./\"",
+  "replace": "\"source\": \"./skills\"",
+  "expect_red": [
+   "TST-178"
+  ],
+  "why": "the plugin is only the skills folder, so rules/ and the tools are not installed with it",
+  "by": "plugin-2026-12-28"
+ },
+ {
+  "promise": "PRM-99",
+  "file": ".claude-plugin/plugin.json",
+  "find": "\"license\": \"MIT\"",
+  "replace": "\"license\": \"MIT\",\n  \"version\": \"0.1.0\"",
+  "expect_red": [
+   "TST-178"
+  ],
+  "why": "a version in plugin.json pins everyone to it until someone raises it",
+  "by": "plugin-2026-12-28"
+ },
+ {
+  "promise": "PRM-99",
+  "file": ".claude-plugin/marketplace.json",
+  "find": "\"category\": \"workflow\",",
+  "replace": "\"category\": \"workflow\",\n      \"version\": \"0.1.0\",",
+  "expect_red": [
+   "TST-178"
+  ],
+  "why": "a version in the marketplace's entry pins everyone the same way",
+  "by": "plugin-2026-12-28"
+ },
+ {
+  "promise": "PRM-99",
+  "file": ".claude-plugin/marketplace.json",
+  "find": "  \"owner\": {",
+  "replace": "  \"version\": \"0.1.0\",\n  \"owner\": {",
+  "expect_red": [
+   "TST-178"
+  ],
+  "why": "a version at the top of marketplace.json looks like the plugin's and goes stale",
+  "by": "plugin-2026-12-28"
  }
 ]

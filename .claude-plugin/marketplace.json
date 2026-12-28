@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "req-tools",
+  "description": "Rules, tools and skills for requirements, promises and mutation tests.",
+  "owner": {
+    "name": "son-risa",
+    "url": "https://github.com/son-risa"
+  },
+  "plugins": [
+    {
+      "name": "req-tools",
+      "description": "Skills for turning a system into requirements, promises that a test can turn red, and documents, next to the rules and tools they use.",
+      "category": "workflow",
+      "source": "./"
+    }
+  ]
+}
