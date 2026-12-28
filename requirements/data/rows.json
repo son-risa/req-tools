@@ -1654,6 +1654,234 @@
    "at": [
     "qa/questions-check.ts:56"
    ]
+  },
+  {
+   "id": "A-024",
+   "obj": "変異の的（台帳の mutations.json）の走行",
+   "type": "追加",
+   "verb": "当てる",
+   "orig": "mutation/bin/run-mutation.ts",
+   "via": "直接",
+   "mid": "",
+   "status": "",
+   "at_mark": [
+    {
+     "file": "mutation/src/runner.ts",
+     "find": "export async function runOne("
+    }
+   ],
+   "cells": [
+    "可",
+    "口無し"
+   ],
+   "deny": "",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli mutation/bin/run-mutation.ts",
+     "route": {
+      "key": "cli mutation/bin/run-mutation.ts"
+     },
+     "at_mark": [
+      {
+       "file": "mutation/bin/run-mutation.ts",
+       "find": "  writeFileSync(join(dir, name), JSON.stringify(rec, null, 1) + \"\\n\");"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "mutation/bin/run-mutation.ts:432"
+     ]
+    },
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli mutation/bin/run-mutation.ts --result-json",
+     "route": {
+      "key": "cli mutation/bin/run-mutation.ts --result-json"
+     },
+     "at_mark": [
+      {
+       "file": "mutation/bin/run-mutation.ts",
+       "find": "  renameSync(tmp, resultJson);"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "mutation/bin/run-mutation.ts:389"
+     ]
+    }
+   ],
+   "note": "対象の repo を写し、写しの中で的を 1 本ずつ壊して試験を走らせ、結果（赤・赤くない・届かない・走り切らない・判定できない）を的ごとに 1 行の JSON で出す。対象の木は変えない。的は --all・--changed・-k・--only-keys・番号で選ぶ。台帳の形の誤りと引数の誤りは 2、答えの決まった的（錨）が合わなければ 3、生き残りが在れば 1 で終わる",
+   "at": [
+    "mutation/src/runner.ts:695"
+   ]
+  },
+  {
+   "id": "A-025",
+   "obj": "今日走らせる的",
+   "type": "一覧",
+   "verb": "選ぶ",
+   "orig": "mutation/bin/mutation-due.ts",
+   "via": "直接",
+   "mid": "",
+   "status": "",
+   "at_mark": [
+    {
+     "file": "mutation/bin/mutation-due.ts",
+     "find": "  writeFileSync(out, d.keys.map((k) => k + \"\\n\").join(\"\"));"
+    }
+   ],
+   "cells": [
+    "可",
+    "口無し"
+   ],
+   "deny": "",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli mutation/bin/mutation-due.ts",
+     "route": {
+      "key": "cli mutation/bin/mutation-due.ts"
+     },
+     "at_mark": [
+      {
+       "file": "mutation/bin/mutation-due.ts",
+       "find": "    if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `mode=${d.mode}\\ncount=${d.keys.length}\\n`);"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "mutation/bin/mutation-due.ts:117"
+     ]
+    },
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli mutation/bin/mutation-due.ts --changed-only",
+     "route": {
+      "key": "cli mutation/bin/mutation-due.ts --changed-only"
+     },
+     "at_mark": [
+      {
+       "file": "mutation/src/mutation-due.ts",
+       "find": "export function decideSince("
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "mutation/src/mutation-due.ts:65"
+     ]
+    }
+   ],
+   "note": "前の全部の走行（mutation_results.json）と比べ、全部・変わった的だけ・走らせない のどれかを決め、走らせる鍵を --out の file に書く。--changed-only は枝で変わった的だけを出す。決められなければ何も書かず 2 で終わる",
+   "at": [
+    "mutation/bin/mutation-due.ts:115"
+   ]
+  },
+  {
+   "id": "A-026",
+   "obj": "全部の走行の結果の要約（mutation_results.json）",
+   "type": "追加",
+   "verb": "まとめる",
+   "orig": "mutation/bin/mutation-results.ts",
+   "via": "直接",
+   "mid": "",
+   "status": "",
+   "at_mark": [
+    {
+     "file": "mutation/src/mutation-results.ts",
+     "find": "export function mergeShards("
+    }
+   ],
+   "cells": [
+    "可",
+    "口無し"
+   ],
+   "deny": "",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli mutation/bin/mutation-results.ts pick",
+     "route": {
+      "key": "cli mutation/bin/mutation-results.ts pick"
+     },
+     "at_mark": [
+      {
+       "file": "mutation/src/mutation-results.ts",
+       "find": "export function shardKeys("
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "mutation/src/mutation-results.ts:22"
+     ]
+    },
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli mutation/bin/mutation-results.ts merge",
+     "route": {
+      "key": "cli mutation/bin/mutation-results.ts merge"
+     },
+     "at_mark": [
+      {
+       "file": "mutation/bin/mutation-results.ts",
+       "find": "  try { writeFileSync(path + \".tmp\", text); renameSync(path + \".tmp\", path); } catch (e) { stop(msg(\"results.unwritable\", { path, error: (e as Error).message })); }"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "mutation/bin/mutation-results.ts:46"
+     ]
+    },
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli mutation/bin/mutation-results.ts check",
+     "route": {
+      "key": "cli mutation/bin/mutation-results.ts check"
+     },
+     "at_mark": [
+      {
+       "file": "mutation/src/mutation-results.ts",
+       "find": "export function compareLedger("
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "mutation/src/mutation-results.ts:91"
+     ]
+    }
+   ],
+   "note": "pick は分割ごとの鍵を書き、merge は分割の結果が台帳の全部の的に 1 つずつ在るときだけ 1 つにまとめ、check は台帳の的を結果の在る・無いで数える。生き残りが在れば書いたうえで 1、まとめられなければ何も書かず 2 で終わる",
+   "at": [
+    "mutation/src/mutation-results.ts:50"
+   ]
   }
  ],
  "outside": [
@@ -1682,7 +1910,7 @@
     "file": ".vicara/node-tap.sh",
     "find": "set -uo pipefail"
    },
-   "at": ".vicara/node-tap.sh:5"
+   "at": ".vicara/node-tap.sh:9"
   },
   {
    "entry": "job pages.yml#check（説明のページの確かめ）",

@@ -3,7 +3,7 @@
  "textNeedsCode": true,
  "units": [
   {
-   "code": "^(?!test/).+\\.ts$",
+   "code": "^(?!(mutation/)?test/).+\\.ts$",
    "name": "$0",
    "needs": {
     "promise": {

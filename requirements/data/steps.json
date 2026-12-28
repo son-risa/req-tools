@@ -346,5 +346,78 @@
     "dm": []
    }
   ]
+ },
+ {
+  "id": "T-06",
+  "goal": "この repo の道具で変異を当て、結果を残す",
+  "checked": "無し",
+  "source": "mutation/bin の 3 本の頭の説明から組んだ",
+  "needs": [
+   "T-02"
+  ],
+  "steps": [
+   {
+    "id": "T-06-1",
+    "stage": "物×処理",
+    "who": "運用者",
+    "proof": "none",
+    "does": "mutation-due.ts で、今日走らせる的を決める",
+    "ops": [
+     "A-025"
+    ],
+    "screens": [],
+    "settings": [],
+    "ext": [],
+    "xops": [],
+    "dm": [
+     "D-017"
+    ]
+   },
+   {
+    "id": "T-06-2",
+    "stage": "物×処理",
+    "who": "運用者",
+    "proof": "none",
+    "does": "要れば環境変数を決めてから、run-mutation.ts で的を当て、--result-json に結果を書く",
+    "ops": [
+     "A-024"
+    ],
+    "screens": [],
+    "settings": [
+     "ST-052",
+     "ST-053",
+     "ST-054",
+     "ST-055",
+     "ST-056",
+     "ST-057",
+     "ST-058"
+    ],
+    "ext": [
+     "X-07"
+    ],
+    "xops": [],
+    "dm": [
+     "D-015",
+     "D-012"
+    ]
+   },
+   {
+    "id": "T-06-3",
+    "stage": "物×処理",
+    "who": "運用者",
+    "proof": "none",
+    "does": "mutation-results.ts merge で、全部の走行の結果を 1 つにまとめる",
+    "ops": [
+     "A-026"
+    ],
+    "screens": [],
+    "settings": [],
+    "ext": [],
+    "xops": [],
+    "dm": [
+     "D-018"
+    ]
+   }
+  ]
  }
 ]

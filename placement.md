@@ -9,7 +9,7 @@ The table below is made from `placement.json` by `placement-table.ts`; change th
 <!-- gen:placement -->
 | What | Where | Public |
 |---|---|---|
-| The mutation testing machinery (harness and checks) | vicara (son-risa/vicara; it reads the ledger from each system's repo) | Public |
+| The mutation testing machinery (harness and checks) | vicara (son-risa/vicara; it reads the ledger from each system's repo). req-tools holds a copy in `mutation/`; the repos move to it one at a time, and vicara's copy goes last | Public |
 | The machinery for turning systems into requirements, promises and documents (procedures, tools, templates, what to write, how to write links between systems) | The top of req-tools (`rules/`, `build.ts`, `links.ts`, `drift.ts`, `nf-sort.ts` and so on) | Public |
 | Skills that guide an AI through requirements, promises and mutation tests (the req-tools plugin for Claude Code) | req-tools' `skills/<name>/SKILL.md`; the plugin's settings in `.claude-plugin/` (moving in one by one from maynae and vicara) | Public |
 | Check settings, and the checks of the ledger against the system's tree (daily CI) | req-tools' `systems/<system>/` and `.github/workflows/` | Public |

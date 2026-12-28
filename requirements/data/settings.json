@@ -909,6 +909,128 @@
    },
    "parent": null,
    "reader": ".claude-plugin/marketplace.json:14"
+  },
+  {
+   "id": "ST-052",
+   "name": "MAYNAE_MUT_SINCE",
+   "place": "環境",
+   "scope": "配備全体",
+   "who": "運用者（命令を打つ人）",
+   "entry": "環境変数",
+   "kind": "config",
+   "default": "無し（全部の的）",
+   "effect": "--production で的を選ぶ引数が無いとき、この版から変わった的だけを当てる",
+   "reader_mark": {
+    "file": "mutation/bin/run-mutation.ts",
+    "find": "const since = process.env.MAYNAE_MUT_SINCE || \"\";"
+   },
+   "parent": null,
+   "reader": "mutation/bin/run-mutation.ts:67"
+  },
+  {
+   "id": "ST-053",
+   "name": "MAYNAE_MUT_JOBS",
+   "place": "環境",
+   "scope": "配備全体",
+   "who": "運用者（命令を打つ人）",
+   "entry": "環境変数",
+   "kind": "config",
+   "default": "1（--production なら 4）",
+   "effect": "同時に当てる的の数。-j が在ればそちら。1 以上の整数でなければ 2 で終わる",
+   "reader_mark": {
+    "file": "mutation/bin/run-mutation.ts",
+    "find": "const jobs = Number(opt(\"-j\", process.env.MAYNAE_MUT_JOBS || \"1\"));"
+   },
+   "parent": null,
+   "reader": "mutation/bin/run-mutation.ts:138"
+  },
+  {
+   "id": "ST-054",
+   "name": "MAYNAE_MUT_SLICE",
+   "place": "環境",
+   "scope": "配備全体",
+   "who": "運用者（命令を打つ人）",
+   "entry": "環境変数",
+   "kind": "config",
+   "default": "無し（--production なら短い台本を使う）",
+   "effect": "0 なら短い台本を使わない。wide なら試験の file 丸ごとの台本だけを使う",
+   "reader_mark": {
+    "file": "mutation/bin/run-mutation.ts",
+    "find": "if (process.env.MAYNAE_MUT_SLICE !== \"0\" && !has(\"--slice\")) args.push(\"--slice\");"
+   },
+   "parent": null,
+   "reader": "mutation/bin/run-mutation.ts:72"
+  },
+  {
+   "id": "ST-055",
+   "name": "MAYNAE_MUT_FULL",
+   "place": "環境",
+   "scope": "配備全体",
+   "who": "運用者（命令を打つ人）",
+   "entry": "環境変数",
+   "kind": "config",
+   "default": "無し（--production なら最初の赤で止める）",
+   "effect": "1 なら最後まで走らせる",
+   "reader_mark": {
+    "file": "mutation/bin/run-mutation.ts",
+    "find": "if (process.env.MAYNAE_MUT_FULL !== \"1\" && !has(\"--early\")) args.push(\"--early\");"
+   },
+   "parent": null,
+   "reader": "mutation/bin/run-mutation.ts:74"
+  },
+  {
+   "id": "ST-056",
+   "name": "MAYNAE_STATE_DIR",
+   "place": "環境",
+   "scope": "配備全体",
+   "who": "運用者（命令を打つ人）",
+   "entry": "環境変数",
+   "kind": "config",
+   "default": "$XDG_STATE_HOME/ratchet（無ければ ~/.local/state/ratchet）",
+   "effect": "走行の記録・走行中の印を置く folder",
+   "reader_mark": {
+    "file": "mutation/bin/run-mutation.ts",
+    "find": "const state = process.env.MAYNAE_STATE_DIR || join("
+   },
+   "parent": null,
+   "reader": "mutation/bin/run-mutation.ts:188"
+  },
+  {
+   "id": "ST-057",
+   "name": "MAYNAE_LANG",
+   "place": "環境",
+   "scope": "配備全体",
+   "who": "運用者（命令を打つ人）",
+   "entry": "環境変数",
+   "kind": "config",
+   "default": "LC_ALL・LC_MESSAGES・LANG の順、どれも無ければ英語",
+   "effect": "mutation/ の命令が人に見せる文の言語（ja で始まれば日本語）。結果の語と終了値は変わらない",
+   "reader_mark": {
+    "file": "mutation/src/messages.ts",
+    "find": "const v = (env.MAYNAE_LANG ?? \"\").trim().toLowerCase();"
+   },
+   "parent": null,
+   "reader": "mutation/src/messages.ts:14"
+  },
+  {
+   "id": "ST-058",
+   "name": "DATABASE_URL",
+   "place": "環境",
+   "scope": "配備全体",
+   "who": "運用者（命令を打つ人）",
+   "entry": "環境変数",
+   "kind": "config",
+   "default": "無し（足りないと読む）",
+   "effect": "台帳の走らせ役が requires に postgres を書いたとき、試験のデータベースを作る先。理由の文に中身は出さない",
+   "reader_mark": {
+    "file": "mutation/src/requires.ts",
+    "find": "const q = (sql: string) => run(\"psql\", [url, \"-Atc\", sql], cwd, env);"
+   },
+   "parent": null,
+   "ext": [
+    "X-07"
+   ],
+   "reader": "mutation/src/requires.ts:45"
   }
  ],
  "SCL": {
@@ -1111,6 +1233,34 @@
   "ST-051": {
    "c": "④土台",
    "s": "確か"
+  },
+  "ST-052": {
+   "c": "①入口",
+   "s": "確か"
+  },
+  "ST-053": {
+   "c": "①入口",
+   "s": "確か"
+  },
+  "ST-054": {
+   "c": "①入口",
+   "s": "確か"
+  },
+  "ST-055": {
+   "c": "①入口",
+   "s": "確か"
+  },
+  "ST-056": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-057": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-058": {
+   "c": "③つなぎ先",
+   "s": "確か"
   }
  },
  "GN": {
@@ -1164,6 +1314,12 @@
     "links.json:data"
    ],
    "how": "links.ts と places.ts の 2 つが読む（places.ts は data.lists だけ）"
+  },
+  {
+   "names": [
+    "MAYNAE_STATE_DIR"
+   ],
+   "how": "mutation/bin/run-mutation.ts が読み、systems/amate-apple/run.sh と systems/req-tools/run.sh が RATCHET_KEEP_RUNS から渡す"
   }
  ],
  "UR": [

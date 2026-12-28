@@ -95,6 +95,26 @@
    "id": "D-005",
    "en": "No longer made: since 2026-12-12 run.sh passes the tracked ledger itself, because run-mutation accepts cards with only a detail (vicara #408).",
    "ja": "もう作らない。2026-12-12 から run.sh は追跡下の台帳をそのまま渡す（run-mutation が detail だけの札を通す。vicara #408）"
+  },
+  {
+   "id": "ST-052",
+   "en": "Under --production it only fills in --changed when no selection is given; what --changed selects has its own detail (RD-128).",
+   "ja": "--production で、選ぶ引数が無いときの --changed の値を入れるだけ。--changed が何を選ぶかには要件詳細が在る（RD-128）"
+  },
+  {
+   "id": "ST-054",
+   "en": "Under --production it only decides whether --slice and --slice-wide are added; what those arguments do has its own details (RD-139, RD-140).",
+   "ja": "--production で、--slice と --slice-wide を足すかどうかを決めるだけ。その引数の働きには要件詳細が在る（RD-139・RD-140）"
+  },
+  {
+   "id": "ST-055",
+   "en": "Under --production it only decides whether --early is added; stopping early gives the same verdict as running to the end (RD-156).",
+   "ja": "--production で、--early を足すかどうかを決めるだけ。早く止めても、最後まで走らせたときと判定は同じ（RD-156）"
+  },
+  {
+   "id": "ST-057",
+   "en": "Only the language of the sentences for people; result words and exit codes do not change.",
+   "ja": "人に見せる文の言語だけ。結果の語と終了値は変わらない"
   }
  ]
 }

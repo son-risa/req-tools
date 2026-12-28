@@ -305,6 +305,83 @@
    ],
    "certainty": "確か",
    "tool": ".github/workflows/pages-watch.yml:84"
+  },
+  {
+   "id": "XO-017",
+   "system": "X-07",
+   "system_name": "変異を当てる対象の repo",
+   "object": "木と git の履歴",
+   "verb": "取得",
+   "tool_mark": {
+    "file": "mutation/src/runner.ts",
+    "find": "const src = (...a: string[]) => spawnSync(\"git\", [\"-C\", repo, ...a], { encoding: \"utf-8\" });"
+   },
+   "gate": "なし",
+   "external_gate": "なし（手元の process）",
+   "destination": "一時の folder の写し（走行の終わりで消す）",
+   "a_ops": [
+    "A-024"
+   ],
+   "certainty": "確か",
+   "tool": "mutation/src/runner.ts:161"
+  },
+  {
+   "id": "XO-018",
+   "system": "X-07",
+   "system_name": "変異を当てる対象の repo",
+   "object": "前の版の台帳",
+   "verb": "取得",
+   "tool_mark": {
+    "file": "mutation/src/select.ts",
+    "find": "const m = spawnSync(\"git\", [\"-C\", repo, \"show\", `${ref}:./${dir}/mutations.json`], { encoding: \"utf-8\", maxBuffer: 1 << 28 });"
+   },
+   "gate": "--changed か、版と比べるとき",
+   "external_gate": "なし（手元の process）",
+   "destination": "入らない（比べる間だけ使う）",
+   "a_ops": [
+    "A-024",
+    "A-025"
+   ],
+   "certainty": "確か",
+   "tool": "mutation/src/select.ts:41"
+  },
+  {
+   "id": "XO-019",
+   "system": "X-07",
+   "system_name": "変異を当てる対象の repo",
+   "object": "試験の結果",
+   "verb": "取得",
+   "tool_mark": {
+    "file": "mutation/src/runner.ts",
+    "find": "const child = spawn(r.cmd[0], r.cmd.slice(1), { cwd, env: runnerEnv(r, tmp), detached: true, stdio: [\"ignore\", \"pipe\", \"pipe\"] });"
+   },
+   "gate": "台帳の形の誤りが無く、前提（requires）が足りるとき",
+   "external_gate": "なし（手元の process）",
+   "destination": "走行の記録と標準出力",
+   "a_ops": [
+    "A-024"
+   ],
+   "certainty": "確か",
+   "tool": "mutation/src/runner.ts:349"
+  },
+  {
+   "id": "XO-020",
+   "system": "X-07",
+   "system_name": "変異を当てる対象の repo",
+   "object": "PostgreSQL の役割の権利",
+   "verb": "取得",
+   "tool_mark": {
+    "file": "mutation/src/requires.ts",
+    "find": "const q = (sql: string) => run(\"psql\", [url, \"-Atc\", sql], cwd, env);"
+   },
+   "gate": "走らせ役の requires に postgres が在るとき",
+   "external_gate": "DATABASE_URL の役割の権利",
+   "destination": "足りないときの理由（URL と psql の出力は書かない）",
+   "a_ops": [
+    "A-024"
+   ],
+   "certainty": "確か",
+   "tool": "mutation/src/requires.ts:45"
   }
  ]
 }

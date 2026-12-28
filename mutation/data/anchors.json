@@ -1,0 +1,253 @@
+{
+ "_why": [
+  "Anchors: known-answer targets checked before every mutation run (P1 of the plan to retire the Python harness, 2026-10-05). The answers are fixed by construction, not by running the harness: check.mjs passes TST-1 only while app.txt says VALUE=1, TST-2 always passes, slow.mjs never finishes. A harness that always says red fails 'never-red'; one that always says not_red fails 'must-red'.",
+  "錨: 変異を当てる回の前に毎回確かめる、答えの決まった的（Python の器を退かせる計画の P1、2026-10-05）。答えは器を走らせて得たものでなく、作りで決まる: check.mjs は app.txt が VALUE=1 の間だけ TST-1 を通し、TST-2 はいつも通し、slow.mjs は終わらない。「いつも赤」の器は never-red で、「いつも赤くない」の器は must-red で落ちる。",
+  "Every output form has its own must-red / never-red pair (jsonl, ratchet-contract, tap, marks), and unjudged / not_exact have one each, so a broken translation of one form or one broken verdict is caught too. The entry point applies the anchors with the run's own options (--early), so the early-stop path is checked as well (ratchetreview review, 10-05: a translation that always said pass and an early path that always said red both slipped past the first four). The short-script path (--slice) is not covered: the anchors declare no slice, and new targets never use it.",
+  "出力の形ごと（jsonl・ratchet-contract・tap・marks）に必ず赤／必ず赤くないを 1 組、unjudged・not_exact にも 1 本ずつ置くので、1 つの形の訳しや 1 つの判定の壊れも捕まる。入口は錨をその回の選択肢（--early）で当てるので、早止めの道も確かめる（ratchetreview の査読、10-05: いつも pass と訳す壊れと、早止めでいつも red と言う壊れが、最初の 4 本をすり抜けた）。短い台本の道（--slice）は確かめない: 錨は slice を宣言せず、新しい的は短い台本を使わない。",
+  "This file is data a person can read in a minute; it is not itself a mutation target. Weakening it (removing an anchor or changing an answer) is meant to need a person's approval (a gate, planned).",
+  "この file は人が 1 分で読み切れるデータで、変異の対象にしない。弱める（錨を外す・答えを変える）には人の承認が要る形にする（門は予定）。"
+ ],
+ "files": {
+  "app.txt": "VALUE=1\n# note\n",
+  "check.mjs": "import { readFileSync } from \"node:fs\";\nconst ok = readFileSync(\"app.txt\", \"utf-8\").includes(\"VALUE=1\");\nconsole.log(JSON.stringify({ test: \"TST-1\", result: ok ? \"pass\" : \"fail\" }));\nconsole.log(JSON.stringify({ test: \"TST-2\", result: \"pass\" }));\nconsole.log(JSON.stringify({ test: \"TST-5\", result: ok ? \"pass\" : \"fail\" }));\nconsole.log(JSON.stringify({ done: true, count: 3 }));\n",
+  "contract.mjs": "import { readFileSync } from \"node:fs\";\nconst ok = readFileSync(\"app.txt\", \"utf-8\").includes(\"VALUE=1\");\nconsole.log(`  ${ok ? \"✓\" : \"✗\"} [機構] **the value is one**`);\nconsole.log(\"  ✓ [機構] always passes\");\nconsole.log(`\\n  2 件 / 失敗 ${ok ? 0 : 1}`);\n",
+  "tap.mjs": "import { readFileSync } from \"node:fs\";\nconst ok = readFileSync(\"app.txt\", \"utf-8\").includes(\"VALUE=1\");\nconsole.log(`${ok ? \"ok\" : \"not ok\"} 1 - the value is one`);\nconsole.log(\"ok 2 - always passes\");\nconsole.log(\"# tests 2\");\nconsole.log(`# fail ${ok ? 0 : 1}`);\n",
+  "marks.mjs": "import { readFileSync } from \"node:fs\";\nconst ok = readFileSync(\"app.txt\", \"utf-8\").includes(\"VALUE=1\");\nconsole.log(`${ok ? \"✓\" : \"✗\"} the value is one`);\nconsole.log(\"✓ always passes\");\nconsole.log(ok ? \"  判定: 2 本すべて期待どおり\" : \"  判定: 期待と違う 1 本\");\n",
+  "slow.mjs": "setTimeout(() => {}, 60000);\n"
+ },
+ "runners": {
+  "check": {
+   "cmd": [
+    "node",
+    "check.mjs"
+   ],
+   "timeout_s": 30,
+   "output": "jsonl"
+  },
+  "contract": {
+   "cmd": [
+    "node",
+    "contract.mjs"
+   ],
+   "timeout_s": 30,
+   "output": "ratchet-contract"
+  },
+  "tap": {
+   "cmd": [
+    "node",
+    "tap.mjs"
+   ],
+   "timeout_s": 30,
+   "output": "tap"
+  },
+  "marks": {
+   "cmd": [
+    "node",
+    "marks.mjs"
+   ],
+   "timeout_s": 30,
+   "output": "marks"
+  },
+  "slow": {
+   "cmd": [
+    "node",
+    "slow.mjs"
+   ],
+   "timeout_s": 1,
+   "output": "jsonl"
+  }
+ },
+ "tests": {
+  "TST-1": {
+   "name": "the value is one",
+   "runner": "check"
+  },
+  "TST-2": {
+   "name": "always passes",
+   "runner": "check"
+  },
+  "TST-3": {
+   "name": "never finishes",
+   "runner": "slow"
+  },
+  "TST-5": {
+   "name": "the value is still one",
+   "runner": "check"
+  },
+  "TST-9": {
+   "name": "never printed",
+   "runner": "check"
+  },
+  "TST-11": {
+   "name": "the value is one",
+   "runner": "contract"
+  },
+  "TST-12": {
+   "name": "always passes",
+   "runner": "contract"
+  },
+  "TST-21": {
+   "name": "the value is one",
+   "runner": "tap"
+  },
+  "TST-22": {
+   "name": "always passes",
+   "runner": "tap"
+  },
+  "TST-31": {
+   "name": "the value is one",
+   "runner": "marks"
+  },
+  "TST-32": {
+   "name": "always passes",
+   "runner": "marks"
+  }
+ },
+ "anchors": [
+  {
+   "id": "must-red",
+   "mutation": {
+    "file": "app.txt",
+    "find": "VALUE=1",
+    "replace": "VALUE=2",
+    "expect_red": [
+     "TST-1"
+    ]
+   },
+   "want": "red"
+  },
+  {
+   "id": "never-red",
+   "mutation": {
+    "file": "app.txt",
+    "find": "# note",
+    "replace": "# other",
+    "expect_red": [
+     "TST-2"
+    ]
+   },
+   "want": "not_red"
+  },
+  {
+   "id": "unlanded",
+   "mutation": {
+    "file": "app.txt",
+    "find": "NOT THERE",
+    "replace": "x",
+    "expect_red": [
+     "TST-1"
+    ]
+   },
+   "want": "unlanded"
+  },
+  {
+   "id": "died",
+   "mutation": {
+    "file": "app.txt",
+    "find": "# note",
+    "replace": "# other",
+    "expect_red": [
+     "TST-3"
+    ]
+   },
+   "want": "died"
+  },
+  {
+   "id": "unjudged",
+   "mutation": {
+    "file": "app.txt",
+    "find": "VALUE=1",
+    "replace": "VALUE=2",
+    "expect_red": [
+     "TST-9"
+    ]
+   },
+   "want": "unjudged"
+  },
+  {
+   "id": "not-exact",
+   "mutation": {
+    "file": "app.txt",
+    "find": "VALUE=1",
+    "replace": "VALUE=2",
+    "expect_red": [
+     "TST-1"
+    ],
+    "exact": true
+   },
+   "want": "not_exact"
+  },
+  {
+   "id": "contract-must-red",
+   "mutation": {
+    "file": "app.txt",
+    "find": "VALUE=1",
+    "replace": "VALUE=2",
+    "expect_red": [
+     "TST-11"
+    ]
+   },
+   "want": "red"
+  },
+  {
+   "id": "contract-never-red",
+   "mutation": {
+    "file": "app.txt",
+    "find": "# note",
+    "replace": "# other",
+    "expect_red": [
+     "TST-12"
+    ]
+   },
+   "want": "not_red"
+  },
+  {
+   "id": "tap-must-red",
+   "mutation": {
+    "file": "app.txt",
+    "find": "VALUE=1",
+    "replace": "VALUE=2",
+    "expect_red": [
+     "TST-21"
+    ]
+   },
+   "want": "red"
+  },
+  {
+   "id": "tap-never-red",
+   "mutation": {
+    "file": "app.txt",
+    "find": "# note",
+    "replace": "# other",
+    "expect_red": [
+     "TST-22"
+    ]
+   },
+   "want": "not_red"
+  },
+  {
+   "id": "marks-must-red",
+   "mutation": {
+    "file": "app.txt",
+    "find": "VALUE=1",
+    "replace": "VALUE=2",
+    "expect_red": [
+     "TST-31"
+    ]
+   },
+   "want": "red"
+  },
+  {
+   "id": "marks-never-red",
+   "mutation": {
+    "file": "app.txt",
+    "find": "# note",
+    "replace": "# other",
+    "expect_red": [
+     "TST-32"
+    ]
+   },
+   "want": "not_red"
+  }
+ ]
+}

@@ -1973,5 +1973,1341 @@
    "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
   },
   "text_sha256": "eb05a6c60f8ed52bdf8e18a1fc50b619e04b409417d01a1e2110f969604f74a5"
+ },
+ "PRM-103": {
+  "detail": "RD-103",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/target.test.ts > 「走り切った」の行が無ければ died（赤と分ける）",
+  "break": "A run that died is read as \"no test noticed\", and a good test is taken for a hole",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "5d7c348bf68e944b2f1fffa3d6a49c076eb5dfc59445ac60e6f100021eacb1ec"
+ },
+ "PRM-104": {
+  "detail": "RD-104",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/runner.test.ts > baseline: 元のままで pass の検査を狙う変異だけを当ててよい。fail・出力に無い・走り切らない・前提が足りない は理由つきで止める",
+  "break": "A target is judged on a baseline that stopped halfway, and nobody can tell whether the red came from the change",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "203c395b0348bab210b59ce31e7991105c3766b76527e4c4329d8c0c45b0a1c7"
+ },
+ "PRM-105": {
+  "detail": "RD-105",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/run-mutation.test.ts > --production は土台を必ず測る: 元のままで狙いが落ちている的は当てず、赤と数えない",
+  "break": "A test that is red from the start is counted as having noticed the change",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "d112852180c6c4c507c43f15c23b867bd339a6f21c619cbea7b699462c23bd47"
+ },
+ "PRM-106": {
+  "detail": "RD-106",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/run-mutation-snapshot.test.ts > 走行中に木の file を書き換えても、後の的はまだ走り始めの中身に当たり、赤になる",
+  "break": "A run of an hour prints nothing, and it is stopped because it looks frozen",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "00a016c417528eccc5d2242a633d3fa359659d04ffd3ed1d7156659ebf248b06"
+ },
+ "PRM-107": {
+  "detail": "RD-107",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/runner.test.ts > 短い台本: 事前確認で落ちたら、理由（赤くなった検査の名前）を残す。使えた回は理由を持たない",
+  "break": "Short scripts fail one after another, every target runs the whole suite, and nobody can count why",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "33bdb59e25639c27eb127e63f149f10b48c37369d84eece413b6b25617488832"
+ },
+ "PRM-108": {
+  "detail": "RD-108",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/runner.test.ts > 短い台本: 赤くならなければ丸ごとで当て直す／変異なしで緑でなければ使わない",
+  "break": "A short script that does not reach the change makes a well-guarded target look like a hole",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "9da82eadd36f1c67e0f6634127b3b43ad4b474f7a592315cfeed1200fd4fab08"
+ },
+ "PRM-109": {
+  "detail": "RD-109",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/runner.test.ts > 短い台本: 丸ごとで当て直す前に、短い台本の書いた file（files）を写しから消す",
+  "break": "A leftover file turns another test red, and a target nobody guards is counted as red",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "bae98ca291c77c939cd547105fb1db64b559488c8869e2ebdaa959d3ae27ceed"
+ },
+ "PRM-110": {
+  "detail": "RD-110",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/runner.test.ts > 写す段だけ: 作業木から写しても、HEAD・枝・リモートの参照・履歴が元と同じに見える",
+  "break": "A test that reads the history answers differently in the copy, and the result says nothing about the real repo",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "0bd72e090fd94926c84a6c0c9590f7f3a071a893c91f16dc714e1f0df3021469"
+ },
+ "PRM-111": {
+  "detail": "RD-111",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/runner.test.ts > 写しは押し先・取り先を無効にし、走り終えたら消す",
+  "break": "A test that pushes sends a broken copy to the real remote",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "b0a8bfc3a7ea3cd0d5e1e3013125591ef810ca14ac461d444e4373197fc9f062"
+ },
+ "PRM-112": {
+  "detail": "RD-112",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/runner.test.ts > 写しは押し先・取り先を無効にし、走り終えたら消す",
+  "break": "A command in the copy asks the real remote and acts on it",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "d749ebaca86724ce80342022b3876b018685de68198ed5bf5bf0917edc42d9d2"
+ },
+ "PRM-113": {
+  "detail": "RD-113",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/runner.test.ts > baseline: 元のままで pass の検査を狙う変異だけを当ててよい。fail・出力に無い・走り切らない・前提が足りない は理由つきで止める",
+  "break": "Running the tool leaves files behind in the tree a person is working in",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "70f6c0215e1bbb1a6ec542347748dfadf652e7aae5c8404611d65c4bcc9ef317"
+ },
+ "PRM-114": {
+  "detail": "RD-114",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/runner.test.ts > SIGKILL で止めた試験（--early）が作った一時の置き場も、共有の $TMPDIR に残らない",
+  "break": "Killed tests leave their folders behind until the disk is full",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "4f27d89204e4f663d9622c7d65ddabe68633f3ca7e03c0beb27589a87c0f180c"
+ },
+ "PRM-115": {
+  "detail": "RD-115",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/run-mutation.test.ts > 走行中の印は、木の道から作った名を持つ（2 つの木の印が重ならない）",
+  "break": "Two runs remove each other's mark, and a third heavy run starts on top of them",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "6dbb42a19339781dcd9e13af9fa7011ee3e414d19fd6a1bbe32416a64f2cfb72"
+ },
+ "PRM-116": {
+  "detail": "RD-116",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024",
+   "ST-056"
+  ],
+  "check": "mutation/run-mutation-signal.test.ts > 走っている途中で入口に SIGTERM を送ると、子の組・写し・印の 3 つとも残らず、終了値は 143",
+  "break": "A finished run looks as if it were still going, and the next one never starts",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "a879915ae36ca3825d93d8106d6fc3a04be2f1677e292322f5ae2a024e44f6fe"
+ },
+ "PRM-117": {
+  "detail": "RD-117",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/run-mutation.test.ts > 土台の使い回し: 版が違う・汚れている・走らせ役が足りない・赤い土台は使わない／書かない",
+  "break": "An old baseline hides a test that is red now, and its targets are counted as red",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "4c0d39ba027584ab8bb972cbdfde8890a10f815afd8c16537ae2f49934fe11db"
+ },
+ "PRM-118": {
+  "detail": "RD-118",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/ledger.test.ts > 約束 key-2: 鍵は項目の中身から作る（1 字変われば別の鍵・欄の順では変わらない）",
+  "break": "A rewritten target keeps its old red, and the change is never tried",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "0f00f5d94ab39d4ee097935c7477953e02630f2f28568f5bafc7416424ca5ce4"
+ },
+ "PRM-119": {
+  "detail": "RD-119",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/run-mutation.test.ts > --result-json は別の file に書いてから名を替える: 前の結果の file を書きかけにせず、途中の file も残さない",
+  "break": "Another tool reads half a file and treats the missing targets as never run",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "323b23a44623d7884e9ba625ebff08e8ccfa7f029f612828e2f1dd9beb5a20fe"
+ },
+ "PRM-120": {
+  "detail": "RD-120",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/run-mutation-signal.test.ts > 走っている途中で入口に SIGTERM を送ると、子の組・写し・印の 3 つとも残らず、終了値は 143",
+  "break": "A stopped run leaves copies and a mark, and the next run does not start",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "917df48c69d7e1d83048703fb00c54e89d00eb65fa04722fdc1a7e01ef80323b"
+ },
+ "PRM-121": {
+  "detail": "RD-121",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024",
+   "ST-056"
+  ],
+  "check": "mutation/run-mutation.test.ts > 走行の記録: 選び方・錨の欄を書く。0 本の回も status nothing・anchors not_needed で残す（切り替えの PR）",
+  "break": "A run that did nothing cannot be told from a run that never happened",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "389eaf29e5d292a030ab15484f2e18d312624935ef5fa53f9dc3f7171a819b25"
+ },
+ "PRM-122": {
+  "detail": "RD-122",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/ledger.test.ts > 逃がし方・並べ方が分かれやすい見本で、比べの文字列と鍵が決まった値と一致する",
+  "break": "Every key changes at once, and all earlier results are lost",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "8efebd495132aaac7e8b9cce7c2ab7438ac853075a723bfbc85242fbe10e2e06"
+ },
+ "PRM-123": {
+  "detail": "RD-123",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/record.test.ts > 合成した記録で、problems の全部の枝が決まった文言・並びになる（期待値は消した Python の部品が出した答え）",
+  "break": "A record with a wrong form is kept as if it were good, or the records to compare with are gone",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "a8ae02c15ef28311ab5355fab7be621ff33e18c1782be230b91526ccc2f6af4f"
+ },
+ "PRM-124": {
+  "detail": "RD-124",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/runner.test.ts > 短い台本: exact の的・skip_files への変異には使わない",
+  "break": "A target said to match one test only is accepted although it breaks others too",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "e10a8ffe37c53cf64557be7a88dc2c90b90d54ea933f0f0b67dc9d28387b70cf"
+ },
+ "PRM-125": {
+  "detail": "RD-125",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/target.test.ts > 数の合わない「走り切った」は、走り切ったと読まない",
+  "break": "A typing mistake in the ledger reads as a hole in the tests, or as a red that never happened",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "f44d044ed25eca88a0421a734ea865ee9a915a2f411e0442c6886af4d9281aa0"
+ },
+ "PRM-126": {
+  "detail": "RD-126",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/runner.test.ts > 時間切れは died（赤と分ける）",
+  "break": "A run that never reached the code is read as a result, or the change stays in the real files",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "49eb15846b16a3fbfce69e531a8387588ac16cd01e762e829037315ffd4644ac"
+ },
+ "PRM-127": {
+  "detail": "RD-127",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/runner-record.test.ts > 新しい芯の結果は、今の器の記録の形の検めを通る（problems が 0）",
+  "break": "Two runs cannot be compared, because their records do not name the same target in the same way",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "f420e426a452c65065ea6ca85538a39456f76635e817fdfcef8be30881ef54b6"
+ },
+ "PRM-128": {
+  "detail": "RD-128",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/select.test.ts > 汎用の層: 古い台帳が読めなければ全部を新しいとみなす（減らす側に倒さない）",
+  "break": "A new target is left out of a narrowed run, and nobody is told",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "068d04736278e179baae57c8a48f21c3d877af4a173a365f678d0c2b2ab3f78f"
+ },
+ "PRM-129": {
+  "detail": "RD-129",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/anchors.test.ts > いつも赤と言う器は、赤でない答えの錨で捕まる",
+  "break": "A tool that always answers red passes, and every target looks guarded",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "34b876aa278b865bbab0daea1b114332d6bc1da5e9df22ff7c1787e94aaa567c"
+ },
+ "PRM-130": {
+  "detail": "RD-130",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/run-mutation.test.ts > 土台の使い回し: 版が違う・汚れている・走らせ役が足りない・赤い土台は使わない／書かない",
+  "break": "The caller marks targets as run that never were",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "6cbf055d9a16a40a7d3d7167d6b8175f5108fbe8cdf5ec3ed3844416489057be"
+ },
+ "PRM-131": {
+  "detail": "RD-131",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/promises.test.ts > 引退: 種類に合う承認と、後継（か後継なしの理由）が要る",
+  "break": "A promise disappears or changes its meaning, and no record says who agreed",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "422e8dcea586638b91feb870af0560e7e800095a79f7d8a01eee349b2ee4d25d"
+ },
+ "PRM-132": {
+  "detail": "RD-132",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/promises.test.ts > 形: 意図した重なり（overlaps）は、台帳のほかの約束と理由の並び。無くてもよい（G2-3）",
+  "break": "A real overlap is hidden behind a declaration without a reason",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "182519db23d34217c5b8c30206d7c0cbcf9f743c2e1ee3f3e3052cc78040e71c"
+ },
+ "PRM-133": {
+  "detail": "RD-133",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/target.test.ts > 1 か所の小さな変化（G2-5）: 変える連続した行が 2 行を超える変異は、wide に理由が要る",
+  "break": "One target breaks two places, and nobody knows which of them the test noticed",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "f2bc25d1523f898433c364718f6dee9b3b8b01dc194ac071c2f24b42a92651ff"
+ },
+ "PRM-134": {
+  "detail": "RD-134",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/promises.test.ts > 形: 両立しない約束（conflicts）は、台帳のほかの約束と理由の並び。無くてもよい（G2-6）",
+  "break": "Two promises that exclude each other stay active, and each change breaks one of them",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "2f80314d6e7b4824309465c1d5e303bb1fb992b0cc54439246e3c16ee38d182e"
+ },
+ "PRM-135": {
+  "detail": "RD-135",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/runner.test.ts > loadLedger（G3-1）: 鍵の無い的には中身から鍵を作り（ratchet 自身の台帳と同じ式）、鍵の在る的はそのまま。約束の欄は鍵に入れない",
+  "break": "The results of a ledger without keys cannot be tied to any target",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "d26dbfb1e0b7a190cd233e66cba1c4e2bb72355ff2c33da1af01d002a881194a"
+ },
+ "PRM-136": {
+  "detail": "RD-136",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/run-mutation.test.ts > 動きが変わらないと宣言した的が赤くならなければ、走行は終了値 0 で終わる",
+  "break": "A change without effect is counted as a hole on every run, or the word hides a real hole",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "8f6dacb4ccba4444a8340b3101c4988584a5f6c253fa2749baae90cf1f239884"
+ },
+ "PRM-137": {
+  "detail": "RD-137",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/load.test.ts > ほかの重い走行（負荷の記録）: この走行の木（自分・子孫・呼んだ手元 CI）は数えず、ほかの走行は木ごとに 1 つ数える",
+  "break": "A slow run is blamed on the tool, although other runs filled the machine",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "a8915431a0ddbed7ae373ba35de3bea17f1ffb4233bd2ea630c5249b74d6559b"
+ },
+ "PRM-138": {
+  "detail": "RD-138",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024",
+   "ST-053"
+  ],
+  "check": "mutation/parallel.test.ts > -j 4: 4 本が同時に走り、結果は 1 本ずつと同じ（行は番号で照らす）",
+  "break": "A stopped run goes on in the background, or gives other results than one at a time",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "82b17bab3ca68b75a30bf5f805d6d800bc724420c9087976133f90d29369766a"
+ },
+ "PRM-139": {
+  "detail": "RD-139",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/runner.test.ts > 短い台本の 2 段: 1 段めが緑なら、2 段めの命令（wide_cmd）は起こさない",
+  "break": "A script that is red by itself makes every target look guarded",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "a8b67bb46ca6e9109bc3ca243d593097f7766bd4c5e119b748a94ef82fcaf57c"
+ },
+ "PRM-140": {
+  "detail": "RD-140",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/runner.test.ts > 短い台本の file 丸ごとだけ: 1 段めの命令を起こさず 2 段めの台本で当てる。wide_cmd が無い・赤くならなければ丸ごと",
+  "break": "The second look uses the same narrow script as the first and finds nothing new",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "3abeac162a73f2925ae0f57b21ae7c3e76bfed7cd7228ced07300ea5bd3d7647"
+ },
+ "PRM-141": {
+  "detail": "RD-141",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/runner.test.ts > 短い台本: 新しく足した的にも使い、slicedNew を付ける（赤くならなければ丸ごとで、slicedNew は付けない）",
+  "break": "A new target is never seen red with the whole suite, and nobody knows",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "6c0e031ab614ed45972c57ea42ab763deebb40be714f2ceeb8b987676819ffa3"
+ },
+ "PRM-142": {
+  "detail": "RD-142",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/runner.test.ts > amate の表: 行の slice は汎用と同じ形のまま通し、形の誤りは訳した後の宣言の検査が拾う（select は今までどおり断る）",
+  "break": "The short script is dropped silently, and a run takes many times as long",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "4a5a352917c80f161955f97d58fb3c07d8338e1d1391772f09fb336fa8950fcc"
+ },
+ "PRM-143": {
+  "detail": "RD-143",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024",
+   "ST-058",
+   "X-07"
+  ],
+  "check": "mutation/runner.test.ts > requires: postgres は DATABASE_URL・つながる・作れる の 3 つを見て、psql が無ければ足りない。理由に URL を出さない",
+  "break": "The tests fail for lack of a right, and the targets count as red; or the log shows the password in the URL",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "33bfa8169d389f6f51f8b22e7e8e6757c18523b415c6d0cb36731fb88619dc72"
+ },
+ "PRM-144": {
+  "detail": "RD-144",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/runner.test.ts > 短い台本: pristine の file への変異は、隣の壊していない写しで台本を作り走らせる（import する試験には変異が届く。写しは丸ごとの前に消す）",
+  "break": "The broken builder prints a failure of its own, and it is counted as the test noticing",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "bb2a9662a903c0effd159cd14a8896d9bec8cae79a5333ca59a03eba35f7f9d8"
+ },
+ "PRM-145": {
+  "detail": "RD-145",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/runner.test.ts > 短い台本: base_out に土台の出力を置いて台本を作る（出力が無ければ今までどおり丸ごと。土台は base_out の宣言のときだけ出力を持つ）",
+  "break": "The short script cannot find its test, prints a failure, and it is counted as red",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "5c2cd1ea961ea0eb18b189b62fe5655fcc52be17b352f7b0b6bcbe2bc43e328b"
+ },
+ "PRM-146": {
+  "detail": "RD-146",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/run-mutation.test.ts > --result-json: 狙い以外で赤くなった検査（巻き添え）の id を鍵ごとに書く（巻き添えの無い鍵は書かない。点検の全員で採点が読む）",
+  "break": "Targets that break many tests at once cannot be found",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "94cadb8c1292be84fd52aee5487648ac9c9a2a04fdf6f82042b14ccb93b4d4ae"
+ },
+ "PRM-147": {
+  "detail": "RD-147",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/run-mutation-snapshot.test.ts > 走行中に木の file を書き換えても、後の的はまだ走り始めの中身に当たり、赤になる",
+  "break": "Editing a file during a run changes the results of the targets that come later",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "5e2effbfc0036dfa0764cf075e1abad94297d5ebc142a739ebb74562f1d70fcf"
+ },
+ "PRM-148": {
+  "detail": "RD-148",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/run-mutation-snapshot.test.ts > 走行中に元で HEAD を巻き戻して gc で object を消しても、後の的は走り始めの写しの履歴を読める（写しが自分の object を持つ）",
+  "break": "A git gc in the original makes the later targets fail for no reason of their own",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "dd7b3a4ad9a801c3e5ce7328a0b4f5b2313687e005048ed286dbf219de423579"
+ },
+ "PRM-149": {
+  "detail": "RD-149",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/line-adapter.test.ts > tap: 名前の中で逃がした逆斜線とシャープを元に戻して読み、逃がしたシャープを SKIP の印と読まない（2026-12-11、maynae の台帳の branch-guard 3 本）",
+  "break": "A target whose test has a backslash in its name can never be judged",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "db6f8e762f109c0745d197e900b9f854e9474b450b8f602525df543a5ba05056"
+ },
+ "PRM-150": {
+  "detail": "RD-150",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/runner.test.ts > 狙った検査が落ちれば red、原本は 1 バイトも変わらない",
+  "break": "The change is left in the working tree and goes into the next commit",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "8c569a672840b76a80570a4060eb88d7f5f8ebf0663b0b6a14a9a5844f5cf692"
+ },
+ "PRM-151": {
+  "detail": "RD-151",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/line-adapter.test.ts > 宣言のどの名前にも当たらない落ちた行は、unknownFails に名前で返す（判定には使わない）",
+  "break": "A test outside the ledger fails, and nobody hears of it",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "c20c7b2e688565a468f8bf4444a6df4bd707f4ed1846cdb92aa973b5778a713b"
+ },
+ "PRM-152": {
+  "detail": "RD-152",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/runner.test.ts > link_dirs: 写さない dir（node_modules）は元を指す道を張り、依存を使う試験も写しの中で走る。元は変わらない",
+  "break": "Tests that need the folder fail in the copy, and the targets count as red",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "36b9a42af256ceedc2e620e6ab6b70b948e2eca449f1b67e0d31013e1831f986"
+ },
+ "PRM-153": {
+  "detail": "RD-153",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/runner.test.ts > 塊の境目で多バイトの字（✗）が割れても、その行を読む（狙いは red、巻き添えの ✗ も消えず exact は not_exact）",
+  "break": "The line of the aimed test is lost, and the target cannot be judged",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "720e280c7b6790f67522877447038dbe43f8d183868506b20f343bf481cbaa5f"
+ },
+ "PRM-154": {
+  "detail": "RD-154",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/runner.test.ts > amate の台帳: 訳せない行があれば止める（推測で読まない）",
+  "break": "One runner is left out silently, and its targets are judged without it",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "6818cf7af6345daaa91deee099dbed5ccc8ed5d29c7e828f3fbb3240fa2a021c"
+ },
+ "PRM-155": {
+  "detail": "RD-155",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/runner.test.ts > loadLedger（2026-12-07）: repo の外の絶対の道の台帳を読み、走らせ役の cmd の {ledger} を台帳の置き場の絶対の道に置き換える",
+  "break": "A system that keeps its ledger in another repo cannot be tested",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "ef992f99ae142a97e304bac0d2e338a48f90dc990ce30d620ce3bbd3fb5f0992"
+ },
+ "PRM-156": {
+  "detail": "RD-156",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/runner.test.ts > --early（速くする手 A）: 狙った検査が赤と出た時点で止めて red。止めない回と同じ判定で、ずっと早い。exact では止めない",
+  "break": "The faster way changes which targets count as guarded",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "c8e04280726a313a51f40660607a7f8934cc548fdb8772fb601d90a030e6daf1"
+ },
+ "PRM-157": {
+  "detail": "RD-157",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/runner.test.ts > 走らせ役の環境: 足す・外す・${TMP} を走行の一時の置き場に展開する",
+  "break": "The result depends on the settings of the machine it runs on",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "2eb2da8a5a9fee7b58a11d44b82c58e832173582acb72be4e55e6219ee06a04e"
+ },
+ "PRM-158": {
+  "detail": "RD-158",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/parallel.test.ts > -j 4 の途中で SIGTERM: 子の組・写し・印のどれも残らず、終了値は 143",
+  "break": "A test that hangs keeps the whole run waiting, or goes on after it",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "8b3935bc896f3ec93a81a45ff43977b304b4f739f784e1dba1421a1662b74d35"
+ },
+ "PRM-159": {
+  "detail": "RD-159",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/runner.test.ts > 写す段だけ: 作業木で stage した変化（消しただけ・rm --cached・rm・足して add）も、写しの ls-files と status が元と同じ",
+  "break": "Tests that read git turn red in the copy only, and their targets count as red",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "d1a81404b4c74f7979aebf2bcc4231c449b523016bec26450949e1a52629953a"
+ },
+ "PRM-160": {
+  "detail": "RD-160",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-026"
+  ],
+  "check": "mutation/mutation-results.test.ts > 分割: 全部の分割を合わせると、台帳のどの的もちょうど 1 度ずつ入る。読めない指定は断る",
+  "break": "A target is never run, or is run twice and the results are refused",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "f62f8e477398295fdc6ded1fcbcea9453fc27b4fce5d41e5329a65370a0a6ff0"
+ },
+ "PRM-161": {
+  "detail": "RD-161",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-026"
+  ],
+  "check": "mutation/mutation-results.test.ts > まとめ: 違う commit・commit の無い結果・台帳に無い鍵・2 度の結果・結果の無い的のどれか 1 つでもあれば、要約を作らない",
+  "break": "The results of another version, or of half a run, are kept as those of today's code",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "327f55b64047183b1162c4037716e9bf2bdfa4b0bf9614998174579afb630f81"
+ },
+ "PRM-162": {
+  "detail": "RD-162",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-026"
+  ],
+  "check": "mutation/mutation-results.test.ts > 要約: 結果の語は 赤・生き残り・動きが変わらない宣言・判定できない（元の語つき）。数が合い、鍵の順に並び、的の中身は書かない",
+  "break": "A hole is written as guarded, and nobody looks for it",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "af34c9dacb242a8e59dd256bedc197c6dc52606b979be3dc426d217da1881ce7"
+ },
+ "PRM-163": {
+  "detail": "RD-163",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-026"
+  ],
+  "check": "mutation/mutation-results.test.ts > 入口: 分けて、まとめて、照らす。1 回の通しでなければ前の要約に触らず終了値 2、生き残りが在れば書いたうえで終了値 1",
+  "break": "A run with holes ends green, and nobody opens it",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "602e25453e9b7971b96a8467ed613b3fb51821eacebda9f7b6b66f99de07973b"
+ },
+ "PRM-164": {
+  "detail": "RD-164",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-026"
+  ],
+  "check": "mutation/mutation-results.test.ts > 照らし: 要約に無い的と読めない語の的を記録なしに数え、台帳から消えた的の結果は別に数える",
+  "break": "A rewritten target keeps an old red, and looks guarded",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "caea69325cb58ecb52483d9b5fa8112935e71459e1d6051ffdd1a63ec19b7345"
+ },
+ "PRM-165": {
+  "detail": "RD-165",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-025"
+  ],
+  "check": "mutation/mutation-due.test.ts > 走らせるかの決まり: 比べる通しが無ければ全部。10% 以上が変わったら全部、それより少なければ変わった的だけ",
+  "break": "A weakened test is not tried for weeks, or every target runs each day for nothing",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "f2ab0ae41a59bf9cd98d0504509ed8db6a89506d092fd7e21d53138f79b855b5"
+ },
+ "PRM-166": {
+  "detail": "RD-166",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024",
+   "A-026"
+  ],
+  "check": "mutation/run-mutation.test.ts > --only-keys: 書いた鍵の的だけ当て、台帳に無い鍵は言う。--result-json: 鍵 → 結果を書く",
+  "break": "The time of a run is told too short, and it is planned wrongly",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "822c28cca57f2be3bfe994efc9be83f5ae450acc161ce7e6f0ff7cd116bc20e7"
+ },
+ "PRM-167": {
+  "detail": "RD-167",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/run-mutation.test.ts > --result-json の head: 追跡中の symlink が在る repo でも版を書く（写しは先の中身を持つ）。元に変更が在れば書かない",
+  "break": "The results of changed files are kept as those of a version that never held them",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "6ac2823b59df4b31969cbceff5feb480030c2b1c0495da0c0bb1891b851b0d83"
+ },
+ "PRM-168": {
+  "detail": "RD-168",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-025"
+  ],
+  "check": "mutation/mutation-due.test.ts > PR のための指定: 分かれた所から変わった的だけを、通しの結果が無くても出す。git が知らない版は終了値 2",
+  "break": "A pull request runs every target, or misses the ones it changed",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "16514e1cb732e31db118cb25accf7620915aa67dacbd7b9932536e3ae03d50f7"
+ },
+ "PRM-169": {
+  "detail": "RD-169",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/mutation-due.test.ts > 前の版の台帳の鍵は、いまの台帳と同じ読み手で読む: amate の id も鍵になり、id が同じで中身の違う的は新しい的",
+  "break": "A target rewritten under the same id is never run again",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "cb628b12c9a345c9ed10340555b56c74b4cf8b8edc65638b0aecb8bc6d87b82f"
+ },
+ "PRM-170": {
+  "detail": "RD-170",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/runner.test.ts > 写しを消す段: 空でないと言われたら、やり直す。それでも消えなければ、投げずに知らせて残す",
+  "break": "The disk fills with copies, or a slow disk turns a good result into an error",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "e8d99ad127c317307d07ae8d00e45ec504cd37a0a47b4f74a471598773da6689"
+ },
+ "PRM-171": {
+  "detail": "RD-171",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/runner.test.ts > 写しを消す間も、ほかの的を止めない（消し終わる前に呼び出しから戻る）",
+  "break": "The other targets pass their time limit while one copy is being removed",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "09f50e307fba84e6aa41adf5e5c06afc51cdba3f7b1b07b72304fcb989eddb76"
+ },
+ "PRM-172": {
+  "detail": "RD-172",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/runner.test.ts > 時間切れで止めるとき、自分の組へ移った孫も止める",
+  "break": "A test's descendant goes on for hours after the run, and writes into a folder being removed",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "30c64ce",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "a0ed47ad21c81e5eb40d4b6644c090095ec73f1db713753ced2639a7a43a2297"
  }
 }

@@ -107,7 +107,7 @@ jobs:
           awk -v s="$SHARD" '(NR - s) % 8 == 0' picked/keys.txt > out/keys.txt
           if [ ! -s out/keys.txt ]; then echo "shard $SHARD: no target" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           rc=0
-          node vicara/packages/core/bin/run-mutation.ts --repo repo --only-keys "$PWD/out/keys.txt" --baseline -j 3 \
+          node vicara/packages/core/bin/run-mutation.ts --repo repo --only-keys "$PWD/out/keys.txt" --baseline --slice -j 3 \
             --result-json "$PWD/out/result-$SHARD.json" 2>&1 | tee "out/run-$SHARD.txt" || rc=$?
           tail -3 "out/run-$SHARD.txt" >> "$GITHUB_STEP_SUMMARY"
           if [ "$rc" -gt 1 ] || [ ! -f "out/result-$SHARD.json" ]; then echo "no results (exit code $rc)"; exit 1; fi

@@ -1,6 +1,7 @@
 {
  "_why": [
-  "node: test/*.test.ts を file ごとに node --test で走らせ、.vicara/node-tap.sh が結果を tap の形に訳す。読み込みで落ちる file がある回は何も出さず、ratchet は died と読む（2026-12-11）"
+  "node: test/*.test.ts を file ごとに node --test で走らせ、.vicara/node-tap.sh が結果を tap の形に訳す。読み込みで落ちる file がある回は何も出さず、ratchet は died と読む（2026-12-11）",
+  "mutation: runs mutation/test/*.test.ts with the same script. All of them take about 2 minutes, so slice runs only the file of the aimed test first, and the whole suite judges when that is not red (2026-12-28)"
  ],
  "node": {
   "cmd": [
@@ -9,5 +10,32 @@
   ],
   "timeout_s": 300,
   "output": "tap"
+ },
+ "mutation": {
+  "cmd": [
+   "bash",
+   ".vicara/node-tap.sh",
+   "mutation/test"
+  ],
+  "timeout_s": 900,
+  "output": "tap",
+  "slice": {
+   "cmd": [
+    "bash",
+    ".vicara/node-tap.sh",
+    "--plan",
+    "mutation/test",
+    "{{name}}"
+   ],
+   "run": [
+    "bash",
+    ".vicara/node-tap.sh",
+    "--from",
+    "mutation/test"
+   ],
+   "files": [
+    ".vicara/_slice.txt"
+   ]
+  }
  }
 }

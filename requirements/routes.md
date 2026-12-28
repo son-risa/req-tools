@@ -35,6 +35,13 @@ The entry points of the CLI tool, listed as "routes" for links.ts and drift.ts. 
 | `cli placement-check.ts` |
 | `cli source-check.ts` |
 | `cli source-check.ts --write` |
+| `cli mutation/bin/run-mutation.ts` |
+| `cli mutation/bin/run-mutation.ts --result-json` |
+| `cli mutation/bin/mutation-due.ts` |
+| `cli mutation/bin/mutation-due.ts --changed-only` |
+| `cli mutation/bin/mutation-results.ts pick` |
+| `cli mutation/bin/mutation-results.ts merge` |
+| `cli mutation/bin/mutation-results.ts check` |
 | `sh systems/rust-idp/run.sh` |
 | `sh systems/amate-apple/run.sh` |
 | `sh systems/req-tools/run.sh` |

@@ -1284,5 +1284,1292 @@
   "promises": [
    "PRM-102"
   ]
+ },
+ "TST-185": {
+  "name": "mutation/anchors.test.ts > 本物の芯では、錨の答えが全部合う（早止めあり・なしの両方）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-129"
+  ]
+ },
+ "TST-186": {
+  "name": "mutation/anchors.test.ts > 出力の形ごとに、必ず赤と必ず赤くないの錨が 1 組ずつある（1 つの形の訳しの壊れも捕まえる）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-129"
+  ]
+ },
+ "TST-187": {
+  "name": "mutation/anchors.test.ts > いつも赤と言う器は、赤でない答えの錨で捕まる",
+  "runner": "mutation",
+  "promises": [
+   "PRM-129"
+  ]
+ },
+ "TST-188": {
+  "name": "mutation/anchors.test.ts > いつも赤くないと言う器は、赤の錨で捕まる",
+  "runner": "mutation",
+  "promises": [
+   "PRM-129"
+  ]
+ },
+ "TST-189": {
+  "name": "mutation/anchors.test.ts > 早止めの回だけいつも赤と言う器は、その回の選択肢で当てたときに捕まる（入口は --early を錨に渡す）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-129"
+  ]
+ },
+ "TST-190": {
+  "name": "mutation/anchors.test.ts > 錨が 0 本なのは、それ自体が食い違い（「全部合う」と読ませない）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-129"
+  ]
+ },
+ "TST-191": {
+  "name": "mutation/anchors.test.ts > 作り物の repo を残さない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-129"
+  ]
+ },
+ "TST-192": {
+  "name": "mutation/anchors.test.ts > 入口: 当てる前に錨を確かめ、合ったと言う",
+  "runner": "mutation",
+  "promises": [
+   "PRM-129"
+  ]
+ },
+ "TST-193": {
+  "name": "mutation/contract-adapter.test.ts > 検査の行と集計の行を読む（タブの後ろは名前に入れない）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-126"
+  ]
+ },
+ "TST-194": {
+  "name": "mutation/contract-adapter.test.ts > ほかの試験の集計の行（括弧の内訳なし）も読む",
+  "runner": "mutation",
+  "promises": [
+   "PRM-126"
+  ]
+ },
+ "TST-195": {
+  "name": "mutation/contract-adapter.test.ts > 事前登録の照合の試験の集計の行（照合の試験: N 通過 / M 失敗）も読む",
+  "runner": "mutation",
+  "promises": [
+   "PRM-126"
+  ]
+ },
+ "TST-196": {
+  "name": "mutation/contract-adapter.test.ts > 宣言の検査ごとに訳す（部分一致、当たらない検査は出さない、ほかの走らせ役の検査は出さない）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-126"
+  ]
+ },
+ "TST-197": {
+  "name": "mutation/contract-adapter.test.ts > 集計の行が無ければ（途中で死んだ）、走り切ったと読まない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-103"
+  ]
+ },
+ "TST-198": {
+  "name": "mutation/contract-adapter.test.ts > 同じ名前の検査が 2 回出たら、後の行を使う",
+  "runner": "mutation",
+  "promises": [
+   "PRM-126"
+  ]
+ },
+ "TST-199": {
+  "name": "mutation/ledger.test.ts > 逃がし方・並べ方が分かれやすい見本で、比べの文字列と鍵が決まった値と一致する",
+  "runner": "mutation",
+  "promises": [
+   "PRM-122"
+  ]
+ },
+ "TST-200": {
+  "name": "mutation/ledger.test.ts > 約束 key-2: 鍵は項目の中身から作る（1 字変われば別の鍵・欄の順では変わらない）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-118"
+  ]
+ },
+ "TST-201": {
+  "name": "mutation/ledger.test.ts > 鍵に入れない欄: 約束へのつなぎ（promise）と広く変える理由（wide）は説明なので、足しても鍵は変わらない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-122"
+  ]
+ },
+ "TST-202": {
+  "name": "mutation/ledger.test.ts > 意味の同じ的の赤（G3-3）: 宣言した的が red か not_exact なら宣言の誤り。宣言の無い的・赤でない結果は誤りでない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-136"
+  ]
+ },
+ "TST-203": {
+  "name": "mutation/ledger.test.ts > 前の版との差: 同じ形の的は古い、変わった的は新しい、前の版が読めなければ全部新しい",
+  "runner": "mutation",
+  "promises": [
+   "PRM-122"
+  ]
+ },
+ "TST-204": {
+  "name": "mutation/ledger.test.ts > 鍵: 的の promise 欄は鍵に入れない（約束へのつなぎを足しても直しても、同じ的のまま）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-122"
+  ]
+ },
+ "TST-205": {
+  "name": "mutation/line-adapter.test.ts > tap: 入れ子の行も読み、skip は出さず、名前を含む行で判じる（頭の部分だけの名前でも当たる）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-126"
+  ]
+ },
+ "TST-206": {
+  "name": "mutation/line-adapter.test.ts > tap: 名前の中で逃がした逆斜線とシャープを元に戻して読み、逃がしたシャープを SKIP の印と読まない（2026-12-11、maynae の台帳の branch-guard 3 本）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-149"
+  ]
+ },
+ "TST-207": {
+  "name": "mutation/line-adapter.test.ts > tap: 最後の「# tests」「# fail」の行が無ければ（途中で死んだ）、走り切ったと読まない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-103"
+  ]
+ },
+ "TST-208": {
+  "name": "mutation/line-adapter.test.ts > marks: 合格の回は判定の行の本数が印の行の数と合えば走り切った、合わなければ走り切っていない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-103"
+  ]
+ },
+ "TST-209": {
+  "name": "mutation/line-adapter.test.ts > marks: 不合格の回は数が出ないが、判定の行があれば走り切ったと読む。名前の無い検査は全部の行で判じる",
+  "runner": "mutation",
+  "promises": [
+   "PRM-103"
+  ]
+ },
+ "TST-210": {
+  "name": "mutation/line-adapter.test.ts > marks: 検査の中の「判定: 合格 …」（行頭の空白 2 個でない）は完走の印と読まない（amate の注意、test_preflight.sh）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-103"
+  ]
+ },
+ "TST-211": {
+  "name": "mutation/line-adapter.test.ts > amate の表を訳す: done_line で tap か marks か、cwd は . なら持たない、宣言の検査を通る",
+  "runner": "mutation",
+  "promises": [
+   "PRM-142"
+  ]
+ },
+ "TST-212": {
+  "name": "mutation/line-adapter.test.ts > amate の表: timeout_s が無い・select が null でない・形が分からない・name が重なる行は訳さない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-154"
+  ]
+ },
+ "TST-213": {
+  "name": "mutation/line-adapter.test.ts > 宣言の検査: cwd は repo の外を指せない、check_line・done_line は tap か marks だけ、正規表現として読めること",
+  "runner": "mutation",
+  "promises": [
+   "PRM-125"
+  ]
+ },
+ "TST-214": {
+  "name": "mutation/line-adapter.test.ts > absent: \"pass\": 走り切った回に名前の無い検査は pass、走り切らなければ出さない、名前を含む ✗ が出れば fail",
+  "runner": "mutation",
+  "promises": [
+   "PRM-126"
+  ]
+ },
+ "TST-215": {
+  "name": "mutation/line-adapter.test.ts > 宣言のどの名前にも当たらない落ちた行は、unknownFails に名前で返す（判定には使わない）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-151"
+  ]
+ },
+ "TST-216": {
+  "name": "mutation/load.test.ts > ほかの重い走行（負荷の記録）: この走行の木（自分・子孫・呼んだ手元 CI）は数えず、ほかの走行は木ごとに 1 つ数える",
+  "runner": "mutation",
+  "promises": [
+   "PRM-137"
+  ]
+ },
+ "TST-217": {
+  "name": "mutation/load.test.ts > 負荷の見張り（負荷の記録）: 始めと終わりの平均・1 分平均の最大・ほかの走行の最大数を残し、1 度でも数えられなければ最大は null",
+  "runner": "mutation",
+  "promises": [
+   "PRM-137"
+  ]
+ },
+ "TST-218": {
+  "name": "mutation/load.test.ts > 記録の欄（負荷の記録）: 走行の load と的ごとの load1 は、渡したときだけ書く（渡さなければ今までと同じ形）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-137"
+  ]
+ },
+ "TST-219": {
+  "name": "mutation/mutation-due.test.ts > 走らせるかの決まり: 比べる通しが無ければ全部。10% 以上が変わったら全部、それより少なければ変わった的だけ",
+  "runner": "mutation",
+  "promises": [
+   "PRM-165"
+  ]
+ },
+ "TST-220": {
+  "name": "mutation/mutation-due.test.ts > 走らせるかの決まり: 7 日たって 1 本でも変わっていれば全部。何も変わっていなければ、何日たっても走らせない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-165"
+  ]
+ },
+ "TST-221": {
+  "name": "mutation/mutation-due.test.ts > 走らせるかの決まり: 新しい的は、少なければその的だけを走らせ、10% の数にも入れる。前の判定で走らせた的は 2 度走らせない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-165"
+  ]
+ },
+ "TST-222": {
+  "name": "mutation/mutation-due.test.ts > 走らせるかの決まり: 試験の file が見つからない的は、試験の file が 1 つでも変わったら変わったと数える",
+  "runner": "mutation",
+  "promises": [
+   "PRM-165"
+  ]
+ },
+ "TST-223": {
+  "name": "mutation/mutation-due.test.ts > 的の試験の file: 行の file・名に書いた file・Rust の module の道・関数の名・試験の名の順に探す",
+  "runner": "mutation",
+  "promises": [
+   "PRM-165"
+  ]
+ },
+ "TST-224": {
+  "name": "mutation/mutation-due.test.ts > 走らせるかの入口: 変わった的の鍵を書き、前に判じた版から先だけを数える。決められないときは何も書かず終了値 2",
+  "runner": "mutation",
+  "promises": [
+   "PRM-165"
+  ]
+ },
+ "TST-225": {
+  "name": "mutation/mutation-due.test.ts > PR のための指定: 分かれた所から変わった的だけを、通しの結果が無くても出す。git が知らない版は終了値 2",
+  "runner": "mutation",
+  "promises": [
+   "PRM-168"
+  ]
+ },
+ "TST-226": {
+  "name": "mutation/mutation-due.test.ts > 前の版の台帳の鍵は、いまの台帳と同じ読み手で読む: amate の id も鍵になり、id が同じで中身の違う的は新しい的",
+  "runner": "mutation",
+  "promises": [
+   "PRM-169"
+  ]
+ },
+ "TST-227": {
+  "name": "mutation/mutation-results.test.ts > 分割: 全部の分割を合わせると、台帳のどの的もちょうど 1 度ずつ入る。読めない指定は断る",
+  "runner": "mutation",
+  "promises": [
+   "PRM-160"
+  ]
+ },
+ "TST-228": {
+  "name": "mutation/mutation-results.test.ts > まとめ: 違う commit・commit の無い結果・台帳に無い鍵・2 度の結果・結果の無い的のどれか 1 つでもあれば、要約を作らない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-161"
+  ]
+ },
+ "TST-229": {
+  "name": "mutation/mutation-results.test.ts > 要約: 結果の語は 赤・生き残り・動きが変わらない宣言・判定できない（元の語つき）。数が合い、鍵の順に並び、的の中身は書かない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-162"
+  ]
+ },
+ "TST-230": {
+  "name": "mutation/mutation-results.test.ts > 要約: 的ごとにかかった秒を、結果と同じ鍵で残す。秒の無い古い結果でもまとめ、在る分だけを書く",
+  "runner": "mutation",
+  "promises": [
+   "PRM-166"
+  ]
+ },
+ "TST-231": {
+  "name": "mutation/mutation-results.test.ts > 照らし: 要約に無い的と読めない語の的を記録なしに数え、台帳から消えた的の結果は別に数える",
+  "runner": "mutation",
+  "promises": [
+   "PRM-164"
+  ]
+ },
+ "TST-232": {
+  "name": "mutation/mutation-results.test.ts > 入口: 分けて、まとめて、照らす。1 回の通しでなければ前の要約に触らず終了値 2、生き残りが在れば書いたうえで終了値 1",
+  "runner": "mutation",
+  "promises": [
+   "PRM-161",
+   "PRM-163",
+   "PRM-166"
+  ]
+ },
+ "TST-233": {
+  "name": "mutation/parallel.test.ts > -j 4: 4 本が同時に走り、結果は 1 本ずつと同じ（行は番号で照らす）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-138"
+  ]
+ },
+ "TST-234": {
+  "name": "mutation/parallel.test.ts > -j は 1 以上の整数（MAYNAE_MUT_JOBS も同じ）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-138"
+  ]
+ },
+ "TST-235": {
+  "name": "mutation/parallel.test.ts > -j 4 の途中で SIGTERM: 子の組・写し・印のどれも残らず、終了値は 143",
+  "runner": "mutation",
+  "promises": [
+   "PRM-138",
+   "PRM-158"
+  ]
+ },
+ "TST-236": {
+  "name": "mutation/parallel.test.ts > -j 2 で 1 本が投げても、ほかの的は走り切り、投げた的は died・当てていない・理由の鍵 harness_error と記録し、写しを残さない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-138"
+  ]
+ },
+ "TST-237": {
+  "name": "mutation/promises.test.ts > 形: 現役のカードは文・状態・種類・出どころ・由来を持てば通る。欠ければ名指す",
+  "runner": "mutation",
+  "promises": [
+   "PRM-131"
+  ]
+ },
+ "TST-238": {
+  "name": "mutation/promises.test.ts > 形（2026-12-07）: 文の原本がシステムの repo に在る札は、文の代わりに原本の番号（detail）を持てば通る",
+  "runner": "mutation",
+  "promises": [
+   "PRM-131"
+  ]
+ },
+ "TST-239": {
+  "name": "mutation/promises.test.ts > 形: 設計書の項目（spec）は D-<数> の重ならない並び。無くてもよい（S4）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-131"
+  ]
+ },
+ "TST-240": {
+  "name": "mutation/promises.test.ts > 形: 両立しない約束（conflicts）は、台帳のほかの約束と理由の並び。無くてもよい（G2-6）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-134"
+  ]
+ },
+ "TST-241": {
+  "name": "mutation/promises.test.ts > 形: 意図した重なり（overlaps）は、台帳のほかの約束と理由の並び。無くてもよい（G2-3）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-132"
+  ]
+ },
+ "TST-242": {
+  "name": "mutation/promises.test.ts > 引退: 種類に合う承認と、後継（か後継なしの理由）が要る",
+  "runner": "mutation",
+  "promises": [
+   "PRM-131"
+  ]
+ },
+ "TST-243": {
+  "name": "mutation/promises.test.ts > 保留・不採用: 保留は理由と戻す条件、不採用は理由が要る。状態に合わない記録は名指す",
+  "runner": "mutation",
+  "promises": [
+   "PRM-131"
+  ]
+ },
+ "TST-244": {
+  "name": "mutation/promises.test.ts > 変わり方: 消さない・使い回さない・現役の文を書き換えない・移れない状態へ移さない・種類を黙って軽くしない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-131"
+  ]
+ },
+ "TST-245": {
+  "name": "mutation/promises.test.ts > 本文の 3 欄（2026-12-16 の台帳の標準）: text・ja・en のどれかに文が在れば形は通る。在った欄の書き換えと外しは名指し、無かった欄を足すのは通す",
+  "runner": "mutation",
+  "promises": [
+   "PRM-131"
+  ]
+ },
+ "TST-246": {
+  "name": "mutation/promises.test.ts > 弱める変わり方を挙げる（門が許しの語を求める相手）: 保留・引退へ、種類を軽く、消す。足すのは挙げない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-131"
+  ]
+ },
+ "TST-247": {
+  "name": "mutation/promises.test.ts > 宣言の台帳: _schema 2 の約束はカードの決まりで見る（宣言の食い違いに出る）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-131"
+  ]
+ },
+ "TST-248": {
+  "name": "mutation/promises.test.ts > 変わり方: _schema を消しても決まりは外れない（2 から下げること自体を名指し、前の版が 2 なら当て続ける）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-131"
+  ]
+ },
+ "TST-249": {
+  "name": "mutation/record.test.ts > 合成した記録で、problems の全部の枝が決まった文言・並びになる（期待値は消した Python の部品が出した答え）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-123"
+  ]
+ },
+ "TST-250": {
+  "name": "mutation/record.test.ts > 手元にある本物の記録の全部を、problems が落ちずに読み、文字列の一覧を返す（記録が無い機械では見ない）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-123"
+  ]
+ },
+ "TST-251": {
+  "name": "mutation/record.test.ts > 名前と消し方: 時刻・版の頭 12 字・pid、版が無ければ dirty、古い順に keep 本へ",
+  "runner": "mutation",
+  "promises": [
+   "PRM-123"
+  ]
+ },
+ "TST-252": {
+  "name": "mutation/record.test.ts > 名前の付け方と、mode ごとの残す本数が決まった値になる（期待値は消した Python の部品が出した値）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-123"
+  ]
+ },
+ "TST-253": {
+  "name": "mutation/run-mutation.test.ts > --only-keys: 書いた鍵の的だけ当て、台帳に無い鍵は言う。--result-json: 鍵 → 結果を書く",
+  "runner": "mutation",
+  "promises": [
+   "PRM-119",
+   "PRM-130",
+   "PRM-166"
+  ]
+ },
+ "TST-254": {
+  "name": "mutation/run-mutation.test.ts > --result-json: 狙い以外で赤くなった検査（巻き添え）の id を鍵ごとに書く（巻き添えの無い鍵は書かない。点検の全員で採点が読む）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-146"
+  ]
+ },
+ "TST-255": {
+  "name": "mutation/run-mutation.test.ts > --result-json の head: 追跡中の symlink が在る repo でも版を書く（写しは先の中身を持つ）。元に変更が在れば書かない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-167"
+  ]
+ },
+ "TST-256": {
+  "name": "mutation/run-mutation.test.ts > --base-cache: 1 回目は土台を測って書き、同じ版の 2 回目は測らずに使い回す",
+  "runner": "mutation",
+  "promises": [
+   "PRM-117"
+  ]
+ },
+ "TST-257": {
+  "name": "mutation/run-mutation.test.ts > 土台の使い回し: 版が違う・汚れている・走らせ役が足りない・赤い土台は使わない／書かない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-117",
+   "PRM-130"
+  ]
+ },
+ "TST-258": {
+  "name": "mutation/run-mutation.test.ts > 走行の記録: 選び方・錨の欄を書く。0 本の回も status nothing・anchors not_needed で残す（切り替えの PR）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-117",
+   "PRM-121"
+  ]
+ },
+ "TST-259": {
+  "name": "mutation/run-mutation.test.ts > --result-json は別の file に書いてから名を替える: 前の結果の file を書きかけにせず、途中の file も残さない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-119"
+  ]
+ },
+ "TST-260": {
+  "name": "mutation/run-mutation.test.ts > --production は土台を必ず測る: 元のままで狙いが落ちている的は当てず、赤と数えない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-105"
+  ]
+ },
+ "TST-261": {
+  "name": "mutation/run-mutation.test.ts > 動きが変わらないと宣言した的が赤くならなければ、走行は終了値 0 で終わる",
+  "runner": "mutation",
+  "promises": [
+   "PRM-136"
+  ]
+ },
+ "TST-262": {
+  "name": "mutation/run-mutation.test.ts > 走行中の印は、木の道から作った名を持つ（2 つの木の印が重ならない）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-115"
+  ]
+ },
+ "TST-263": {
+  "name": "mutation/run-mutation-signal.test.ts > 走っている途中で入口に SIGTERM を送ると、子の組・写し・印の 3 つとも残らず、終了値は 143",
+  "runner": "mutation",
+  "promises": [
+   "PRM-116",
+   "PRM-120",
+   "PRM-147"
+  ]
+ },
+ "TST-264": {
+  "name": "mutation/run-mutation-snapshot.test.ts > 走行中に木の file を書き換えても、後の的はまだ走り始めの中身に当たり、赤になる",
+  "runner": "mutation",
+  "promises": [
+   "PRM-106",
+   "PRM-147"
+  ]
+ },
+ "TST-265": {
+  "name": "mutation/run-mutation-snapshot.test.ts > 走行中に元で HEAD を巻き戻して gc で object を消しても、後の的は走り始めの写しの履歴を読める（写しが自分の object を持つ）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-148"
+  ]
+ },
+ "TST-266": {
+  "name": "mutation/runner.test.ts > 狙った検査が落ちれば red、原本は 1 バイトも変わらない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-150"
+  ]
+ },
+ "TST-267": {
+  "name": "mutation/runner.test.ts > 狙いに関係ない所を壊すと not_red",
+  "runner": "mutation",
+  "promises": [
+   "PRM-126"
+  ]
+ },
+ "TST-268": {
+  "name": "mutation/runner.test.ts > find が見つからなければ unlanded（届かない）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-126"
+  ]
+ },
+ "TST-269": {
+  "name": "mutation/runner.test.ts > 時間切れは died（赤と分ける）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-126"
+  ]
+ },
+ "TST-270": {
+  "name": "mutation/runner.test.ts > 狙った検査が出力に無ければ unjudged",
+  "runner": "mutation",
+  "promises": [
+   "PRM-126"
+  ]
+ },
+ "TST-271": {
+  "name": "mutation/runner.test.ts > ratchet の試験の出力の形（✓／✗ と集計の行）も、訳して判じる",
+  "runner": "mutation",
+  "promises": [
+   "PRM-126"
+  ]
+ },
+ "TST-272": {
+  "name": "mutation/runner.test.ts > tap の形を下の dir（cwd）で走らせ、狙った検査が落ちれば red、関係ない所なら not_red",
+  "runner": "mutation",
+  "promises": [
+   "PRM-126"
+  ]
+ },
+ "TST-273": {
+  "name": "mutation/runner.test.ts > 走らせる場所が写しの中に無ければ走らせず died（symlink 越しの外は、写す段が先の中身を写すので起きない）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-103"
+  ]
+ },
+ "TST-274": {
+  "name": "mutation/runner.test.ts > link_dirs: 写さない dir（node_modules）は元を指す道を張り、依存を使う試験も写しの中で走る。元は変わらない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-152"
+  ]
+ },
+ "TST-275": {
+  "name": "mutation/runner.test.ts > loadLedger: promises.json が在れば読み、無ければ読まない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-125"
+  ]
+ },
+ "TST-276": {
+  "name": "mutation/runner.test.ts > loadLedger（2026-12-07）: repo の外の絶対の道の台帳を読み、走らせ役の cmd の {ledger} を台帳の置き場の絶対の道に置き換える",
+  "runner": "mutation",
+  "promises": [
+   "PRM-155"
+  ]
+ },
+ "TST-277": {
+  "name": "mutation/runner.test.ts > loadLedger（G3-1）: 鍵の無い的には中身から鍵を作り（ratchet 自身の台帳と同じ式）、鍵の在る的はそのまま。約束の欄は鍵に入れない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-135"
+  ]
+ },
+ "TST-278": {
+  "name": "mutation/runner.test.ts > --early（速くする手 A）: 狙った検査が赤と出た時点で止めて red。止めない回と同じ判定で、ずっと早い。exact では止めない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-124",
+   "PRM-156"
+  ]
+ },
+ "TST-279": {
+  "name": "mutation/runner.test.ts > 塊の境目で多バイトの字（✗）が割れても、その行を読む（狙いは red、巻き添えの ✗ も消えず exact は not_exact）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-153"
+  ]
+ },
+ "TST-280": {
+  "name": "mutation/runner.test.ts > requires: 足りなければ走らせずに unjudged、理由は unrunnable に残る（知らない名前は宣言の食い違い）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-143"
+  ]
+ },
+ "TST-281": {
+  "name": "mutation/runner.test.ts > requires: postgres は DATABASE_URL・つながる・作れる の 3 つを見て、psql が無ければ足りない。理由に URL を出さない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-143"
+  ]
+ },
+ "TST-282": {
+  "name": "mutation/runner.test.ts > setup: 変異を当てた後の写しの中で走らせる（元の file を壊す変異も効く）。失敗したら unjudged で理由が残る",
+  "runner": "mutation",
+  "promises": [
+   "PRM-157"
+  ]
+ },
+ "TST-283": {
+  "name": "mutation/runner.test.ts > baseline: 元のままで pass の検査を狙う変異だけを当ててよい。fail・出力に無い・走り切らない・前提が足りない は理由つきで止める",
+  "runner": "mutation",
+  "promises": [
+   "PRM-104",
+   "PRM-113"
+  ]
+ },
+ "TST-284": {
+  "name": "mutation/runner.test.ts > 写しは押し先・取り先を無効にし、走り終えたら消す",
+  "runner": "mutation",
+  "promises": [
+   "PRM-111",
+   "PRM-112"
+  ]
+ },
+ "TST-285": {
+  "name": "mutation/runner.test.ts > runOne は走り終えたら写しを消す（一時の置き場が溜まらない）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-126"
+  ]
+ },
+ "TST-286": {
+  "name": "mutation/runner.test.ts > 走らせ役の環境: 足す・外す・${TMP} を走行の一時の置き場に展開する",
+  "runner": "mutation",
+  "promises": [
+   "PRM-157"
+  ]
+ },
+ "TST-287": {
+  "name": "mutation/runner.test.ts > SIGKILL で止めた試験（--early）が作った一時の置き場も、共有の $TMPDIR に残らない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-114"
+  ]
+ },
+ "TST-288": {
+  "name": "mutation/runner.test.ts > 相対の symlink 越しの変異でも、元の repo は変わらない（写しは symlink の先の中身を写す）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-150"
+  ]
+ },
+ "TST-289": {
+  "name": "mutation/runner.test.ts > 時間切れでは、TERM を無視する子も上限で止まり、孫も残らない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-126"
+  ]
+ },
+ "TST-290": {
+  "name": "mutation/runner.test.ts > 子が走り切った後、孫が出力をつかんでいても待ち続けず、走り切ったと読む",
+  "runner": "mutation",
+  "promises": [
+   "PRM-126"
+  ]
+ },
+ "TST-291": {
+  "name": "mutation/runner.test.ts > 写す段だけ: 写しの中の symlink は、先の中身を持つふつうの file になる",
+  "runner": "mutation",
+  "promises": [
+   "PRM-126"
+  ]
+ },
+ "TST-292": {
+  "name": "mutation/runner.test.ts > link_dirs: 張った道は写しの中で追跡外の file に見えない（`node_modules/` の無視でも、写しの写しが「書き換えあり」にならない）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-147"
+  ]
+ },
+ "TST-293": {
+  "name": "mutation/runner.test.ts > 写す段だけ: 作業木（.git が file）から写しても、追跡下の file の一覧は元と同じ（追跡していない file は載せない）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-159"
+  ]
+ },
+ "TST-294": {
+  "name": "mutation/runner.test.ts > 写す段だけ: ふつうの clone から写すと、object・reflog・作業木の記録は写さず、履歴・枝・リモートの参照・追跡下の一覧は元と同じに見える",
+  "runner": "mutation",
+  "promises": [
+   "PRM-126"
+  ]
+ },
+ "TST-295": {
+  "name": "mutation/runner.test.ts > 写す段だけ: 作業木から写しても、HEAD・枝・リモートの参照・履歴が元と同じに見える",
+  "runner": "mutation",
+  "promises": [
+   "PRM-110"
+  ]
+ },
+ "TST-296": {
+  "name": "mutation/runner.test.ts > 写す段だけ: 作業木から写すとき、大文字と小文字だけが違う参照 2 本も両方そのまま運ぶ",
+  "runner": "mutation",
+  "promises": [
+   "PRM-159"
+  ]
+ },
+ "TST-297": {
+  "name": "mutation/runner.test.ts > 写す段だけ: 作業木で stage した変化（消しただけ・rm --cached・rm・足して add）も、写しの ls-files と status が元と同じ",
+  "runner": "mutation",
+  "promises": [
+   "PRM-159"
+  ]
+ },
+ "TST-298": {
+  "name": "mutation/runner.test.ts > 短い台本: 変異なしで緑なら先に短い台本で当て、赤なら sliced で確定する（--slice のときだけ）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-139"
+  ]
+ },
+ "TST-299": {
+  "name": "mutation/runner.test.ts > 短い台本: 赤くならなければ丸ごとで当て直す／変異なしで緑でなければ使わない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-108"
+  ]
+ },
+ "TST-300": {
+  "name": "mutation/runner.test.ts > 短い台本: exact の的・skip_files への変異には使わない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-124"
+  ]
+ },
+ "TST-301": {
+  "name": "mutation/runner.test.ts > 短い台本: pristine の file への変異は、隣の壊していない写しで台本を作り走らせる（import する試験には変異が届く。写しは丸ごとの前に消す）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-144"
+  ]
+ },
+ "TST-302": {
+  "name": "mutation/runner.test.ts > 短い台本: base_out に土台の出力を置いて台本を作る（出力が無ければ今までどおり丸ごと。土台は base_out の宣言のときだけ出力を持つ）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-145"
+  ]
+ },
+ "TST-303": {
+  "name": "mutation/runner.test.ts > 短い台本: 新しく足した的にも使い、slicedNew を付ける（赤くならなければ丸ごとで、slicedNew は付けない）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-141"
+  ]
+ },
+ "TST-304": {
+  "name": "mutation/runner.test.ts > 短い台本: 丸ごとで当て直す前に、短い台本の書いた file（files）を写しから消す",
+  "runner": "mutation",
+  "promises": [
+   "PRM-109"
+  ]
+ },
+ "TST-305": {
+  "name": "mutation/runner.test.ts > 短い台本: 事前確認で落ちたら、理由（赤くなった検査の名前）を残す。使えた回は理由を持たない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-107"
+  ]
+ },
+ "TST-306": {
+  "name": "mutation/runner.test.ts > 短い台本: 変異なしで rc が 0 でなければ（宣言に無い検査の ✗ など）使わない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-139"
+  ]
+ },
+ "TST-307": {
+  "name": "mutation/runner.test.ts > 短い台本: 確かめの途中で止めても、写しを 1 つも残さない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-139"
+  ]
+ },
+ "TST-308": {
+  "name": "mutation/runner.test.ts > 短い台本の 2 段: 1 段めが変異なしで赤く 2 段めが緑なら、2 段めの台本で当てる（赤なら sliced、赤くなければ丸ごと）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-139"
+  ]
+ },
+ "TST-309": {
+  "name": "mutation/runner.test.ts > 短い台本の 2 段: 1 段めが緑なら、2 段めの命令（wide_cmd）は起こさない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-139"
+  ]
+ },
+ "TST-310": {
+  "name": "mutation/runner.test.ts > 短い台本の 2 段: 両方とも外れたら丸ごとで当て、2 段めの理由に 1 段めの理由を添えて残す。wide_cmd の無い宣言は 1 段めの理由だけ",
+  "runner": "mutation",
+  "promises": [
+   "PRM-107"
+  ]
+ },
+ "TST-311": {
+  "name": "mutation/runner.test.ts > 短い台本の 2 段: 2 段めも変異なしで赤い台本なら使わず、丸ごとで判じる（sliced を付けない）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-139"
+  ]
+ },
+ "TST-312": {
+  "name": "mutation/runner.test.ts > 短い台本の file 丸ごとだけ: 1 段めの命令を起こさず 2 段めの台本で当てる。wide_cmd が無い・赤くならなければ丸ごと",
+  "runner": "mutation",
+  "promises": [
+   "PRM-140"
+  ]
+ },
+ "TST-313": {
+  "name": "mutation/runner.test.ts > 短い台本の宣言: wide_cmd が在るなら文字列の並びで、{{name}} が無ければ宣言の食い違い",
+  "runner": "mutation",
+  "promises": [
+   "PRM-125"
+  ]
+ },
+ "TST-314": {
+  "name": "mutation/runner.test.ts > 短い台本の宣言: cmd に {{name}} が無ければ宣言の食い違い",
+  "runner": "mutation",
+  "promises": [
+   "PRM-125"
+  ]
+ },
+ "TST-315": {
+  "name": "mutation/runner.test.ts > amate の台帳: 入口で訳して読む（名前の無い検査は script に、id は key に、aim は落とす、node_modules を張る）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-154"
+  ]
+ },
+ "TST-316": {
+  "name": "mutation/runner.test.ts > amate の台帳: 訳せない行があれば止める（推測で読まない）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-154"
+  ]
+ },
+ "TST-317": {
+  "name": "mutation/runner.test.ts > amate の台帳を訳せないとき、入口は文と rc=2 で止まる（stack trace で落ちない）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-154"
+  ]
+ },
+ "TST-318": {
+  "name": "mutation/runner.test.ts > 写す段だけ: 写す途中で落ちたら、作りかけの写しを残さない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-114"
+  ]
+ },
+ "TST-319": {
+  "name": "mutation/runner.test.ts > 写しを消す段: 空でないと言われたら、やり直す。それでも消えなければ、投げずに知らせて残す",
+  "runner": "mutation",
+  "promises": [
+   "PRM-170"
+  ]
+ },
+ "TST-320": {
+  "name": "mutation/runner.test.ts > 時間切れで止めるとき、自分の組へ移った孫も止める",
+  "runner": "mutation",
+  "promises": [
+   "PRM-172"
+  ]
+ },
+ "TST-321": {
+  "name": "mutation/runner.test.ts > 写しを消す間も、ほかの的を止めない（消し終わる前に呼び出しから戻る）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-171"
+  ]
+ },
+ "TST-322": {
+  "name": "mutation/runner.test.ts > 当てる段だけ: 写しの外を指す symlink には、変異を当てない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-126"
+  ]
+ },
+ "TST-323": {
+  "name": "mutation/runner.test.ts > 意味の同じ変異（G3-3）: 宣言した的は赤くなければ回を落とさず別に数え、赤になれば宣言の誤りとして回を落とす",
+  "runner": "mutation",
+  "promises": [
+   "PRM-136"
+  ]
+ },
+ "TST-324": {
+  "name": "mutation/runner.test.ts > amate の表: 行の slice は汎用と同じ形のまま通し、形の誤りは訳した後の宣言の検査が拾う（select は今までどおり断る）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-142"
+  ]
+ },
+ "TST-325": {
+  "name": "mutation/runner-record.test.ts > 新しい芯の結果は、今の器の記録の形の検めを通る（problems が 0）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-127"
+  ]
+ },
+ "TST-326": {
+  "name": "mutation/runner-record.test.ts > 当てる的が 0 本なら status は nothing",
+  "runner": "mutation",
+  "promises": [
+   "PRM-121"
+  ]
+ },
+ "TST-327": {
+  "name": "mutation/runner-record.test.ts > 巻き添えは名前で書き、id は collateral_ids に分ける（今の器と同じ欄の意味）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-127"
+  ]
+ },
+ "TST-328": {
+  "name": "mutation/runner-record.test.ts > 段4 の欄（landed・hit・exact）を書く",
+  "runner": "mutation",
+  "promises": [
+   "PRM-127"
+  ]
+ },
+ "TST-329": {
+  "name": "mutation/runner-record.test.ts > 当てていない的（--baseline の土台で止めた）は landed・hit を null にし、理由を unrunnable に残す",
+  "runner": "mutation",
+  "promises": [
+   "PRM-105"
+  ]
+ },
+ "TST-330": {
+  "name": "mutation/runner-record.test.ts > 2 段めの広い台本で赤と判じた的だけ、記録に slice_wide: true と書く（1 段めの赤・丸ごとの赤には欄を作らない）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-127"
+  ]
+ },
+ "TST-331": {
+  "name": "mutation/runner-record.test.ts > 早く止めた的（--early）は記録に broke: true と書く。止めていない的は false（切り替えの後の直し）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-127"
+  ]
+ },
+ "TST-332": {
+  "name": "mutation/runner-record.test.ts > 巻き添えが在る回は、出力の落ちた行と下の注の行を collateral_out に残す（2026-12-01）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-127"
+  ]
+ },
+ "TST-333": {
+  "name": "mutation/runner-record.test.ts > judgeRun: 巻き添えが在る回だけ、生の出力の落ちた行を collateralOut に持つ（2026-12-01）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-127"
+  ]
+ },
+ "TST-334": {
+  "name": "mutation/select.test.ts > 汎用の層: 触った file の的と、古い台帳に無い的を選ぶ（重なりは 1 本）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-128"
+  ]
+ },
+ "TST-335": {
+  "name": "mutation/select.test.ts > 汎用の層: 古い台帳が読めなければ全部を新しいとみなす（減らす側に倒さない）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-128"
+  ]
+ },
+ "TST-336": {
+  "name": "mutation/select.test.ts > 鍵で選ぶ: 台帳に無い鍵を返す（黙って消さない）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-128"
+  ]
+ },
+ "TST-337": {
+  "name": "mutation/select.test.ts > -k: file か狙いの検査の名前に含む的",
+  "runner": "mutation",
+  "promises": [
+   "PRM-128"
+  ]
+ },
+ "TST-338": {
+  "name": "mutation/select.test.ts > 宣言: narrow.cmd に {{ref}} と {{out}} が要る",
+  "runner": "mutation",
+  "promises": [
+   "PRM-128"
+  ]
+ },
+ "TST-339": {
+  "name": "mutation/select.test.ts > git: 触った file と、版の台帳の鍵",
+  "runner": "mutation",
+  "promises": [
+   "PRM-128"
+  ]
+ },
+ "TST-340": {
+  "name": "mutation/select.test.ts > 入口 --changed（宣言なし）: 汎用の層で絞り、当てなかった数を言う",
+  "runner": "mutation",
+  "promises": [
+   "PRM-128"
+  ]
+ },
+ "TST-341": {
+  "name": "mutation/select.test.ts > 入口 --changed: 差分が取れなければ、言ったうえで全件",
+  "runner": "mutation",
+  "promises": [
+   "PRM-128"
+  ]
+ },
+ "TST-342": {
+  "name": "mutation/select.test.ts > 入口 --changed（宣言あり）: 宣言の命令が書いた鍵で選ぶ。汎用の層は使わない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-128"
+  ]
+ },
+ "TST-343": {
+  "name": "mutation/select.test.ts > 入口 --changed（宣言あり）: 命令が落ちる・台帳に無い鍵を出すなら、言ったうえで全件",
+  "runner": "mutation",
+  "promises": [
+   "PRM-128"
+  ]
+ },
+ "TST-344": {
+  "name": "mutation/select.test.ts > 入口: 0 本は失敗でない（rc=0、当てない）。選び方が無ければ rc=2",
+  "runner": "mutation",
+  "promises": [
+   "PRM-128"
+  ]
+ },
+ "TST-345": {
+  "name": "mutation/select.test.ts > 宣言の命令の標準出力は、入口の標準出力（的ごとの JSON）に混ぜない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-128"
+  ]
+ },
+ "TST-346": {
+  "name": "mutation/target.test.ts > 正しい宣言は食い違い 0 / a valid declaration has no problems",
+  "runner": "mutation",
+  "promises": [
+   "PRM-125"
+  ]
+ },
+ "TST-347": {
+  "name": "mutation/target.test.ts > 台帳の既定の置き場は .ratchet-ledger（track-guard の個人の .ratchet と分ける）、宣言で差し替えられる",
+  "runner": "mutation",
+  "promises": [
+   "PRM-125"
+  ]
+ },
+ "TST-348": {
+  "name": "mutation/target.test.ts > 変異が知らない検査・約束を指すと食い違い",
+  "runner": "mutation",
+  "promises": [
+   "PRM-125"
+  ]
+ },
+ "TST-349": {
+  "name": "mutation/target.test.ts > 意味の同じ変異（G3-3）: equivalent には理由の文を書く。true だけ・空の文は食い違い",
+  "runner": "mutation",
+  "promises": [
+   "PRM-136"
+  ]
+ },
+ "TST-350": {
+  "name": "mutation/target.test.ts > 行を消す変異（replace が空）は正しい宣言",
+  "runner": "mutation",
+  "promises": [
+   "PRM-125"
+  ]
+ },
+ "TST-351": {
+  "name": "mutation/target.test.ts > 1 か所の小さな変化（G2-5）: 変える連続した行が 2 行を超える変異は、wide に理由が要る",
+  "runner": "mutation",
+  "promises": [
+   "PRM-133"
+  ]
+ },
+ "TST-352": {
+  "name": "mutation/target.test.ts > 何も壊さない変異（find と replace が同じ）は食い違い",
+  "runner": "mutation",
+  "promises": [
+   "PRM-125"
+  ]
+ },
+ "TST-353": {
+  "name": "mutation/target.test.ts > 鍵が同じ的が 2 本あれば食い違い（走行の記録で 1 本に混ざる。_schema 2 の台帳だけ）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-125"
+  ]
+ },
+ "TST-354": {
+  "name": "mutation/target.test.ts > 走らせ役の環境変数は 名前 → 文字列、unset_env は文字列の並び",
+  "runner": "mutation",
+  "promises": [
+   "PRM-125"
+  ]
+ },
+ "TST-355": {
+  "name": "mutation/target.test.ts > 検査が知らない走らせ役を指すと食い違い",
+  "runner": "mutation",
+  "promises": [
+   "PRM-125"
+  ]
+ },
+ "TST-356": {
+  "name": "mutation/target.test.ts > 走り切った出力を読む / read a finished run",
+  "runner": "mutation",
+  "promises": [
+   "PRM-103"
+  ]
+ },
+ "TST-357": {
+  "name": "mutation/target.test.ts > 「走り切った」の行が無ければ died（赤と分ける）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-103"
+  ]
+ },
+ "TST-358": {
+  "name": "mutation/target.test.ts > 数の合わない「走り切った」は、走り切ったと読まない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-125"
+  ]
+ },
+ "TST-359": {
+  "name": "mutation/target.test.ts > 狙った検査が走り切らなかった（died）は赤と数えない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-125"
+  ]
+ },
+ "TST-360": {
+  "name": "mutation/target.test.ts > count の無い「走り切った」は、走り切ったと読まない",
+  "runner": "mutation",
+  "promises": [
+   "PRM-103"
+  ]
+ },
+ "TST-361": {
+  "name": "mutation/target.test.ts > count は検査の数（同じ検査の行が 2 つでも 1）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-103"
+  ]
+ },
+ "TST-362": {
+  "name": "mutation/target.test.ts > 狙った検査が出力に無い・skip なら unjudged（not_red と読まない）",
+  "runner": "mutation",
+  "promises": [
+   "PRM-125"
+  ]
+ },
+ "TST-363": {
+  "name": "mutation/target.test.ts > 読めない行があれば died",
+  "runner": "mutation",
+  "promises": [
+   "PRM-103"
+  ]
+ },
+ "TST-364": {
+  "name": "mutation/target.test.ts > exact: 狙い以外も落ちたら not_exact",
+  "runner": "mutation",
+  "promises": [
+   "PRM-124"
+  ]
+ },
+ "TST-365": {
+  "name": "mutation/target.test.ts > runner の無い検査は受け付け（変異の判定に使わない）、変異が赤を期待する検査に runner が無ければ食い違い",
+  "runner": "mutation",
+  "promises": [
+   "PRM-125"
+  ]
+ },
+ "TST-366": {
+  "name": "mutation/target.test.ts > 台帳の置き場の名前（12-10 から .vicara/ledger）: 新しい名前を先に、無ければ古い名前、両方あれば投げる",
+  "runner": "mutation",
+  "promises": [
+   "PRM-125"
+  ]
  }
 }

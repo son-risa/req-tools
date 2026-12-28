@@ -858,6 +858,572 @@
    ],
    "en": "With upstream in links.json, links.ts reads another system's table of routes and the promises that hold them, and a route whose path (and method, when upstream names one) matches a key with at least one promise is not a hole, nor is a row of the route list all of whose routes match; both are listed on their own line as the other system's promises. A whole \":name\" segment matches whatever its name, a segment with a second colon is compared as written, and a route of another method is not held when the method is compared, so a route the other system does not promise is never hidden. A table of the wrong shape, or an upstream part that routes.parts lacks, is an error, not an empty table.",
    "ja": "links.json に upstream があると、links.ts は別のシステムの経路と、それを守る約束の表を読む。経路の道（upstream が method を名指すなら method も）が、約束が 1 つ以上ある鍵と合えば、その経路は穴にしない。経路の一覧の行で、経路が全部合うものも穴にしない。どちらも別の行に、別のシステムの約束として並べる。\":name\" の区間はまるごとなら名を問わず合い、2 つ目のコロンを持つ区間は書いたとおりに比べる。method を比べるときは別の method の経路を守らない。こうして、別のシステムが約束していない経路を隠さない。形の違う表や、routes.parts に無い部分を名指す upstream は、空の表とは読まずエラーにする"
+  },
+  {
+   "id": "RD-103",
+   "from": [
+    "A-024"
+   ],
+   "en": "A run that did not finish is reported in its own words, never as a red or a green",
+   "ja": "走り切らなかった回は、赤とも緑とも言わず、別の言葉で書く"
+  },
+  {
+   "id": "RD-104",
+   "from": [
+    "A-024"
+   ],
+   "en": "The baseline must have run to the end, not only be green",
+   "ja": "土台は、緑であるだけでなく、最後まで走ったことも見る"
+  },
+  {
+   "id": "RD-105",
+   "from": [
+    "A-024"
+   ],
+   "en": "A target whose baseline cannot be trusted is not applied; the other targets still are",
+   "ja": "土台を信用できない的は当てない。ほかの的は当てる"
+  },
+  {
+   "id": "RD-106",
+   "from": [
+    "A-024"
+   ],
+   "en": "One line is printed each time a target finishes",
+   "ja": "的が 1 本終わるたびに、1 行出す"
+  },
+  {
+   "id": "RD-107",
+   "from": [
+    "A-024"
+   ],
+   "en": "When a short script fails its check without the change, the reason is kept in the result",
+   "ja": "短い台本が、壊していない状態での確かめに落ちたら、その理由を結果に残す"
+  },
+  {
+   "id": "RD-108",
+   "from": [
+    "A-024"
+   ],
+   "en": "When the short script does not turn red, the target is run again with the whole suite and that result is returned",
+   "ja": "短い台本で赤くならなければ、丸ごとの試験で当て直し、その結果を返す"
+  },
+  {
+   "id": "RD-109",
+   "from": [
+    "A-024"
+   ],
+   "en": "The short script's files are removed from the copy before the whole suite runs",
+   "ja": "丸ごとの試験で当て直す前に、短い台本の file を写しから消す"
+  },
+  {
+   "id": "RD-110",
+   "from": [
+    "A-024"
+   ],
+   "en": "The copy has the same HEAD as the original",
+   "ja": "写しは、元と同じ HEAD を持つ"
+  },
+  {
+   "id": "RD-111",
+   "from": [
+    "A-024"
+   ],
+   "en": "Nothing can be pushed from the copy to the real remote",
+   "ja": "写しからは、本物の置き場へ push できない"
+  },
+  {
+   "id": "RD-112",
+   "from": [
+    "A-024"
+   ],
+   "en": "The copy's fetch address does not point to the real remote either",
+   "ja": "写しの取り込み元も、本物の置き場を指さない"
+  },
+  {
+   "id": "RD-113",
+   "from": [
+    "A-024"
+   ],
+   "en": "The baseline runs in a copy, not in the original",
+   "ja": "土台は、元の木ではなく写しの中で走らせる"
+  },
+  {
+   "id": "RD-114",
+   "from": [
+    "A-024"
+   ],
+   "en": "Each run gets a temporary folder of its own, which is removed when the run ends",
+   "ja": "1 回の走行ごとに専用の一時の folder を渡し、終わったら消す"
+  },
+  {
+   "id": "RD-115",
+   "from": [
+    "A-024"
+   ],
+   "en": "The running mark is named after the path of the tree, so two trees do not share one",
+   "ja": "走行中の印は木の道ごとの名前にし、2 つの木が同じ印を使わない"
+  },
+  {
+   "id": "RD-116",
+   "from": [
+    "A-024",
+    "ST-056"
+   ],
+   "en": "A mark is placed while targets are being run and removed at the end",
+   "ja": "走行中は印を置き、終わりに消す"
+  },
+  {
+   "id": "RD-117",
+   "from": [
+    "A-024"
+   ],
+   "en": "A baseline is reused only when it was measured on the same version",
+   "ja": "土台を使い回すのは、同じ版で測った物だけ"
+  },
+  {
+   "id": "RD-118",
+   "from": [
+    "A-024"
+   ],
+   "en": "A target's key is made from the contents of its row: one changed character gives another key, and the order of the fields does not matter",
+   "ja": "的の鍵は、台帳の行の中身から作る。1 字でも変われば別の鍵になり、欄の順には依らない"
+  },
+  {
+   "id": "RD-119",
+   "from": [
+    "A-024"
+   ],
+   "en": "The file of results by key is written only after every target has been run",
+   "ja": "鍵ごとの結果の file は、全部の的を当て終えた後にだけ書く"
+  },
+  {
+   "id": "RD-120",
+   "from": [
+    "A-024"
+   ],
+   "en": "SIGTERM still removes the mark and the copies",
+   "ja": "SIGTERM で止められても、印と写しを片づける"
+  },
+  {
+   "id": "RD-121",
+   "from": [
+    "A-024",
+    "ST-056"
+   ],
+   "en": "Each run leaves a record of the result of every target, also when there was no target to run",
+   "ja": "走行ごとに、的ごとの結果の記録を残す。当てる的が 0 本のときも残す"
+  },
+  {
+   "id": "RD-122",
+   "from": [
+    "A-024"
+   ],
+   "en": "The key equals the first 16 hexadecimal digits of the sha256 of the row written the way Python's json.dumps(sort_keys=True, ensure_ascii=False) writes it, so earlier results stay joined to their targets",
+   "ja": "鍵は、行を Python の json.dumps(sort_keys=True, ensure_ascii=False) と同じ形で書いた文の sha256 の頭 16 桁と同じ。前の結果と的のつながりが切れない"
+  },
+  {
+   "id": "RD-123",
+   "from": [
+    "A-024"
+   ],
+   "en": "A run record that does not have the agreed form is refused by name, and old records are removed only above the limit",
+   "ja": "走行の記録の形が決まりと違えば、どこが違うかを言って断る。古い記録は、上限を超えた分だけ消す"
+  },
+  {
+   "id": "RD-124",
+   "from": [
+    "A-024"
+   ],
+   "en": "A target that asks for a one-to-one match (exact) is run to the end without the short script, and is not_exact when another test also turns red",
+   "ja": "1 対 1 の対応を求める的（exact）は、途中で止めず、短い台本も使わない。ほかの試験も赤くなれば not_exact とする"
+  },
+  {
+   "id": "RD-125",
+   "from": [
+    "A-024"
+   ],
+   "en": "Mistakes in a target system's declaration are named: an unknown test, promise or runner, or a change that changes nothing",
+   "ja": "対象の宣言の誤り（知らない試験・約束・走らせ役、何も変えない壊し方）を名指しする"
+  },
+  {
+   "id": "RD-126",
+   "from": [
+    "A-024"
+   ],
+   "en": "The tool copies the repo, breaks the copy, runs the tests there, tells red, not red, not reached, not finished and cannot judge apart, and leaves the original unchanged",
+   "ja": "道具は、repo を写し、写しを壊して試験を走らせ、赤・赤くない・届かない・走り切らない・判定できない を分ける。元の木は変えない"
+  },
+  {
+   "id": "RD-127",
+   "from": [
+    "A-024"
+   ],
+   "en": "The results are written as a run record of one fixed form (run-record/1), keyed the same way as the ledger",
+   "ja": "結果は、決まった形の走行の記録（run-record/1）に書き、台帳と同じ鍵を付ける"
+  },
+  {
+   "id": "RD-128",
+   "from": [
+    "A-024"
+   ],
+   "en": "Targets can be chosen with --all, --changed <ref> or -k; when the choice cannot be made the tool says so and runs all of them, and it always prints how many it did not run",
+   "ja": "的は --all・--changed <ref>・-k で選べる。選べないときは、そう言って全部を当てる。当てなかった数はいつも出す"
+  },
+  {
+   "id": "RD-129",
+   "from": [
+    "A-024"
+   ],
+   "en": "Before any target is run, targets with a known answer are run; when one answers wrongly, nothing is run, no record is written and the exit code is 3",
+   "ja": "的を当てる前に、答えの決まった的を当てる。1 本でも答えが違えば、何も当てず、記録も書かず、終了値 3 で終わる"
+  },
+  {
+   "id": "RD-130",
+   "from": [
+    "A-024"
+   ],
+   "en": "--only-keys runs only the targets whose keys are in the file and names the keys the ledger does not have; --result-json writes the result of each key",
+   "ja": "--only-keys は、file に書いた鍵の的だけを当て、台帳に無い鍵は名を言う。--result-json は、鍵ごとの結果を書く"
+  },
+  {
+   "id": "RD-131",
+   "from": [
+    "A-024"
+   ],
+   "en": "Every promise has one form; retiring one needs an approval that fits its kind and a successor or a reason, and a change to the ledger may not delete a promise, reuse its number or rewrite the text of an active one",
+   "ja": "約束は 1 つの形で持つ。引退には、種類に合う承認と、後継か理由が要る。台帳を変えるとき、約束を消すこと・番号を使い回すこと・現役の文を書き換えることはできない"
+  },
+  {
+   "id": "RD-132",
+   "from": [
+    "A-024"
+   ],
+   "en": "Promises that cover the same thing on purpose can name each other with a reason, and the report counts them apart from accidental overlaps",
+   "ja": "わざと同じ物を守る約束どうしは、相手と理由を書ける。報告は、たまたまの重なりと分けて数える"
+  },
+  {
+   "id": "RD-133",
+   "from": [
+    "A-024"
+   ],
+   "en": "One target changes one continuous place of at most two lines, unless the ledger gives a reason for a wider one",
+   "ja": "1 本の的が変えるのは、続いた 1 か所の 2 行まで。広く変えるなら、台帳に理由を書く"
+  },
+  {
+   "id": "RD-134",
+   "from": [
+    "A-024"
+   ],
+   "en": "Promises that cannot both hold can name each other with a reason, and the report names each pair of which both are active",
+   "ja": "両立しない約束どうしは、相手と理由を書ける。報告は、両方が現役の組を名指しする"
+  },
+  {
+   "id": "RD-135",
+   "from": [
+    "A-024"
+   ],
+   "en": "A target without a key gets one from its contents, and a target that has a key keeps it",
+   "ja": "鍵の無い的には、中身から鍵を作る。鍵の在る的は、その鍵のまま使う"
+  },
+  {
+   "id": "RD-136",
+   "from": [
+    "A-024"
+   ],
+   "en": "A target declared to change nothing in behaviour, with a reason, does not fail the run when it is not red and is counted apart; when it turns red the declaration is wrong and the run fails",
+   "ja": "動きが変わらないと理由つきで宣言した的は、赤くならなくても走行を失敗にせず、別に数える。赤くなれば宣言の誤りなので、走行を失敗にする"
+  },
+  {
+   "id": "RD-137",
+   "from": [
+    "A-024"
+   ],
+   "en": "The run record keeps how busy the machine was and how many other heavy runs there were; what could not be counted is null, not 0",
+   "ja": "走行の記録に、機械の混み具合と、同時に走っていたほかの重い走行の数を残す。数えられなかったときは、0 でなく null と書く"
+  },
+  {
+   "id": "RD-138",
+   "from": [
+    "A-024",
+    "ST-053"
+   ],
+   "en": "With -j n, n targets are run at the same time with the same results as one at a time, and stopping the tool stops every runner and removes every copy and the mark",
+   "ja": "-j n で n 本を同時に当てても、結果は 1 本ずつのときと同じ。止めれば、どの走らせ役も止め、どの写しも印も消す"
+  },
+  {
+   "id": "RD-139",
+   "from": [
+    "A-024"
+   ],
+   "en": "A short script is used only after it was seen to be green and to finish without the change; when the script for one test is not, the script for the whole test file is tried, then the whole suite",
+   "ja": "短い台本は、壊していない状態で緑になり、走り切ると確かめた物だけを使う。試験 1 本の台本がだめなら試験の file 丸ごとの台本、それもだめなら全部の試験で判じる"
+  },
+  {
+   "id": "RD-140",
+   "from": [
+    "A-024"
+   ],
+   "en": "A run can be told to use only the script for the whole test file, to check an earlier red in another way",
+   "ja": "前の赤を別の当て方で確かめるために、試験の file 丸ごとの台本だけを使う、と指定できる"
+  },
+  {
+   "id": "RD-141",
+   "from": [
+    "A-024"
+   ],
+   "en": "A target new in the ledger may also use the short script, and its record says so",
+   "ja": "台帳に新しく足した的にも短い台本を使ってよい。使ったことを記録に残す"
+  },
+  {
+   "id": "RD-142",
+   "from": [
+    "A-024"
+   ],
+   "en": "A runner row of the list form may carry a slice, and mistakes in it are named by the same check as in the general form",
+   "ja": "行の並びの形の走らせ役も slice を持てる。その誤りは、汎用の形と同じ確かめが名指しする"
+  },
+  {
+   "id": "RD-143",
+   "from": [
+    "A-024",
+    "ST-058",
+    "X-07"
+   ],
+   "en": "The postgres requirement is met only when DATABASE_URL is set, psql connects and the role may create databases; the reason given never shows the URL",
+   "ja": "requires の postgres は、DATABASE_URL が在り、psql でつながり、その役割がデータベースを作れるときだけ足りている。足りない理由に URL を出さない"
+  },
+  {
+   "id": "RD-144",
+   "from": [
+    "A-024"
+   ],
+   "en": "When the target is a file that builds the short script itself (pristine), the script is built with an unbroken copy of that file",
+   "ja": "短い台本を作る file そのもの（pristine）を壊すときは、壊していない写しで台本を作る"
+  },
+  {
+   "id": "RD-145",
+   "from": [
+    "A-024"
+   ],
+   "en": "A runner that declares base_out gets the baseline's raw output at that path before its short script is built, and it is removed before the whole suite runs",
+   "ja": "base_out を宣言した走らせ役には、短い台本を作る前に、土台の生の出力をその道に置く。全部の試験の前に消す"
+  },
+  {
+   "id": "RD-146",
+   "from": [
+    "A-024"
+   ],
+   "en": "The result file names, for each target, the tests other than the aimed one that turned red",
+   "ja": "結果の file に、的ごとに、狙い以外で赤くなった試験の番号を書く"
+  },
+  {
+   "id": "RD-147",
+   "from": [
+    "A-024"
+   ],
+   "en": "The tool takes one snapshot of the tree at the start, so changing the tree during the run does not change the results",
+   "ja": "走り始めに木の写しを 1 度だけ取る。走行中に木を書き換えても、結果は変わらない"
+  },
+  {
+   "id": "RD-148",
+   "from": [
+    "A-024"
+   ],
+   "en": "The snapshot owns its git objects, so a git gc in the original during the run does not break it",
+   "ja": "その写しは git の object を自分で持つ。走行中に元で git gc をしても壊れない"
+  },
+  {
+   "id": "RD-149",
+   "from": [
+    "A-024"
+   ],
+   "en": "When reading TAP, escaped characters in a test's name are turned back before the name is compared",
+   "ja": "TAP を読むとき、試験の名の中の逃がした字を元に戻してから比べる"
+  },
+  {
+   "id": "RD-150",
+   "from": [
+    "A-024"
+   ],
+   "en": "Running a target does not change one byte of the original",
+   "ja": "的を当てても、元の木は 1 バイトも変わらない"
+  },
+  {
+   "id": "RD-151",
+   "from": [
+    "A-024"
+   ],
+   "en": "A failed line that matches no declared test is not used for the result, and its name is returned",
+   "ja": "宣言のどの試験にも当たらない落ちた行は、判定に使わず、名を返す"
+  },
+  {
+   "id": "RD-152",
+   "from": [
+    "A-024"
+   ],
+   "en": "Folders declared in link_dirs are linked, not copied, and the original is not changed",
+   "ja": "link_dirs に宣言した folder は、写さずに元への道を張る。元は変えない"
+  },
+  {
+   "id": "RD-153",
+   "from": [
+    "A-024"
+   ],
+   "en": "A line is still read when a multi-byte character is split between two chunks of output",
+   "ja": "多バイトの字が出力の塊の境目で割れても、その行を読む"
+  },
+  {
+   "id": "RD-154",
+   "from": [
+    "A-024"
+   ],
+   "en": "A ledger of the list form (rows of runners, no target.json) is translated on reading, and the tool stops when a row cannot be translated",
+   "ja": "行の並びの形の台帳（target.json が無い）は、読むときに訳す。訳せない行があれば止まる"
+  },
+  {
+   "id": "RD-155",
+   "from": [
+    "A-024"
+   ],
+   "en": "The ledger may lie outside the repo, and {ledger} in a runner's command becomes its absolute path",
+   "ja": "台帳は repo の外に在ってもよい。走らせ役の命令の {ledger} は、その絶対の道に置き換わる"
+  },
+  {
+   "id": "RD-156",
+   "from": [
+    "A-024"
+   ],
+   "en": "Stopping a run at the first red of the aimed test gives the same result as running to the end",
+   "ja": "狙った試験が赤と出た所で止めても、最後まで走らせたときと同じ判定になる"
+  },
+  {
+   "id": "RD-157",
+   "from": [
+    "A-024"
+   ],
+   "en": "A runner's setup command runs in the broken copy, with only the declared environment variables added or removed",
+   "ja": "走らせ役の準備の命令は、壊した後の写しの中で走る。環境変数は、宣言した物だけを足し引きする"
+  },
+  {
+   "id": "RD-158",
+   "from": [
+    "A-024"
+   ],
+   "en": "A run past its time limit ends even when the child ignores the signal, and leaves no child or grandchild",
+   "ja": "時間切れの走行は、子が止まれの合図を無視しても終わり、子も孫も残さない"
+  },
+  {
+   "id": "RD-159",
+   "from": [
+    "A-024"
+   ],
+   "en": "A copy taken from a worktree looks the same to git as the original: files, status, refs and current branch",
+   "ja": "作業木から取った写しも、git から見た file の一覧・状態・参照・いまの枝が元と同じ"
+  },
+  {
+   "id": "RD-160",
+   "from": [
+    "A-026"
+   ],
+   "en": "When a full run is split, every target falls into exactly one shard",
+   "ja": "全部の的の走行を分けるとき、どの的もちょうど 1 つの分割に入る"
+  },
+  {
+   "id": "RD-161",
+   "from": [
+    "A-026"
+   ],
+   "en": "The results of the shards are put into one summary only when every target of this commit's ledger has exactly one result; otherwise nothing is written and the reason is given",
+   "ja": "分けた結果は、この commit の台帳の全部の的に結果が 1 つずつ在るときだけ、1 つの要約にまとめる。違えば何も書かず、理由を言う"
+  },
+  {
+   "id": "RD-162",
+   "from": [
+    "A-026"
+   ],
+   "en": "The summary holds keys, result words, seconds and counts, and nothing of what a target contains",
+   "ja": "要約に書くのは、鍵・結果の語・秒・数だけ。的の中身は書かない"
+  },
+  {
+   "id": "RD-163",
+   "from": [
+    "A-026"
+   ],
+   "en": "When a target survived or could not be judged, the summary is still written and the exit code is 1",
+   "ja": "生き残った的か判定できない的が在れば、要約を書いたうえで終了値 1 で終わる"
+  },
+  {
+   "id": "RD-164",
+   "from": [
+    "A-026"
+   ],
+   "en": "Compared with the ledger, a target whose contents changed or whose result cannot be read counts as having no record",
+   "ja": "台帳と照らすとき、中身の変わった的と、結果の読めない的は「記録なし」に数える"
+  },
+  {
+   "id": "RD-165",
+   "from": [
+    "A-025"
+   ],
+   "en": "mutation-due.ts decides what to run: every target when 10% or more changed since the last full run, when 7 days passed and one changed, or when there is no full run to compare with; else only the changed ones; else none. When it cannot decide, it writes nothing and ends with 2",
+   "ja": "mutation-due.ts は、どれだけ走らせるかを決める。最後の全部の走行から 10% 以上が変わったとき、7 日たって 1 本でも変わったとき、比べる走行が無いときは全部。それより少なければ変わった的だけ。変わっていなければ 0 本。決められないときは、何も書かず 2 で終わる"
+  },
+  {
+   "id": "RD-166",
+   "from": [
+    "A-024",
+    "A-026"
+   ],
+   "en": "The result file and the summary keep the seconds each target took, and older results without seconds can still be put together",
+   "ja": "結果の file と要約に、的ごとにかかった秒を残す。秒の無い古い結果もまとめられる"
+  },
+  {
+   "id": "RD-167",
+   "from": [
+    "A-024"
+   ],
+   "en": "The result file names the version (head) only when the tree has no change; the contents behind a tracked symlink do not count as a change",
+   "ja": "結果の file に版（head）を書くのは、木に変更が無いときだけ。追跡中の symlink の先の中身は、変更と数えない"
+  },
+  {
+   "id": "RD-168",
+   "from": [
+    "A-025"
+   ],
+   "en": "With --changed-only, mutation-due.ts gives only the targets changed since the branch left the given commit, however many there are",
+   "ja": "mutation-due.ts に --changed-only を付けると、枝が渡した版から分かれた後に変わった的だけを、何本でも出す"
+  },
+  {
+   "id": "RD-169",
+   "from": [
+    "A-024"
+   ],
+   "en": "The ledger of an earlier version is read by the same reader as today's, and a target with the same key but other contents counts as new",
+   "ja": "前の版の台帳も、いまと同じ読み手で読む。鍵が同じでも中身の違う的は、新しい的と数える"
+  },
+  {
+   "id": "RD-170",
+   "from": [
+    "A-024"
+   ],
+   "en": "When a copy cannot be removed, the tool tries again a few times, then names the place and the reason and leaves it; the target's result does not change",
+   "ja": "写しを消せないときは数回やり直し、それでもだめなら場所と理由を知らせて残す。的の判定は変えない"
+  },
+  {
+   "id": "RD-171",
+   "from": [
+    "A-024"
+   ],
+   "en": "Removing a copy does not hold up the other targets",
+   "ja": "写しを消す間も、ほかの的を止めない"
+  },
+  {
+   "id": "RD-172",
+   "from": [
+    "A-024"
+   ],
+   "en": "Stopping a run at its time limit or at an early red also stops descendants that moved to a process group of their own",
+   "ja": "時間切れか早い打ち切りで止めるときは、自分の組へ移った子孫も止める"
   }
  ]
 }
