@@ -20,7 +20,7 @@
 | `main.ts` | `isMain`: 道具が、node に走らせるよう頼まれた本人かを見る。symlink から走らせたときも本人と見る。道具はみなこれを使う |
 | `rules/build.ts` | 決まりの Markdown から読む頁の HTML を作る |
 | `build.ts`・`page.html`・`types.ts` | 7 覧の頁を、雛形とデータから作る |
-| `links.ts` | 要件・約束・非機能の結びを数え、穴を出す。設定の `settled` に挙げた file の行（約束を付けないと決めた行。`rules/rules.md` の共通の決まり 2）は穴に数えず、別の表に理由とともに出す。`node links.ts --config <links.json> --root <システムの木> [--json] [--places]` |
+| `links.ts` | 要件・約束・非機能の結びを数え、穴を出す。設定の `settled` に挙げた file の行（約束を付けないと決めた行。`rules/rules.md` の共通の決まり 2）は穴に数えず、別の表に理由とともに出す。`node links.ts --config <links.json> --root <システムの木> [--json] [--places]`。 設定に `upstream`（ほかのシステムの経路と約束の表。`{source: {repo, commit}, routes: {"<METHOD> <path>": {promises: [...]}}}`）があれば、道で（`upstream.method` があれば method も。`:名` の段は名を問わない）合い、約束が 1 つ以上ある経路と、経路がすべて合う経路の一覧の行は穴に数えず、このシステムの約束ではなく上流の約束として別の行に数える |
 | `drift.ts` | 台帳（ratchet の形）とシステムの木の食い違いを照らし、台帳にまだ結ばれていないものを並べる。下の「drift.ts の使い方」 |
 | `ledger.md`・`ledger.ts` | 全 repo が共にする台帳の形（小さな芯。残りは系統ごと）と、台帳がそれからどれだけ離れているかを数える道具（`node ledger.ts --ledger <.vicara/ledger> [--json] [--max <名>=<数>,...]`。足りない所で build が落ちるのは `--max` で上限を決めたときだけ。壊れた file ではいつも落ちる）。上流の試験の決まりも確かめる。上流の試験の file はみな kind で分けるか、理由を書いて外す。`A`（入口）の試験は要件か、無い理由を書く。入口の試験の無い約束は、その理由を書く。`B`〜`D` の試験に要件は要らない |
 | `places.ts` | 7 覧の file の目印（`<欄>_mark` の `{file, find}`。find は file にちょうど 1 回）から、実装の在処（`<欄>` の file:行）を作る。在処を手で書かないため。`--check` は書かずに合うかだけを見て、合わなければ 1。`node places.ts --config <links.json> --root <システムの木> [--check]`（直すのは links.json の `data.lists` の file） |

@@ -296,6 +296,10 @@ export type LinksConfig = {
   settled?: { file: string; key: string; reason: string };
   lists: LinkList[];
   routes: { file: string; line: string; list: string; field: string; parts: string[] };
+  /** Another system's table of its routes and the promises that hold them ({source: {repo, commit}, routes: {"<METHOD> <path>": {promises: [...]}}}).
+   * A route that matches a key with at least one promise is not a hole, and a row of the route list all of whose routes match is not a hole; both are counted on their own line, as promises of the other system and not of this one.
+   * `path` (and `method`, when given) name the parts of routes.parts to compare; ":name" segments match whatever their names. Without `method`, any method of the path matches */
+  upstream?: { file: string; path: string; method?: string };
   places: { extensions: string[]; names: string[] };
   /** The most holes the system may have (links.ts --holes). Rows without a promise, routes without a row or a promise, and nonfunctional rows without a check are counted; nonfunctional rows with only manual checks are not */
   holesMax?: number;
