@@ -201,7 +201,7 @@ const slash = (code: string, bare: string): "divide" | "regex" | "odd" => {
   const word = /[\w$]+$/.exec(before)?.[0];
   if (word !== undefined) {
     if (/^\d/.test(word) || before.slice(0, -word.length).trimEnd().endsWith(".")) return "divide";
-    return /^(?:return|typeof|instanceof|in|of|new|delete|void|throw|case|do|else|yield|await)$/.test(word) ? "regex" : "divide";
+    return /^(?:return|typeof|instanceof|in|of|new|delete|void|throw|case|default|do|else|yield|await)$/.test(word) ? "regex" : "divide";
   }
   if (last === '"' || last === "'" || last === "`" || last === "]") return "divide";
   if (last === "+" || last === "-") return before[before.length - 2] === last ? "divide" : "regex";
