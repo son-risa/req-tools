@@ -85,13 +85,13 @@ Stumble: many end up "manual only". `links.ts` counts "none" and "manual only" a
 4. After writing, run the system repository's check (overlapping ids, both languages present, `from` exists).
 
 Stumbles:
-- The canonical text of a requirement detail is the `en` of the RD, and `ja` is its translation; the ledger does not hold the text. To catch text changed without going through the ledger, put `text_sha256` in from the start (rust-idp added it to 169 entries later; get the values with `drift.ts --hashes`).
+- The canonical text of a requirement detail is the `en` of the RD, and `ja` is its translation; the ledger does not hold the text. To catch text changed without going through the ledger, put `text_sha256` in from the start (rust-idp added it to 169 entries later; get the values with `drift.ts --hashes`, after setting `"textLang": ["en"]` in the system's `drift.json`: without it the hashes are of the `ja`).
 - A behaviour you wrote may not exist in the code (a gap). Decide per item: fix it, or close it with a reason. rust-idp closed 29 such items with reasons.
 - A behaviour that cannot be put under a test quickly (for example, behaviour inside a workflow's YAML) does not become a requirement detail; leave it as a gap with a reason and leave its number unused. In the trial, 4 of 23 had no guarding test: tests were added for 3, and the fourth was taken out this way.
 
 ## 5. Build the ledger
 
-Place the ledger files in the folder `placement.md` names. The fields of requirement details, tests and ways to break are in `${CLAUDE_PLUGIN_ROOT}/ledger.md`; `synced` and the unbound file are in `${CLAUDE_PLUGIN_ROOT}/README.md`, section "Fixing things not yet linked"; copy the shape of an entry from amate-apple's ledger. The files hold, in roles:
+Place the ledger files in the folder `placement.md` names. The fields every ledger shares are in `${CLAUDE_PLUGIN_ROOT}/ledger.md`, and the table below names the others; `synced` and the unbound file are in `${CLAUDE_PLUGIN_ROOT}/README.md`, section "Fixing things not yet linked"; copy the shape of an entry from amate-apple's ledger. The files hold, in roles:
 
 | Role | Contents |
 |---|---|
