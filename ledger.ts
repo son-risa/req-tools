@@ -296,8 +296,8 @@ const closing = (bare: string, open: number): number => {
   return -1;
 };
 
-/** Where the "{" of the function whose name ends at `at` in `bare` opens: after its type parameters, parameters and return type. -1 when there is no such "{" before a ";", a "}" that closes an outer block, or the next fn, func or function, so a declaration without a body does not take the next function's body. */
-const functionOpen = (bare: string, at: number): number => {
+/** Where the "{" of the function whose name ends at `at` in `bare` opens: after its type parameters, parameters and return type. -1 when there is no such "{" before a ";", a "}" that closes an outer block, or the next fn, func or function, so a declaration without a body does not take the next function's body. Outside Rust a line break before the "{" also ends the declaration. A return type whose "{" may belong to the type is not read and gives -1: an unclosed "<" before the "{", a "|" or "&" in TypeScript or JavaScript, and a Go struct or interface. */
+const functionOpen = (bare: string, at: number, lang: string): number => {
   let i = at;
   const ws = (): void => {
     while (i < bare.length && /\s/.test(bare[i])) i++;
@@ -307,7 +307,7 @@ const functionOpen = (bare: string, at: number): number => {
     const end = closing(bare, i);
     if (end < 0) return false;
     i = end + 1;
-    ws();
+    while (i < bare.length && /[ \t]/.test(bare[i])) i++;
     return true;
   };
   ws();
@@ -322,43 +322,59 @@ const functionOpen = (bare: string, at: number): number => {
     ws();
     if (bare[i] === "{") group();
   }
+  const script = lang !== "rs" && lang !== "swift" && lang !== "go";
+  let angle = 0;
   while (i < bare.length && bare[i] !== "{") {
-    if (bare[i] === ";" || bare[i] === "}") return -1;
+    const c = bare[i];
+    if (c === ";" || c === "}") return -1;
+    if (c === "\n" && lang !== "rs") return -1;
+    if (script && (c === "|" || c === "&")) return -1;
+    if (lang === "go" && /^(?:struct|interface)\b/.test(bare.slice(i, i + 10)) && !/[\w$]/.test(bare[i - 1] ?? "")) return -1;
     if (/^(?:fn|func|function)\b/.test(bare.slice(i, i + 9)) && !/[\w$]/.test(bare[i - 1] ?? "")) return -1;
+    if (c === "<" && bare[i + 1] !== "=") angle++;
+    if (c === ">" && bare[i - 1] !== "-" && bare[i - 1] !== "=") angle--;
     if (!group()) i++;
   }
-  return i < bare.length ? i : -1;
+  return i < bare.length && angle === 0 ? i : -1;
 };
 
-/** The span of the test whose title starts at `at`. When the title is a whole string, its quotes right around it, that is the first argument of a call, such as test("title", ...), the span is that call's arguments. Otherwise the title must be a whole word right after fn, func or function, and the span is that function's braced body, such as fn title() {...}. */
-const testSpan = (code: string, bare: string, at: number, length: number): [number, number] | undefined => {
+/** Words that put a "(" in front of an expression without calling anything, so a quoted title after them is not the first argument of a call. */
+const notCallee = /^(?:return|typeof|void|await|yield|in|of|case|delete|throw|instanceof|new|else|do|if|while|for|switch|match|guard|catch|let|const|var|and|or|not)$/;
+
+/** The span of the test whose title starts at `at`. When the title is a whole string, its quotes right around it, that is the first argument of a call, such as test("title", ...), the span is the rest of that call's arguments after the title, so the title's own words count for nothing; the "(" must follow a name, ")" or "]" that is not a keyword. Otherwise the title must be a whole word right after fn, func or function, and the span is that function's braced body, such as fn title() {...}. */
+const testSpan = (code: string, bare: string, at: number, length: number, lang: string): [number, number] | undefined => {
   const quote = bare[at - 1];
   if (quote === '"' || quote === "'" || quote === "`") {
     if (bare[at + length] !== quote) return undefined;
     let j = at - 2;
     while (j >= 0 && /\s/.test(bare[j])) j--;
     if (bare[j] !== "(") return undefined;
+    let k = j - 1;
+    while (k >= 0 && /[ \t]/.test(bare[k])) k--;
+    const callee = /[\w$]+$/.exec(bare.slice(Math.max(0, k - 30), k + 1))?.[0];
+    if (callee === undefined ? !/[)\]]/.test(bare[k] ?? "") : notCallee.test(callee)) return undefined;
     const end = closing(bare, j);
-    return end < 0 ? undefined : [j, end + 1];
+    return end < 0 ? undefined : [at + length + 1, end + 1];
   }
   if (!/\b(?:fn|func|function)\s+$/.test(bare.slice(Math.max(0, at - 40), at)) || /[\w$]/.test(bare[at + length] ?? "")) return undefined;
-  const open = functionOpen(bare, at + length);
+  const open = functionOpen(bare, at + length, lang);
   const end = open < 0 ? -1 : closing(bare, open);
   return end < 0 ? undefined : [open, end + 1];
 };
 
-/** Why the machine cannot confirm `name` in `text` as an entrance test, or undefined when it can. Comments are blanked first, so a title or an entrance in a comment counts for nothing. Only the test's own text is searched: an entrance reached through a helper function does not count. */
+/** Why the machine cannot confirm `name` in `text` as an entrance test, or undefined when it can. Comments are blanked first, so a title or an entrance in a comment counts for nothing. Only the test's own text is searched: an entrance reached through a helper function does not count. The call is searched with the insides of strings blanked, so a string that only spells a call counts for nothing; what the call carries (`with`) may be inside a string, such as a header name. */
 const unproven = (text: string, name: string, ways: Entrance[], lang: string): string | undefined => {
   const { code, bare, odd } = masks(text, lang);
   if (odd !== undefined) return `the file has ${odd}, which the machine cannot read`;
   const n = occurrences(code, name);
   if (n !== 1) return `title found ${n} times`;
-  const span = testSpan(code, bare, code.indexOf(name), name.length);
+  const span = testSpan(code, bare, code.indexOf(name), name.length, lang);
   if (span === undefined) return "no call or braced body for the title";
   const scope = code.slice(span[0], span[1]);
-  const way = ways.find((e) => e.call.test(scope) && (e.with.length === 0 || e.with.some((w) => w.test(scope))));
+  const calls = bare.slice(span[0], span[1]);
+  const way = ways.find((e) => e.call.test(calls) && (e.with.length === 0 || e.with.some((w) => w.test(scope))));
   if (way) return undefined;
-  return ways.some((e) => e.call.test(scope)) ? "calls an entrance without what _entrances requires with it" : "calls no entrance listed in _entrances";
+  return ways.some((e) => e.call.test(calls)) ? "calls an entrance without what _entrances requires with it" : "calls no entrance listed in _entrances";
 };
 
 const ids = (x: unknown): string[] => (typeof x === "string" ? [x] : Array.isArray(x) ? x.filter((y): y is string => typeof y === "string") : []);

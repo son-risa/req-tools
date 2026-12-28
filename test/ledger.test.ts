@@ -461,7 +461,7 @@ test("countLedger counts a promise as entered only through an a_tests title the 
   }
 });
 
-test("an a_tests title is confirmed only through the test's own live code: comments and strings are blanked, a helper does not count, and a form the masks cannot read leaves the title unproven", () => {
+test("an a_tests title is confirmed only through the test's own live code: comments are blanked, the call must be outside strings and the title, a helper does not count, and a form the masks cannot read leaves the title unproven", () => {
   const F = 'fetch("/z", { headers: { cookie: "s=1" } });';
   const T = 'test("zq probe", ';
   const ts: [string, boolean, string[]][] = [
@@ -485,6 +485,10 @@ test("an a_tests title is confirmed only through the test's own live code: comme
     ["plusplus-slash", false, [`${T}() => { const r = i++ / 2; ${F} });`]],
     ["paren-divide", false, [`${T}() => { const r = (a + b) / 2 / c; ${F} });`]],
     ["typeof-regex", false, [`${T}() => { const k = typeof /}/; ${F} });`]],
+    // The call must be live code: a string that spells it, or a parenthesized expression that calls nothing, does not count.
+    ["string-call", false, [`${T}() => { const s = "fetch(u, cookie"; });`]],
+    ["paren-group", false, [`const x = ("zq probe", ${F.slice(0, -1)});`]],
+    ["return-paren", false, [`function f() { return ("zq probe", ${F.slice(0, -1)}); }`]],
   ];
   const other: [string, string, boolean, string][] = [
     ["tsx-plain", "zq probe", false, `test("zq probe", () => { ${F} });\n`],
@@ -516,6 +520,16 @@ test("an a_tests title is confirmed only through the test's own live code: comme
     ["rs-nested-comment", "zq_probe", false, `#[test]\nfn zq_probe() {\n    /* a /* b */ c */\n    c.post("/token").header("cookie", "s");\n}\n`],
     ["rs-if-call", "zq_probe", false, `#[test]\nfn other() {\n    if zq_probe(c) { c.post("/token").header("cookie", "s"); }\n}\n`],
     ["rs-suffix", "probe", false, `#[test]\nfn zq_probe() { c.post("/token").header("cookie", "s"); }\n`],
+    ["ts-title-word", "fetch(u) with cookie", false, 'test("fetch(u) with cookie", () => { fetch(u); });\n'],
+    ["ts-generic-return", "zqProbe", false, `function zqProbe(): Promise<{ fetch(cookie: string): void }> {\n    expect(1).toBe(1);\n}\n`],
+    ["ts-union-return", "zqProbe", false, `function zqProbe(): { a: 1 } | { fetch(cookie: string): void } {\n    expect(1).toBe(1);\n}\n`],
+    ["ts-declare", "zqProbe", false, `declare function zqProbe(): void\nconst h = () => { ${F} }\n`],
+    ["ts-declare-if", "zqProbe", false, `declare function zqProbe(): void\nif (x) { ${F} }\n`],
+    ["ts-declare-bare", "zqProbe", false, `declare function zqProbe()\nif (x) { ${F} }\n`],
+    ["rs-bodiless-next", "zq_probe", false, `trait P {\n    fn zq_probe()\n    fn other() { c.post("/token").header("cookie", "s"); }\n}\n`],
+    ["rs-trait-bodiless", "zq_probe", false, `trait P { fn zq_probe() }\nconst X: C = C { a: c.post("/token").header("cookie", "s") };\n`],
+    ["go-interface-return", "TestZqProbe", false, "func TestZqProbe(t *testing.T) interface{ post(cookie int) } {\n\treturn nil\n}\n"],
+    ["rs-where-newline", "zq_probe", true, `#[test]\nfn zq_probe<T>() -> R<T>\nwhere\n    T: Debug,\n{\n    c.post("/token").header("cookie", "s");\n}\n`],
     ["go-raw-backslash", "TestZqProbe", false, "func TestZqProbe(t *testing.T) {\n\tre := `a\\d`\n\thttp.Post(\"/token\", `cookie`)\n}\n"],
   ];
   const base = realpathSync(mkdtempSync(join(tmpdir(), "ledger-")));

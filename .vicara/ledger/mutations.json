@@ -3285,7 +3285,7 @@
   "promise": "PRM-98",
   "file": "ledger.ts",
   "find": "if (why === undefined) proven.add",
-  "replace": "proven.add",
+  "replace": "if (true) proven.add",
   "expect_red": [
    "TST-175"
   ],
@@ -3342,8 +3342,8 @@
  {
   "promise": "PRM-98",
   "file": "ledger.ts",
-  "find": "return end < 0 ? undefined : [j, end + 1];",
-  "replace": "return end < 0 ? undefined : [j, code.length];",
+  "find": "return end < 0 ? undefined : [at + length + 1, end + 1];",
+  "replace": "return end < 0 ? undefined : [at + length + 1, code.length];",
   "expect_red": [
    "TST-175",
    "TST-176"
@@ -3398,8 +3398,8 @@
  {
   "promise": "PRM-98",
   "file": "ledger.ts",
-  "find": "if (bare[i] === \";\" || bare[i] === \"}\") return -1;",
-  "replace": "if (bare[i] === \";\") return -1;",
+  "find": "if (c === \";\" || c === \"}\") return -1;",
+  "replace": "if (c === \";\") return -1;",
   "expect_red": [
    "TST-176"
   ],
@@ -3515,6 +3515,138 @@
    "TST-176"
   ],
   "why": "a Swift raw string is read as an ordinary string",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "const calls = bare.slice(span[0], span[1]);",
+  "replace": "const calls = bare;",
+  "expect_red": [
+   "TST-175"
+  ],
+  "why": "an entrance called anywhere in the file, such as in a helper the test calls, confirms the title",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "[at + length + 1, end + 1]",
+  "replace": "[j, end + 1]",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "the words of the title itself confirm the title",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "const calls = bare.slice(span[0], span[1]);",
+  "replace": "const calls = scope;",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a string that only spells a call confirms the title",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (callee === undefined ? !/[)\\]]/.test(bare[k] ?? \"\") : notCallee.test(callee)) return undefined;",
+  "replace": "",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a quoted title in a parenthesized expression that calls nothing is read as the first argument of a call",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": ": notCallee.test(callee)) return undefined;",
+  "replace": ": false) return undefined;",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a keyword such as return in front of the \"(\" is read as the name of a called function",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (c === \"\\n\" && lang !== \"rs\") return -1;",
+  "replace": "",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a TypeScript declaration without a body or \";\" takes the next block on a later line as its body",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (c === \"\\n\" && lang !== \"rs\")",
+  "replace": "if (c === \"\\n\")",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a Rust function with its where clause on its own line loses its body",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "while (i < bare.length && /[ \\t]/.test(bare[i])) i++;\n    return true;",
+  "replace": "ws();\n    return true;",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "the line break right after a declaration's parameters is skipped, so the next block is taken as its body",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (script && (c === \"|\" || c === \"&\")) return -1;",
+  "replace": "",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "the braces of a union return type are taken as the body of the function",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (lang === \"go\" && /^(?:struct|interface)\\b/",
+  "replace": "if (false && /^(?:struct|interface)\\b/",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "the braces of a Go interface or struct return type are taken as the body of the function",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "return i < bare.length && angle === 0 ? i : -1;",
+  "replace": "return i < bare.length ? i : -1;",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a \"{\" inside the angle brackets of a generic return type is taken as the body of the function",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "bare[i - 1] !== \"-\" && ",
+  "replace": "",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "the \">\" of a Rust \"->\" closes an angle bracket, so a Rust function with a generic return type loses its body",
   "by": "ledger-2026-12-28"
  }
 ]
