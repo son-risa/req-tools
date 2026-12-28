@@ -282,6 +282,62 @@
     }
    ],
    "note": "本体の外だけにある口。親の操作は無い"
+  },
+  {
+   "id": "X-07",
+   "name": "変異を当てる対象の repo（git・試験の命令・PostgreSQL）",
+   "kind": "外部の相手",
+   "dir": "出る",
+   "uses": [
+    "git で対象の木・履歴・前の版の台帳を読む",
+    "台帳の runners.json の命令を、写しの中で走らせる",
+    "requires に postgres が在れば、psql でつながることとデータベースを作れることを確かめる"
+   ],
+   "auth": [
+    "なし（手元の process）。PostgreSQL だけ DATABASE_URL の中の資格情報"
+   ],
+   "who": [
+    "配備"
+   ],
+   "settings": [
+    "DATABASE_URL"
+   ],
+   "parents": [
+    "A-024",
+    "A-025"
+   ],
+   "fail": {
+    "look": "断",
+    "what": "git か台帳が読めなければ 2 で終わる。前提が足りない走らせ役の的は、走らせずに「判定できない」とし、理由を記録に残す"
+   },
+   "exits": [
+    {
+     "entry": "spawn（runners の cmd）",
+     "at_mark": {
+      "file": "mutation/src/runner.ts",
+      "find": "const child = spawn(r.cmd[0], r.cmd.slice(1), { cwd, env: runnerEnv(r, tmp), detached: true, stdio: [\"ignore\", \"pipe\", \"pipe\"] });"
+     },
+     "at": "mutation/src/runner.ts:349"
+    },
+    {
+     "entry": "git -C <木>（写し）",
+     "at_mark": {
+      "file": "mutation/src/runner.ts",
+      "find": "const src = (...a: string[]) => spawnSync(\"git\", [\"-C\", repo, ...a], { encoding: \"utf-8\" });"
+     },
+     "at": "mutation/src/runner.ts:161"
+    },
+    {
+     "entry": "psql",
+     "at_mark": {
+      "file": "mutation/src/requires.ts",
+      "find": "const q = (sql: string) => run(\"psql\", [url, \"-Atc\", sql], cwd, env);"
+     },
+     "at": "mutation/src/requires.ts:45"
+    }
+   ],
+   "outside": [],
+   "note": "走らせる命令は対象の台帳が決める。写しの git の origin は、本物の置き場を指さない"
   }
  ],
  "XO": {
@@ -295,6 +351,15 @@
      "find": "const l = run(r.list, root);"
     },
     "at": "drift.ts:119"
+   },
+   {
+    "entry": "runners.json の cmd・setup・slice、target.json の changed_cmd",
+    "why": "命令は対象の台帳で決まる。X-07 の行に載せた",
+    "at_mark": {
+     "file": "mutation/src/select.ts",
+     "find": "const r = spawnSync(argv[0], argv.slice(1), { cwd: repo, encoding: \"utf-8\", stdio: [\"ignore\", \"pipe\", \"pipe\"], timeout: 300_000 });"
+    },
+    "at": "mutation/src/select.ts:108"
    }
   ],
   "unlinked_parents": []
@@ -307,6 +372,10 @@
   {
    "name": "python3（run.sh・rust-idp-drift.yml の中の短い台本）",
    "why": "外と話さない"
+  },
+  {
+   "name": "python3 の http.server（mutation/src/requires.ts）",
+   "why": "127.0.0.1 の空いている口で待ち受けられるかを見るだけ。外と話さない"
   }
  ]
 }

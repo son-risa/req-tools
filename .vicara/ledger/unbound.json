@@ -26,7 +26,10 @@
   "qa.test.ts > plain turns the legend's HTML into Markdown text": "2026-12-26: Helper converting legend HTML to Markdown",
   "qa.test.ts > cellNames splits an actor with relations into one column per relation": "2026-12-26: Helper naming permission columns",
   "qa.test.ts > settingFile splits a head into first letters only past 60 settings": "2026-12-26: Helper choosing setting file names",
-  "qa.test.ts > arrayIn reads a missing file as nothing and refuses a file without the array": "2026-12-26: Helper reading an optional data array; its refusal of a file without the array is a config error stop, no promise needed"
+  "qa.test.ts > arrayIn reads a missing file as nothing and refuses a file without the array": "2026-12-26: Helper reading an optional data array; its refusal of a file without the array is a config error stop, no promise needed",
+  "mutation/messages.test.ts > 言語: MAYNAE_LANG → LC_ALL・LC_MESSAGES・LANG → 英語の順（門と同じ）": "2026-12-28: Which language the messages come out in",
+  "mutation/messages.test.ts > 表: すべての鍵に英語と日本語の文があり、差し込みの名前が両方で同じ": "2026-12-28: The two languages of the message table hold the same slots",
+  "mutation/messages.test.ts > 引く: 選んだ言語の文に値を入れる（同じ名前が 2 度あっても全部入れる）": "2026-12-28: How a value is put into a message"
  },
  "routes": {
   "job rust-idp-drift.yml#check gh issue": "2026-12-26: workflow の shell の段で、この repo の issue を 1 つに保つだけ。node の試験から届かない。一覧そのものの正しさは drift.ts の約束（PRM-1〜PRM-9・PRM-51〜PRM-53）が持ち、issue の誤りは毎日それを読む人に見える",

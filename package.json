@@ -3,6 +3,6 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "node --test \"test/*.test.ts\""
+    "test": "node --test \"test/*.test.ts\" \"mutation/test/*.test.ts\""
   }
 }

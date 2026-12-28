@@ -42,7 +42,8 @@ Everything here is public, including the tables of known failures and open warni
 | `.github/workflows/rust-idp-drift.yml` | Every day, checks rust-idp's `.vicara/ledger/` against rust-idp's main with drift.ts, and writes what is not yet linked to the job summary and the log. On the daily run and on runs started by hand, it writes to the issue 「rust-idp の台帳にまだ結ばれていないもの（req-tools）」 ("What is not yet linked to the rust-idp ledger (req-tools)") |
 | `site/`・`.github/workflows/pages.yml` | The docs page (https://docs.amate.ai/req-tools/, Japanese in `site/ja/`). Plain HTML with docs.amate.ai's style; a push to main publishes it to GitHub Pages. The workflow checks that both pages exist and that each link to a file of this repo names a file that exists |
 | `requirements/`・`.vicara/` | req-tools' own seven lists, non-functional requirements and requirement details (`requirements/README.md`), and its ledger. The runner is `.vicara/node-tap.sh`; the check settings are in `systems/req-tools/` |
-| `test/` | `npm test` (node 24) |
+| `mutation/` | The mutation test tools: `bin/run-mutation.ts` breaks a copy of a repo at each target of its ledger and checks that the named tests turn red, `bin/mutation-due.ts` decides which targets need a run, and `bin/mutation-results.ts` puts the results of a split run together. See "The mutation test tools" below |
+| `test/`・`mutation/test/` | `npm test` (node 24). The tests in `mutation/test/` take one to two minutes |
 
 ## Using drift.ts
 
@@ -145,6 +146,22 @@ systems/amate-apple/run.sh <amate-apple の木> [run-mutation の引数 …]
 ```
 
 The path to vicara is `VICARA_DIR` (if unset, `~/.claude/plugins/local/vicara`). The ledger in the tree's `.vicara/ledger/` is passed as is to run-mutation with `--ledger`, and is not rewritten. Active promises hold no text (`text`), and run-mutation accepts cards with only `detail` (RD-n) (since vicara #408). `cmd` in runners.json points to the scripts in `.vicara/` of each system's repo.
+
+## The mutation test tools
+
+`mutation/` holds the tools that apply mutations. They were written in vicara (`packages/core/`) and copied here with their tests, their promises (PRM-103 to PRM-172) and their targets. The scripts in `systems/` and the workflows of each repo still call vicara's copy; they move to this one repo at a time, and vicara's copy goes last. Until then, a change to one copy goes to the other too.
+
+```
+node mutation/bin/run-mutation.ts --repo <repo> (--all | --changed <ref> | -k <text> | --only-keys <file>) [--baseline] [--slice] [--early] [-j <n>] [--result-json <file>]
+node mutation/bin/mutation-due.ts --out <file> [--repo <repo>] [--since <commit>] [--changed-only]
+node mutation/bin/mutation-results.ts pick | merge | check …
+```
+
+- `run-mutation.ts` takes a copy of the repo and breaks only the copy. It reads the ledger from the repo's `.vicara/ledger/` (or `--ledger`). Before the targets it runs targets with a known answer (`mutation/data/anchors.json`), and stops with exit code 3 when one answers wrongly. Exit code 0: every target turned red; 1: one did not, or could not be judged; 2: an argument or the ledger is wrong.
+- `--production` adds the settings for a real run (`--baseline`, `--slice`, `--early`, `-j 4`). The environment variables that change them are ST-052 to ST-058 in `requirements/data/settings.json`.
+- The head comment of each file in `mutation/bin/` lists its arguments.
+
+A ledger whose test suite is slow can use a short script: `slice` in `runners.json` names a command that picks the file of the aimed test and one that runs only that file. The ledger of this repo does so for `mutation/test/` (`.vicara/node-tap.sh --plan` and `--from`).
 
 ## License
 

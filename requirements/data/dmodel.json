@@ -215,6 +215,146 @@
     "find": "{ cat \"$md\"; printf '\\n---\\n数えた run: %s\\n' \"$RUN_URL\"; } > \"$body\""
    },
    "at": ".github/workflows/pages-watch.yml:87"
+  },
+  {
+   "id": "run-record",
+   "did": "D-012",
+   "kind": "DB の外の持ち物（file）",
+   "ncol": 0,
+   "pk": [],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [
+    "run-record: run-mutation.ts が、設定 MAYNAE_STATE_DIR の folder の runs/generic/ に書く走行の記録（run-record/1、JSON 1 つ）。古い物は種類ごとの上限を超えた分だけ消す。--no-record で書かない"
+   ],
+   "pg": [],
+   "gap": [],
+   "at_mark": {
+    "file": "mutation/bin/run-mutation.ts",
+    "find": "  writeFileSync(join(dir, name), JSON.stringify(rec, null, 1) + \"\\n\");"
+   },
+   "at": "mutation/bin/run-mutation.ts:432"
+  },
+  {
+   "id": "run-mark",
+   "did": "D-013",
+   "kind": "一時 file",
+   "ncol": 0,
+   "pk": [],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [
+    "run-mark: run-mutation.ts が走行中だけ置く印（mutation-run-generic-<鍵>.txt。木の道と process の番号）と、走らせ役の組の番号の file。終わりに消す"
+   ],
+   "pg": [],
+   "gap": [],
+   "at_mark": {
+    "file": "mutation/bin/run-mutation.ts",
+    "find": "writeFileSync(mark, `${repo}\\n${process.pid}\\n`);"
+   },
+   "at": "mutation/bin/run-mutation.ts:280"
+  },
+  {
+   "id": "mutation-copy",
+   "did": "D-014",
+   "kind": "一時 file",
+   "ncol": 0,
+   "pk": [],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [
+    "mutation-copy: run-mutation.ts が一時の folder に作る対象の木の写し（走り始めに 1 つ、的ごとに 1 つ）。終わりに消す。消せなければ、場所と理由を知らせて残す"
+   ],
+   "pg": [],
+   "gap": [],
+   "at_mark": {
+    "file": "mutation/src/runner.ts",
+    "find": "  const tmp = mkdtempSync(join(tmpdir(), \"mut-\"));"
+   },
+   "at": "mutation/src/runner.ts:130"
+  },
+  {
+   "id": "mutation-result-json",
+   "did": "D-015",
+   "kind": "DB の外の持ち物（file）",
+   "ncol": 0,
+   "pk": [],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [
+    "mutation-result-json: run-mutation.ts が --result-json に書く、鍵ごとの結果・理由・巻き添えの試験・秒と、走った commit。全部の的を当て終えた後にだけ書く"
+   ],
+   "pg": [],
+   "gap": [],
+   "at_mark": {
+    "file": "mutation/bin/run-mutation.ts",
+    "find": "  renameSync(tmp, resultJson);"
+   },
+   "at": "mutation/bin/run-mutation.ts:389"
+  },
+  {
+   "id": "mutation-base-cache",
+   "did": "D-016",
+   "kind": "DB の外の持ち物（file）",
+   "ncol": 0,
+   "pk": [],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [
+    "mutation-base-cache: run-mutation.ts が --base-cache に書く、壊していない木での試験の結果。同じ commit の次の走行が使い回す"
+   ],
+   "pg": [],
+   "gap": [],
+   "at_mark": {
+    "file": "mutation/src/base-cache.ts",
+    "find": "  renameSync(tmp, path);"
+   },
+   "at": "mutation/src/base-cache.ts:54"
+  },
+  {
+   "id": "mutation-keys",
+   "did": "D-017",
+   "kind": "DB の外の持ち物（file）",
+   "ncol": 0,
+   "pk": [],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [
+    "mutation-keys: mutation-due.ts と mutation-results.ts pick が --out に書く、走らせる的の鍵（1 行 1 つ）"
+   ],
+   "pg": [],
+   "gap": [],
+   "at_mark": {
+    "file": "mutation/bin/mutation-due.ts",
+    "find": "  writeFileSync(out, d.keys.map((k) => k + \"\\n\").join(\"\"));"
+   },
+   "at": "mutation/bin/mutation-due.ts:115"
+  },
+  {
+   "id": "mutation-results-file",
+   "did": "D-018",
+   "kind": "DB の外の持ち物（file）",
+   "ncol": 0,
+   "pk": [],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [
+    "mutation-results-file: mutation-results.ts merge が --out に書く、全部の走行の要約（鍵・結果の語・秒・数。的の中身は書かない）"
+   ],
+   "pg": [],
+   "gap": [],
+   "at_mark": {
+    "file": "mutation/bin/mutation-results.ts",
+    "find": "  try { writeFileSync(path + \".tmp\", text); renameSync(path + \".tmp\", path); } catch (e) { stop(msg(\"results.unwritable\", { path, error: (e as Error).message })); }"
+   },
+   "at": "mutation/bin/mutation-results.ts:46"
   }
  ],
  "DMOP": {
@@ -324,6 +464,77 @@
   "pages-issue-body": {
    "o": [
     "A-020"
+   ],
+   "m": [],
+   "c": 1,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "run-record": {
+   "o": [
+    "A-024"
+   ],
+   "m": [],
+   "c": 1,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "run-mark": {
+   "o": [
+    "A-024"
+   ],
+   "m": [],
+   "c": 1,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "mutation-copy": {
+   "o": [
+    "A-024"
+   ],
+   "m": [],
+   "c": 1,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "mutation-result-json": {
+   "o": [
+    "A-024"
+   ],
+   "m": [],
+   "c": 1,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "mutation-base-cache": {
+   "o": [
+    "A-024"
+   ],
+   "m": [],
+   "c": 1,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "mutation-keys": {
+   "o": [
+    "A-025",
+    "A-026"
+   ],
+   "m": [],
+   "c": 2,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "mutation-results-file": {
+   "o": [
+    "A-026"
    ],
    "m": [],
    "c": 1,

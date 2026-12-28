@@ -3958,5 +3958,2015 @@
   ],
   "why": "routes the other system promises are left as holes",
   "by": "upstream-2026-12-28"
+ },
+ {
+  "promise": "PRM-103",
+  "file": "mutation/src/target.ts",
+  "find": "  if (!out.done || out.bad.length) return \"died\";",
+  "replace": "  if (false) return \"died\";",
+  "expect_red": [
+   "TST-357"
+  ],
+  "why": "a run that died is read as a judgement",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-104",
+  "file": "mutation/src/runner.ts",
+  "find": "  if (!b.done) return { code: \"baseline_incomplete\",",
+  "replace": "  if (false) return { code: \"baseline_incomplete\",",
+  "expect_red": [
+   "TST-283"
+  ],
+  "why": "targets are run on a baseline that did not finish",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-105",
+  "file": "mutation/bin/run-mutation.ts",
+  "find": "  if (!has(\"--baseline\")) args.push(\"--baseline\");\n",
+  "replace": "",
+  "expect_red": [
+   "TST-260"
+  ],
+  "why": "the baseline is not measured in a real run, so a target whose test is red from the start is read wrongly",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-106",
+  "file": "mutation/bin/run-mutation.ts",
+  "find": "    console.log(JSON.stringify({ index: i, file: m.file, expect_red: m.expect_red, ...r }));",
+  "replace": "    void r;",
+  "expect_red": [
+   "TST-264"
+  ],
+  "why": "no line is printed per target, and a long run looks frozen",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-107",
+  "file": "mutation/src/runner.ts",
+  "find": "      sliceWhy = so.why;\n",
+  "replace": "",
+  "expect_red": [
+   "TST-305"
+  ],
+  "why": "the reason a short script failed its check is lost",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-108",
+  "file": "mutation/src/runner.ts",
+  "find": "if (j.result === \"red\") return { ...j",
+  "replace": "return { ...j",
+  "expect_red": [
+   "TST-299"
+  ],
+  "why": "a short script that misses the aim turns into \"not red\"",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-109",
+  "file": "mutation/src/runner.ts",
+  "find": "        for (const f of r.slice.files ?? []) rmSync(join(root, f), { force: true });\n",
+  "replace": "",
+  "expect_red": [
+   "TST-304"
+  ],
+  "why": "the short script's files stay, and a test that counts files turns red for no fault of the change",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-110",
+  "file": "mutation/src/runner.ts",
+  "find": "  fail(\"HEAD\", sym.status === 0 ?",
+  "replace": "  if (sym.status !== 0) fail(\"HEAD\", sym.status === 0 ?",
+  "expect_red": [
+   "TST-295"
+  ],
+  "why": "the copy's HEAD differs, and a test that reads the history answers differently in the copy only",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-111",
+  "file": "mutation/src/runner.ts",
+  "find": "  git(\"remote\", \"set-url\", \"--push\", \"origin\", \"no-push://mutation-clone\");",
+  "replace": "  //",
+  "expect_red": [
+   "TST-284"
+  ],
+  "why": "a test in the copy can push to the real remote",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-112",
+  "file": "mutation/src/runner.ts",
+  "find": "  git(\"remote\", \"set-url\", \"origin\", \"no-fetch://mutation-clone\");\n",
+  "replace": "",
+  "expect_red": [
+   "TST-284"
+  ],
+  "why": "the copy's origin still names the real remote",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-113",
+  "file": "mutation/src/runner.ts",
+  "find": "const run = await runRunner(root, tmp, decl.runners[rid], decl.tests, rid);\n    const out",
+  "replace": "const run = await runRunner(repo, tmp, decl.runners[rid], decl.tests, rid);\n    const out",
+  "expect_red": [
+   "TST-283"
+  ],
+  "why": "the baseline runs in the original, and files the tests write stay in the working tree",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-114",
+  "file": "mutation/src/runner.ts",
+  "find": "  env.TMPDIR = join(tmp, \"tmp\");\n",
+  "replace": "",
+  "expect_red": [
+   "TST-287"
+  ],
+  "why": "temporary folders of killed tests pile up in the shared one",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-115",
+  "file": "mutation/bin/run-mutation.ts",
+  "find": "`mutation-run-generic-${treeKey}.txt`",
+  "replace": "\"mutation-run-generic-1.txt\"",
+  "expect_red": [
+   "TST-262"
+  ],
+  "why": "two trees share one mark, and one run removes the other's",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-116",
+  "file": "mutation/bin/run-mutation.ts",
+  "find": "for (const f of [groupsFile, mark]) {",
+  "replace": "for (const f of [groupsFile]) {",
+  "expect_red": [
+   "TST-263"
+  ],
+  "why": "the mark stays after the run, which then looks as if it were still going",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-117",
+  "file": "mutation/src/base-cache.ts",
+  "find": "if (c.head !== head || !c.runners",
+  "replace": "if (!c.runners",
+  "expect_red": [
+   "TST-257"
+  ],
+  "why": "a baseline of another version is reused, and a test that is red from the start is read as green",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-117",
+  "file": "mutation/bin/run-mutation.ts",
+  "find": "  const dir = join(state, \"runs\", \"generic\", selection);",
+  "replace": "  const dir = join(state, \"runs\", \"generic\");",
+  "expect_red": [
+   "TST-258"
+  ],
+  "why": "records of different kinds of run share one folder, and the frequent kind pushes the others out",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-118",
+  "file": "mutation/src/ledger.ts",
+  "find": ".map((k) => JSON.stringify(k) + \": \" + pyJsonDumps(o[k]))",
+  "replace": ".map((k) => JSON.stringify(k))",
+  "expect_red": [
+   "TST-200"
+  ],
+  "why": "the key does not hold the values, so a changed target keeps its key and an old result is reused",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-119",
+  "file": "mutation/bin/run-mutation.ts",
+  "find": "  renameSync(tmp, resultJson);",
+  "replace": "  writeFileSync(resultJson, readFileSync(tmp, \"utf-8\"));",
+  "expect_red": [
+   "TST-259"
+  ],
+  "why": "a reader can see a half-written result file",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-119",
+  "file": "mutation/bin/run-mutation.ts",
+  "find": "await Promise.all(",
+  "replace": "void Promise.all(",
+  "expect_red": [
+   "TST-253"
+  ],
+  "why": "the result file is written before the targets are done",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-120",
+  "file": "mutation/bin/run-mutation.ts",
+  "find": "[\"SIGINT\", \"SIGTERM\", \"SIGHUP\"] as const",
+  "replace": "[\"SIGINT\", \"SIGHUP\"] as const",
+  "expect_red": [
+   "TST-263"
+  ],
+  "why": "the mark and the copies stay after SIGTERM",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-121",
+  "file": "mutation/bin/run-mutation.ts",
+  "find": "      writeRecord([], \"not_needed\");",
+  "replace": "      void 0;",
+  "expect_red": [
+   "TST-258"
+  ],
+  "why": "a run with no target leaves no record, and looks the same as a run that never started",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-122",
+  "file": "mutation/src/ledger.ts",
+  "find": "    return \"{\" + Object.keys(o).sort(byCodePoint)",
+  "replace": "    return \"{\" + Object.keys(o).sort()",
+  "expect_red": [
+   "TST-199"
+  ],
+  "why": "the fields are sorted by UTF-16 units, and a key with characters outside the basic plane differs",
+  "by": "mutation-tools-2026-12-28",
+  "exact": true
+ },
+ {
+  "promise": "PRM-122",
+  "file": "mutation/src/ledger.ts",
+  "find": "  if (Array.isArray(v)) return \"[\" + v.map(pyJsonDumps).join(\", \") + \"]\";",
+  "replace": "  if (Array.isArray(v)) return \"[\" + v.map(pyJsonDumps).join(\",\") + \"]\";",
+  "expect_red": [
+   "TST-199"
+  ],
+  "why": "the separators differ, and the key of a target that holds a list differs",
+  "by": "mutation-tools-2026-12-28",
+  "exact": true
+ },
+ {
+  "promise": "PRM-122",
+  "file": "mutation/src/ledger.ts",
+  "find": "  return createHash(\"sha256\").update(mkey(m), \"utf8\").digest(\"hex\").slice(0, 16);",
+  "replace": "  return createHash(\"sha256\").update(mkey(m), \"utf8\").digest(\"hex\").slice(0, 15);",
+  "expect_red": [
+   "TST-199"
+  ],
+  "why": "the length of the key differs, and no earlier result can be found",
+  "by": "mutation-tools-2026-12-28",
+  "exact": true
+ },
+ {
+  "promise": "PRM-122",
+  "file": "mutation/src/ledger.ts",
+  "find": "  return new Set(muts.map(mkey).filter((k) => !prev.has(k)));",
+  "replace": "  return new Set(muts.map(mkey));",
+  "expect_red": [
+   "TST-203"
+  ],
+  "why": "a target that the earlier version already had is read as new",
+  "by": "mutation-tools-2026-12-28",
+  "exact": true
+ },
+ {
+  "promise": "PRM-122",
+  "file": "mutation/src/ledger.ts",
+  "find": "  const { promise: _p, wide: _w, equivalent: _e, ...rest } = m as Mutation & { promise?: unknown; wide?: unknown; equivalent?: unknown };\n  return pyJsonDumps(rest as Mutation);",
+  "replace": "  return pyJsonDumps(m);",
+  "expect_red": [
+   "TST-204"
+  ],
+  "why": "the promise field enters the key, so tying a target to a promise makes it another target",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-123",
+  "file": "mutation/src/record.ts",
+  "find": "  if (!(STATUSES as readonly unknown[]).includes(rec.status)) out.push(",
+  "replace": "  if (false) out.push(",
+  "expect_red": [
+   "TST-249"
+  ],
+  "why": "a record with an unknown status passes",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-123",
+  "file": "mutation/src/record.ts",
+  "find": "  const fs = names.filter((f) => f.endsWith(\".json\")).sort();",
+  "replace": "  const fs = names.filter((f) => f.endsWith(\".json\")).sort().reverse();",
+  "expect_red": [
+   "TST-251"
+  ],
+  "why": "old records are never removed",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-123",
+  "file": "mutation/src/record.ts",
+  "find": "    if (t.result === \"red\" && isPyInt(t.rc) && (t.rc as number) < 0 && t.broke !== true) {",
+  "replace": "    if (t.result === \"red\" && isPyInt(t.rc) && (t.rc as number) < 0) {",
+  "expect_red": [
+   "TST-249"
+  ],
+  "why": "a red that was stopped early is read as a mistake in the form",
+  "by": "mutation-tools-2026-12-28",
+  "exact": true
+ },
+ {
+  "promise": "PRM-123",
+  "file": "mutation/src/record.ts",
+  "find": "  if (rec.status === \"done\") {",
+  "replace": "  if (true) {",
+  "expect_red": [
+   "TST-249"
+  ],
+  "why": "a run that ran no target is read as a mistake in the counts",
+  "by": "mutation-tools-2026-12-28",
+  "exact": true
+ },
+ {
+  "promise": "PRM-123",
+  "file": "mutation/src/record.ts",
+  "find": "    if (v.includes(\"'\") && !v.includes('\"')) return '\"' + v.replace(/\\\\/g, \"\\\\\\\\\") + '\"';\n",
+  "replace": "",
+  "expect_red": [
+   "TST-249"
+  ],
+  "why": "a value holding a quote is written another way than the agreed one",
+  "by": "mutation-tools-2026-12-28",
+  "exact": true
+ },
+ {
+  "promise": "PRM-123",
+  "file": "mutation/src/record.ts",
+  "find": "  return fs.slice(0, Math.max(0, fs.length - keep));",
+  "replace": "  return fs.slice(Math.min(keep, fs.length));",
+  "expect_red": [
+   "TST-251"
+  ],
+  "why": "the newest records are removed instead of the oldest",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-123",
+  "file": "mutation/src/record.ts",
+  "find": "    if (t0 === null || typeof t0 !== \"object\" || Array.isArray(t0)) {\n      out.push(msg(\"record.target_not_dict\", { i, value: pyRepr(t0) }, l));\n      return;\n    }\n",
+  "replace": "",
+  "expect_red": [
+   "TST-249"
+  ],
+  "why": "a target row that is not an object stops the check with an exception",
+  "by": "mutation-tools-2026-12-28",
+  "wide": "The four lines are one check: a row that is not an object is reported and skipped"
+ },
+ {
+  "promise": "PRM-123",
+  "file": "mutation/src/record.ts",
+  "find": "    if (!isPyInt(rec.selected) || typeof rec.selected === \"boolean\") {",
+  "replace": "    if (false) {",
+  "expect_red": [
+   "TST-249"
+  ],
+  "why": "a count given as true passes as 1",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-123",
+  "file": "mutation/src/record.ts",
+  "find": "  return mode && Object.hasOwn(KEEP, mode) ? KEEP[mode] : KEEP_DEFAULT;",
+  "replace": "  return (mode && KEEP[mode]) || KEEP_DEFAULT;",
+  "expect_red": [
+   "TST-251"
+  ],
+  "why": "a name inherited from the object prototype is taken for a mode",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-124",
+  "file": "mutation/src/runner.ts",
+  "find": "opt.slice && r.slice && !m.exact &&",
+  "replace": "opt.slice && r.slice &&",
+  "expect_red": [
+   "TST-300"
+  ],
+  "why": "an exact target is judged by a short script, which cannot see the other tests",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-124",
+  "file": "mutation/src/runner.ts",
+  "find": "opt.early && !m.exact ? m.expect_red : undefined",
+  "replace": "opt.early ? m.expect_red : undefined",
+  "expect_red": [
+   "TST-278"
+  ],
+  "why": "an exact target is stopped early, so a later red is not seen",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-125",
+  "file": "mutation/src/target.ts",
+  "find": "  if (done && (count === undefined || count !== Object.keys(results).length)) done = false;",
+  "replace": "  //",
+  "expect_red": [
+   "TST-358"
+  ],
+  "why": "a run whose count does not match is read as finished",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-125",
+  "file": "mutation/src/target.ts",
+  "find": "  if (expectRed.some((t) => out.results[t] === \"died\")) return \"died\";",
+  "replace": "  //",
+  "expect_red": [
+   "TST-359"
+  ],
+  "why": "an aimed test that did not finish is counted as red",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-125",
+  "file": "mutation/src/target.ts",
+  "find": "    if (m.find === m.replace) out.push(msg(\"decl.mutation_noop\", { i }));",
+  "replace": "    //",
+  "expect_red": [
+   "TST-352"
+  ],
+  "why": "a change that changes nothing is accepted, and reads as \"not red\"",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-125",
+  "file": "mutation/src/target.ts",
+  "find": "      out.push(msg(\"decl.mutation_promise_unknown\", { i, promise: String(m.promise) }));",
+  "replace": "      {}",
+  "expect_red": [
+   "TST-348"
+  ],
+  "why": "a target that names an unknown promise is accepted",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-125",
+  "file": "mutation/src/target.ts",
+  "find": "  if (expectRed.some((t) => !(t in out.results) || out.results[t] === \"skip\")) return \"unjudged\";",
+  "replace": "  //",
+  "expect_red": [
+   "TST-362"
+  ],
+  "why": "an aimed test that did not run is read as \"not red\"",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-125",
+  "file": "mutation/src/target.ts",
+  "find": "      || t.ledger_dir.split(\"/\").includes(\"..\")))",
+  "replace": "      || false))",
+  "expect_red": [
+   "TST-347"
+  ],
+  "why": "the ledger's place may point outside the repo",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-125",
+  "file": "mutation/src/target.ts",
+  "find": "      else out.push(msg(\"decl.mutation_key_dup\", { i, j }));",
+  "replace": "      else void j;",
+  "expect_red": [
+   "TST-353"
+  ],
+  "why": "two targets with the same contents share one key and mix in the record",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-125",
+  "file": "mutation/src/target.ts",
+  "find": "  if (next && existsSync(join(repo, LEDGER_DIR_DEFAULT))) {",
+  "replace": "  if (false) {",
+  "expect_red": [
+   "TST-366"
+  ],
+  "why": "with both the old and the new ledger folder, one is read silently",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-125",
+  "file": "mutation/src/target.ts",
+  "find": "  return next ? LEDGER_DIR_NEXT : LEDGER_DIR_DEFAULT;",
+  "replace": "  return LEDGER_DIR_DEFAULT;",
+  "expect_red": [
+   "TST-366"
+  ],
+  "why": "the ledger folder with the second name is not found",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-125",
+  "file": "mutation/src/target.ts",
+  "find": "export const LEDGER_DIR_NEXT = \".vicara/ledger\";",
+  "replace": "export const LEDGER_DIR_NEXT = \".maynae-ledger\";",
+  "expect_red": [
+   "TST-366"
+  ],
+  "why": "the ledger folder .vicara/ledger is not found",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-126",
+  "file": "mutation/src/runner.ts",
+  "find": "      const jsonl = died ? \"\" : tr.jsonl;",
+  "replace": "      const jsonl = tr.jsonl;",
+  "expect_red": [
+   "TST-269"
+  ],
+  "why": "the output of a run past its time limit is judged",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-126",
+  "file": "mutation/src/runner.ts",
+  "find": "  if (i < 0) return false;",
+  "replace": "  //",
+  "expect_red": [
+   "TST-268"
+  ],
+  "why": "a target whose text is not found counts as applied",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-126",
+  "file": "mutation/src/runner.ts",
+  "find": "    return { ...judgeRun(run, m, (id) => decl.tests[id]?.name ?? id), seconds: (Date.now() - t0) / 1000, ...(sliceWhy ? { sliceWhy } : {}) };\n  } finally {\n    await dropCopy(tmp);\n    current.tmp = undefined;",
+  "replace": "    return { ...judgeRun(run, m, (id) => decl.tests[id]?.name ?? id), seconds: (Date.now() - t0) / 1000, ...(sliceWhy ? { sliceWhy } : {}) };\n  } finally {\n    current.tmp = undefined;",
+  "expect_red": [
+   "TST-285"
+  ],
+  "why": "the copies are not removed",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-126",
+  "file": "mutation/src/runner.ts",
+  "find": "  cpSync(repo, root, { recursive: true, dereference: true, filter:",
+  "replace": "  cpSync(repo, root, { recursive: true, dereference: false, filter:",
+  "expect_red": [
+   "TST-291"
+  ],
+  "why": "a relative symlink in the copy still points into the original",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-126",
+  "file": "mutation/src/runner.ts",
+  "find": "  if (real !== base && !real.startsWith(base + sep)) return false;",
+  "replace": "  //",
+  "expect_red": [
+   "TST-322"
+  ],
+  "why": "a change is written through a symlink to a file outside the copy",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-126",
+  "file": "mutation/src/runner.ts",
+  "find": "    const timer = setTimeout(() => { timedOut = true; killGroup(); }, r.timeout_s * 1000);",
+  "replace": "    const timer = setTimeout(() => { timedOut = true; try { child.kill(\"SIGTERM\"); } catch { /* */ } }, r.timeout_s * 1000);",
+  "expect_red": [
+   "TST-289"
+  ],
+  "why": "only SIGTERM is sent at the time limit, and a child that ignores it goes on",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-126",
+  "file": "mutation/src/runner.ts",
+  "find": " && !gitSkip.has(src) });",
+  "replace": " });",
+  "expect_red": [
+   "TST-294"
+  ],
+  "why": "the whole .git folder is copied for each target",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-126",
+  "file": "mutation/src/runner.ts",
+  "find": "    writeFileSync(join(dotgit, \"objects\", \"info\", \"alternates\"), join(realpathSync(join(repo, \".git\")), \"objects\") + \"\\n\");\n",
+  "replace": "",
+  "expect_red": [
+   "TST-294"
+  ],
+  "why": "the copy cannot read the git objects, and tests that read the history turn red there only",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-127",
+  "file": "mutation/src/runner-record.ts",
+  "find": "    key: m.key ?? null, file: m.file,",
+  "replace": "    key: null, file: m.file,",
+  "expect_red": [
+   "TST-325"
+  ],
+  "why": "the record does not hold the target's key, so two records cannot be compared",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-127",
+  "file": "mutation/src/runner-record.ts",
+  "find": "    failures: targets.filter((t) => t.result !== \"red\").length, failed: [], targets,",
+  "replace": "    failures: 0, failed: [], targets,",
+  "expect_red": [
+   "TST-325"
+  ],
+  "why": "the targets that were not red are not counted as failures",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-127",
+  "file": "mutation/src/runner-record.ts",
+  "find": "    landed: o.notApplied ? null : o.result !== \"unlanded\", hit: o.notApplied || o.result === \"unlanded\" ? null : o.hit === true,\n",
+  "replace": "",
+  "expect_red": [
+   "TST-328"
+  ],
+  "why": "the fields landed, hit and exact are missing from the record",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-127",
+  "file": "mutation/src/runner-record.ts",
+  "find": "rc: o.rc, broke: o.early === true,",
+  "replace": "rc: o.rc, broke: false,",
+  "expect_red": [
+   "TST-331"
+  ],
+  "why": "a target that was stopped early is recorded as run to the end",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-127",
+  "file": "mutation/src/runner-record.ts",
+  "find": "    early_marked: true,",
+  "replace": "",
+  "expect_red": [
+   "TST-331"
+  ],
+  "why": "the record does not say that early stops are marked",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-128",
+  "file": "mutation/src/select.ts",
+  "find": "const a = t.has(m.file), b = !oldKeys || !m.key || !oldKeys.has(m.key);",
+  "replace": "const a = t.has(m.file), b = !!oldKeys && !!m.key && !oldKeys.has(m.key);",
+  "expect_red": [
+   "TST-335"
+  ],
+  "why": "when the old ledger cannot be read, no target counts as new",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-128",
+  "file": "mutation/src/select.ts",
+  "find": "return { indices, unknown: [...want].filter((k) => !seen.has(k)) };",
+  "replace": "return { indices, unknown: [] };",
+  "expect_red": [
+   "TST-336"
+  ],
+  "why": "a key that the ledger does not have is dropped silently",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-128",
+  "file": "mutation/bin/run-mutation.ts",
+  "find": "        if (s.unknown.length) console.error(msg(\"run.narrow_unknown\"",
+  "replace": "        if (s.unknown.length && false) console.error(msg(\"run.narrow_unknown\"",
+  "expect_red": [
+   "TST-343"
+  ],
+  "why": "a narrowing command that names an unknown key still narrows the run",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-128",
+  "file": "mutation/src/target.ts",
+  "find": "        || !cmd.some((x) => x.includes(\"{{ref}}\")) || !cmd.some((x) => x.includes(\"{{out}}\")))",
+  "replace": "        || !cmd.some((x) => x.includes(\"{{ref}}\")))",
+  "expect_red": [
+   "TST-338"
+  ],
+  "why": "a narrowing command without a place to write its answer is accepted",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-128",
+  "file": "mutation/src/select.ts",
+  "find": "m.expect_red.some((id) => id === k ||",
+  "replace": "m.expect_red.some((id) => id.includes(k) ||",
+  "expect_red": [
+   "TST-337"
+  ],
+  "why": "-k TST-1 also takes TST-10 and TST-100",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-128",
+  "file": "mutation/src/select.ts",
+  "find": "/mutations.json`], { encoding: \"utf-8\", maxBuffer: 1 << 28 });",
+  "replace": "/mutations.json`], { encoding: \"utf-8\" });",
+  "expect_red": [
+   "TST-339"
+  ],
+  "why": "a ledger over 1 MiB cannot be read from git, and every target counts as new",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-129",
+  "file": "mutation/src/anchors.ts",
+  "find": "if (o.result !== a.want) out.push",
+  "replace": "if (o.result !== o.result) out.push",
+  "expect_red": [
+   "TST-187"
+  ],
+  "why": "the answers of the known targets are not compared",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-129",
+  "file": "mutation/src/anchors.ts",
+  "find": "if (!set.anchors?.length) return [",
+  "replace": "if (false) return [",
+  "expect_red": [
+   "TST-190"
+  ],
+  "why": "an empty list of known targets reads as \"all agree\"",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-129",
+  "file": "mutation/src/anchors.ts",
+  "find": "{ runners: set.runners, tests: set.tests }, opt);",
+  "replace": "{ runners: set.runners, tests: set.tests }, {});",
+  "expect_red": [
+   "TST-189"
+  ],
+  "why": "the known targets are not run with the options of the run",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-130",
+  "file": "mutation/src/base-cache.ts",
+  "find": "for (const b of bases.values()) if (!b.done || Object.values(b.results).some((v) => v !== \"pass\")) return false;",
+  "replace": "for (const b of bases.values()) if (!b.done) return false;",
+  "expect_red": [
+   "TST-257"
+  ],
+  "why": "a red baseline is kept for the next run",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-130",
+  "file": "mutation/bin/run-mutation.ts",
+  "find": "for (const d of done) if (d.m.key) res[d.m.key] = d.o.result;",
+  "replace": "for (const d of done) if (d.m.key) res[d.m.key] = \"red\";",
+  "expect_red": [
+   "TST-253"
+  ],
+  "why": "the results written per key are not the results of the run",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-131",
+  "file": "mutation/src/promises.ts",
+  "find": "  if (!isRec(a) || a.kind !== kind) return [msg(\"promise.approval_kind\", { id, kind })];",
+  "replace": "  if (!isRec(a)) return [msg(\"promise.approval_kind\", { id, kind })];",
+  "expect_red": [
+   "TST-242"
+  ],
+  "why": "the kind of approval is not looked at, and one person retires a promise that needs two",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-131",
+  "file": "mutation/src/promises.ts",
+  "find": "  if (kind === \"dual\" && new Set(by as string[]).size < 2)",
+  "replace": "  if (kind === \"dual\" && by.length < 2)",
+  "expect_red": [
+   "TST-242"
+  ],
+  "why": "the same person counts twice as two approvals",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-131",
+  "file": "mutation/src/promises.ts",
+  "find": "    if (!isRec(a)) { out.push(msg(\"promise.dropped\", { id })); continue; }",
+  "replace": "    if (!isRec(a)) continue;",
+  "expect_red": [
+   "TST-244"
+  ],
+  "why": "a promise can be deleted from the ledger",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-131",
+  "file": "mutation/src/promises.ts",
+  "find": "KIND_WEIGHT[a.kind as Kind] < KIND_WEIGHT[b.kind as Kind]\n        && !(isRec(a.kind_lowered)",
+  "replace": "KIND_WEIGHT[a.kind as Kind] > KIND_WEIGHT[b.kind as Kind]\n        && !(isRec(a.kind_lowered)",
+  "expect_red": [
+   "TST-244"
+  ],
+  "why": "a promise can be moved to a kind that needs less approval",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-131",
+  "file": "mutation/src/target.ts",
+  "find": "  if ((promises as Rec)._schema === 2) out.push(...cardProblems(promises as Rec));",
+  "replace": "  if (false) out.push(...cardProblems(promises as Rec));",
+  "expect_red": [
+   "TST-247"
+  ],
+  "why": "the check of the declaration does not check the promises",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-131",
+  "file": "mutation/src/promises.ts",
+  "find": "  if (before._schema === 2 && after._schema !== 2) out.push(msg(\"promise.schema_lowered\"));\n",
+  "replace": "",
+  "expect_red": [
+   "TST-248"
+  ],
+  "why": "lowering the schema number turns the rules for promises off",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-131",
+  "file": "mutation/src/promises.ts",
+  "find": "    if (c.spec !== undefined && !(",
+  "replace": "    if (false && c.spec !== undefined && !(",
+  "expect_red": [
+   "TST-239"
+  ],
+  "why": "the form of spec is not looked at",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-131",
+  "file": "mutation/src/promises.ts",
+  "find": "    if (!TEXT_KEYS.some((k) => str(c[k])) && !(typeof c.detail === \"string\" && DETAIL.test(c.detail))) out.push(msg(\"promise.field\", { id, field: \"text\" }));\n",
+  "replace": "",
+  "expect_red": [
+   "TST-237"
+  ],
+  "why": "a promise without a text is accepted",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-131",
+  "file": "mutation/src/promises.ts",
+  "find": "a[k] !== b[k])) out.push(msg(\"promise.text_changed\"",
+  "replace": "false)) out.push(msg(\"promise.text_changed\"",
+  "expect_red": [
+   "TST-244"
+  ],
+  "why": "the text of an active promise can be rewritten",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-131",
+  "file": "mutation/src/promises.ts",
+  "find": "export const TEXT_KEYS = [\"text\", \"ja\", \"en\"] as const;",
+  "replace": "export const TEXT_KEYS = [\"text\"] as const;",
+  "expect_red": [
+   "TST-245"
+  ],
+  "why": "ja and en do not count as the text",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-131",
+  "file": "mutation/src/promises.ts",
+  "find": ".some((k) => str(b[k]) && ",
+  "replace": ".some((k) => ",
+  "expect_red": [
+   "TST-245"
+  ],
+  "why": "adding a translation reads as rewriting the text",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-131",
+  "file": "mutation/src/promises.ts",
+  "find": "&& a.ja !== baseText(b)) out.push",
+  "replace": "&& false) out.push",
+  "expect_red": [
+   "TST-245"
+  ],
+  "why": "a ja with another meaning can be added next to the text",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-131",
+  "file": "mutation/src/promises.ts",
+  "find": "&& !str(b.ja) &&",
+  "replace": "&& b.ja === undefined &&",
+  "expect_red": [
+   "TST-245"
+  ],
+  "why": "an empty ja can be filled with another meaning",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-131",
+  "file": "mutation/src/promises.ts",
+  "find": ": str(c.name) ? (c.name as string) : undefined",
+  "replace": ": undefined",
+  "expect_red": [
+   "TST-245"
+  ],
+  "why": "a name that serves as the text is not compared with an added ja",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-131",
+  "file": "mutation/src/promises.ts",
+  "find": "baseText(b) !== undefined ",
+  "replace": "true ",
+  "expect_red": [
+   "TST-245"
+  ],
+  "why": "adding a ja to a promise whose text lies elsewhere reads as a change of the text",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-132",
+  "file": "mutation/src/promises.ts",
+  "find": "    if (c.overlaps !== undefined && !(",
+  "replace": "    if (false && c.overlaps !== undefined && !(",
+  "expect_red": [
+   "TST-241"
+  ],
+  "why": "an overlap can be declared with an unknown promise or without a reason",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-132",
+  "file": "mutation/src/promises.ts",
+  "find": "      //   the other promise is active or held, so a declaration that went stale shows (G2-3 review) ／ 相手は現役か保留（古くなった宣言が見える。G2-3 の査読）\n      && isRec(promises[o.with]) && [\"active\", \"held\"].includes(String((promises[o.with] as Rec).state)))))",
+  "replace": "      //   the other promise is active or held, so a declaration that went stale shows (G2-3 review) ／ 相手は現役か保留（古くなった宣言が見える。G2-3 の査読）\n      )))",
+  "expect_red": [
+   "TST-241"
+  ],
+  "why": "an overlap with a retired promise is accepted",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-133",
+  "file": "mutation/src/target.ts",
+  "find": "export const WIDE_LINES = 2;",
+  "replace": "export const WIDE_LINES = 99;",
+  "expect_red": [
+   "TST-351"
+  ],
+  "why": "a target that changes more than two lines needs no reason",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-133",
+  "file": "mutation/src/target.ts",
+  "find": "  while (tail < Math.min(a.length, b.length) - head && a[a.length - 1 - tail] === b[b.length - 1 - tail]) tail++;\n",
+  "replace": "",
+  "expect_red": [
+   "TST-351"
+  ],
+  "why": "the equal lines at the end are counted as changed",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-133",
+  "file": "mutation/src/target.ts",
+  "find": "    if ((promises as Rec)._schema === 2 && typeof m.find === \"string\"",
+  "replace": "    if (typeof m.find === \"string\"",
+  "expect_red": [
+   "TST-351"
+  ],
+  "why": "the limit is applied to ledgers of the older form, which have no field for the reason",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-134",
+  "file": "mutation/src/promises.ts",
+  "find": "    if (c.conflicts !== undefined && !(",
+  "replace": "    if (false && c.conflicts !== undefined && !(",
+  "expect_red": [
+   "TST-240"
+  ],
+  "why": "a conflict can be declared with an unknown promise or without a reason",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-134",
+  "file": "mutation/src/promises.ts",
+  "find": "      //   the other promise is active or held, as overlaps (G2-6 review) ／ 相手は現役か保留。overlaps と同じ決まり（G2-6 の査読）\n      && isRec(promises[o.with]) && [\"active\", \"held\"].includes(String((promises[o.with] as Rec).state)))))",
+  "replace": "      //   the other promise is active or held, as overlaps (G2-6 review) ／ 相手は現役か保留。overlaps と同じ決まり（G2-6 の査読）\n      )))",
+  "expect_red": [
+   "TST-240"
+  ],
+  "why": "a conflict with a retired promise is accepted",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-135",
+  "file": "mutation/src/runner.ts",
+  "find": ".map((m) => (m.key ? m : { ...m, key: mutKey(m as never) }))",
+  "replace": ".map((m) => m)",
+  "expect_red": [
+   "TST-277"
+  ],
+  "why": "a target without a key is recorded without one, and nothing can be tied to it",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-136",
+  "file": "mutation/bin/run-mutation.ts",
+  "find": "const failedDone = done.filter((d) => failsRun(d.m, d.o.result));",
+  "replace": "const failedDone = done.filter((d) => d.o.result !== \"red\");",
+  "expect_red": [
+   "TST-261"
+  ],
+  "why": "the run does not read the declaration, and counts the target as a failure each time",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-136",
+  "file": "mutation/src/ledger.ts",
+  "find": "  return isEquivalent(m) ? result !== \"not_red\" : result !== \"red\";",
+  "replace": "  return result !== \"red\";",
+  "expect_red": [
+   "TST-323"
+  ],
+  "why": "the right answer of a declared target counts as a failure",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-136",
+  "file": "mutation/src/target.ts",
+  "find": "    if (\"equivalent\" in m && !isEquivalent(m)) out.push(",
+  "replace": "    if (false) out.push(",
+  "expect_red": [
+   "TST-349"
+  ],
+  "why": "the declaration is accepted without a reason",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-136",
+  "file": "mutation/src/ledger.ts",
+  "find": "  return isEquivalent(m) && (result === \"red\" || result === \"not_exact\");",
+  "replace": "  return isEquivalent(m) && result === \"red\";",
+  "expect_red": [
+   "TST-202"
+  ],
+  "why": "a declared target that turned red together with other tests is not named as a wrong declaration",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-137",
+  "file": "mutation/src/load.ts",
+  "find": "if (k === null || mine.has(pid)) continue;",
+  "replace": "if (k === null) continue;",
+  "expect_red": [
+   "TST-216"
+  ],
+  "why": "the run counts itself as another heavy run",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-137",
+  "file": "mutation/src/load.ts",
+  "find": "    if (under) continue;\n",
+  "replace": "",
+  "expect_red": [
+   "TST-216"
+  ],
+  "why": "one other run is counted once for each of its processes",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-137",
+  "file": "mutation/src/load.ts",
+  "find": "if (c === null) { this.peersUnknown = true; return; }",
+  "replace": "if (c === null) return;",
+  "expect_red": [
+   "TST-217"
+  ],
+  "why": "a count that failed is written as 0",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-137",
+  "file": "mutation/src/runner-record.ts",
+  "find": "    ...(a.load ? { load: a.load } : {}),\n",
+  "replace": "",
+  "expect_red": [
+   "TST-218"
+  ],
+  "why": "the load is not written to the record",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-138",
+  "file": "mutation/bin/run-mutation.ts",
+  "find": "Array.from({ length: Math.min(jobs, idx.length) }",
+  "replace": "Array.from({ length: 1 }",
+  "expect_red": [
+   "TST-233"
+  ],
+  "why": "-j is accepted, but one worker does all the work",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-138",
+  "file": "mutation/bin/run-mutation.ts",
+  "find": "    } catch (e) {\n      r = { result: \"died\"",
+  "replace": "    } catch (e) {\n      throw e; r = { result: \"died\"",
+  "expect_red": [
+   "TST-236"
+  ],
+  "why": "one target that throws ends the tool, and the other runners and copies stay",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-138",
+  "file": "mutation/src/runner.ts",
+  "find": "  for (const p of current.pids ?? []) { try { process.kill(-p, \"SIGKILL\"); }",
+  "replace": "  for (const p of [] as number[]) { try { process.kill(-p, \"SIGKILL\"); }",
+  "expect_red": [
+   "TST-235"
+  ],
+  "why": "only the last of the parallel runners is stopped",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-139",
+  "file": "mutation/src/runner.ts",
+  "find": "  if (first === null) v = { ok: true };",
+  "replace": "  if (first === null && !sl.wide_cmd) v = { ok: true };",
+  "expect_red": [
+   "TST-309"
+  ],
+  "why": "the script for the whole file is checked also when the script for one test is good",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-139",
+  "file": "mutation/src/runner.ts",
+  "find": "so.wide ? r.slice.wide_cmd! : r.slice.cmd, pf)) === null",
+  "replace": "r.slice.cmd, pf)) === null",
+  "expect_red": [
+   "TST-308"
+  ],
+  "why": "the second script passed the check, but the first one is used",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-139",
+  "file": "mutation/src/runner.ts",
+  "find": "{ ok: false, why: msg(\"slice.why_wide\"",
+  "replace": "{ ok: true, wide: true, why: msg(\"slice.why_wide\"",
+  "expect_red": [
+   "TST-311"
+  ],
+  "why": "a second script that is red without the change is used",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-140",
+  "file": "mutation/src/runner.ts",
+  "find": "  if (wideOnly) {",
+  "replace": "  if (false) {",
+  "expect_red": [
+   "TST-312"
+  ],
+  "why": "the script for one test is used although only the one for the whole file was asked for",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-141",
+  "file": "mutation/src/runner.ts",
+  "find": "sliced: true, ...(opt.isNew ? { slicedNew: true } : {}), ...(so.wide",
+  "replace": "sliced: true, ...(so.wide",
+  "expect_red": [
+   "TST-303"
+  ],
+  "why": "the record does not say that a new target was judged by a short script",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-142",
+  "file": "mutation/src/amate-runners.ts",
+  "find": "      ...(r.slice !== undefined && r.slice !== null ? { slice: r.slice as LineRunner[\"slice\"] } : {}),",
+  "replace": "      ...({}),",
+  "expect_red": [
+   "TST-324"
+  ],
+  "why": "the slice of a row is lost in translation, and every target runs the whole suite",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-143",
+  "file": "mutation/src/requires.ts",
+  "find": "  return can.status === 0 && (can.stdout ?? \"\").trim() === \"t\" ? null : msg(\"requires.postgres_cannot_create\");",
+  "replace": "  return can.status === 0 ? null : msg(\"requires.postgres_cannot_create\");",
+  "expect_red": [
+   "TST-281"
+  ],
+  "why": "a role that cannot create databases counts as enough",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-144",
+  "file": "mutation/src/runner.ts",
+  "find": "        const j = judgeRun(await runRunner(root, tmp, { ...r, cmd: swapPristine(r.slice.run, pf) }, decl.tests, rid, m.expect_red), m, (id) => decl.tests[id]?.name ?? id);",
+  "replace": "        const j = judgeRun(await runRunner(root, tmp, { ...r, cmd: r.slice.run }, decl.tests, rid, m.expect_red), m, (id) => decl.tests[id]?.name ?? id);",
+  "expect_red": [
+   "TST-301"
+  ],
+  "why": "the short script is built by the broken file",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-145",
+  "file": "mutation/src/runner.ts",
+  "find": "      if (so.ok) putBase(root, r, opt.baseOut);",
+  "replace": "      if (so.ok) void 0;",
+  "expect_red": [
+   "TST-302"
+  ],
+  "why": "the baseline's output is not put into the copy that is broken",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-146",
+  "file": "mutation/bin/run-mutation.ts",
+  "find": "  for (const d of done) if (d.m.key && d.o.collateral.length) collateral[d.m.key] = d.o.collateral;",
+  "replace": "",
+  "expect_red": [
+   "TST-254"
+  ],
+  "why": "the result file does not name the other tests that turned red",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-147",
+  "file": "mutation/bin/run-mutation.ts",
+  "find": "const src = snap.root;",
+  "replace": "const src = repo;",
+  "expect_red": [
+   "TST-264"
+  ],
+  "why": "each target is copied from the live tree",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-147",
+  "file": "mutation/bin/run-mutation.ts",
+  "find": "process.on(\"exit\", dropSnap);",
+  "replace": "process.on(\"exit\", () => {});",
+  "expect_red": [
+   "TST-263"
+  ],
+  "why": "the snapshot stays after the run",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-147",
+  "file": "mutation/src/runner.ts",
+  "find": "  if (linked.length) {",
+  "replace": "  if (false) {",
+  "expect_red": [
+   "TST-292"
+  ],
+  "why": "a linked folder shows as an untracked file, and the snapshot looks changed",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-148",
+  "file": "mutation/bin/run-mutation.ts",
+  "find": "if (!ownObjects(snap.root))",
+  "replace": "if (!true)",
+  "expect_red": [
+   "TST-265"
+  ],
+  "why": "the snapshot borrows its objects from the original",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-148",
+  "file": "mutation/src/runner.ts",
+  "find": "[\"-C\", root, \"repack\", \"-a\", \"-d\", \"-q\"]",
+  "replace": "[\"-C\", root, \"repack\", \"-d\", \"-q\"]",
+  "expect_red": [
+   "TST-265"
+  ],
+  "why": "the objects are not packed into the snapshot",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-149",
+  "file": "mutation/src/line-adapter.ts",
+  "find": "replace(/\\\\(.)/g, (_, c: string)",
+  "replace": "replace(/\\\\(?!)(.)/g, (_, c: string)",
+  "expect_red": [
+   "TST-206"
+  ],
+  "why": "a test whose name holds a backslash is never matched",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-150",
+  "file": "mutation/src/runner.ts",
+  "find": "if (!applyMutation(root, m)) return { result: \"unlanded\"",
+  "replace": "if (!applyMutation(root, m) || !applyMutation(repo, m)) return { result: \"unlanded\"",
+  "expect_red": [
+   "TST-266"
+  ],
+  "why": "the change is written to the original too",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-151",
+  "file": "mutation/src/line-adapter.ts",
+  "find": "mine.some(([, t]) => !t.name) ? []",
+  "replace": "mine.some(([, t]) => !!t.name) ? []",
+  "expect_red": [
+   "TST-215"
+  ],
+  "why": "a failed line that matches no declared test is not named",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-152",
+  "file": "mutation/src/runner.ts",
+  "find": "symlinkSync(realpathSync(src), dst); linked.push(d);",
+  "replace": "linked.push(d);",
+  "expect_red": [
+   "TST-274"
+  ],
+  "why": "the declared folders are not linked, and tests that need them fail in the copy",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-153",
+  "file": "mutation/src/runner.ts",
+  "find": "実測した\n    child.stdout.setEncoding(\"utf8\");",
+  "replace": "実測した",
+  "expect_red": [
+   "TST-279"
+  ],
+  "why": "a character split between two chunks breaks the line that holds it",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-154",
+  "file": "mutation/src/runner.ts",
+  "find": "if (a.problems.length) throw",
+  "replace": "if (a.problems.length > 1) throw",
+  "expect_red": [
+   "TST-316"
+  ],
+  "why": "a list in which no row can be translated in full is read on",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-155",
+  "file": "mutation/src/runner.ts",
+  "find": "const at = resolve(repo, dir);",
+  "replace": "const at = join(repo, dir);",
+  "expect_red": [
+   "TST-276"
+  ],
+  "why": "a ledger outside the repo is not found",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-156",
+  "file": "mutation/src/runner.ts",
+  "find": "m.expect_red.some((t) => out.results[t] === \"fail\")\n    ? \"red\"",
+  "replace": "m.expect_red.every((t) => out.results[t] === \"fail\")\n    ? \"red\"",
+  "expect_red": [
+   "TST-278"
+  ],
+  "why": "a stop at the first red gives another result than the whole run",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-157",
+  "file": "mutation/src/runner.ts",
+  "find": "for (const k of r.unset_env ?? []) delete env[k];",
+  "replace": "",
+  "expect_red": [
+   "TST-286"
+  ],
+  "why": "a variable that the declaration removes still reaches the tests",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-158",
+  "file": "mutation/src/runner.ts",
+  "find": "env: runnerEnv(r, tmp), detached: true,",
+  "replace": "env: runnerEnv(r, tmp), detached: false,",
+  "expect_red": [
+   "TST-235"
+  ],
+  "why": "the group is not stopped at the time limit",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-159",
+  "file": "mutation/src/runner.ts",
+  "find": "cpSync(idx.stdout.trim(), join(root, \".git\", \"index\"));",
+  "replace": "",
+  "expect_red": [
+   "TST-297"
+  ],
+  "why": "the list of files and the status differ in a copy of a worktree",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-160",
+  "file": "mutation/src/mutation-results.ts",
+  "find": "k % n === i - 1",
+  "replace": "k % n <= i - 1",
+  "expect_red": [
+   "TST-227"
+  ],
+  "why": "a target falls into more than one shard",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-160",
+  "file": "mutation/src/mutation-results.ts",
+  "find": "if (i < 1 || i > n) return null;",
+  "replace": "if (i < 1) return null;",
+  "expect_red": [
+   "TST-227"
+  ],
+  "why": "a shard such as 3/2 is accepted and is empty",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-161",
+  "file": "mutation/src/mutation-results.ts",
+  "find": "shards.filter((s) => s.head && s.head !== head)",
+  "replace": "shards.filter((s) => s.head && s.head === \"\")",
+  "expect_red": [
+   "TST-228"
+  ],
+  "why": "results of another commit are put in",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-161",
+  "file": "mutation/src/mutation-results.ts",
+  "find": "add(\"missing\", rows",
+  "replace": "if (!got.size) add(\"missing\", rows",
+  "expect_red": [
+   "TST-228"
+  ],
+  "why": "targets without a result are not noticed",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-161",
+  "file": "mutation/src/mutation-results.ts",
+  "find": "if (problems.length) return",
+  "replace": "if (problems.length > 1) return",
+  "expect_red": [
+   "TST-228"
+  ],
+  "why": "one kind of mismatch alone does not stop the summary",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-161",
+  "file": "mutation/bin/mutation-results.ts",
+  "find": "if (!m.summary) stop(",
+  "replace": "if (!m.summary && !write(out, \"\")) stop(",
+  "expect_red": [
+   "TST-232"
+  ],
+  "why": "an incomplete run removes the earlier summary",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-161",
+  "file": "mutation/src/mutation-results.ts",
+  "find": "add(\"twice\", twice);",
+  "replace": "",
+  "expect_red": [
+   "TST-228"
+  ],
+  "why": "one of two results of the same target is dropped silently",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-161",
+  "file": "mutation/src/mutation-results.ts",
+  "find": "add(\"unknown_key\", unknown);",
+  "replace": "",
+  "expect_red": [
+   "TST-228"
+  ],
+  "why": "a result whose key the ledger does not have is not noticed",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-162",
+  "file": "mutation/src/mutation-results.ts",
+  "find": "return isEquivalent(row) ? \"equivalent\" : \"survived\";",
+  "replace": "return \"equivalent\";",
+  "expect_red": [
+   "TST-229"
+  ],
+  "why": "a target that survived is written as one declared to change nothing",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-162",
+  "file": "mutation/src/mutation-results.ts",
+  "find": "return `not_judged:${result}`;",
+  "replace": "return \"red\";",
+  "expect_red": [
+   "TST-229"
+  ],
+  "why": "a target whose runner died is written as red",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-163",
+  "file": "mutation/bin/mutation-results.ts",
+  "find": "process.exit(m.attention.length ? 1 : 0);",
+  "replace": "process.exit(0);",
+  "expect_red": [
+   "TST-232"
+  ],
+  "why": "the exit code is 0 although a target survived",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-164",
+  "file": "mutation/src/mutation-results.ts",
+  "find": "else none.push(key);",
+  "replace": "else if (kind) none.push(key);",
+  "expect_red": [
+   "TST-231"
+  ],
+  "why": "a changed target is left out of those without a record",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-164",
+  "file": "mutation/src/mutation-results.ts",
+  "find": "const { key: _k, ...content } = row;",
+  "replace": "if (row.key) return row.key; const { key: _k, ...content } = row;",
+  "expect_red": [
+   "TST-231"
+  ],
+  "why": "in a ledger with keys written by hand, a changed target keeps its old red",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-164",
+  "file": "mutation/src/mutation-results.ts",
+  "find": "kind = isEquivalent(r) ? \"equivalent\" : \"survived\";",
+  "replace": "kind = String(kind);",
+  "expect_red": [
+   "TST-231"
+  ],
+  "why": "a target whose declaration was removed is not counted as survived",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-165",
+  "file": "mutation/src/mutation-due.ts",
+  "find": "if (!full) return due(\"full\", \"no_full\", targets);",
+  "replace": "if (!full) return due(\"none\", \"nothing\", []);",
+  "expect_red": [
+   "TST-219"
+  ],
+  "why": "nothing runs in a repo that never had a full run",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-165",
+  "file": "mutation/src/mutation-due.ts",
+  "find": "changed * 100 >= total * LIMITS.percent",
+  "replace": "changed * 100 > total * LIMITS.percent",
+  "expect_red": [
+   "TST-219"
+  ],
+  "why": "exactly 10% does not start a full run",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-165",
+  "file": "mutation/src/mutation-due.ts",
+  "find": "t.files.some((f) => s.files.has(f))",
+  "replace": "s.files.has(t.files[0])",
+  "expect_red": [
+   "TST-219"
+  ],
+  "why": "a change that only weakens a test is not counted",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-165",
+  "file": "mutation/src/mutation-due.ts",
+  "find": "days >= LIMITS.days",
+  "replace": "days > LIMITS.days",
+  "expect_red": [
+   "TST-220"
+  ],
+  "why": "the 7 days end one day late",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-165",
+  "file": "mutation/src/mutation-due.ts",
+  "find": " && changed > 0) return",
+  "replace": ") return",
+  "expect_red": [
+   "TST-220"
+  ],
+  "why": "a full run starts after 7 days although nothing changed",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-165",
+  "file": "mutation/src/mutation-due.ts",
+  "find": "!s.known.has(t.kept) || ",
+  "replace": "",
+  "expect_red": [
+   "TST-221"
+  ],
+  "why": "a new target does not run until the next full run",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-165",
+  "file": "mutation/src/mutation-due.ts",
+  "find": "(t.anyTest && anyTest)",
+  "replace": "false",
+  "expect_red": [
+   "TST-222"
+  ],
+  "why": "a target whose test file is unknown does not run when a test is weakened",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-165",
+  "file": "mutation/src/mutation-due.ts",
+  "find": "if (row.file) return [row.file];",
+  "replace": "",
+  "expect_red": [
+   "TST-223"
+  ],
+  "why": "the file named in the ledger is not used",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-165",
+  "file": "mutation/src/mutation-due.ts",
+  "find": "const pieces = [whole, ...whole.split",
+  "replace": "const pieces = [whole, ...[\"\"].slice(1), ...whole.slice(0, 0).split",
+  "expect_red": [
+   "TST-223"
+  ],
+  "why": "a test whose name is put together at run time is not found",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-165",
+  "file": "mutation/bin/mutation-due.ts",
+  "find": "known: held.length",
+  "replace": "known: held.length < 0",
+  "expect_red": [
+   "TST-224"
+  ],
+  "why": "a new target that already ran is run again every day",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-165",
+  "file": "mutation/bin/mutation-due.ts",
+  "find": "last = { files: changedSince(before),",
+  "replace": "last = { files: full.files,",
+  "expect_red": [
+   "TST-224"
+  ],
+  "why": "a changed target that already ran is run again every day",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-165",
+  "file": "mutation/bin/mutation-due.ts",
+  "find": "key: r.key as string, kept: keptKey(r)",
+  "replace": "key: keptKey(r), kept: keptKey(r)",
+  "expect_red": [
+   "TST-224"
+  ],
+  "why": "the keys written are not the ones the runner looks up",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-165",
+  "file": "mutation/src/mutation-due.ts",
+  "find": "const plain = (s: string): string => s.replace(/\\\\(.)/gs, \"$1\");",
+  "replace": "const plain = (s: string): string => s;",
+  "expect_red": [
+   "TST-223"
+  ],
+  "why": "a test whose name holds a quote is not found in its file",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-165",
+  "file": "mutation/bin/mutation-due.ts",
+  "find": "const stop = (text: string): never => { console.error(text); process.exit(2); };",
+  "replace": "const stop = (text: string): never => { console.error(text); process.exit(0); };",
+  "expect_red": [
+   "TST-224"
+  ],
+  "why": "the exit code says decided although it was not",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-165",
+  "file": "mutation/src/mutation-due.ts",
+  "find": "return at.some(holds) ? at : [...at, ...files.filter(holds)];",
+  "replace": "return at;",
+  "expect_red": [
+   "TST-223"
+  ],
+  "why": "a shared test body that a macro expands is not looked at",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-165",
+  "file": "mutation/src/mutation-due.ts",
+  "find": "files.filter((f) => isTestFile(f) && words",
+  "replace": "files.filter((f) => words",
+  "expect_red": [
+   "TST-223"
+  ],
+  "why": "a file that only mentions the name is taken for the test's file",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-165",
+  "file": "mutation/bin/mutation-due.ts",
+  "find": "\"--name-only\", \"--relative\",",
+  "replace": "\"--name-only\",",
+  "expect_red": [
+   "TST-224"
+  ],
+  "why": "changes are missed when the product lies in a folder below the root of the repo",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-165",
+  "file": "mutation/bin/mutation-due.ts",
+  "find": "{ rmSync(out, { force: true }); throw e; }",
+  "replace": "{ throw e; }",
+  "expect_red": [
+   "TST-224"
+  ],
+  "why": "the key file stays although nothing was decided",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-165",
+  "file": "mutation/bin/mutation-due.ts",
+  "find": " ? new Set(held) :",
+  "replace": " ? new Set([...held, ...full.known]) :",
+  "expect_red": [
+   "TST-224"
+  ],
+  "why": "a target that was removed and put back is not run against the files that changed between",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-166",
+  "file": "mutation/bin/run-mutation.ts",
+  "find": "for (const d of done) if (d.m.key) seconds[d.m.key]",
+  "replace": "for (const d of done) if (d.m.key && d.o.result === \"red\") seconds[d.m.key]",
+  "expect_red": [
+   "TST-253"
+  ],
+  "why": "the seconds of a target that was not red are missing",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-166",
+  "file": "mutation/src/mutation-results.ts",
+  "find": "took.has(r.key!) ? [[keptKey(r)",
+  "replace": "took.has(r.key!) ? [[r.key as string",
+  "expect_red": [
+   "TST-230"
+  ],
+  "why": "the seconds are kept under other keys than the results",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-166",
+  "file": "mutation/bin/mutation-results.ts",
+  "find": "typeof n === \"number\" && Number.isFinite(n)",
+  "replace": "true",
+  "expect_red": [
+   "TST-232"
+  ],
+  "why": "a value that is not a number enters the summary as seconds",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-167",
+  "file": "mutation/bin/run-mutation.ts",
+  "find": "resultJson || baseCache ? headOfTree(src, repo) : null",
+  "replace": "resultJson || baseCache ? headOfTree(src) : null",
+  "expect_red": [
+   "TST-255"
+  ],
+  "why": "the version is not written in a repo that has a tracked symlink",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-167",
+  "file": "mutation/src/base-cache.ts",
+  "find": "[\" T\", \" D\", \"??\"].includes(x.how) && links.has(x.name)",
+  "replace": "[\" T\", \"??\"].includes(x.how) && links.has(x.name)",
+  "expect_red": [
+   "TST-255"
+  ],
+  "why": "the version is not written in a repo that has a symlink to a folder",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-167",
+  "file": "mutation/src/base-cache.ts",
+  "find": "if (there.status !== 0 || there.stdout) return null;",
+  "replace": "if (there.status !== 0) return null;",
+  "expect_red": [
+   "TST-255"
+  ],
+  "why": "a symlink pointed elsewhere does not count as a change",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-167",
+  "file": "mutation/src/base-cache.ts",
+  "find": "if (!names.every((x) =>",
+  "replace": "if (!names.some((x) =>",
+  "expect_red": [
+   "TST-255"
+  ],
+  "why": "with a symlink in the repo, changes of other files are missed",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-167",
+  "file": "mutation/bin/run-mutation.ts",
+  "find": "JSON.stringify({ head: srcHead,",
+  "replace": "JSON.stringify({ head: headOfTree(src, repo),",
+  "expect_red": [
+   "TST-255"
+  ],
+  "why": "a commit made during the run is written as the version that was tested",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-168",
+  "file": "mutation/bin/mutation-due.ts",
+  "find": "  if (only) {\n",
+  "replace": "  if (false) {\n",
+  "expect_red": [
+   "TST-225"
+  ],
+  "why": "a repo without a full run gives every target for a pull request",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-168",
+  "file": "mutation/bin/mutation-due.ts",
+  "find": "const left = git(\"merge-base\", at, \"HEAD\").trim();",
+  "replace": "const left = at;",
+  "expect_red": [
+   "TST-225"
+  ],
+  "why": "what main changed after the branch left it counts as a change of the branch",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-168",
+  "file": "mutation/bin/mutation-due.ts",
+  "find": "const at = commitOf(since);",
+  "replace": "const at = commitOf(since) ?? git(\"rev-list\", \"--max-parents=0\", \"HEAD\").trim();",
+  "expect_red": [
+   "TST-225"
+  ],
+  "why": "an unknown commit gives every target instead of an error",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-169",
+  "file": "mutation/src/select.ts",
+  "find": "    return loadLedger(repo, tmp).mutations as unknown as KeptRow[];",
+  "replace": "    return JSON.parse(readFileSync(join(tmp, \"mutations.json\"), \"utf-8\")) as KeptRow[];",
+  "expect_red": [
+   "TST-226"
+  ],
+  "why": "no key can be read from a ledger of the list form",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-169",
+  "file": "mutation/src/select.ts",
+  "find": " || is.get(m.key as string) === keptKey(m)",
+  "replace": " || true",
+  "expect_red": [
+   "TST-226"
+  ],
+  "why": "a target rewritten under the same id does not count as new",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-169",
+  "file": "mutation/bin/run-mutation.ts",
+  "find": "keysAt(src, changedRef, ledger, decl.mutations)",
+  "replace": "keysAt(src, changedRef, ledger)",
+  "expect_red": [
+   "TST-226"
+  ],
+  "why": "--changed does not take a target rewritten under the same id",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-170",
+  "file": "mutation/src/runner.ts",
+  "find": ", maxRetries: 3, retryDelay: 1000",
+  "replace": "",
+  "expect_red": [
+   "TST-319"
+  ],
+  "why": "a copy is tried only once",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-170",
+  "file": "mutation/src/runner.ts",
+  "find": "    process.stderr.write(`${msg(\"run.copy_left\", { dir, why: (e as Error).message.slice(0, 200) })}\\n`);\n    return false;",
+  "replace": "    throw e;",
+  "expect_red": [
+   "TST-319"
+  ],
+  "why": "a copy that stays changes the result of its target",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-171",
+  "file": "mutation/src/runner.ts",
+  "find": "  try { await rm(dir,",
+  "replace": "  try { rmSync(dir,",
+  "expect_red": [
+   "TST-321"
+  ],
+  "why": "the whole tool waits while a copy is removed",
+  "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-172",
+  "file": "mutation/src/runner.ts",
+  "find": "  for (const p of under) { try { process.kill(p, \"SIGKILL\"); } catch { /* went with the group ／ 組と一緒に終わった */ } }\n",
+  "replace": "",
+  "expect_red": [
+   "TST-320"
+  ],
+  "why": "a descendant in a group of its own goes on after the stop",
+  "by": "mutation-tools-2026-12-28"
  }
 ]

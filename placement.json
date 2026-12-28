@@ -3,7 +3,7 @@
   "rows": [
     {
       "what": { "en": "The mutation testing machinery (harness and checks)", "ja": "変異試験の仕組み（器・点検）" },
-      "where": { "en": "vicara (son-risa/vicara; it reads the ledger from each system's repo)", "ja": "vicara（son-risa/vicara。台帳は各システムの repo から読む）" },
+      "where": { "en": "vicara (son-risa/vicara; it reads the ledger from each system's repo). req-tools holds a copy in `mutation/`; the repos move to it one at a time, and vicara's copy goes last", "ja": "vicara（son-risa/vicara。台帳は各システムの repo から読む）。req-tools の `mutation/` に写しが在り、repo ごとにそちらへ切り替え、vicara の側は最後に消す" },
       "public": { "en": "Public", "ja": "公開" },
       "checks": [{ "repo": "son-risa/vicara", "visibility": "public", "paths": ["packages/core/bin/run-mutation.ts"] }]
     },

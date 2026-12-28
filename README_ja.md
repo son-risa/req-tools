@@ -1,4 +1,4 @@
-<!-- source: README.md@5d461a952d41 -->
+<!-- source: README.md@73bcc89909f0 -->
 # req-tools
 
 要件 7 覧と非機能要件リストの、決まりと道具。どのシステムにも使える汎用の部分と、公開のシステムの照らしの設定を置く。
@@ -43,7 +43,8 @@
 | `.github/workflows/rust-idp-drift.yml` | 毎日、rust-idp の `.vicara/ledger/` と rust-idp の main を drift.ts で照らし、結ばれていないものを job の summary とログに出す。毎日の run と手で起こした run では、issue「rust-idp の台帳にまだ結ばれていないもの（req-tools）」に書く |
 | `site/`・`.github/workflows/pages.yml` | 説明のページ（https://docs.amate.ai/req-tools/、日本語は `site/ja/`）。docs.amate.ai の見た目を使う素の HTML で、main への push で GitHub Pages に載る。workflow は、2 枚のページがあることと、この repo の file へのリンクが在る file を指すことを確かめる |
 | `requirements/`・`.vicara/` | req-tools 自身の要件 7 覧・非機能・要件詳細（`requirements/README.md`）と台帳。走らせ役は `.vicara/node-tap.sh`、照らしの設定は `systems/req-tools/` |
-| `test/` | `npm test`（node 24） |
+| `mutation/` | 変異試験の道具。`bin/run-mutation.ts` は repo の写しを台帳の的ごとに壊し、名指しした試験が赤くなるかを確かめる。`bin/mutation-due.ts` はどの的を走らせるかを決め、`bin/mutation-results.ts` は分けて走らせた結果を 1 つにまとめる。下の「変異試験の道具」を見る |
+| `test/`・`mutation/test/` | `npm test`（node 24）。`mutation/test/` の試験は 1〜2 分かかる |
 
 ## drift.ts の使い方
 
@@ -146,6 +147,22 @@ systems/amate-apple/run.sh <amate-apple の木> [run-mutation の引数 …]
 ```
 
 vicara の道は `VICARA_DIR`（無ければ `~/.claude/plugins/local/vicara`）。台帳は木の `.vicara/ledger/` をそのまま run-mutation に `--ledger` で渡し、書き換えない。有効な約束は文（`text`）を持たず、run-mutation は `detail`（RD-n）だけの札を通す（vicara #408 から）。runners.json の `cmd` は、各システムの repo の `.vicara/` の script を指す。
+
+## 変異試験の道具
+
+`mutation/` には、変異を当てる道具が在る。vicara（`packages/core/`）で作った物を、試験・約束（PRM-103〜PRM-172）・的と一緒に写した。`systems/` の台本と各 repo の workflow は、まだ vicara の側を呼ぶ。repo ごとにこちらへ切り替え、vicara の側は最後に消す。それまでは、片方を直したら、もう片方も直す。
+
+```
+node mutation/bin/run-mutation.ts --repo <repo> (--all | --changed <ref> | -k <text> | --only-keys <file>) [--baseline] [--slice] [--early] [-j <n>] [--result-json <file>]
+node mutation/bin/mutation-due.ts --out <file> [--repo <repo>] [--since <commit>] [--changed-only]
+node mutation/bin/mutation-results.ts pick | merge | check …
+```
+
+- `run-mutation.ts` は repo の写しを取り、写しだけを壊す。台帳は repo の `.vicara/ledger/`（か `--ledger`）から読む。的の前に、答えの決まった的（`mutation/data/anchors.json`）を当て、1 本でも答えが違えば終了値 3 で止まる。終了値 0 は全部の的が赤、1 は赤くならないか判定できない的が在る、2 は引数か台帳の誤り
+- `--production` は、本番の走行の設定（`--baseline`・`--slice`・`--early`・`-j 4`）を足す。それを変える環境変数は、`requirements/data/settings.json` の ST-052〜ST-058
+- 引数は、`mutation/bin/` の各 file の頭の註に在る
+
+試験の遅い台帳は、短い台本を使える。`runners.json` の `slice` に、狙った試験の file を選ぶ命令と、その file だけを走らせる命令を書く。この repo の台帳は、`mutation/test/` にこれを使う（`.vicara/node-tap.sh` の `--plan` と `--from`）。
 
 ## ライセンス
 

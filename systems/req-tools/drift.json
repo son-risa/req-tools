@@ -12,6 +12,17 @@
         "true"
       ],
       "line": "^([a-z-]+\\.test\\.ts > .+)$"
+    },
+    "mutation": {
+      "list": [
+        "sh",
+        "-c",
+        "grep -oE '^test\\(\"([^\"\\\\]|\\\\.)*\"' mutation/test/*.test.ts | sed -E -e 's#^mutation/test/([^:]+):test\\(\"(.*)\"$#mutation/\\1 > \\2#' -e 's#\\\\(.)#\\1#g'"
+      ],
+      "ignored": [
+        "true"
+      ],
+      "line": "^(mutation/[a-z-]+\\.test\\.ts > .+)$"
     }
   },
   "skipped": "回らない印（node の skip・todo は拾っていない）",
@@ -34,7 +45,28 @@
     "rules/build.ts",
     "systems/req-tools/run.sh",
     "systems/rust-idp/run.sh",
-    "systems/amate-apple/run.sh"
+    "systems/amate-apple/run.sh",
+    "mutation/bin/mutation-due.ts",
+    "mutation/bin/mutation-results.ts",
+    "mutation/bin/run-mutation.ts",
+    "mutation/src/amate-runners.ts",
+    "mutation/src/anchors.ts",
+    "mutation/src/base-cache.ts",
+    "mutation/src/contract-adapter.ts",
+    "mutation/src/ledger.ts",
+    "mutation/src/line-adapter.ts",
+    "mutation/src/load.ts",
+    "mutation/src/messages.ts",
+    "mutation/src/mutation-due.ts",
+    "mutation/src/mutation-results.ts",
+    "mutation/src/promises.ts",
+    "mutation/src/record.ts",
+    "mutation/src/requires.ts",
+    "mutation/src/runner-record.ts",
+    "mutation/src/runner.ts",
+    "mutation/src/select.ts",
+    "mutation/src/target.ts",
+    "mutation/data/anchors.json"
   ],
   "newRoutes": {
     "show": "all"

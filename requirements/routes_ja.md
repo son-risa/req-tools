@@ -1,4 +1,4 @@
-<!-- source: routes.md@f60a3e53f133 -->
+<!-- source: routes.md@4675c008f528 -->
 # 入口の一覧（経路）
 
 CLI の道具の入口を、links.ts と drift.ts の「経路」として並べる。元は `requirements/inventory.sh` の「1. 入口」。
@@ -36,6 +36,13 @@ CLI の道具の入口を、links.ts と drift.ts の「経路」として並べ
 | `cli placement-check.ts` |
 | `cli source-check.ts` |
 | `cli source-check.ts --write` |
+| `cli mutation/bin/run-mutation.ts` |
+| `cli mutation/bin/run-mutation.ts --result-json` |
+| `cli mutation/bin/mutation-due.ts` |
+| `cli mutation/bin/mutation-due.ts --changed-only` |
+| `cli mutation/bin/mutation-results.ts pick` |
+| `cli mutation/bin/mutation-results.ts merge` |
+| `cli mutation/bin/mutation-results.ts check` |
 | `sh systems/rust-idp/run.sh` |
 | `sh systems/amate-apple/run.sh` |
 | `sh systems/req-tools/run.sh` |
