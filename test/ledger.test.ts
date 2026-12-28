@@ -495,6 +495,10 @@ test("an a_tests title is confirmed only through the test's own live code: comme
     ["extends-paren", false, [`class A extends ("zq probe", ${F.slice(0, -1)}, B) {}`]],
     ["each-call", true, [`test.each([1])("zq probe", () => { ${F} });`]],
     ["each-space-call", true, [`test.each ([1])("zq probe", () => { ${F} });`]],
+    // A blank between a name and the title's "(" means no call, whatever the word: the list of keywords cannot be whole.
+    ["space-call", false, [`test ("zq probe", () => { ${F} });`]],
+    ["with-paren", false, [`with ("zq probe", ${F.slice(0, -1)}) {}`]],
+    ["with-nospace", false, [`with("zq probe", ${F.slice(0, -1)}) {}`]],
   ];
   const other: [string, string, boolean, string][] = [
     ["tsx-plain", "zq probe", false, `test("zq probe", () => { ${F} });\n`],
@@ -544,6 +548,12 @@ test("an a_tests title is confirmed only through the test's own live code: comme
     ["ts-crlf-plain", "zq probe", true, `test("zq probe", () => {\r\n    ${F}\r\n});\r\n`],
     ["rs-break-paren", "zq probe", false, `fn f() {\n    loop { break ("zq probe", c.post("/token").header("cookie", "s")); }\n}\n`],
     ["rs-const-generic-return", "zq_probe", false, `#[test]\nfn zq_probe() -> Arr<{ c.post("/token").header("cookie", "s"); 3 }> {\n}\n`],
+    ["rs-mut-paren", "zq probe", false, `fn f() {\n    let r = &mut ("zq probe", c.post("/token").header("cookie", "s"));\n}\n`],
+    ["rs-label-break", "zq probe", false, `fn f() {\n    'outer: loop { break 'outer ("zq probe", c.post("/token").header("cookie", "s")); }\n}\n`],
+    ["rs-label-nospace", "zq probe", false, `fn f() {\n    'outer: loop { break 'outer("zq probe", c.post("/token").header("cookie", "s")); }\n}\n`],
+    ["rs-long-label", "zq probe", false, `fn f() {\n    'a_label_that_is_longer_than_thirty_two_chars: loop { break 'a_label_that_is_longer_than_thirty_two_chars("zq probe", c.post("/token").header("cookie", "s")); }\n}\n`],
+    ["rs-long-call", "zq probe", true, `fn f() {\n    check_a_helper_whose_name_is_longer_than_thirty_two("zq probe", c.post("/token").header("cookie", "s"));\n}\n`],
+    ["rs-call-plain", "zq probe", true, `fn f() {\n    check("zq probe", c.post("/token").header("cookie", "s"));\n}\n`],
     ["swift-try-paren", "zq probe", false, `func f() {\n    try ("zq probe", post("/token", cookie: c))\n}\n`],
     ["rs-where-newline", "zq_probe", true, `#[test]\nfn zq_probe<T>() -> R<T>\nwhere\n    T: Debug,\n{\n    c.post("/token").header("cookie", "s");\n}\n`],
     ["go-raw-backslash", "TestZqProbe", false, "func TestZqProbe(t *testing.T) {\n\tre := `a\\d`\n\thttp.Post(\"/token\", `cookie`)\n}\n"],

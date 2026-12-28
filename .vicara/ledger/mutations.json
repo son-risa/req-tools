@@ -3553,7 +3553,7 @@
  {
   "promise": "PRM-98",
   "file": "ledger.ts",
-  "find": "    if (!callsSomething(bare, k)) return undefined;",
+  "find": "    if (!callsSomething(bare, k, k < j - 1)) return undefined;",
   "replace": "",
   "expect_red": [
    "TST-176"
@@ -3564,12 +3564,45 @@
  {
   "promise": "PRM-98",
   "file": "ledger.ts",
-  "find": "    if (name !== undefined) return !notCallee.test(name);",
-  "replace": "    if (name !== undefined) return true;",
+  "find": "    if (start < k) return !(n === 0 && gap) && bare[start] !== \"'\" && !notCallee.test(bare.slice(start + 1, k + 1));",
+  "replace": "    if (start < k) return true;",
   "expect_red": [
    "TST-176"
   ],
   "why": "a keyword such as return in front of the \"(\" is read as the name of a called function",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "return !(n === 0 && gap) && bare",
+  "replace": "return bare",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a name with a blank before the title's \"(\", such as mut ( or with (, is read as a called function",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": " && bare[start] !== \"'\" && ",
+  "replace": " && ",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a Rust label in front of the \"(\", as in break 'outer(, is read as a called function",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "    while (start >= 0 && /[\\w$]/.test(bare[start])) start--;",
+  "replace": "    while (start >= 0 && start > k - 31 && /[\\w$]/.test(bare[start])) start--;",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a Rust label longer than 31 characters is cut short, so the \"'\" before it is missed and the label is read as a called function",
   "by": "ledger-2026-12-28"
  },
  {
@@ -3696,7 +3729,7 @@
  {
   "promise": "PRM-98",
   "file": "ledger.ts",
-  "find": "|default|extends|implements|try|break|continue|async|defer|go|as|is|where|loop)$/",
+  "find": "|default|extends|implements|try|break|continue|async|defer|go|as|is|where|loop|with|mut|ref|move|dyn|impl)$/",
   "replace": ")$/",
   "expect_red": [
    "TST-176"

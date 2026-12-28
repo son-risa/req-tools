@@ -346,13 +346,14 @@ const functionOpen = (bare: string, at: number, lang: string): number => {
 };
 
 /** Words that put a "(" in front of an expression without calling anything, so a quoted title after them is not the first argument of a call. */
-const notCallee = /^(?:return|typeof|void|await|yield|in|of|case|delete|throw|instanceof|new|else|do|if|while|for|switch|match|guard|catch|let|const|var|and|or|not|default|extends|implements|try|break|continue|async|defer|go|as|is|where|loop)$/;
+const notCallee = /^(?:return|typeof|void|await|yield|in|of|case|delete|throw|instanceof|new|else|do|if|while|for|switch|match|guard|catch|let|const|var|and|or|not|default|extends|implements|try|break|continue|async|defer|go|as|is|where|loop|with|mut|ref|move|dyn|impl)$/;
 
-/** Whether the "(" whose last non-blank character before it is at `k` in `bare` calls something: a name that is not a keyword, or a ")" or "]" whose own opening bracket follows such a name, as in each(table)("title", ...). A ")" after if, while or for, or after no name at all, does not call. */
-const callsSomething = (bare: string, k: number): boolean => {
+/** Whether the "(" whose last non-blank character before it is at `k` in `bare` calls something: a name that is not a keyword, or a ")" or "]" whose own opening bracket follows such a name, as in each(table)("title", ...). A ")" after if, while or for, or after no name at all, does not call. A name with a blank between it and the title's own "(", as in `mut (` or `with (`, does not call either: the list of keywords cannot be whole, and a test call is written without the blank. A name right after "'", such as a Rust label in break 'outer (, does not call. */
+const callsSomething = (bare: string, k: number, gap: boolean): boolean => {
   for (let n = 0; n < 8 && k >= 0; n++) {
-    const name = /[\w$]+$/.exec(bare.slice(Math.max(0, k - 30), k + 1))?.[0];
-    if (name !== undefined) return !notCallee.test(name);
+    let start = k;
+    while (start >= 0 && /[\w$]/.test(bare[start])) start--;
+    if (start < k) return !(n === 0 && gap) && bare[start] !== "'" && !notCallee.test(bare.slice(start + 1, k + 1));
     if (bare[k] !== ")" && bare[k] !== "]") return false;
     let depth = 0;
     let o = k;
@@ -378,7 +379,7 @@ const testSpan = (code: string, bare: string, at: number, length: number, lang: 
     if (bare[j] !== "(") return undefined;
     let k = j - 1;
     while (k >= 0 && /[ \t]/.test(bare[k])) k--;
-    if (!callsSomething(bare, k)) return undefined;
+    if (!callsSomething(bare, k, k < j - 1)) return undefined;
     const end = closing(bare, j);
     return end < 0 ? undefined : [at + length + 1, end + 1];
   }
