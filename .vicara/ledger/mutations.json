@@ -3553,7 +3553,7 @@
  {
   "promise": "PRM-98",
   "file": "ledger.ts",
-  "find": "    if (!callsSomething(bare, k)) return undefined;",
+  "find": "    if (!callsSomething(bare, k, k < j - 1)) return undefined;",
   "replace": "",
   "expect_red": [
    "TST-176"
@@ -3564,12 +3564,34 @@
  {
   "promise": "PRM-98",
   "file": "ledger.ts",
-  "find": "    if (name !== undefined) return !notCallee.test(name);",
+  "find": "    if (name !== undefined) return !(n === 0 && gap) && bare[k - name.length] !== \"'\" && !notCallee.test(name);",
   "replace": "    if (name !== undefined) return true;",
   "expect_red": [
    "TST-176"
   ],
   "why": "a keyword such as return in front of the \"(\" is read as the name of a called function",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "return !(n === 0 && gap) && bare",
+  "replace": "return bare",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a name with a blank before the title's \"(\", such as mut ( or with (, is read as a called function",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": " && bare[k - name.length] !== \"'\" && ",
+  "replace": " && ",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a Rust label in front of the \"(\", as in break 'outer(, is read as a called function",
   "by": "ledger-2026-12-28"
  },
  {
