@@ -3295,34 +3295,80 @@
  {
   "promise": "PRM-98",
   "file": "ledger.ts",
-  "find": "open >= 0 && opensFunction(text.slice(end, open))",
-  "replace": "open >= 0",
+  "find": "code += gap;",
+  "replace": "code += text.slice(i, end);",
   "expect_red": [
-   "TST-175"
+   "TST-175",
+   "TST-176"
   ],
-  "why": "a helper without a block of its own takes a later block, and an entrance there confirms the title",
+  "why": "an entrance, a definition or a whole test written only in a comment confirms the title",
   "by": "ledger-2026-12-28"
  },
  {
   "promise": "PRM-98",
   "file": "ledger.ts",
-  "find": "kept += text.slice(start, i);\n      start = i = nl;",
-  "replace": "i = nl;",
+  "find": "const regex = !rust && ch === \"/\"",
+  "replace": "const regex = false && ch === \"/\"",
   "expect_red": [
-   "TST-175"
+   "TST-176"
   ],
-  "why": "an entrance written only in a // comment confirms the title",
+  "why": "a bracket or slashes inside a regular expression literal are read as code",
   "by": "ledger-2026-12-28"
  },
  {
   "promise": "PRM-98",
   "file": "ledger.ts",
-  "find": "kept += text.slice(start, i) + \" \";\n      start = end + 2;\n      i = end + 1;",
-  "replace": "i = end + 1;",
+  "find": "if (rust && ch === \"'\")",
+  "replace": "if (false && ch === \"'\")",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a Rust lifetime is read as the start of a string",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (best === undefined || d.index < at) best",
+  "replace": "if (best === undefined) best",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a called helper is read from the first definition of its name, not the nearest one before the call",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "return end < 0 ? undefined : [j, end + 1];",
+  "replace": "return end < 0 ? undefined : [j, code.length];",
+  "expect_red": [
+   "TST-175",
+   "TST-176"
+  ],
+  "why": "a test runs on past its own call into the tests after it",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (bare[i] === \"{\") group();",
+  "replace": "",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "the braces of an object return type are taken as the body of the function",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "const n = occurrences(code, name);",
+  "replace": "const n = occurrences(text, name);",
   "expect_red": [
    "TST-175"
   ],
-  "why": "an entrance written only in a /* */ comment confirms the title",
+  "why": "a title that also occurs in a comment is counted twice",
   "by": "ledger-2026-12-28"
  }
 ]

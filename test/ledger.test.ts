@@ -384,6 +384,7 @@ test("countLedger counts a promise as entered only through an a_tests title the 
     '  expect(parse("a")).toEqual({ a: "}" });',
     "});",
     'test("bare fetch", async () => { await fetch("/x"); });',
+    'test("twice", () => {});',
     'test("twice", () => {}); // twice',
   ].join("\n");
   writeFileSync(join(base, "t", "server.test.ts"), server);
@@ -456,6 +457,66 @@ test("countLedger counts a promise as entered only through an a_tests title the 
       writeFileSync(join(dir, "test-index.json"), JSON.stringify({ ...idx, _entrances: bad }));
       assert.throws(() => countLedger(dir), /_entrances/);
     }
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("an a_tests title is confirmed only through live code: comments, strings and regex literals are blanked, and a helper is read from its nearest definition", () => {
+  const F = 'fetch("/z", { headers: { cookie: "s=1" } });';
+  const T = 'test("zq probe", ';
+  const ts: [string, boolean, string[]][] = [
+    ["direct", true, [`${T}() => { ${F} });`]],
+    ["comment-def-first", false, [`// const h = () => { ${F} };`, "const h = () => { expect(1).toBe(1); };", `${T}() => { h(); });`]],
+    ["comment-def-after", false, [`${T}() => { h(); });`, `// const h = () => { ${F} };`, "const h = () => 1;"]],
+    ["test-commented", false, [`// ${T}() => { ${F} });`]],
+    ["comment-brace", false, ['describe("d", () => {', `  ${T}/* { */ () => { expect(1).toBe(1); });`, `  test("o", () => { ${F} });`, "});"]],
+    ["arrow-comment", false, [`${T}() => /* { fetch(u, { cookie }) } */ expect(1).toBe(1));`]],
+    ["iife", false, [`${T}() => { h(); });`, `const h = (() => { ${F} return () => 1; })();`]],
+    ["dup-helper", false, ['describe("a", () => {', `  const go = async () => { await ${F} };`, '  test("a1", async () => { await go(); });', "});", 'describe("b", () => {', "  const go = async () => { expect(1).toBe(1); };", `  ${T}async () => { await go(); });`, "});"]],
+    ["return-type", false, [`${T}() => { h(); });`, "function h(): { fetch(u: string, o: { cookie: string }): void } { return c; }"]],
+    ["let-then-paren", false, ["let h", `(function () { ${F} })();`, `${T}() => { h = mk; h(); });`]],
+    ["plain-function", true, [`${T}() => { h(); });`, `function h() { ${F} }`]],
+    ["destructured", true, [`${T}async () => { await h({ page }); });`, `const h = async ({ page }) => { await ${F} };`]],
+    ["default-param", true, [`${T}() => { h(); });`, `function h(url = "/z") { ${F} }`]],
+    ["typed-param", true, [`${T}() => { h(f); });`, `function h(cb: () => void) { ${F} }`]],
+    ["generic-arrow", true, [`${T}() => { h(1); });`, `const h = <T,>(x: T) => { ${F} };`]],
+    ["object-type-param", true, [`${T}() => { h(o); });`, `function h(o: { a: string }) { ${F} }`]],
+    ["let-function", true, [`${T}() => { h(); });`, `let h = function () { ${F} };`]],
+    ["async-generator", true, [`${T}() => { h(); });`, `var h = async function* g() { ${F} };`]],
+    ["expression-arrow", false, [`${T}() => { h(); });`, "const h = () => 1;", `function other() { ${F} }`]],
+    ["def-before", true, [`const go = async (url = "/") => { await ${F} };`, `${T}async () => { await go(); });`]],
+    ["regex-slashes", false, ['describe("d", () => {', `  ${T}() => { expect(s).toMatch(/^https:\\/\\//); });`, `  test("u", () => { ${F} });`, "});"]],
+    ["regex-brace", true, [`${T}() => { expect(s).toMatch(/[}]/); ${F} });`]],
+    ["braceless-test", false, [`${T}() => expect(1).toBe(1));`, `test("u", () => { ${F} });`]],
+  ];
+  const other: [string, string, boolean, string][] = [
+    ["rs-lifetime-helper", "zq_probe", true, `#[test]\nfn zq_probe() {\n    signin(&client);\n}\nfn signin<'a>(c: &'a Client) -> Result<(), E> where E: Debug {\n    c.post("/token").header("cookie", "s");\n}\n`],
+    ["rs-static", "zq_probe", false, `#[test]\nfn zq_probe() {\n    let x: &'static str = "a";\n}\n#[test]\nfn other() { c.post("/token").header("cookie", "s"); }\n`],
+    ["go-results", "TestZqProbe", true, "func TestZqProbe(t *testing.T) {\n\tsignin(t)\n}\nfunc signin(t *testing.T) (int, error) {\n\thttp.Post(\"/token\", `cookie`)\n\treturn 0, nil\n}\n"],
+    ["swift-dict", "testZqProbe", true, `func testZqProbe() {\n    signIn()\n}\nfunc signIn() -> [String: Int] {\n    post("/token", cookie: c)\n}\n`],
+  ];
+  const base = realpathSync(mkdtempSync(join(tmpdir(), "ledger-")));
+  const dir = join(base, ".vicara", "ledger");
+  mkdirSync(dir, { recursive: true });
+  mkdirSync(join(base, "t"));
+  const promises: Record<string, unknown> = {};
+  const tests: Record<string, unknown> = {};
+  const index: Record<string, unknown> = { _entrances: [{ call: "\\bfetch\\(|\\.post\\(|http\\.Post\\(|\\bpost\\(", with: ["cookie"] }] };
+  const all: [string, string, boolean, string][] = [
+    ...ts.map(([n, want, lines]): [string, string, boolean, string] => [`t/${n}.test.ts`, "zq probe", want, lines.join("\n") + "\n"]),
+    ...other.map(([n, title, want, src]): [string, string, boolean, string] => [`t/${n}.${n.split("-")[0]}`, title, want, src]),
+  ];
+  all.forEach(([f, title, , src], i) => {
+    writeFileSync(join(base, f), src);
+    promises[`PRM-${i + 1}`] = { state: "active", en: f, ja: f };
+    tests[`TST-${i + 1}`] = { name: title, file: f, promises: [`PRM-${i + 1}`] };
+    index[f] = { kind: "C", a_tests: [title] };
+  });
+  for (const [name, data] of Object.entries({ "promises.json": promises, "tests.json": tests, "test-index.json": index })) writeFileSync(join(dir, name), JSON.stringify(data));
+  try {
+    const unproven = countLedger(dir).aTestsUnproven.map((s: string) => s.slice(0, s.indexOf(":")));
+    for (const [f, , want] of all) assert.equal(!unproven.includes(f), want, f);
   } finally {
     rmSync(base, { recursive: true, force: true });
   }

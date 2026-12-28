@@ -193,75 +193,191 @@ const occurrences = (text: string, needle: string): number => {
   return n;
 };
 
-/** The braced block that starts at the first "{" after `from`, skipping strings that close on their line, template literals, // comments and /* *\/ comments, with its comments left out; undefined when none closes. */
-const braceBody = (text: string, from: number): string | undefined => {
-  const open = text.indexOf("{", from);
-  if (open < 0) return undefined;
-  let depth = 0;
-  let kept = "";
-  let start = open;
-  for (let i = open; i < text.length; i++) {
+/** Two copies of `text` with the same length and lines: `code` with comments blanked, and `bare` with the insides of strings and regular expression literals blanked as well. A quote that does not close is plain text; a "/" opens a regular expression only after an operator or at the start; in Rust a "'" opens only a character literal, so a lifetime stays code, and a string may run over lines. */
+const masks = (text: string, rust: boolean): { code: string; bare: string } => {
+  let code = "";
+  let bare = "";
+  const blank = (s: string): string => s.replace(/[^\n]/g, " ");
+  for (let i = 0; i < text.length; ) {
     const ch = text[i];
-    if (ch === '"' || ch === "'" || ch === "`") {
-      let j = i + 1;
-      while (j < text.length && text[j] !== ch && (ch === "`" || text[j] !== "\n")) j += text[j] === "\\" ? 2 : 1;
-      if (j < text.length && text[j] === ch) i = j;
+    const next = text[i + 1];
+    if (ch === "/" && (next === "/" || next === "*")) {
+      const stop = next === "/" ? text.indexOf("\n", i) : text.indexOf("*/", i + 2);
+      const end = stop < 0 ? text.length : next === "/" ? stop : stop + 2;
+      const gap = blank(text.slice(i, end));
+      code += gap;
+      bare += gap;
+      i = end;
       continue;
     }
-    if (ch === "/" && text[i + 1] === "/") {
-      const nl = text.indexOf("\n", i);
-      if (nl < 0) return undefined;
-      kept += text.slice(start, i);
-      start = i = nl;
+    const before = code.slice(-8).trimEnd();
+    const regex = !rust && ch === "/" && (before === "" || /[(,=:[!&|?{};+\-*%<>~^]$|\breturn$/.test(before));
+    let end = -1;
+    if (rust && ch === "'") {
+      const m = /^'(?:\\u\{[0-9a-fA-F]+\}|\\.|[^\\'\n])'/.exec(text.slice(i, i + 12));
+      if (m) end = i + m[0].length - 1;
+    } else if (ch === '"' || ch === "'" || ch === "`" || regex) {
+      let inClass = false;
+      for (let j = i + 1; j < text.length; j++) {
+        const c = text[j];
+        if (c === "\\") {
+          j++;
+          continue;
+        }
+        if (c === "\n" && ch !== "`" && !(rust && ch === '"')) break;
+        if (regex && c === "[") inClass = true;
+        else if (regex && c === "]") inClass = false;
+        else if (c === ch && !inClass) {
+          end = j;
+          break;
+        }
+      }
+    }
+    if (end < 0) {
+      code += ch;
+      bare += ch;
+      i++;
       continue;
     }
-    if (ch === "/" && text[i + 1] === "*") {
-      const end = text.indexOf("*/", i + 2);
-      if (end < 0) return undefined;
-      kept += text.slice(start, i) + " ";
-      start = end + 2;
-      i = end + 1;
-      continue;
-    }
-    if (ch === "{") depth++;
-    else if (ch === "}" && --depth === 0) return kept + text.slice(start, i + 1);
+    code += text.slice(i, end + 1);
+    bare += ch + blank(text.slice(i + 1, end)) + text[end];
+    i = end + 1;
   }
-  return undefined;
+  return { code, bare };
 };
 
-/** Whether the first "{" after a definition's name opens that function's own block; `gap` is the text between the name and that "{". */
-const opensFunction = (gap: string): boolean =>
-  /^\s*(?::[^;=]*)?=\s*(?:async\s+)?(?:\([^;=]*\)|[A-Za-z_$][\w$]*)\s*(?::[^;=]*)?=>\s*$/.test(gap) ||
-  /^\s*(?::[^;=]*)?=\s*(?:async\s+)?function\b\s*\*?\s*[\w$]*\s*\([^;=]*\)[^;=]*$/.test(gap) ||
-  /^\s*\*?\s*(?:<[^;={]*>)?\s*\([^;=]*\)[^;={]*$/.test(gap);
+/** The index of the bracket that closes the "(", "[" or "{" at `open` in `bare`, or -1 when none does. */
+const closing = (bare: string, open: number): number => {
+  const pair: Record<string, string> = { "(": ")", "[": "]", "{": "}" };
+  const stack: string[] = [];
+  for (let i = open; i < bare.length; i++) {
+    const c = bare[i];
+    if (c in pair) stack.push(pair[c]);
+    else if (c === ")" || c === "]" || c === "}") {
+      if (stack.pop() !== c) return -1;
+      if (stack.length === 0) return i;
+    }
+  }
+  return -1;
+};
+
+/** Where the "{" of the function whose name ends at `at` in `bare` opens, or -1 when the name is not one of a function with a braced body. `bound` is for a name after const, let or var, which must be bound with "=" to an arrow function or a function expression. */
+const functionOpen = (bare: string, at: number, bound: boolean): number => {
+  let i = at;
+  const ws = (): void => {
+    while (i < bare.length && /\s/.test(bare[i])) i++;
+  };
+  const word = (w: RegExp): boolean => {
+    const m = w.exec(bare.slice(i, i + 80));
+    if (m) i += m[0].length;
+    ws();
+    return m !== null;
+  };
+  const group = (): boolean => {
+    if (bare[i] !== "(" && bare[i] !== "{" && bare[i] !== "[") return false;
+    const end = closing(bare, i);
+    if (end < 0) return false;
+    i = end + 1;
+    ws();
+    return true;
+  };
+  /** Skips a type up to `stop` at the same depth; false at ";" or the end. */
+  const typeTo = (stop: RegExp): boolean => {
+    while (i < bare.length && !stop.test(bare.slice(i, i + 2))) {
+      if (bare[i] === ";") return false;
+      if (!group()) i++;
+    }
+    return i < bare.length;
+  };
+  /** After a declared function's name: its type parameters, parameters, return type and "{". */
+  const declared = (): number => {
+    word(/^<[^()<>{};=]*(?:<[^()<>{};=]*>[^()<>{};=]*)*>/);
+    if (bare[i] !== "(" || !group()) return -1;
+    if (bare[i] === ":") {
+      i++;
+      ws();
+      if (bare[i] === "{") group();
+    }
+    if (!typeTo(/^\{/)) return -1;
+    return i;
+  };
+  ws();
+  if (!bound) return declared();
+  if (bare[i] === ":") {
+    i++;
+    if (!typeTo(/^=[^>=]/)) return -1;
+  }
+  if (bare[i] !== "=" || bare[i + 1] === "=" || bare[i + 1] === ">") return -1;
+  i++;
+  ws();
+  word(/^async\b/);
+  if (word(/^function\b/)) {
+    word(/^\*/);
+    word(/^[A-Za-z_$][\w$]*/);
+    return declared();
+  }
+  word(/^<[^()<>{};=]*(?:<[^()<>{};=]*>[^()<>{};=]*)*>/);
+  if (!(bare[i] === "(" ? group() : word(/^[A-Za-z_$][\w$]*/))) return -1;
+  if (bare[i] === ":") {
+    i++;
+    if (!typeTo(/^=>/)) return -1;
+  }
+  if (!bare.startsWith("=>", i)) return -1;
+  i += 2;
+  ws();
+  return bare[i] === "{" ? i : -1;
+};
 
 const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-/** The body of a test and of the same file's functions it calls, directly or through each other. */
-const testScope = (text: string, body: string): string => {
+/** The text of a test and of the same file's functions it calls, directly or through each other; `parts` are [start, end] spans of `code`. For each called name the nearest definition before the call is taken, or else the first after it. */
+const testScope = (code: string, bare: string, test: [number, number]): string => {
   const seen = new Set<string>();
-  const parts = [body];
+  const parts: [number, number][] = [test];
   for (let k = 0; k < parts.length; k++) {
-    for (const m of parts[k].matchAll(/\b([A-Za-z_$][\w$]*)\s*\(/g)) {
+    const [from, to] = parts[k];
+    for (const m of bare.slice(from, to).matchAll(/\b([A-Za-z_$][\w$]*)\s*\(/g)) {
       const name = m[1];
       if (seen.has(name)) continue;
       seen.add(name);
-      const def = new RegExp(`(?:\\bfunction\\s*\\*?\\s*|\\b(?:const|let|var)\\s+|\\bfn\\s+|\\bfunc\\s+)${escape(name)}\\b`).exec(text);
-      const end = def ? def.index + def[0].length : -1;
-      const open = def ? text.indexOf("{", end) : -1;
-      const helper = open >= 0 && opensFunction(text.slice(end, open)) ? braceBody(text, open) : undefined;
-      if (helper !== undefined) parts.push(helper);
+      const at = from + m.index;
+      let best: [number, number] | undefined;
+      for (const d of bare.matchAll(new RegExp(`(?:\\bfunction\\s*\\*?\\s*|\\b(const|let|var)\\s+|\\bfn\\s+|\\bfunc\\s+)${escape(name)}\\b`, "g"))) {
+        const open = functionOpen(bare, d.index + d[0].length, d[1] !== undefined);
+        const end = open < 0 ? -1 : closing(bare, open);
+        if (end < 0) continue;
+        if (best === undefined || d.index < at) best = [open, end + 1];
+        if (d.index >= at) break;
+      }
+      if (best !== undefined) parts.push(best);
     }
   }
-  return parts.join("\n");
+  return parts.map(([a, b]) => code.slice(a, b)).join("\n");
 };
 
-/** Why the machine cannot confirm `name` in `text` as an entrance test, or undefined when it can. */
-const unproven = (text: string, name: string, ways: Entrance[]): string | undefined => {
-  const n = occurrences(text, name);
+/** The span of the test whose title starts at `at`: the arguments of the call when the title is a string argument, such as test("title", ...), or else the braced body of the function the title names, such as fn title() {...}. */
+const testSpan = (code: string, bare: string, at: number, length: number): [number, number] | undefined => {
+  let j = at - 1;
+  while (j >= 0 && /\s/.test(bare[j])) j--;
+  if (j >= 0 && /["'`]/.test(bare[j])) {
+    j--;
+    while (j >= 0 && /\s/.test(bare[j])) j--;
+    if (bare[j] !== "(") return undefined;
+    const end = closing(bare, j);
+    return end < 0 ? undefined : [j, end + 1];
+  }
+  const open = functionOpen(bare, at + length, false);
+  const end = open < 0 ? -1 : closing(bare, open);
+  return end < 0 ? undefined : [open, end + 1];
+};
+
+/** Why the machine cannot confirm `name` in `text` as an entrance test, or undefined when it can. Comments are blanked first, so a title, a definition or an entrance in a comment counts for nothing. */
+const unproven = (text: string, name: string, ways: Entrance[], rust: boolean): string | undefined => {
+  const { code, bare } = masks(text, rust);
+  const n = occurrences(code, name);
   if (n !== 1) return `title found ${n} times`;
-  const body = braceBody(text, text.indexOf(name) + name.length);
-  if (body === undefined) return "no braced body after the title";
-  const scope = testScope(text, body);
+  const span = testSpan(code, bare, code.indexOf(name), name.length);
+  if (span === undefined) return "no call or braced body for the title";
+  const scope = testScope(code, bare, span);
   const way = ways.find((e) => e.call.test(scope) && (e.with.length === 0 || e.with.some((w) => w.test(scope))));
   if (way) return undefined;
   return ways.some((e) => e.call.test(scope)) ? "calls an entrance without what _entrances requires with it" : "calls no entrance listed in _entrances";
@@ -319,7 +435,7 @@ export function countLedger(dir: string, root = dirname(dirname(resolve(dir)))):
     }
     const text = inside(k) ? readFileSync(join(root, k), "utf8") : undefined;
     for (const name of t.a_tests as string[]) {
-      const why = text === undefined ? "file missing" : ways.length === 0 ? "no _entrances in test-index.json" : unproven(text, name, ways);
+      const why = text === undefined ? "file missing" : ways.length === 0 ? "no _entrances in test-index.json" : unproven(text, name, ways, k.endsWith(".rs"));
       if (why === undefined) proven.add(`${norm(k)}\u0000${name}`);
       else aTestsUnproven.push(`${k}: ${name}: ${why}`);
     }

@@ -5,8 +5,8 @@
   "promises": {
    "active": 97
   },
-  "tests": 174,
-  "mutations": 301,
+  "tests": 175,
+  "mutations": 305,
   "requirementDetails": 97,
   "nonfunctional": 9,
   "routes": 49,
@@ -720,8 +720,8 @@
    "id": "PRM-98",
    "state": "active",
    "detail": "RD-98",
-   "en": "ledger.ts counts an active promise tied only to B-D tests as entered only when it names by title a test listed in its file's a_tests whose title occurs once in that file and whose braced block, with the same-file functions it calls, matches a call of _entrances and one of that entrance's with; it takes a no_entry given on index entries only when every tied file carries a valid one and none is A; and it counts and names under a_test_unproven every a_tests title it cannot confirm.",
-   "ja": "ledger.ts は、B〜D の試験とだけ結ばれた有効な約束を、題で名指しした試験が、その file の a_tests に載り、題が file にちょうど 1 回現れ、その波括弧の塊と、そこから呼ぶ同じ file の関数が、_entrances のどれかの call とその入口の with のどれかに合うときだけ、入口ありと数える。索引の項目に書いた no_entry は、結んだ file のすべてが正しい no_entry を持ち、A が 1 つも無いときだけ理由とする。確かめられない a_tests の題は a_test_unproven に数え、名を出す"
+   "en": "ledger.ts counts an active promise tied only to B-D tests as entered only when it names by title a test listed in its file's a_tests whose title occurs once in that file's code outside comments and whose test (the arguments of the call the title is given to, or the braced block of the function it names), with the same-file functions it calls read from their nearest definition, matches a call of _entrances and one of that entrance's with; it takes a no_entry given on index entries only when every tied file carries a valid one and none is A; and it counts and names under a_test_unproven every a_tests title it cannot confirm.",
+   "ja": "ledger.ts は、B〜D の試験とだけ結ばれた有効な約束を、題で名指しした試験が、その file の a_tests に載り、題が注の外のコードにちょうど 1 回現れ、その試験（題を渡した呼び出しの引数か、題が名指す関数の波括弧の塊）と、そこから呼ぶ同じ file の関数（最も近い定義から読む）が、_entrances のどれかの call とその入口の with のどれかに合うときだけ、入口ありと数える。索引の項目に書いた no_entry は、結んだ file のすべてが正しい no_entry を持ち、A が 1 つも無いときだけ理由とする。確かめられない a_tests の題は a_test_unproven に数え、名を出す"
   }
  ]
 }

@@ -1221,5 +1221,12 @@
   "promises": [
    "PRM-98"
   ]
+ },
+ "TST-176": {
+  "name": "ledger.test.ts > an a_tests title is confirmed only through live code: comments, strings and regex literals are blanked, and a helper is read from its nearest definition",
+  "runner": "node",
+  "promises": [
+   "PRM-98"
+  ]
  }
 }
