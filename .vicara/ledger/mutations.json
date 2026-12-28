@@ -3229,12 +3229,67 @@
  {
   "promise": "PRM-97",
   "file": "ledger.ts",
-  "find": "pendingSort(id) && !noEntryValid(p.no_entry)",
+  "find": "pendingSort(id) && !reasoned(id, p)",
   "replace": "pendingSort(id)",
   "expect_red": [
    "TST-174"
   ],
   "why": "a promise with a valid no_entry is counted as not yet judged",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "&& !hasATest(prm)",
+  "replace": "",
+  "expect_red": [
+   "TST-175"
+  ],
+  "why": "a promise that names a confirmed a_tests title is still counted as without an entrance",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (n !== 1) return",
+  "replace": "if (n < 1) return",
+  "expect_red": [
+   "TST-175"
+  ],
+  "why": "a title that occurs twice in its file is confirmed",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "e.with.some((w) => w.test(scope))",
+  "replace": "true",
+  "expect_red": [
+   "TST-175"
+  ],
+  "why": "a test that calls an entrance without what its with requires is confirmed",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "files.length > 0 && files.every((f) => entryOf",
+  "replace": "files.length > 0 && files.some((f) => entryOf",
+  "expect_red": [
+   "TST-175"
+  ],
+  "why": "a reason on one tied file clears a promise whose other files give none",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (why === undefined) proven.add",
+  "replace": "proven.add",
+  "expect_red": [
+   "TST-175"
+  ],
+  "why": "an a_tests title the machine cannot confirm counts as an entrance test",
   "by": "ledger-2026-12-28"
  }
 ]
