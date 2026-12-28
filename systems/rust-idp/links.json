@@ -55,5 +55,5 @@
     "extensions": ["rs", "toml", "yml", "yaml", "json", "ts", "mjs", "sh", "md", "html", "py"],
     "names": ["Dockerfile"]
   },
-  "holesMax": 2
+  "holesMax": 0
 }
