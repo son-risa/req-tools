@@ -489,6 +489,12 @@ test("an a_tests title is confirmed only through the test's own live code: comme
     ["string-call", false, [`${T}() => { const s = "fetch(u, cookie"; });`]],
     ["paren-group", false, [`const x = ("zq probe", ${F.slice(0, -1)});`]],
     ["return-paren", false, [`function f() { return ("zq probe", ${F.slice(0, -1)}); }`]],
+    ["if-paren", false, [`if (x) ("zq probe", ${F.slice(0, -1)});`]],
+    ["while-paren", false, [`while (c) ("zq probe", ${F.slice(0, -1)});`]],
+    ["default-paren", false, [`export default ("zq probe", ${F.slice(0, -1)});`]],
+    ["extends-paren", false, [`class A extends ("zq probe", ${F.slice(0, -1)}, B) {}`]],
+    ["each-call", true, [`test.each([1])("zq probe", () => { ${F} });`]],
+    ["each-space-call", true, [`test.each ([1])("zq probe", () => { ${F} });`]],
   ];
   const other: [string, string, boolean, string][] = [
     ["tsx-plain", "zq probe", false, `test("zq probe", () => { ${F} });\n`],
@@ -529,6 +535,15 @@ test("an a_tests title is confirmed only through the test's own live code: comme
     ["rs-bodiless-next", "zq_probe", false, `trait P {\n    fn zq_probe()\n    fn other() { c.post("/token").header("cookie", "s"); }\n}\n`],
     ["rs-trait-bodiless", "zq_probe", false, `trait P { fn zq_probe() }\nconst X: C = C { a: c.post("/token").header("cookie", "s") };\n`],
     ["go-interface-return", "TestZqProbe", false, "func TestZqProbe(t *testing.T) interface{ post(cookie int) } {\n\treturn nil\n}\n"],
+    ["ts-arrow-return", "zqProbe", false, `function zqProbe(): () => { fetch(cookie: string): void } {\n    expect(1).toBe(1);\n}\n`],
+    ["ts-predicate-return", "zqProbe", false, `function zqProbe(x: unknown): x is { fetch(cookie: string): void } {\n    expect(1).toBe(1);\n}\n`],
+    ["ts-keyof-return", "zqProbe", false, `function zqProbe(): keyof { fetch(cookie: string): void } {\n    expect(1).toBe(1);\n}\n`],
+    ["ts-plain-return", "zqProbe", true, `function zqProbe(): Promise<Array<string>> {\n    ${F}\n}\n`],
+    ["ts-fn-arg-return", "zqProbe", false, `function zqProbe(): Promise<(x: string) => void> {\n    ${F}\n}\n`],
+    ["ts-crlf-continue", "zq probe", false, `test("zq probe", () => {\r\n    const s = "fetch(u) \\\r\ncookie";\r\n});\r\n`],
+    ["ts-crlf-plain", "zq probe", true, `test("zq probe", () => {\r\n    ${F}\r\n});\r\n`],
+    ["rs-break-paren", "zq probe", false, `fn f() {\n    loop { break ("zq probe", c.post("/token").header("cookie", "s")); }\n}\n`],
+    ["swift-try-paren", "zq probe", false, `func f() {\n    try ("zq probe", post("/token", cookie: c))\n}\n`],
     ["rs-where-newline", "zq_probe", true, `#[test]\nfn zq_probe<T>() -> R<T>\nwhere\n    T: Debug,\n{\n    c.post("/token").header("cookie", "s");\n}\n`],
     ["go-raw-backslash", "TestZqProbe", false, "func TestZqProbe(t *testing.T) {\n\tre := `a\\d`\n\thttp.Post(\"/token\", `cookie`)\n}\n"],
   ];

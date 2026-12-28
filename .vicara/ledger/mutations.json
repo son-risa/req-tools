@@ -3553,7 +3553,7 @@
  {
   "promise": "PRM-98",
   "file": "ledger.ts",
-  "find": "if (callee === undefined ? !/[)\\]]/.test(bare[k] ?? \"\") : notCallee.test(callee)) return undefined;",
+  "find": "    if (!callsSomething(bare, k)) return undefined;",
   "replace": "",
   "expect_red": [
    "TST-176"
@@ -3564,8 +3564,8 @@
  {
   "promise": "PRM-98",
   "file": "ledger.ts",
-  "find": ": notCallee.test(callee)) return undefined;",
-  "replace": ": false) return undefined;",
+  "find": "    if (name !== undefined) return !notCallee.test(name);",
+  "replace": "    if (name !== undefined) return true;",
   "expect_red": [
    "TST-176"
   ],
@@ -3647,6 +3647,94 @@
    "TST-176"
   ],
   "why": "the \">\" of a Rust \"->\" closes an angle bracket, so a Rust function with a generic return type loses its body",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (text[j] === \"\\r\" && text[j + 1] === \"\\n\") j++;",
+  "replace": "",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a line continuation before a CRLF line break ends the string at the \\n, so the rest of the string is read as code",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "    else if (script) {",
+  "replace": "    else if (false) {",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a TypeScript return type that is not a plain type name, such as an object type after =>, gives its own \"{\" as the body of the function",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "/^(?!(?:keyof|typeof|readonly|unique|infer|asserts|new|abstract)\\b)[\\w$.]+",
+  "replace": "/^[\\w$.]+",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a return type that starts with a type keyword such as keyof is read as a plain type name, so the \"{\" of its object type becomes the body",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "(?:<[\\w$.,\\s[\\]<>]*>)?(?:\\[\\])*[ \\t]*$/",
+  "replace": "(?:<[^{]*>)?(?:\\[\\])*[ \\t]*$/",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "type arguments that are not plain, such as a function type, are read as part of a plain type name",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "|default|extends|implements|try|break|continue|async|defer|go|as|is|where|loop)$/",
+  "replace": ")$/",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a keyword such as default, extends, try or break in front of the \"(\" is read as the name of a called function",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "    if (bare[k] !== \")\" && bare[k] !== \"]\") return false;",
+  "replace": "    if (bare[k] !== \")\" && bare[k] !== \"]\") return true;",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a \"(\" after no name and no bracket, such as after an operator, is read as a call",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "    if (o < 0 || (bare[k] === \")\" ? bare[o] !== \"(\" : bare[o] !== \"[\")) return false;\n    k = o - 1;",
+  "replace": "    if (o < 0 || (bare[k] === \")\" ? bare[o] !== \"(\" : bare[o] !== \"[\")) return false;\n    return true;",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "any \")\" in front of the \"(\" counts as a call, also the \")\" of if (x)",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "    while (k >= 0 && /[ \\t]/.test(bare[k])) k--;\n  }\n  return false;",
+  "replace": "  }\n  return false;",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a blank between a name and its bracket, as in each ([1])(...), hides the name, so the call is not seen",
   "by": "ledger-2026-12-28"
  }
 ]

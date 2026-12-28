@@ -253,6 +253,8 @@ const masks = (text: string, lang: string): { code: string; bare: string; odd?: 
             depth = 1;
           }
           j++;
+          // A line continuation in a file with CRLF line ends escapes both characters of the line break.
+          if (text[j] === "\r" && text[j + 1] === "\n") j++;
           continue;
         }
         if (script && ch === "`" && c === "$" && text[j + 1] === "{") {
@@ -296,7 +298,7 @@ const closing = (bare: string, open: number): number => {
   return -1;
 };
 
-/** Where the "{" of the function whose name ends at `at` in `bare` opens: after its type parameters, parameters and return type. -1 when there is no such "{" before a ";", a "}" that closes an outer block, or the next fn, func or function, so a declaration without a body does not take the next function's body. Outside Rust a line break before the "{" also ends the declaration. A return type whose "{" may belong to the type is not read and gives -1: an unclosed "<" before the "{", a "|" or "&" in TypeScript or JavaScript, and a Go struct or interface. */
+/** Where the "{" of the function whose name ends at `at` in `bare` opens: after its type parameters, parameters and return type. -1 when there is no such "{" before a ";", a "}" that closes an outer block, or the next fn, func or function, so a declaration without a body does not take the next function's body. Outside Rust a line break before the "{" also ends the declaration. A return type whose "{" may belong to the type is not read and gives -1: an unclosed "<" before the "{", in TypeScript a return type that is not a plain type name (not a type keyword such as keyof, with plain type arguments and [] at most) or a "|" or "&", and a Go struct or interface. */
 const functionOpen = (bare: string, at: number, lang: string): number => {
   let i = at;
   const ws = (): void => {
@@ -317,12 +319,17 @@ const functionOpen = (bare: string, at: number, lang: string): number => {
     ws();
   }
   if (bare[i] !== "(" || !group()) return -1;
+  const script = lang !== "rs" && lang !== "swift" && lang !== "go";
   if (bare[i] === ":") {
     i++;
     ws();
     if (bare[i] === "{") group();
+    else if (script) {
+      // In TypeScript the return type must be a plain type name that is not a type keyword such as keyof or typeof, with plain type arguments and [] at most, right before the "{"; any other type may hold a "{" of its own.
+      const open = bare.indexOf("{", i);
+      if (!/^(?!(?:keyof|typeof|readonly|unique|infer|asserts|new|abstract)\b)[\w$.]+(?:<[\w$.,\s[\]<>]*>)?(?:\[\])*[ \t]*$/.test(bare.slice(i, open))) return -1;
+    }
   }
-  const script = lang !== "rs" && lang !== "swift" && lang !== "go";
   let angle = 0;
   while (i < bare.length && bare[i] !== "{") {
     const c = bare[i];
@@ -339,9 +346,29 @@ const functionOpen = (bare: string, at: number, lang: string): number => {
 };
 
 /** Words that put a "(" in front of an expression without calling anything, so a quoted title after them is not the first argument of a call. */
-const notCallee = /^(?:return|typeof|void|await|yield|in|of|case|delete|throw|instanceof|new|else|do|if|while|for|switch|match|guard|catch|let|const|var|and|or|not)$/;
+const notCallee = /^(?:return|typeof|void|await|yield|in|of|case|delete|throw|instanceof|new|else|do|if|while|for|switch|match|guard|catch|let|const|var|and|or|not|default|extends|implements|try|break|continue|async|defer|go|as|is|where|loop)$/;
 
-/** The span of the test whose title starts at `at`. When the title is a whole string, its quotes right around it, that is the first argument of a call, such as test("title", ...), the span is the rest of that call's arguments after the title, so the title's own words count for nothing; the "(" must follow a name, ")" or "]" that is not a keyword. Otherwise the title must be a whole word right after fn, func or function, and the span is that function's braced body, such as fn title() {...}. */
+/** Whether the "(" whose last non-blank character before it is at `k` in `bare` calls something: a name that is not a keyword, or a ")" or "]" whose own opening bracket follows such a name, as in each(table)("title", ...). A ")" after if, while or for, or after no name at all, does not call. */
+const callsSomething = (bare: string, k: number): boolean => {
+  for (let n = 0; n < 8 && k >= 0; n++) {
+    const name = /[\w$]+$/.exec(bare.slice(Math.max(0, k - 30), k + 1))?.[0];
+    if (name !== undefined) return !notCallee.test(name);
+    if (bare[k] !== ")" && bare[k] !== "]") return false;
+    let depth = 0;
+    let o = k;
+    for (; o >= 0; o--) {
+      if (bare[o] === ")" || bare[o] === "]" || bare[o] === "}") depth++;
+      else if (bare[o] === "(" || bare[o] === "[" || bare[o] === "{") depth--;
+      if (depth === 0) break;
+    }
+    if (o < 0 || (bare[k] === ")" ? bare[o] !== "(" : bare[o] !== "[")) return false;
+    k = o - 1;
+    while (k >= 0 && /[ \t]/.test(bare[k])) k--;
+  }
+  return false;
+};
+
+/** The span of the test whose title starts at `at`. When the title is a whole string, its quotes right around it, that is the first argument of a call, such as test("title", ...), the span is the rest of that call's arguments after the title, so the title's own words count for nothing; the "(" must call something, as `callsSomething` decides. Otherwise the title must be a whole word right after fn, func or function, and the span is that function's braced body, such as fn title() {...}. */
 const testSpan = (code: string, bare: string, at: number, length: number, lang: string): [number, number] | undefined => {
   const quote = bare[at - 1];
   if (quote === '"' || quote === "'" || quote === "`") {
@@ -351,8 +378,7 @@ const testSpan = (code: string, bare: string, at: number, length: number, lang: 
     if (bare[j] !== "(") return undefined;
     let k = j - 1;
     while (k >= 0 && /[ \t]/.test(bare[k])) k--;
-    const callee = /[\w$]+$/.exec(bare.slice(Math.max(0, k - 30), k + 1))?.[0];
-    if (callee === undefined ? !/[)\]]/.test(bare[k] ?? "") : notCallee.test(callee)) return undefined;
+    if (!callsSomething(bare, k)) return undefined;
     const end = closing(bare, j);
     return end < 0 ? undefined : [at + length + 1, end + 1];
   }
