@@ -43,7 +43,7 @@
       "file": ".github/workflows/systems.yml",
       "find": "repository: son-risa/amate-apple"
      },
-     "at": ".github/workflows/systems.yml:41"
+     "at": ".github/workflows/systems.yml:42"
     },
     {
      "entry": "actions/checkout（repository: son-risa/${{ matrix.system }}、全部の履歴）",
