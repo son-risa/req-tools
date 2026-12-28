@@ -13,6 +13,7 @@
   },
   "promises": { "file": "site/requirements/data/details.json", "key": "RD", "from": "from", "outside": [] },
   "nonfunctional": { "file": "site/requirements/data/nonfunctional.json", "key": "NF", "manual": "manual" },
+  "settled": { "file": "site/requirements/data/no_detail.json", "key": "ND", "reason": "ja" },
   "lists": [
     { "name": "物×処理×権限", "items": "ROWS[]", "ops": [], "places": ["ROWS[].at", "ROWS[].children[].at"] },
     {
@@ -54,5 +55,5 @@
     "extensions": ["swift", "patch", "xcconfig", "plist", "xcstrings", "yml", "yaml", "json", "ts", "sh", "md"],
     "names": []
   },
-  "holesMax": 251
+  "holesMax": 237
 }
