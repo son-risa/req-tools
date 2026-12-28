@@ -3229,12 +3229,512 @@
  {
   "promise": "PRM-97",
   "file": "ledger.ts",
-  "find": "pendingSort(id) && !noEntryValid(p.no_entry)",
+  "find": "pendingSort(id) && !reasoned(id, p)",
   "replace": "pendingSort(id)",
   "expect_red": [
    "TST-174"
   ],
   "why": "a promise with a valid no_entry is counted as not yet judged",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "&& !hasATest(prm)",
+  "replace": "",
+  "expect_red": [
+   "TST-175"
+  ],
+  "why": "a promise that names a confirmed a_tests title is still counted as without an entrance",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (n !== 1) return",
+  "replace": "if (n < 1) return",
+  "expect_red": [
+   "TST-175"
+  ],
+  "why": "a title that occurs twice in its file is confirmed",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "e.with.some((w) => w.test(scope))",
+  "replace": "true",
+  "expect_red": [
+   "TST-175"
+  ],
+  "why": "a test that calls an entrance without what its with requires is confirmed",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "files.length > 0 && files.every((f) => entryOf",
+  "replace": "files.length > 0 && files.some((f) => entryOf",
+  "expect_red": [
+   "TST-175"
+  ],
+  "why": "a reason on one tied file clears a promise whose other files give none",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (why === undefined) proven.add",
+  "replace": "if (true) proven.add",
+  "expect_red": [
+   "TST-175"
+  ],
+  "why": "an a_tests title the machine cannot confirm counts as an entrance test",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "code += gap;",
+  "replace": "code += text.slice(i, end);",
+  "expect_red": [
+   "TST-175",
+   "TST-176"
+  ],
+  "why": "an entrance, a definition or a whole test written only in a comment confirms the title",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (!rust && !go && ch === \"/\") flag(",
+  "replace": "if (false && ch === \"/\") flag(",
+  "expect_red": [
+   "TST-176",
+   "TST-177"
+  ],
+  "why": "a \"/\" outside a comment, which may divide or open a regular expression, is read as plain code",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (rust && ch === \"'\")",
+  "replace": "if (false && ch === \"'\")",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a Rust lifetime is read as the start of a string",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "const scope = code.slice(span[0], span[1]);",
+  "replace": "const scope = code;",
+  "expect_red": [
+   "TST-175",
+   "TST-176"
+  ],
+  "why": "an entrance anywhere in the file, such as in a helper the test calls, confirms the title",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "return end < 0 ? undefined : [at + length + 1, end + 1];",
+  "replace": "return end < 0 ? undefined : [at + length + 1, code.length];",
+  "expect_red": [
+   "TST-175",
+   "TST-176"
+  ],
+  "why": "a test runs on past its own call into the tests after it",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (bare[i] === \"{\") group();",
+  "replace": "",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "the braces of an object return type are taken as the body of the function",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "const n = occurrences(code, name);",
+  "replace": "const n = occurrences(text, name);",
+  "expect_red": [
+   "TST-175"
+  ],
+  "why": "a title that also occurs in a comment is counted twice",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (lang === \"jsx\" || lang === \"tsx\") flag(\"JSX\");",
+  "replace": "void 0;",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a JSX file is read as plain script",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (/^(?:fn|func|function)\\b/.test(bare.slice(i, i + 9)) && !/[\\w$]/.test(bare[i - 1] ?? \"\")) return -1;",
+  "replace": "",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a declaration without a body takes the body of the next function",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (c === \";\" || c === \"}\") return -1;",
+  "replace": "if (c === \";\") return -1;",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a declaration without a body runs past the closing brace into the next block",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (bare[at + length] !== quote) return undefined;",
+  "replace": "",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a title that is only the start of a string argument is confirmed",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (!/\\b(?:fn|func|function)\\s+$/.test(",
+  "replace": "if (false && !/\\b(?:fn|func|function)\\s+$/.test(",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a title that is not the name of a function declaration starts a test",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (odd !== undefined) return",
+  "replace": "if (false) return",
+  "expect_red": [
+   "TST-176",
+   "TST-177"
+  ],
+  "why": "a file with a form the masks cannot read still confirms its titles",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "flag(\"a Rust raw string\");",
+  "replace": "void 0;",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a Rust raw string is read as an ordinary string",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "flag(\"a block comment inside a block comment\");",
+  "replace": "void 0;",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a nested block comment in Rust or Swift closes at its first */",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (c === \"/\" || (open === \"(\"",
+  "replace": "if (false || (open === \"(\"",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a \"/\" inside a ${...} of a template literal is not seen",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "|\\\\x[0-7][0-9a-fA-F]|",
+  "replace": "|",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a Rust character literal with a \\x escape is not read",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "else if (next === \"\\\\\") flag(\"a Rust character literal",
+  "replace": "else if (false) flag(\"a Rust character literal",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a Rust character literal the masks cannot read is taken as plain code",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "at(/(?:b|c)?r#*\"/y, i)",
+  "replace": "at(/b?r#*\"/y, i)",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a Rust C raw string is read as an ordinary string",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "at(/#+\"/y, i)",
+  "replace": "false",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a Swift raw string is read as an ordinary string",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "const calls = bare.slice(span[0], span[1]);",
+  "replace": "const calls = bare;",
+  "expect_red": [
+   "TST-175"
+  ],
+  "why": "an entrance called anywhere in the file, such as in a helper the test calls, confirms the title",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "[at + length + 1, end + 1]",
+  "replace": "[j, end + 1]",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "the words of the title itself confirm the title",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "const calls = bare.slice(span[0], span[1]);",
+  "replace": "const calls = scope;",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a string that only spells a call confirms the title",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "    if (!callsSomething(bare, k)) return undefined;",
+  "replace": "",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a quoted title in a parenthesized expression that calls nothing is read as the first argument of a call",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "    if (name !== undefined) return !notCallee.test(name);",
+  "replace": "    if (name !== undefined) return true;",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a keyword such as return in front of the \"(\" is read as the name of a called function",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (c === \"\\n\" && lang !== \"rs\") return -1;",
+  "replace": "",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a TypeScript declaration without a body or \";\" takes the next block on a later line as its body",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (c === \"\\n\" && lang !== \"rs\")",
+  "replace": "if (c === \"\\n\")",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a Rust function with its where clause on its own line loses its body",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "while (i < bare.length && /[ \\t]/.test(bare[i])) i++;\n    return true;",
+  "replace": "ws();\n    return true;",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "the line break right after a declaration's parameters is skipped, so the next block is taken as its body",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (script && (c === \"|\" || c === \"&\")) return -1;",
+  "replace": "",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "the braces of a union return type are taken as the body of the function",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (lang === \"go\" && /^(?:struct|interface)\\b/",
+  "replace": "if (false && /^(?:struct|interface)\\b/",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "the braces of a Go interface or struct return type are taken as the body of the function",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "return i < bare.length && angle === 0 ? i : -1;",
+  "replace": "return i < bare.length ? i : -1;",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a \"{\" inside the angle brackets of a generic return type is taken as the body of the function",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "bare[i - 1] !== \"-\" && ",
+  "replace": "",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "the \">\" of a Rust \"->\" closes an angle bracket, so a Rust function with a generic return type loses its body",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (text[j] === \"\\r\" && text[j + 1] === \"\\n\") j++;",
+  "replace": "",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a line continuation before a CRLF line break ends the string at the \\n, so the rest of the string is read as code",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "    else if (script) {",
+  "replace": "    else if (false) {",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a TypeScript return type that is not a plain type name, such as an object type after =>, gives its own \"{\" as the body of the function",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "/^(?!(?:keyof|typeof|readonly|unique|infer|asserts|new|abstract)\\b)[\\w$.]+",
+  "replace": "/^[\\w$.]+",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a return type that starts with a type keyword such as keyof is read as a plain type name, so the \"{\" of its object type becomes the body",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "(?:<[\\w$.,\\s[\\]<>]*>)?(?:\\[\\])*[ \\t]*$/",
+  "replace": "(?:<[^{]*>)?(?:\\[\\])*[ \\t]*$/",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "type arguments that are not plain, such as a function type, are read as part of a plain type name",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "|default|extends|implements|try|break|continue|async|defer|go|as|is|where|loop)$/",
+  "replace": ")$/",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a keyword such as default, extends, try or break in front of the \"(\" is read as the name of a called function",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "    if (bare[k] !== \")\" && bare[k] !== \"]\") return false;",
+  "replace": "    if (bare[k] !== \")\" && bare[k] !== \"]\") return true;",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a \"(\" after no name and no bracket, such as after an operator, is read as a call",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "    if (o < 0 || (bare[k] === \")\" ? bare[o] !== \"(\" : bare[o] !== \"[\")) return false;\n    k = o - 1;",
+  "replace": "    if (o < 0 || (bare[k] === \")\" ? bare[o] !== \"(\" : bare[o] !== \"[\")) return false;\n    return true;",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "any \")\" in front of the \"(\" counts as a call, also the \")\" of if (x)",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "    while (k >= 0 && /[ \\t]/.test(bare[k])) k--;\n  }\n  return false;",
+  "replace": "  }\n  return false;",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a blank between a name and its bracket, as in each ([1])(...), hides the name, so the call is not seen",
   "by": "ledger-2026-12-28"
  }
 ]

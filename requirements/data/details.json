@@ -817,6 +817,14 @@
    ],
    "en": "ledger.ts also counts and names, apart and with no --max name, the active promises that carry no valid no_entry, where none of the tied test files has a kind in the index (an excluded entry has none) and at least one tied file is under an _upstream folder and not in the index; such a promise is never counted in promise_without_entry, and as the index sorts its files it moves there or drops out.",
    "ja": "ledger.ts は、別に、--max の名を持たずに、正しい no_entry を持たない有効な約束のうち、結ばれた試験の file がどれも索引で kind を持たず（外した項目は kind を持たない）、1 つ以上が _upstream の下にあって索引に無いものを数え、名を出す。この約束は promise_without_entry には数えず、索引がその file を仕分けるにつれ、そちらへ移るか数えから外れる"
+  },
+  {
+   "id": "RD-98",
+   "from": [
+    "A-022"
+   ],
+   "en": "ledger.ts counts an active promise tied only to B-D tests as entered only when it names by title a test listed in its file's a_tests whose title occurs once in that file's code outside comments and whose test (the arguments after the title of the call it is given to, or the braced block of the function it names) itself matches, outside strings, a call of _entrances and one of that entrance's with, without following the helper functions it calls; it takes a no_entry given on index entries only when every tied file carries a valid one and none is A; and it counts and names under a_test_unproven every a_tests title it cannot confirm.",
+   "ja": "ledger.ts は、B〜D の試験とだけ結ばれた有効な約束を、題で名指しした試験が、その file の a_tests に載り、題が注の外のコードにちょうど 1 回現れ、その試験（題を渡した呼び出しの題より後の引数か、題が名指す関数の波括弧の塊）そのものが、呼ぶ補助の関数をたどらずに、文字列の外で _entrances のどれかの call とその入口の with のどれかに合うときだけ、入口ありと数える。索引の項目に書いた no_entry は、結んだ file のすべてが正しい no_entry を持ち、A が 1 つも無いときだけ理由とする。確かめられない a_tests の題は a_test_unproven に数え、名を出す"
   }
  ]
 }

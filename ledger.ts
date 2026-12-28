@@ -58,8 +58,10 @@ export type LedgerCount = {
   promisesWithoutEntry: string[];
   /** Active promises with no valid `no_entry` where no tied test file has a kind in the index (an excluded entry has none) and at least one tied file is unsorted under `_upstream`: not yet judged, and not capped by `--max`. */
   promisesPendingSort: string[];
-  /** Promises whose `no_entry` is not {en, ja} with `en` starting with one of NO_ENTRY_STARTS. */
+  /** Promises whose `no_entry` is not {en, ja} with `en` starting with one of NO_ENTRY_STARTS, and "<file>" for an index entry whose `no_entry` is not. */
   noEntryBadShape: string[];
+  /** "<file>: <name>: <why>" for each `a_tests` name the machine could not confirm as an entrance test. */
+  aTestsUnproven: string[];
 };
 
 /** Fields a requirement may carry beyond its family's own: `no_promise` is the reason an active requirement holds no active promise. */
@@ -73,9 +75,10 @@ export const MAX_NAMES = {
   unsorted: "indexUnsorted",
   a_without_requirement: "indexAWithoutRequirement",
   promise_without_entry: "promisesWithoutEntry",
+  a_test_unproven: "aTestsUnproven",
 } as const;
 
-type Extra = "testsMissing" | "mutationsMissing" | "mutationsWithoutPromise" | "requirements" | "requirementsWithoutPromise" | "indexEntries" | "indexFileMissing" | "indexBadRequirement" | "indexBadKind" | "indexExcluded" | "indexUnsorted" | "indexAWithoutRequirement" | "promisesWithoutEntry" | "promisesPendingSort" | "noEntryBadShape";
+type Extra = "testsMissing" | "mutationsMissing" | "mutationsWithoutPromise" | "requirements" | "requirementsWithoutPromise" | "indexEntries" | "indexFileMissing" | "indexBadRequirement" | "indexBadKind" | "indexExcluded" | "indexUnsorted" | "indexAWithoutRequirement" | "promisesWithoutEntry" | "promisesPendingSort" | "noEntryBadShape" | "aTestsUnproven";
 
 export class ReadError extends Error {}
 
@@ -167,6 +170,239 @@ const upstreamFiles = (root: string, paths: string[]): string[] => {
   }
   return [...found].sort();
 };
+/** The `_entrances` of a test-index.json: how a test calls an entrance, as {call, with?} regular expressions. Any other shape is a read error. */
+type Entrance = { call: RegExp; with: RegExp[] };
+const entrances = (data: unknown, file: string): Entrance[] => {
+  if (!isObject(data) || data._entrances === undefined) return [];
+  const bad = () => new ReadError(`${file}: _entrances is not a list of {"call": "<regex>", "with": ["<regex>", ...]}`);
+  if (!Array.isArray(data._entrances)) throw bad();
+  return data._entrances.map((e) => {
+    if (!isObject(e) || !isText(e.call) || (e.with !== undefined && (!Array.isArray(e.with) || e.with.length === 0 || !e.with.every(isText)))) throw bad();
+    try {
+      return { call: new RegExp(e.call), with: ((e.with ?? []) as string[]).map((w) => new RegExp(w)) };
+    } catch {
+      throw bad();
+    }
+  });
+};
+
+/** How often `needle` occurs in `text`, without overlap. */
+const occurrences = (text: string, needle: string): number => {
+  let n = 0;
+  for (let i = text.indexOf(needle); i >= 0; i = text.indexOf(needle, i + needle.length)) n++;
+  return n;
+};
+
+/** Two copies of `text` with the same length and lines: `code` with comments blanked, and `bare` with the insides of strings blanked as well; and `odd`, set when the text has a form these copies cannot be trusted for. `lang` is the file's extension. A quote that does not close is plain text; in Rust a "'" opens only a character literal, so a lifetime stays code, and a string may run over lines. The copies do not read regular expressions or JSX: outside Rust and Go, any "/" that does not open a comment, and any .jsx or .tsx file, sets `odd`. */
+const masks = (text: string, lang: string): { code: string; bare: string; odd?: string } => {
+  const rust = lang === "rs";
+  const swift = lang === "swift";
+  const go = lang === "go";
+  const script = !rust && !swift && !go;
+  let code = "";
+  let bare = "";
+  let odd: string | undefined;
+  const flag = (why: string): void => {
+    odd ??= why;
+  };
+  const blank = (s: string): string => s.replace(/[^\n]/g, " ");
+  const at = (re: RegExp, i: number): boolean => {
+    re.lastIndex = i;
+    return re.test(text);
+  };
+  if (lang === "jsx" || lang === "tsx") flag("JSX");
+  for (let i = 0; i < text.length; ) {
+    const ch = text[i];
+    const next = text[i + 1];
+    if (ch === "/" && (next === "/" || next === "*")) {
+      const stop = next === "/" ? text.indexOf("\n", i) : text.indexOf("*/", i + 2);
+      const end = stop < 0 ? text.length : next === "/" ? stop : stop + 2;
+      if (next === "*" && (rust || swift) && text.slice(i + 2, end).includes("/*")) flag("a block comment inside a block comment");
+      const gap = blank(text.slice(i, end));
+      code += gap;
+      bare += gap;
+      i = end;
+      continue;
+    }
+    if (rust && at(/(?:b|c)?r#*"/y, i) && !/\w/.test(text[i - 1] ?? "")) flag("a Rust raw string");
+    if (swift && (text.startsWith('"""', i) || at(/#+"/y, i))) flag("a Swift multi-line or raw string");
+    if (!rust && !go && ch === "/") flag('a "/" outside a comment, which may divide or open a regular expression');
+    let end = -1;
+    if (rust && ch === "'") {
+      const m = /^'(?:\\u\{[0-9a-fA-F]{1,6}\}|\\x[0-7][0-9a-fA-F]|\\[nrt\\0'"]|[^\\'\n])'/u.exec(text.slice(i, i + 12));
+      if (m) end = i + m[0].length - 1;
+      else if (next === "\\") flag("a Rust character literal the machine cannot read");
+    } else if (go && ch === "`") {
+      end = text.indexOf("`", i + 1);
+      if (end >= 0 && text.slice(i + 1, end).includes("\\")) flag("a Go raw string with a backslash");
+    } else if (ch === '"' || ch === "'" || ch === "`") {
+      // Inside a ${...} of a template literal or a \(...) of a Swift string: the bracket that opens it and how deep.
+      let open = "";
+      let depth = 0;
+      for (let j = i + 1; j < text.length; j++) {
+        const c = text[j];
+        if (depth > 0) {
+          if (c === "/" || (open === "(" ? c === '"' : c === '"' || c === "'" || c === "`")) flag(open === "(" ? 'a "\\(...)" with a quote or "/" inside a Swift string' : 'a ${...} with a quote or "/" inside a template literal');
+          else if (c === open) depth++;
+          else if (c === (open === "(" ? ")" : "}")) depth--;
+          continue;
+        }
+        if (c === "\\") {
+          if (swift && ch === '"' && text[j + 1] === "(") {
+            open = "(";
+            depth = 1;
+          }
+          j++;
+          // A line continuation in a file with CRLF line ends escapes both characters of the line break.
+          if (text[j] === "\r" && text[j + 1] === "\n") j++;
+          continue;
+        }
+        if (script && ch === "`" && c === "$" && text[j + 1] === "{") {
+          open = "{";
+          depth = 1;
+          j++;
+          continue;
+        }
+        if (c === "\n" && ch !== "`" && !(rust && ch === '"')) break;
+        if (c === ch) {
+          end = j;
+          break;
+        }
+      }
+    }
+    if (end < 0) {
+      code += ch;
+      bare += ch;
+      i++;
+      continue;
+    }
+    code += text.slice(i, end + 1);
+    bare += ch + blank(text.slice(i + 1, end)) + text[end];
+    i = end + 1;
+  }
+  return { code, bare, odd };
+};
+
+/** The index of the bracket that closes the "(", "[" or "{" at `open` in `bare`, or -1 when none does. */
+const closing = (bare: string, open: number): number => {
+  const pair: Record<string, string> = { "(": ")", "[": "]", "{": "}" };
+  const stack: string[] = [];
+  for (let i = open; i < bare.length; i++) {
+    const c = bare[i];
+    if (c in pair) stack.push(pair[c]);
+    else if (c === ")" || c === "]" || c === "}") {
+      if (stack.pop() !== c) return -1;
+      if (stack.length === 0) return i;
+    }
+  }
+  return -1;
+};
+
+/** Where the "{" of the function whose name ends at `at` in `bare` opens: after its type parameters, parameters and return type. -1 when there is no such "{" before a ";", a "}" that closes an outer block, or the next fn, func or function, so a declaration without a body does not take the next function's body. Outside Rust a line break before the "{" also ends the declaration. A return type whose "{" may belong to the type is not read and gives -1: an unclosed "<" before the "{", in TypeScript a return type that is not a plain type name (not a type keyword such as keyof, with plain type arguments and [] at most) or a "|" or "&", and a Go struct or interface. */
+const functionOpen = (bare: string, at: number, lang: string): number => {
+  let i = at;
+  const ws = (): void => {
+    while (i < bare.length && /\s/.test(bare[i])) i++;
+  };
+  const group = (): boolean => {
+    if (bare[i] !== "(" && bare[i] !== "{" && bare[i] !== "[") return false;
+    const end = closing(bare, i);
+    if (end < 0) return false;
+    i = end + 1;
+    while (i < bare.length && /[ \t]/.test(bare[i])) i++;
+    return true;
+  };
+  ws();
+  const generics = /^<[^()<>{};=]*(?:<[^()<>{};=]*>[^()<>{};=]*)*>/.exec(bare.slice(i, i + 80));
+  if (generics) {
+    i += generics[0].length;
+    ws();
+  }
+  if (bare[i] !== "(" || !group()) return -1;
+  const script = lang !== "rs" && lang !== "swift" && lang !== "go";
+  if (bare[i] === ":") {
+    i++;
+    ws();
+    if (bare[i] === "{") group();
+    else if (script) {
+      // In TypeScript the return type must be a plain type name that is not a type keyword such as keyof or typeof, with plain type arguments and [] at most, right before the "{"; any other type may hold a "{" of its own.
+      const open = bare.indexOf("{", i);
+      if (!/^(?!(?:keyof|typeof|readonly|unique|infer|asserts|new|abstract)\b)[\w$.]+(?:<[\w$.,\s[\]<>]*>)?(?:\[\])*[ \t]*$/.test(bare.slice(i, open))) return -1;
+    }
+  }
+  let angle = 0;
+  while (i < bare.length && bare[i] !== "{") {
+    const c = bare[i];
+    if (c === ";" || c === "}") return -1;
+    if (c === "\n" && lang !== "rs") return -1;
+    if (script && (c === "|" || c === "&")) return -1;
+    if (lang === "go" && /^(?:struct|interface)\b/.test(bare.slice(i, i + 10)) && !/[\w$]/.test(bare[i - 1] ?? "")) return -1;
+    if (/^(?:fn|func|function)\b/.test(bare.slice(i, i + 9)) && !/[\w$]/.test(bare[i - 1] ?? "")) return -1;
+    if (c === "<" && bare[i + 1] !== "=") angle++;
+    if (c === ">" && bare[i - 1] !== "-" && bare[i - 1] !== "=") angle--;
+    if (!group()) i++;
+  }
+  return i < bare.length && angle === 0 ? i : -1;
+};
+
+/** Words that put a "(" in front of an expression without calling anything, so a quoted title after them is not the first argument of a call. */
+const notCallee = /^(?:return|typeof|void|await|yield|in|of|case|delete|throw|instanceof|new|else|do|if|while|for|switch|match|guard|catch|let|const|var|and|or|not|default|extends|implements|try|break|continue|async|defer|go|as|is|where|loop)$/;
+
+/** Whether the "(" whose last non-blank character before it is at `k` in `bare` calls something: a name that is not a keyword, or a ")" or "]" whose own opening bracket follows such a name, as in each(table)("title", ...). A ")" after if, while or for, or after no name at all, does not call. */
+const callsSomething = (bare: string, k: number): boolean => {
+  for (let n = 0; n < 8 && k >= 0; n++) {
+    const name = /[\w$]+$/.exec(bare.slice(Math.max(0, k - 30), k + 1))?.[0];
+    if (name !== undefined) return !notCallee.test(name);
+    if (bare[k] !== ")" && bare[k] !== "]") return false;
+    let depth = 0;
+    let o = k;
+    for (; o >= 0; o--) {
+      if (bare[o] === ")" || bare[o] === "]" || bare[o] === "}") depth++;
+      else if (bare[o] === "(" || bare[o] === "[" || bare[o] === "{") depth--;
+      if (depth === 0) break;
+    }
+    if (o < 0 || (bare[k] === ")" ? bare[o] !== "(" : bare[o] !== "[")) return false;
+    k = o - 1;
+    while (k >= 0 && /[ \t]/.test(bare[k])) k--;
+  }
+  return false;
+};
+
+/** The span of the test whose title starts at `at`. When the title is a whole string, its quotes right around it, that is the first argument of a call, such as test("title", ...), the span is the rest of that call's arguments after the title, so the title's own words count for nothing; the "(" must call something, as `callsSomething` decides. Otherwise the title must be a whole word right after fn, func or function, and the span is that function's braced body, such as fn title() {...}. */
+const testSpan = (code: string, bare: string, at: number, length: number, lang: string): [number, number] | undefined => {
+  const quote = bare[at - 1];
+  if (quote === '"' || quote === "'" || quote === "`") {
+    if (bare[at + length] !== quote) return undefined;
+    let j = at - 2;
+    while (j >= 0 && /\s/.test(bare[j])) j--;
+    if (bare[j] !== "(") return undefined;
+    let k = j - 1;
+    while (k >= 0 && /[ \t]/.test(bare[k])) k--;
+    if (!callsSomething(bare, k)) return undefined;
+    const end = closing(bare, j);
+    return end < 0 ? undefined : [at + length + 1, end + 1];
+  }
+  if (!/\b(?:fn|func|function)\s+$/.test(bare.slice(Math.max(0, at - 40), at)) || /[\w$]/.test(bare[at + length] ?? "")) return undefined;
+  const open = functionOpen(bare, at + length, lang);
+  const end = open < 0 ? -1 : closing(bare, open);
+  return end < 0 ? undefined : [open, end + 1];
+};
+
+/** Why the machine cannot confirm `name` in `text` as an entrance test, or undefined when it can. Comments are blanked first, so a title or an entrance in a comment counts for nothing. Only the test's own text is searched: an entrance reached through a helper function does not count. The call is searched with the insides of strings blanked, so a string that only spells a call counts for nothing; what the call carries (`with`) may be inside a string, such as a header name. */
+const unproven = (text: string, name: string, ways: Entrance[], lang: string): string | undefined => {
+  const { code, bare, odd } = masks(text, lang);
+  if (odd !== undefined) return `the file has ${odd}, which the machine cannot read`;
+  const n = occurrences(code, name);
+  if (n !== 1) return `title found ${n} times`;
+  const span = testSpan(code, bare, code.indexOf(name), name.length, lang);
+  if (span === undefined) return "no call or braced body for the title";
+  const scope = code.slice(span[0], span[1]);
+  const calls = bare.slice(span[0], span[1]);
+  const way = ways.find((e) => e.call.test(calls) && (e.with.length === 0 || e.with.some((w) => w.test(scope))));
+  if (way) return undefined;
+  return ways.some((e) => e.call.test(calls)) ? "calls an entrance without what _entrances requires with it" : "calls no entrance listed in _entrances";
+};
+
 const ids = (x: unknown): string[] => (typeof x === "string" ? [x] : Array.isArray(x) ? x.filter((y): y is string => typeof y === "string") : []);
 
 /** Counts a ledger directory. The repository root, for test-index.json paths, is two levels up (<root>/.vicara/ledger) unless given. */
@@ -190,15 +426,52 @@ export function countLedger(dir: string, root = dirname(dirname(resolve(dir)))):
   const kindOf = new Map(sorted.map(([k, t]) => [norm(k), t.kind]));
   // A promise's tied test files: tests whose `promises` names it, and tests its `check` names by TST id.
   const testFiles = new Map<string, string[]>();
+  const testsOf = new Map<string, Json[]>();
   const testById = new Map(pairs("tests.json"));
   const tie = (prm: string, t: Json | undefined) => {
-    if (t && isText(t.file)) testFiles.set(prm, [...(testFiles.get(prm) ?? []), norm(t.file)]);
+    if (t && isText(t.file)) {
+      testFiles.set(prm, [...(testFiles.get(prm) ?? []), norm(t.file)]);
+      testsOf.set(prm, [...(testsOf.get(prm) ?? []), t]);
+    }
   };
   for (const t of testById.values()) for (const prm of ids(t.promises)) tie(prm, t);
   for (const [prm, p] of promiseEntries) for (const tst of ids(p.check)) if (/^TST-\d+$/.test(tst)) tie(prm, testById.get(tst));
+  // Compare real paths, so a symlink that points out of the repository is not inside it.
+  const realRoot = existsSync(root) ? realpathSync(root) : root;
+  const entryOf = new Map(sorted.map(([k, t]) => [norm(k), t]));
+  // A tests named in a B, C or D file: each must be confirmed by the machine before it counts as an entrance.
+  const ways = entrances(indexData, file("test-index.json"));
+  const aTestsUnproven: string[] = [];
+  const proven = new Set<string>();
+  for (const [k, t] of sorted) {
+    if (t.a_tests === undefined) continue;
+    if (!Array.isArray(t.a_tests) || !t.a_tests.every(isText)) {
+      aTestsUnproven.push(`${k}: (a_tests): not a list of test titles`);
+      continue;
+    }
+    if (t.kind === "A" || !knownKind(t.kind)) {
+      aTestsUnproven.push(`${k}: (a_tests): only a B, C or D file names A tests`);
+      continue;
+    }
+    const text = inside(k) ? readFileSync(join(root, k), "utf8") : undefined;
+    for (const name of t.a_tests as string[]) {
+      const why = text === undefined ? "file missing" : ways.length === 0 ? "no _entrances in test-index.json" : unproven(text, name, ways, /\.([^./]+)$/.exec(k)?.[1] ?? "");
+      if (why === undefined) proven.add(`${norm(k)}\u0000${name}`);
+      else aTestsUnproven.push(`${k}: ${name}: ${why}`);
+    }
+  }
+  // A test the promise names by title, listed in its file's a_tests and confirmed: a tie to the whole file does not count.
+  const hasATest = (prm: string): boolean =>
+    (testsOf.get(prm) ?? []).some((t) => isText(t.name) && proven.has(`${norm(t.file as string)}\u0000${t.name}`));
   const needsEntry = (prm: string): boolean => {
     const kinds = (testFiles.get(prm) ?? []).map((f) => kindOf.get(f)).filter((k) => k !== undefined);
-    return kinds.length > 0 && kinds.every((k) => k === "B" || k === "C" || k === "D");
+    return kinds.length > 0 && kinds.every((k) => k === "B" || k === "C" || k === "D") && !hasATest(prm);
+  };
+  // A reason in the promise wins; else every tied file carries one in the index (none of them A).
+  const reasoned = (prm: string, p: Json): boolean => {
+    if (noEntryValid(p.no_entry)) return true;
+    const files = testFiles.get(prm) ?? [];
+    return files.length > 0 && files.every((f) => entryOf.get(f)?.kind !== "A" && noEntryValid(entryOf.get(f)?.no_entry));
   };
   const unsorted = upstreamFiles(root, upstreamPaths(indexData, file("test-index.json"))).filter((f) => !indexed.has(f));
   const unsortedSet = new Set(unsorted);
@@ -207,9 +480,7 @@ export function countLedger(dir: string, root = dirname(dirname(resolve(dir)))):
     const files = testFiles.get(prm) ?? [];
     return files.every((f) => kindOf.get(f) === undefined) && files.some((f) => unsortedSet.has(f));
   };
-  // Compare real paths, so a symlink that points out of the repository is not inside it.
-  const realRoot = existsSync(root) ? realpathSync(root) : root;
-  const inside = (key: string): boolean => {
+  function inside(key: string): boolean {
     if (isAbsolute(key)) return false;
     let real: string;
     try {
@@ -220,7 +491,7 @@ export function countLedger(dir: string, root = dirname(dirname(resolve(dir)))):
     const rel = relative(realRoot, real);
     const out = rel === ".." || rel.startsWith(`..${sep}`);
     return rel !== "" && !out && !isAbsolute(rel) && statSync(real, { throwIfNoEntry: false })?.isFile() === true;
-  };
+  }
   return {
     ...counted,
     testsMissing: tests.filter((t) => !has(t, "name") && !has(t, "file")).length,
@@ -241,14 +512,18 @@ export function countLedger(dir: string, root = dirname(dirname(resolve(dir)))):
     indexAWithoutRequirement: sorted
       .filter(([, t]) => t.kind === "A" && !ids(t.requirements).some((r) => live.has(r)) && !isText(t.no_requirement))
       .map(([k]) => k),
-    promisesWithoutEntry: promiseEntries.filter(([id, p]) => isActive(p) && needsEntry(id) && !noEntryValid(p.no_entry)).map(([id]) => id),
-    promisesPendingSort: promiseEntries.filter(([id, p]) => isActive(p) && pendingSort(id) && !noEntryValid(p.no_entry)).map(([id]) => id),
-    noEntryBadShape: promiseEntries.filter(([, p]) => p.no_entry !== undefined && !noEntryValid(p.no_entry)).map(([id]) => id),
+    promisesWithoutEntry: promiseEntries.filter(([id, p]) => isActive(p) && needsEntry(id) && !reasoned(id, p)).map(([id]) => id),
+    promisesPendingSort: promiseEntries.filter(([id, p]) => isActive(p) && pendingSort(id) && !reasoned(id, p)).map(([id]) => id),
+    noEntryBadShape: [
+      ...promiseEntries.filter(([, p]) => p.no_entry !== undefined && !noEntryValid(p.no_entry)).map(([id]) => id),
+      ...index.filter(([, t]) => t.no_entry !== undefined && !noEntryValid(t.no_entry)).map(([k]) => k),
+    ],
+    aTestsUnproven,
   };
 }
 
 export function report(counted: Omit<LedgerCount, Extra> & Partial<LedgerCount>): string {
-  const c = { testsMissing: 0, mutationsMissing: 0, mutationsWithoutPromise: 0, requirements: 0, requirementsWithoutPromise: [], indexEntries: 0, indexFileMissing: [], indexBadRequirement: [], indexBadKind: [], indexExcluded: 0, indexUnsorted: [], indexAWithoutRequirement: [], promisesWithoutEntry: [], promisesPendingSort: [], noEntryBadShape: [], ...counted };
+  const c = { testsMissing: 0, mutationsMissing: 0, mutationsWithoutPromise: 0, requirements: 0, requirementsWithoutPromise: [], indexEntries: 0, indexFileMissing: [], indexBadRequirement: [], indexBadKind: [], indexExcluded: 0, indexUnsorted: [], indexAWithoutRequirement: [], promisesWithoutEntry: [], promisesPendingSort: [], noEntryBadShape: [], aTestsUnproven: [], ...counted };
   const some = (xs: string[]) => `${xs.length}${xs.length ? ` (${xs.slice(0, 5).join(", ")})` : ""}`;
   const unknown = Object.entries(c.unknownFields).sort().map(([k, n]) => `${k} ${n}`).join(", ") || "none";
   return [
@@ -271,6 +546,7 @@ export function report(counted: Omit<LedgerCount, Extra> & Partial<LedgerCount>)
     `active promises tied only to B-D tests without no_entry: ${some(c.promisesWithoutEntry)}`,
     `active promises not yet judged: no tied test has a kind, one is unsorted under _upstream: ${some(c.promisesPendingSort)}`,
     `no_entry not {en, ja} with a known start: ${some(c.noEntryBadShape)}`,
+    `a_tests the machine could not confirm as entrance tests: ${some(c.aTestsUnproven)}`,
   ].join("\n");
 }
 

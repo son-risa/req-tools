@@ -367,3 +367,234 @@ test("main --max ends with 1 only when a capped count is over its max, and with 
     r.done();
   }
 });
+
+test("countLedger counts a promise as entered only through an a_tests title the machine confirms, and takes no_entry from every tied file", () => {
+  const ok = { en: "Internal mechanism: no route reaches it", ja: "内部の仕組み" };
+  const base = realpathSync(mkdtempSync(join(tmpdir(), "ledger-")));
+  const dir = join(base, ".vicara", "ledger");
+  mkdirSync(dir, { recursive: true });
+  mkdirSync(join(base, "t"));
+  const server = [
+    'test("posts a message", async () => {',
+    '  const r = await fetch("/login", { headers: { cookie: "s=1" } }); // { not a block',
+    '  expect(r.status).toBe(200);',
+    "});",
+    'test("parses a header", () => {',
+    '  expect(parse("a")).toEqual({ a: "}" });',
+    "});",
+    'test("bare fetch", async () => { await fetch("/x"); });',
+    'test("twice", () => {});',
+    'test("twice", () => {}); // twice',
+  ].join("\n");
+  writeFileSync(join(base, "t", "server.test.ts"), server);
+  const helper = [
+    'test("calls a plain helper", () => { h(); });',
+    'const h = () => fetch("/y", { headers: { cookie: "s=1" } });',
+    'describe("later", () => { fetch("/y", { headers: { cookie: "s=1" } }); });',
+    'test("names an entrance in comments", () => {',
+    '  // fetch("/z", { headers: { cookie: "s=1" } })',
+    '  /* fetch(u, { cookie }) */ expect(1).toBe(1);',
+    "});",
+  ].join("\n");
+  writeFileSync(join(base, "t", "helper.test.ts"), helper);
+  writeFileSync(join(base, "t", "unit.test.ts"), "");
+  writeFileSync(join(base, "t", "page.test.ts"), "");
+  const files: Record<string, unknown> = {
+    "promises.json": {
+      "PRM-1": { state: "active", en: "named A test", ja: "あ" },
+      "PRM-2": { state: "active", en: "named B test", ja: "い" },
+      "PRM-3": { state: "active", en: "whole file only", ja: "う" },
+      "PRM-4": { state: "active", en: "unproven title", ja: "え" },
+      "PRM-5": { state: "active", en: "every file has a reason", ja: "お" },
+      "PRM-6": { state: "active", en: "one file has no reason", ja: "か" },
+      "PRM-7": { state: "active", en: "own reason wins", ja: "き", no_entry: ok },
+      "PRM-8": { state: "active", en: "helper without its own block", ja: "く" },
+      "PRM-9": { state: "active", en: "entrance only in comments", ja: "け" },
+    },
+    "tests.json": {
+      "TST-1": { name: "posts a message", file: "t/server.test.ts", promises: ["PRM-1"] },
+      "TST-2": { name: "parses a header", file: "t/server.test.ts", promises: ["PRM-2"] },
+      "TST-3": { file: "t/server.test.ts", promises: ["PRM-3"] },
+      "TST-4": { name: "bare fetch", file: "t/server.test.ts", promises: ["PRM-4"] },
+      "TST-5": { name: "u", file: "t/unit.test.ts", promises: ["PRM-5", "PRM-6", "PRM-7"] },
+      "TST-6": { name: "p", file: "t/page.test.ts", promises: ["PRM-5"] },
+      "TST-7": { name: "s", file: "t/server.test.ts", promises: ["PRM-6"] },
+      "TST-8": { name: "calls a plain helper", file: "t/helper.test.ts", promises: ["PRM-8"] },
+      "TST-9": { name: "names an entrance in comments", file: "t/helper.test.ts", promises: ["PRM-9"] },
+    },
+    "test-index.json": {
+      _entrances: [{ call: "\\bfetch\\(", with: ["cookie", "authorization"] }],
+      "t/server.test.ts": { kind: "C", a_tests: ["posts a message", "bare fetch", "twice", "absent"] },
+      "t/unit.test.ts": { kind: "D", no_entry: ok },
+      "t/page.test.ts": { kind: "B", no_entry: ok },
+      "t/helper.test.ts": { kind: "C", a_tests: ["calls a plain helper", "names an entrance in comments"] },
+    },
+  };
+  for (const [name, data] of Object.entries(files)) writeFileSync(join(dir, name), JSON.stringify(data));
+  try {
+    const c = countLedger(dir);
+    assert.deepEqual(c.aTestsUnproven, [
+      "t/server.test.ts: bare fetch: calls an entrance without what _entrances requires with it",
+      "t/server.test.ts: twice: title found 2 times",
+      "t/server.test.ts: absent: title found 0 times",
+      "t/helper.test.ts: calls a plain helper: calls no entrance listed in _entrances",
+      "t/helper.test.ts: names an entrance in comments: calls no entrance listed in _entrances",
+    ]);
+    assert.deepEqual(c.promisesWithoutEntry, ["PRM-2", "PRM-3", "PRM-4", "PRM-6", "PRM-8", "PRM-9"], "PRM-1 is entered; PRM-5 and PRM-7 give reasons");
+    assert.match(report(c), /^a_tests the machine could not confirm as entrance tests: 5 /m);
+    const idx = files["test-index.json"] as Record<string, Record<string, unknown>>;
+    idx["t/page.test.ts"] = { kind: "A", requirements: [], no_requirement: "Not decided", a_tests: ["x"], no_entry: { en: "Because", ja: "x" } };
+    delete idx._entrances;
+    writeFileSync(join(dir, "test-index.json"), JSON.stringify(idx));
+    const d = countLedger(dir);
+    assert.ok(d.aTestsUnproven.includes("t/page.test.ts: (a_tests): only a B, C or D file names A tests"));
+    assert.ok(d.aTestsUnproven.includes("t/server.test.ts: posts a message: no _entrances in test-index.json"));
+    assert.ok(d.noEntryBadShape.includes("t/page.test.ts"));
+    assert.ok(!d.promisesWithoutEntry.includes("PRM-5"), "a tied A file needs no reason");
+    assert.equal(main(["--ledger", dir, "--max", "a_test_unproven=0"]), 1);
+    for (const bad of ["fetch", [{ call: "(" }], [{ call: "x", with: [] }]]) {
+      writeFileSync(join(dir, "test-index.json"), JSON.stringify({ ...idx, _entrances: bad }));
+      assert.throws(() => countLedger(dir), /_entrances/);
+    }
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("an a_tests title is confirmed only through the test's own live code: comments are blanked, the call must be outside strings and the title, a helper does not count, and a form the masks cannot read leaves the title unproven", () => {
+  const F = 'fetch("/z", { headers: { cookie: "s=1" } });';
+  const T = 'test("zq probe", ';
+  const ts: [string, boolean, string[]][] = [
+    ["direct", true, [`${T}() => { ${F} });`]],
+    ["test-commented", false, [`// ${T}() => { ${F} });`]],
+    ["comment-brace", false, ['describe("d", () => {', `  ${T}/* { */ () => { expect(1).toBe(1); });`, `  test("o", () => { ${F} });`, "});"]],
+    ["arrow-comment", false, [`${T}() => /* { fetch(u, { cookie }) } */ expect(1).toBe(1));`]],
+    ["braceless-test", false, [`${T}() => expect(1).toBe(1));`, `test("u", () => { ${F} });`]],
+    ["title-prefix", false, [`test("zq probe extra", () => { ${F} });`]],
+    // A helper does not count, wherever it is defined and however it is called.
+    ["plain-function", false, [`${T}() => { h(); });`, `function h() { ${F} }`]],
+    ["def-before", false, [`const go = async (url = "/") => { await ${F} };`, `${T}async () => { await go(); });`]],
+    ["spread-call", false, [`${T}() => { f(...h()); });`, `function h() { ${F} }`]],
+    // Forms the masks cannot read leave every title of the file unproven; the plain forms beside them still read.
+    ["template-quote", false, [`${T}() => {`, '  const u = `/z${q ? "?a" : ""}`;', `  ${F}`, "});"]],
+    ["template-plain", true, [`${T}() => {`, "  const u = `/z${q}`;", `  ${F}`, "});"]],
+    ["template-slash", false, [`${T}() => {`, "  const u = `/z${s.split(/a/)}`;", `  ${F}`, "});"]],
+    ["slash-in-string", true, [`${T}() => { const u = "https://x/y"; ${F} });`]],
+    ["regex-slashes", false, ['describe("d", () => {', `  ${T}() => { expect(s).toMatch(/^https:\\/\\//); });`, `  test("u", () => { ${F} });`, "});"]],
+    ["regex-brace", false, [`${T}() => { expect(s).toMatch(/[}]/); ${F} });`]],
+    ["plusplus-slash", false, [`${T}() => { const r = i++ / 2; ${F} });`]],
+    ["paren-divide", false, [`${T}() => { const r = (a + b) / 2 / c; ${F} });`]],
+    ["typeof-regex", false, [`${T}() => { const k = typeof /}/; ${F} });`]],
+    // The call must be live code: a string that spells it, or a parenthesized expression that calls nothing, does not count.
+    ["string-call", false, [`${T}() => { const s = "fetch(u, cookie"; });`]],
+    ["paren-group", false, [`const x = ("zq probe", ${F.slice(0, -1)});`]],
+    ["return-paren", false, [`function f() { return ("zq probe", ${F.slice(0, -1)}); }`]],
+    ["if-paren", false, [`if (x) ("zq probe", ${F.slice(0, -1)});`]],
+    ["while-paren", false, [`while (c) ("zq probe", ${F.slice(0, -1)});`]],
+    ["default-paren", false, [`export default ("zq probe", ${F.slice(0, -1)});`]],
+    ["extends-paren", false, [`class A extends ("zq probe", ${F.slice(0, -1)}, B) {}`]],
+    ["each-call", true, [`test.each([1])("zq probe", () => { ${F} });`]],
+    ["each-space-call", true, [`test.each ([1])("zq probe", () => { ${F} });`]],
+  ];
+  const other: [string, string, boolean, string][] = [
+    ["tsx-plain", "zq probe", false, `test("zq probe", () => { ${F} });\n`],
+    ["rs-lifetime", "zq_probe", true, `#[test]\nfn zq_probe<'a>() -> Result<(), E> where E: Debug {\n    c.post("/token").header("cookie", "s");\n}\n`],
+    ["rs-static", "zq_probe", false, `#[test]\nfn zq_probe() {\n    let x: &'static str = "a";\n}\n#[test]\nfn other() { c.post("/token").header("cookie", "s"); }\n`],
+    ["rs-divide", "zq_probe", true, `#[test]\nfn zq_probe() {\n    let r = a / 2;\n    c.post("/token").header("cookie", "s");\n}\n`],
+    ["rs-char-hex", "zq_probe", true, `#[test]\nfn zq_probe() {\n    let q = '\\x22';\n    c.post("/token").header("cookie", "s");\n}\n`],
+    ["rs-char-odd", "zq_probe", false, `#[test]\nfn zq_probe() {\n    let q = '\\u{1234567}';\n    c.post("/token").header("cookie", "s");\n}\n`],
+    ["rs-helper", "zq_probe", false, `#[test]\nfn zq_probe() {\n    signin(&client);\n}\nfn signin(c: &Client) {\n    c.post("/token").header("cookie", "s");\n}\n`],
+    ["rs-self-call", "zq_probe", false, `#[test]\nfn zq_probe() { Self::signin(&c); }\nfn signin(c: &C) { c.post("/token").header("cookie", "s"); }\n`],
+    ["go-results", "TestZqProbe", true, "func TestZqProbe(t *testing.T) (int, error) {\n\thttp.Post(\"/token\", `cookie`)\n\treturn 0, nil\n}\n"],
+    ["go-divide", "TestZqProbe", true, "func TestZqProbe(t *testing.T) {\n\tr := a / 2\n\thttp.Post(\"/token\", `cookie`)\n}\n"],
+    ["swift-dict", "testZqProbe", true, `func testZqProbe() -> [String: Int] {\n    post("/token", cookie: c)\n}\n`],
+    ["ts-return-object", "zqProbe", true, `function zqProbe(): { ok: boolean } {\n    fetch("/z", { headers: { cookie: "s=1" } });\n    return { ok: true };\n}\n`],
+    ["swift-interp-quote", "testZqProbe", false, `func testZqProbe() {\n    let s = "a\\(b ? "x" : "y")"\n    post("/token", cookie: c)\n}\n`],
+    ["swift-interp-plain", "testZqProbe", true, `func testZqProbe() {\n    let s = "a\\(b)"\n    post("/token", cookie: c)\n}\n`],
+    ["swift-multiline", "testZqProbe", false, `func testZqProbe() {\n    let s = """\n    x\n    """\n    post("/token", cookie: c)\n}\n`],
+    ["swift-raw", "testZqProbe", false, `func testZqProbe() {\n    let s = #"a"#\n    post("/token", cookie: c)\n}\n`],
+    ["swift-regex", "testZqProbe", false, `func testZqProbe() {\n    let r = #/a/#\n    post("/token", cookie: c)\n}\n`],
+    ["swift-divide", "testZqProbe", false, `func testZqProbe() {\n    let r = a / 2\n    post("/token", cookie: c)\n}\n`],
+    ["swift-nested-comment", "testZqProbe", false, `func testZqProbe() {\n    /* a /* b */ c */\n    post("/token", cookie: c)\n}\n`],
+    ["swift-protocol", "testZqProbe", false, `protocol P {\n    func testZqProbe()\n}\nextension Q {\n    var x: Int { post("/token", cookie: c) }\n}\n`],
+    ["swift-bodiless", "testZqProbe", false, `protocol P {\n    func testZqProbe()\n    func other() { post("/token", cookie: c) }\n}\n`],
+    ["rs-raw", "zq_probe", false, `#[test]\nfn zq_probe() {\n    let s = r"a\\d";\n    c.post("/token").header("cookie", "s");\n}\n`],
+    ["rs-raw-hash", "zq_probe", false, `#[test]\nfn zq_probe() {\n    let s = r##########"a"##########;\n    c.post("/token").header("cookie", "s");\n}\n`],
+    ["rs-raw-byte", "zq_probe", false, `#[test]\nfn zq_probe() {\n    let s = br"a";\n    c.post("/token").header("cookie", "s");\n}\n`],
+    ["rs-raw-c", "zq_probe", false, `#[test]\nfn zq_probe() {\n    let s = cr"a";\n    c.post("/token").header("cookie", "s");\n}\n`],
+    ["rs-plain-string", "zq_probe", true, `#[test]\nfn zq_probe() {\n    let s = "for /* r";\n    c.post("/token").header("cookie", "s");\n}\n`],
+    ["rs-nested-comment", "zq_probe", false, `#[test]\nfn zq_probe() {\n    /* a /* b */ c */\n    c.post("/token").header("cookie", "s");\n}\n`],
+    ["rs-if-call", "zq_probe", false, `#[test]\nfn other() {\n    if zq_probe(c) { c.post("/token").header("cookie", "s"); }\n}\n`],
+    ["rs-suffix", "probe", false, `#[test]\nfn zq_probe() { c.post("/token").header("cookie", "s"); }\n`],
+    ["ts-title-word", "fetch(u) with cookie", false, 'test("fetch(u) with cookie", () => { fetch(u); });\n'],
+    ["ts-generic-return", "zqProbe", false, `function zqProbe(): Promise<{ fetch(cookie: string): void }> {\n    expect(1).toBe(1);\n}\n`],
+    ["ts-union-return", "zqProbe", false, `function zqProbe(): { a: 1 } | { fetch(cookie: string): void } {\n    expect(1).toBe(1);\n}\n`],
+    ["ts-declare", "zqProbe", false, `declare function zqProbe(): void\nconst h = () => { ${F} }\n`],
+    ["ts-declare-if", "zqProbe", false, `declare function zqProbe(): void\nif (x) { ${F} }\n`],
+    ["ts-declare-bare", "zqProbe", false, `declare function zqProbe()\nif (x) { ${F} }\n`],
+    ["rs-bodiless-next", "zq_probe", false, `trait P {\n    fn zq_probe()\n    fn other() { c.post("/token").header("cookie", "s"); }\n}\n`],
+    ["rs-trait-bodiless", "zq_probe", false, `trait P { fn zq_probe() }\nconst X: C = C { a: c.post("/token").header("cookie", "s") };\n`],
+    ["go-interface-return", "TestZqProbe", false, "func TestZqProbe(t *testing.T) interface{ post(cookie int) } {\n\treturn nil\n}\n"],
+    ["ts-arrow-return", "zqProbe", false, `function zqProbe(): () => { fetch(cookie: string): void } {\n    expect(1).toBe(1);\n}\n`],
+    ["ts-predicate-return", "zqProbe", false, `function zqProbe(x: unknown): x is { fetch(cookie: string): void } {\n    expect(1).toBe(1);\n}\n`],
+    ["ts-keyof-return", "zqProbe", false, `function zqProbe(): keyof { fetch(cookie: string): void } {\n    expect(1).toBe(1);\n}\n`],
+    ["ts-plain-return", "zqProbe", true, `function zqProbe(): Promise<Array<string>> {\n    ${F}\n}\n`],
+    ["ts-fn-arg-return", "zqProbe", false, `function zqProbe(): Promise<(x: string) => void> {\n    ${F}\n}\n`],
+    ["ts-crlf-continue", "zq probe", false, `test("zq probe", () => {\r\n    const s = "fetch(u) \\\r\ncookie";\r\n});\r\n`],
+    ["ts-crlf-plain", "zq probe", true, `test("zq probe", () => {\r\n    ${F}\r\n});\r\n`],
+    ["rs-break-paren", "zq probe", false, `fn f() {\n    loop { break ("zq probe", c.post("/token").header("cookie", "s")); }\n}\n`],
+    ["rs-const-generic-return", "zq_probe", false, `#[test]\nfn zq_probe() -> Arr<{ c.post("/token").header("cookie", "s"); 3 }> {\n}\n`],
+    ["swift-try-paren", "zq probe", false, `func f() {\n    try ("zq probe", post("/token", cookie: c))\n}\n`],
+    ["rs-where-newline", "zq_probe", true, `#[test]\nfn zq_probe<T>() -> R<T>\nwhere\n    T: Debug,\n{\n    c.post("/token").header("cookie", "s");\n}\n`],
+    ["go-raw-backslash", "TestZqProbe", false, "func TestZqProbe(t *testing.T) {\n\tre := `a\\d`\n\thttp.Post(\"/token\", `cookie`)\n}\n"],
+  ];
+  const base = realpathSync(mkdtempSync(join(tmpdir(), "ledger-")));
+  const dir = join(base, ".vicara", "ledger");
+  mkdirSync(dir, { recursive: true });
+  mkdirSync(join(base, "t"));
+  const promises: Record<string, unknown> = {};
+  const tests: Record<string, unknown> = {};
+  const index: Record<string, unknown> = { _entrances: [{ call: "\\bfetch\\(|\\.post\\(|http\\.Post\\(|\\bpost\\(", with: ["cookie"] }] };
+  const all: [string, string, boolean, string][] = [
+    ...ts.map(([n, want, lines]): [string, string, boolean, string] => [`t/${n}.test.ts`, "zq probe", want, lines.join("\n") + "\n"]),
+    ...other.map(([n, title, want, src]): [string, string, boolean, string] => [`t/${n}.${n.split("-")[0]}`, title, want, src]),
+  ];
+  all.forEach(([f, title, , src], i) => {
+    writeFileSync(join(base, f), src);
+    promises[`PRM-${i + 1}`] = { state: "active", en: f, ja: f };
+    tests[`TST-${i + 1}`] = { name: title, file: f, promises: [`PRM-${i + 1}`] };
+    index[f] = { kind: "C", a_tests: [title] };
+  });
+  for (const [name, data] of Object.entries({ "promises.json": promises, "tests.json": tests, "test-index.json": index })) writeFileSync(join(dir, name), JSON.stringify(data));
+  try {
+    const reasons = countLedger(dir).aTestsUnproven;
+    const unproven = reasons.map((s: string) => s.slice(0, s.indexOf(":")));
+    for (const [f, , want] of all) assert.equal(!unproven.includes(f), want, f);
+    const odd = ["template-quote.test.ts", "template-slash.test.ts", "regex-slashes.test.ts", "regex-brace.test.ts", "plusplus-slash.test.ts", "paren-divide.test.ts", "typeof-regex.test.ts", "tsx-plain.tsx", "rs-char-odd.rs", "swift-interp-quote.swift", "swift-multiline.swift", "swift-raw.swift", "swift-regex.swift", "swift-divide.swift", "swift-nested-comment.swift", "rs-raw.rs", "rs-raw-hash.rs", "rs-raw-byte.rs", "rs-raw-c.rs", "rs-nested-comment.rs", "go-raw-backslash.go"];
+    for (const f of odd) assert.match(reasons.find((s: string) => s.startsWith(`t/${f}:`)) ?? "", /: the file has .*, which the machine cannot read$/, f);
+    for (const s of reasons) if (/cannot read$/.test(s)) assert.ok(odd.some((f) => s.startsWith(`t/${f}:`)), `only the odd forms are unreadable: ${s}`);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("a file with a form the masks cannot read leaves every one of its a_tests titles unproven, with the reason", () => {
+  const base = realpathSync(mkdtempSync(join(tmpdir(), "ledger-")));
+  const dir = join(base, ".vicara", "ledger");
+  mkdirSync(dir, { recursive: true });
+  mkdirSync(join(base, "t"));
+  const F = 'fetch("/z", { headers: { cookie: "s=1" } });';
+  writeFileSync(join(base, "t", "odd.test.ts"), [`test("one", () => { ${F} });`, `test("two", () => { ${F} });`, "const r = i++ / 2;", ""].join("\n"));
+  const files = {
+    "promises.json": { "PRM-1": { state: "active", en: "a", ja: "あ" } },
+    "tests.json": { "TST-1": { name: "one", file: "t/odd.test.ts", promises: ["PRM-1"] } },
+    "test-index.json": { _entrances: [{ call: "\\bfetch\\(", with: ["cookie"] }], "t/odd.test.ts": { kind: "C", a_tests: ["one", "two"] } },
+  };
+  for (const [name, data] of Object.entries(files)) writeFileSync(join(dir, name), JSON.stringify(data));
+  try {
+    const why = 'the file has a "/" outside a comment, which may divide or open a regular expression, which the machine cannot read';
+    assert.deepEqual(countLedger(dir).aTestsUnproven, [`t/odd.test.ts: one: ${why}`, `t/odd.test.ts: two: ${why}`]);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});

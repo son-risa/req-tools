@@ -1877,5 +1877,24 @@
    "subject": "Base main of the PR that adds this promise; code and tests come in the same PR"
   },
   "text_sha256": "245a99935d586a9445ff5cb999e5f0567b9c2c37f6af5b89f326cba34b2c0432"
+ },
+ "PRM-98": {
+  "detail": "RD-98",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "ledger.ts",
+  "from": [
+   "A-022"
+  ],
+  "check": "ledger.test.ts > countLedger counts a promise as entered only through an a_tests title the machine confirms, and takes no_entry from every tied file",
+  "break": "A promise tied to a B-D file counts as entered through a test that never calls an entrance, or through a whole-file tie, or one file-level reason clears a promise whose other files give none, so the promise_without_entry count shrinks without any entrance test behind it",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "439d4c0",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; code and tests come in the same PR"
+  },
+  "text_sha256": "db08ff9d52268c13f9286b7d711456fb7fe347c8e5911e86fc26d4d7d3d95a6d"
  }
 }
