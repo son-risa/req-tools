@@ -219,8 +219,12 @@ function readUpstream(file: string): NonNullable<LinksInput["upstream"]> {
   return { source: `${src.repo}@${src.commit}`, routes };
 }
 
-/** ":name" segments compare equal whatever their names */
-const shapeOf = (path: string): string => path.replace(/:[^/]+/g, ":");
+/** A whole ":name" segment compares equal whatever its name; a segment with a second colon ("/:id:cancel") is compared as written */
+const shapeOf = (path: string): string =>
+  path
+    .split("/")
+    .map((s) => (/^:[^:]+$/.test(s) ? ":" : s))
+    .join("/");
 
 export function deriveLinks(input: LinksInput, config: LinksConfig): LinksReport {
   const { lists, promises, nonfunctional, routes } = input;
