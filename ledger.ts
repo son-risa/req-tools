@@ -193,34 +193,86 @@ const occurrences = (text: string, needle: string): number => {
   return n;
 };
 
-/** Two copies of `text` with the same length and lines: `code` with comments blanked, and `bare` with the insides of strings and regular expression literals blanked as well. A quote that does not close is plain text; a "/" opens a regular expression only after an operator or at the start; in Rust a "'" opens only a character literal, so a lifetime stays code, and a string may run over lines. */
-const masks = (text: string, rust: boolean): { code: string; bare: string } => {
+/** Two copies of `text` with the same length and lines: `code` with comments blanked, and `bare` with the insides of strings and regular expression literals blanked as well; and `odd`, set when the text has a form these copies cannot be trusted for. `lang` is the file's extension. A quote that does not close is plain text; a "/" opens a regular expression only after an operator, a keyword such as return or typeof, or at the start; in Rust a "'" opens only a character literal, so a lifetime stays code, and a string may run over lines. */
+const masks = (text: string, lang: string): { code: string; bare: string; odd?: string } => {
+  const rust = lang === "rs";
+  const swift = lang === "swift";
+  const go = lang === "go";
+  const script = !rust && !swift && !go;
   let code = "";
   let bare = "";
+  let odd: string | undefined;
+  const flag = (why: string): void => {
+    odd ??= why;
+  };
   const blank = (s: string): string => s.replace(/[^\n]/g, " ");
+  /** The index of the "/" that would close a regular expression opened at `i` on the same line, or -1. */
+  const regexClose = (i: number): number => {
+    let inClass = false;
+    for (let j = i + 1; j < text.length && text[j] !== "\n"; j++) {
+      const c = text[j];
+      if (c === "\\") j++;
+      else if (c === "[") inClass = true;
+      else if (c === "]") inClass = false;
+      else if (c === "/" && !inClass) return j;
+    }
+    return -1;
+  };
   for (let i = 0; i < text.length; ) {
     const ch = text[i];
     const next = text[i + 1];
     if (ch === "/" && (next === "/" || next === "*")) {
       const stop = next === "/" ? text.indexOf("\n", i) : text.indexOf("*/", i + 2);
       const end = stop < 0 ? text.length : next === "/" ? stop : stop + 2;
+      if (next === "*" && (rust || swift) && text.slice(i + 2, end).includes("/*")) flag("a block comment inside a block comment");
       const gap = blank(text.slice(i, end));
       code += gap;
       bare += gap;
       i = end;
       continue;
     }
-    const before = code.slice(-8).trimEnd();
-    const regex = !rust && ch === "/" && (before === "" || /[(,=:[!&|?{};+\-*%<>~^]$|\breturn$/.test(before));
+    if (rust && /^b?r#*"/.test(text.slice(i, i + 8)) && !/[\w]/.test(text[i - 1] ?? "")) flag("a Rust raw string");
+    if (swift && (text.startsWith('"""', i) || (ch === "#" && next === '"'))) flag("a Swift multi-line or raw string");
+    const before = code.slice(-32).trimEnd();
+    let regex = false;
+    if (!rust && ch === "/") {
+      if (/(?:\+\+|--)$/.test(before) || /[\w$)\]]!$/.test(before)) flag('a "/" after ++, -- or a postfix !, which may divide or open a regular expression');
+      else if (/[)\]]$/.test(before)) {
+        const close = regexClose(i);
+        if (close >= 0 && /["'`()[\]{}]/.test(text.slice(i + 1, close))) flag('a "/" after ) or ] that may divide or open a regular expression');
+      } else regex = before === "" || /[(,=:[!&|?{};+\-*%<>~^]$|\b(?:return|typeof|case|yield|in|of|delete|void|throw|await|new)$/.test(before);
+    }
     let end = -1;
     if (rust && ch === "'") {
       const m = /^'(?:\\u\{[0-9a-fA-F]+\}|\\.|[^\\'\n])'/.exec(text.slice(i, i + 12));
       if (m) end = i + m[0].length - 1;
+    } else if (go && ch === "`") {
+      end = text.indexOf("`", i + 1);
+      if (end >= 0 && text.slice(i + 1, end).includes("\\")) flag("a Go raw string with a backslash");
     } else if (ch === '"' || ch === "'" || ch === "`" || regex) {
       let inClass = false;
+      // Inside a ${...} of a template literal or a \(...) of a Swift string: the bracket that opens it and how deep.
+      let open = "";
+      let depth = 0;
       for (let j = i + 1; j < text.length; j++) {
         const c = text[j];
+        if (depth > 0) {
+          if (open === "(" ? c === '"' : c === '"' || c === "'" || c === "`") flag(open === "(" ? 'a "\\(...)" with a quote inside a Swift string' : "a ${...} with a quote inside a template literal");
+          else if (c === open) depth++;
+          else if (c === (open === "(" ? ")" : "}")) depth--;
+          continue;
+        }
         if (c === "\\") {
+          if (swift && ch === '"' && text[j + 1] === "(") {
+            open = "(";
+            depth = 1;
+          }
+          j++;
+          continue;
+        }
+        if (script && ch === "`" && c === "$" && text[j + 1] === "{") {
+          open = "{";
+          depth = 1;
           j++;
           continue;
         }
@@ -243,7 +295,7 @@ const masks = (text: string, rust: boolean): { code: string; bare: string } => {
     bare += ch + blank(text.slice(i + 1, end)) + text[end];
     i = end + 1;
   }
-  return { code, bare };
+  return { code, bare, odd };
 };
 
 /** The index of the bracket that closes the "(", "[" or "{" at `open` in `bare`, or -1 when none does. */
@@ -281,10 +333,10 @@ const functionOpen = (bare: string, at: number, bound: boolean): number => {
     ws();
     return true;
   };
-  /** Skips a type up to `stop` at the same depth; false at ";" or the end. */
+  /** Skips a type up to `stop` at the same depth; false at ";", at a "}" that closes an outer block, or at the end. */
   const typeTo = (stop: RegExp): boolean => {
     while (i < bare.length && !stop.test(bare.slice(i, i + 2))) {
-      if (bare[i] === ";") return false;
+      if (bare[i] === ";" || bare[i] === "}") return false;
       if (!group()) i++;
     }
     return i < bare.length;
@@ -329,50 +381,58 @@ const functionOpen = (bare: string, at: number, bound: boolean): number => {
 };
 
 const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-/** The text of a test and of the same file's functions it calls, directly or through each other; `parts` are [start, end] spans of `code`. For each called name the nearest definition before the call is taken, or else the first after it. */
+/** The text of a test and of the same file's functions it calls, directly or through each other; `parts` are [start, end] spans of `code`. A call after "." or "::", such as obj.h( or Self::h(, is not a call of h. For each called name only one definition is taken: the nearest before the call, or else the first after it; when that one has no braced body, the name adds nothing. */
 const testScope = (code: string, bare: string, test: [number, number]): string => {
   const seen = new Set<string>();
   const parts: [number, number][] = [test];
   for (let k = 0; k < parts.length; k++) {
     const [from, to] = parts[k];
     for (const m of bare.slice(from, to).matchAll(/\b([A-Za-z_$][\w$]*)\s*\(/g)) {
+      const at = from + m.index;
+      let p = at - 1;
+      while (p >= 0 && /\s/.test(bare[p])) p--;
+      if ((bare[p] === "." && bare.slice(p - 2, p + 1) !== "...") || (bare[p] === ":" && bare[p - 1] === ":")) continue;
       const name = m[1];
       if (seen.has(name)) continue;
       seen.add(name);
-      const at = from + m.index;
-      let best: [number, number] | undefined;
+      let pick: RegExpExecArray | undefined;
       for (const d of bare.matchAll(new RegExp(`(?:\\bfunction\\s*\\*?\\s*|\\b(const|let|var)\\s+|\\bfn\\s+|\\bfunc\\s+)${escape(name)}\\b`, "g"))) {
-        const open = functionOpen(bare, d.index + d[0].length, d[1] !== undefined);
-        const end = open < 0 ? -1 : closing(bare, open);
-        if (end < 0) continue;
-        if (best === undefined || d.index < at) best = [open, end + 1];
-        if (d.index >= at) break;
+        if (d.index < at) pick = d;
+        else {
+          pick ??= d;
+          break;
+        }
       }
-      if (best !== undefined) parts.push(best);
+      if (pick === undefined) continue;
+      const open = functionOpen(bare, pick.index + pick[0].length, pick[1] !== undefined);
+      const end = open < 0 ? -1 : closing(bare, open);
+      if (end >= 0) parts.push([open, end + 1]);
     }
   }
   return parts.map(([a, b]) => code.slice(a, b)).join("\n");
 };
 
-/** The span of the test whose title starts at `at`: the arguments of the call when the title is a string argument, such as test("title", ...), or else the braced body of the function the title names, such as fn title() {...}. */
+/** The span of the test whose title starts at `at`. When the title is a whole string, its quotes right around it, that is the first argument of a call, such as test("title", ...), the span is that call's arguments. Otherwise the title must be a whole word right after fn, func or function, and the span is that function's braced body, such as fn title() {...}. */
 const testSpan = (code: string, bare: string, at: number, length: number): [number, number] | undefined => {
-  let j = at - 1;
-  while (j >= 0 && /\s/.test(bare[j])) j--;
-  if (j >= 0 && /["'`]/.test(bare[j])) {
-    j--;
+  const quote = bare[at - 1];
+  if (quote === '"' || quote === "'" || quote === "`") {
+    if (bare[at + length] !== quote) return undefined;
+    let j = at - 2;
     while (j >= 0 && /\s/.test(bare[j])) j--;
     if (bare[j] !== "(") return undefined;
     const end = closing(bare, j);
     return end < 0 ? undefined : [j, end + 1];
   }
+  if (!/\b(?:fn|func|function)\s+$/.test(bare.slice(Math.max(0, at - 40), at)) || /[\w$]/.test(bare[at + length] ?? "")) return undefined;
   const open = functionOpen(bare, at + length, false);
   const end = open < 0 ? -1 : closing(bare, open);
   return end < 0 ? undefined : [open, end + 1];
 };
 
 /** Why the machine cannot confirm `name` in `text` as an entrance test, or undefined when it can. Comments are blanked first, so a title, a definition or an entrance in a comment counts for nothing. */
-const unproven = (text: string, name: string, ways: Entrance[], rust: boolean): string | undefined => {
-  const { code, bare } = masks(text, rust);
+const unproven = (text: string, name: string, ways: Entrance[], lang: string): string | undefined => {
+  const { code, bare, odd } = masks(text, lang);
+  if (odd !== undefined) return `the file has ${odd}, which the machine cannot read`;
   const n = occurrences(code, name);
   if (n !== 1) return `title found ${n} times`;
   const span = testSpan(code, bare, code.indexOf(name), name.length);
@@ -435,7 +495,7 @@ export function countLedger(dir: string, root = dirname(dirname(resolve(dir)))):
     }
     const text = inside(k) ? readFileSync(join(root, k), "utf8") : undefined;
     for (const name of t.a_tests as string[]) {
-      const why = text === undefined ? "file missing" : ways.length === 0 ? "no _entrances in test-index.json" : unproven(text, name, ways, k.endsWith(".rs"));
+      const why = text === undefined ? "file missing" : ways.length === 0 ? "no _entrances in test-index.json" : unproven(text, name, ways, /\.([^./]+)$/.exec(k)?.[1] ?? "");
       if (why === undefined) proven.add(`${norm(k)}\u0000${name}`);
       else aTestsUnproven.push(`${k}: ${name}: ${why}`);
     }

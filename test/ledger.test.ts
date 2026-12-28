@@ -489,12 +489,43 @@ test("an a_tests title is confirmed only through live code: comments, strings an
     ["regex-slashes", false, ['describe("d", () => {', `  ${T}() => { expect(s).toMatch(/^https:\\/\\//); });`, `  test("u", () => { ${F} });`, "});"]],
     ["regex-brace", true, [`${T}() => { expect(s).toMatch(/[}]/); ${F} });`]],
     ["braceless-test", false, [`${T}() => expect(1).toBe(1));`, `test("u", () => { ${F} });`]],
+    // Forms the masks cannot read leave every title of the file unproven; the plain forms beside them still read.
+    ["template-quote", false, [`${T}() => {`, '  const u = `/z${q ? "?a" : ""}`;', `  ${F}`, "});"]],
+    ["template-plain", true, [`${T}() => {`, "  const u = `/z${q}`;", `  ${F}`, "});"]],
+    ["plusplus-slash", false, [`${T}() => { const r = i++ / 2; ${F} });`]],
+    ["bang-slash", false, [`${T}() => { const r = a! / 2; ${F} });`]],
+    ["paren-slash-quote", false, [`${T}() => { if (ok) /"}/.test(s); ${F} });`]],
+    ["paren-divide", true, [`${T}() => { const r = (a + b) / 2 / c; ${F} });`]],
+    ["typeof-regex", true, [`${T}() => { const k = typeof /}/; ${F} });`]],
+    ["case-regex", true, [`${T}() => { switch (k) { case /}/: break; } ${F} });`]],
+    // Too wide before: a title inside a longer string, a bodiless nearest definition, a method call.
+    ["title-prefix", false, [`test("zq probe extra", () => { ${F} });`]],
+    ["nearest-bodiless", false, ["const h = () => 1;", `${T}() => { h(); });`, `function h() { ${F} }`]],
+    ["method-call", false, [`${T}() => { obj.h(); });`, `function h() { ${F} }`]],
+    ["method-call-newline", false, [`${T}() => { obj`, "  .h(); });", `function h() { ${F} }`]],
+    ["spread-call", true, [`${T}() => { f(...h()); });`, `function h() { ${F} }`]],
   ];
   const other: [string, string, boolean, string][] = [
     ["rs-lifetime-helper", "zq_probe", true, `#[test]\nfn zq_probe() {\n    signin(&client);\n}\nfn signin<'a>(c: &'a Client) -> Result<(), E> where E: Debug {\n    c.post("/token").header("cookie", "s");\n}\n`],
     ["rs-static", "zq_probe", false, `#[test]\nfn zq_probe() {\n    let x: &'static str = "a";\n}\n#[test]\nfn other() { c.post("/token").header("cookie", "s"); }\n`],
     ["go-results", "TestZqProbe", true, "func TestZqProbe(t *testing.T) {\n\tsignin(t)\n}\nfunc signin(t *testing.T) (int, error) {\n\thttp.Post(\"/token\", `cookie`)\n\treturn 0, nil\n}\n"],
     ["swift-dict", "testZqProbe", true, `func testZqProbe() {\n    signIn()\n}\nfunc signIn() -> [String: Int] {\n    post("/token", cookie: c)\n}\n`],
+    ["swift-interp-quote", "testZqProbe", false, `func testZqProbe() {\n    let s = "a\\(b ? "x" : "y")"\n    post("/token", cookie: c)\n}\n`],
+    ["swift-interp-plain", "testZqProbe", true, `func testZqProbe() {\n    let s = "a\\(b)"\n    post("/token", cookie: c)\n}\n`],
+    ["swift-multiline", "testZqProbe", false, `func testZqProbe() {\n    let s = """\n    x\n    """\n    post("/token", cookie: c)\n}\n`],
+    ["swift-raw", "testZqProbe", false, `func testZqProbe() {\n    let s = #"a"#\n    post("/token", cookie: c)\n}\n`],
+    ["swift-nested-comment", "testZqProbe", false, `func testZqProbe() {\n    /* a /* b */ c */\n    post("/token", cookie: c)\n}\n`],
+    ["swift-protocol", "testZqProbe", false, `func testZqProbe() {\n    signIn()\n}\nprotocol P { func signIn() }\nextension Q {\n    func other() { post("/token", cookie: c) }\n}\n`],
+    ["rs-raw", "zq_probe", false, `#[test]\nfn zq_probe() {\n    let s = r"a\\d";\n    c.post("/token").header("cookie", "s");\n}\n`],
+    ["rs-raw-hash", "zq_probe", false, `#[test]\nfn zq_probe() {\n    let s = r#"a"#;\n    c.post("/token").header("cookie", "s");\n}\n`],
+    ["rs-raw-byte", "zq_probe", false, `#[test]\nfn zq_probe() {\n    let s = br"a";\n    c.post("/token").header("cookie", "s");\n}\n`],
+    ["rs-raw-byte-hash", "zq_probe", false, `#[test]\nfn zq_probe() {\n    let s = br#"a"#;\n    c.post("/token").header("cookie", "s");\n}\n`],
+    ["rs-plain-string", "zq_probe", true, `#[test]\nfn zq_probe() {\n    let s = "for /* r";\n    c.post("/token").header("cookie", "s");\n}\n`],
+    ["rs-nested-comment", "zq_probe", false, `#[test]\nfn zq_probe() {\n    /* a /* b */ c */\n    c.post("/token").header("cookie", "s");\n}\n`],
+    ["rs-if-call", "zq_probe", false, `#[test]\nfn other() {\n    if zq_probe(c) { c.post("/token").header("cookie", "s"); }\n}\n`],
+    ["rs-suffix", "probe", false, `#[test]\nfn zq_probe() { c.post("/token").header("cookie", "s"); }\n`],
+    ["rs-self-call", "zq_probe", false, `#[test]\nfn zq_probe() { Self::signin(&c); }\nfn signin(c: &C) { c.post("/token").header("cookie", "s"); }\n`],
+    ["go-raw-backslash", "TestZqProbe", false, "func TestZqProbe(t *testing.T) {\n\tre := `a\\d`\n\thttp.Post(\"/token\", `cookie`)\n}\n"],
   ];
   const base = realpathSync(mkdtempSync(join(tmpdir(), "ledger-")));
   const dir = join(base, ".vicara", "ledger");
@@ -515,8 +546,33 @@ test("an a_tests title is confirmed only through live code: comments, strings an
   });
   for (const [name, data] of Object.entries({ "promises.json": promises, "tests.json": tests, "test-index.json": index })) writeFileSync(join(dir, name), JSON.stringify(data));
   try {
-    const unproven = countLedger(dir).aTestsUnproven.map((s: string) => s.slice(0, s.indexOf(":")));
+    const reasons = countLedger(dir).aTestsUnproven;
+    const unproven = reasons.map((s: string) => s.slice(0, s.indexOf(":")));
     for (const [f, , want] of all) assert.equal(!unproven.includes(f), want, f);
+    const odd = ["template-quote.test.ts", "plusplus-slash.test.ts", "bang-slash.test.ts", "paren-slash-quote.test.ts", "swift-interp-quote.swift", "swift-multiline.swift", "swift-raw.swift", "swift-nested-comment.swift", "rs-raw.rs", "rs-raw-hash.rs", "rs-raw-byte.rs", "rs-raw-byte-hash.rs", "rs-nested-comment.rs", "go-raw-backslash.go"];
+    for (const f of odd) assert.match(reasons.find((s: string) => s.startsWith(`t/${f}:`)) ?? "", /: the file has .*, which the machine cannot read$/, f);
+    for (const s of reasons) if (/cannot read$/.test(s)) assert.ok(odd.some((f) => s.startsWith(`t/${f}:`)), `only the odd forms are unreadable: ${s}`);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("a file with a form the masks cannot read leaves every one of its a_tests titles unproven, with the reason", () => {
+  const base = realpathSync(mkdtempSync(join(tmpdir(), "ledger-")));
+  const dir = join(base, ".vicara", "ledger");
+  mkdirSync(dir, { recursive: true });
+  mkdirSync(join(base, "t"));
+  const F = 'fetch("/z", { headers: { cookie: "s=1" } });';
+  writeFileSync(join(base, "t", "odd.test.ts"), [`test("one", () => { ${F} });`, `test("two", () => { ${F} });`, "const r = i++ / 2;", ""].join("\n"));
+  const files = {
+    "promises.json": { "PRM-1": { state: "active", en: "a", ja: "あ" } },
+    "tests.json": { "TST-1": { name: "one", file: "t/odd.test.ts", promises: ["PRM-1"] } },
+    "test-index.json": { _entrances: [{ call: "\\bfetch\\(", with: ["cookie"] }], "t/odd.test.ts": { kind: "C", a_tests: ["one", "two"] } },
+  };
+  for (const [name, data] of Object.entries(files)) writeFileSync(join(dir, name), JSON.stringify(data));
+  try {
+    const why = 'the file has a "/" after ++, -- or a postfix !, which may divide or open a regular expression, which the machine cannot read';
+    assert.deepEqual(countLedger(dir).aTestsUnproven, [`t/odd.test.ts: one: ${why}`, `t/odd.test.ts: two: ${why}`]);
   } finally {
     rmSync(base, { recursive: true, force: true });
   }

@@ -3307,8 +3307,8 @@
  {
   "promise": "PRM-98",
   "file": "ledger.ts",
-  "find": "const regex = !rust && ch === \"/\"",
-  "replace": "const regex = false && ch === \"/\"",
+  "find": "if (!rust && ch === \"/\") {",
+  "replace": "if (false && ch === \"/\") {",
   "expect_red": [
    "TST-176"
   ],
@@ -3329,8 +3329,8 @@
  {
   "promise": "PRM-98",
   "file": "ledger.ts",
-  "find": "if (best === undefined || d.index < at) best",
-  "replace": "if (best === undefined) best",
+  "find": "if (d.index < at) pick = d;",
+  "replace": "if (d.index < at) pick ??= d;",
   "expect_red": [
    "TST-176"
   ],
@@ -3369,6 +3369,107 @@
    "TST-175"
   ],
   "why": "a title that also occurs in a comment is counted twice",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (d.index < at) pick = d;",
+  "replace": "if (d.index < at) { if (((o: number) => o >= 0 && closing(bare, o) >= 0)(functionOpen(bare, d.index + d[0].length, d[1] !== undefined))) pick = d; }",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a nearest definition without a braced body is passed over for a farther one",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if ((bare[p] === \".\" && bare.slice(p - 2, p + 1) !== \"...\") || (bare[p] === \":\" && bare[p - 1] === \":\")) continue;",
+  "replace": "if (false) continue;",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a call written after . or :: is read as a call of the same file's function",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (bare[i] === \";\" || bare[i] === \"}\") return false;",
+  "replace": "if (bare[i] === \";\") return false;",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a declaration without a body runs past the closing brace into the next block",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (bare[at + length] !== quote) return undefined;",
+  "replace": "",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a title that is only the start of a string argument is confirmed",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (!/\\b(?:fn|func|function)\\s+$/.test(",
+  "replace": "if (false && !/\\b(?:fn|func|function)\\s+$/.test(",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a title that is not the name of a function declaration starts a test",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (odd !== undefined) return",
+  "replace": "if (false) return",
+  "expect_red": [
+   "TST-176",
+   "TST-177"
+  ],
+  "why": "a file with a form the masks cannot read still confirms its titles",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "flag(\"a Rust raw string\");",
+  "replace": "void 0;",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a Rust raw string is read as an ordinary string",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "flag(\"a block comment inside a block comment\");",
+  "replace": "void 0;",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a nested block comment in Rust or Swift closes at its first */",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "flag('a \"/\" after ++, -- or a postfix !, which may divide or open a regular expression');",
+  "replace": "void 0;",
+  "expect_red": [
+   "TST-176",
+   "TST-177"
+  ],
+  "why": "a slash after ++, -- or a postfix ! is guessed as division or a regular expression",
   "by": "ledger-2026-12-28"
  }
 ]
