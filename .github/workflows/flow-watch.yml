@@ -30,10 +30,15 @@ jobs:
         run: |
           set -euo pipefail
           now=$(date -u +%s)
+          self=${GITHUB_WORKFLOW_REF%@*}
           out="$RUNNER_TEMP/flow.md"
           : > "$out"
           for repo in $REPOS; do
-            gh api "repos/$repo/actions/workflows" --paginate --jq '.workflows[] | [.id, .path, .state] | @tsv' > "$RUNNER_TEMP/wf.tsv"
+            # A failed read is a problem of its own, so the issue is still written.
+            if ! gh api "repos/$repo/actions/workflows" --paginate --jq '.workflows[] | [.id, .path, .state] | @tsv' > "$RUNNER_TEMP/wf.tsv"; then
+              echo "- $repo: could not list the workflows" >> "$out"
+              continue
+            fi
             while IFS=$'\t' read -r id path state; do
               case "$path" in .github/workflows/*) ;; *) continue ;; esac
               if [ "$state" != active ]; then echo "- $repo \`$path\`: $state" >> "$out"; continue; fi
@@ -42,14 +47,20 @@ jobs:
               if [ -n "$cron" ]; then
                 dow=$(printf '%s' "$cron" | awk '{print $5}')
                 limit=2; [ "$dow" = "*" ] || limit=8
-                last=$(gh api "repos/$repo/actions/workflows/$id/runs?event=schedule&per_page=1" --jq '.workflow_runs[0].created_at // empty')
-                since=$(gh api "repos/$repo/actions/workflows/$id" --jq .created_at)
+                last=$(gh api "repos/$repo/actions/workflows/$id/runs?event=schedule&per_page=1" --jq '.workflow_runs[0].created_at // empty') || last=""
+                since=$(gh api "repos/$repo/actions/workflows/$id" --jq .created_at) || since=""
                 ref=${last:-$since}
+                if [ -z "$ref" ]; then echo "- $repo \`$path\`: could not read the scheduled runs" >> "$out"; continue; fi
                 days=$(( (now - $(date -u -d "$ref" +%s)) / 86400 ))
                 if [ "$days" -ge "$limit" ]; then echo "- $repo \`$path\`: no scheduled run for $days days (cron \`$cron\`)" >> "$out"; fi
               fi
-              run=$(gh api "repos/$repo/actions/workflows/$id/runs?branch=main&status=completed&per_page=10" \
-                --jq '[.workflow_runs[] | select(.conclusion != "cancelled" and .conclusion != "skipped")][0] // empty | "\(.conclusion) \(.updated_at) \(.html_url)"')
+              # This workflow's own red run is the issue it keeps: counting it again would keep it red after the problems are gone.
+              if [ "$repo/$path" = "$self" ]; then continue; fi
+              if ! run=$(gh api "repos/$repo/actions/workflows/$id/runs?branch=main&status=completed&per_page=10" \
+                --jq '[.workflow_runs[] | select(.conclusion != "cancelled" and .conclusion != "skipped")][0] // empty | "\(.conclusion) \(.updated_at) \(.html_url)"'); then
+                echo "- $repo \`$path\`: could not read the runs on main" >> "$out"
+                continue
+              fi
               [ -n "$run" ] || continue
               read -r conclusion at url <<<"$run"
               days=$(( (now - $(date -u -d "$at" +%s)) / 86400 ))
