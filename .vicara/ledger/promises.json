@@ -3033,7 +3033,7 @@
   "from": [
    "A-024"
   ],
-  "check": "mutation/parallel.test.ts > -j 4 の途中で SIGTERM: 子の組・写し・印のどれも残らず、終了値は 143",
+  "check": "mutation/runner.test.ts > 時間切れでは、TERM を無視する子も上限で止まり、孫も残らない",
   "break": "A test that hangs keeps the whole run waiting, or goes on after it",
   "origin": {
    "repo": "son-risa/req-tools",
