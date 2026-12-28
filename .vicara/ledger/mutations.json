@@ -3307,12 +3307,13 @@
  {
   "promise": "PRM-98",
   "file": "ledger.ts",
-  "find": "if (!rust && ch === \"/\") {",
-  "replace": "if (false && ch === \"/\") {",
+  "find": "if (!rust && !go && ch === \"/\") flag(",
+  "replace": "if (false && ch === \"/\") flag(",
   "expect_red": [
-   "TST-176"
+   "TST-176",
+   "TST-177"
   ],
-  "why": "a bracket or slashes inside a regular expression literal are read as code",
+  "why": "a \"/\" outside a comment, which may divide or open a regular expression, is read as plain code",
   "by": "ledger-2026-12-28"
  },
  {
@@ -3329,12 +3330,13 @@
  {
   "promise": "PRM-98",
   "file": "ledger.ts",
-  "find": "if (d.index < at) pick = d;",
-  "replace": "if (d.index < at) pick ??= d;",
+  "find": "const scope = code.slice(span[0], span[1]);",
+  "replace": "const scope = code;",
   "expect_red": [
+   "TST-175",
    "TST-176"
   ],
-  "why": "a called helper is read from the first definition of its name, not the nearest one before the call",
+  "why": "an entrance anywhere in the file, such as in a helper the test calls, confirms the title",
   "by": "ledger-2026-12-28"
  },
  {
@@ -3374,30 +3376,30 @@
  {
   "promise": "PRM-98",
   "file": "ledger.ts",
-  "find": "if (d.index < at) pick = d;",
-  "replace": "if (d.index < at) { if (((o: number) => o >= 0 && closing(bare, o) >= 0)(functionOpen(bare, d.index + d[0].length, d[1] !== undefined))) pick = d; }",
+  "find": "if (lang === \"jsx\" || lang === \"tsx\") flag(\"JSX\");",
+  "replace": "void 0;",
   "expect_red": [
    "TST-176"
   ],
-  "why": "a nearest definition without a braced body is passed over for a farther one",
+  "why": "a JSX file is read as plain script",
   "by": "ledger-2026-12-28"
  },
  {
   "promise": "PRM-98",
   "file": "ledger.ts",
-  "find": "if ((bare[p] === \".\" && bare.slice(p - 2, p + 1) !== \"...\") || (bare[p] === \":\" && bare[p - 1] === \":\")) continue;",
-  "replace": "if (false) continue;",
+  "find": "if (/^(?:fn|func|function)\\b/.test(bare.slice(i, i + 9)) && !/[\\w$]/.test(bare[i - 1] ?? \"\")) return -1;",
+  "replace": "",
   "expect_red": [
    "TST-176"
   ],
-  "why": "a call written after . or :: is read as a call of the same file's function",
+  "why": "a declaration without a body takes the body of the next function",
   "by": "ledger-2026-12-28"
  },
  {
   "promise": "PRM-98",
   "file": "ledger.ts",
-  "find": "if (bare[i] === \";\" || bare[i] === \"}\") return false;",
-  "replace": "if (bare[i] === \";\") return false;",
+  "find": "if (bare[i] === \";\" || bare[i] === \"}\") return -1;",
+  "replace": "if (bare[i] === \";\") return -1;",
   "expect_red": [
    "TST-176"
   ],
@@ -3463,13 +3465,56 @@
  {
   "promise": "PRM-98",
   "file": "ledger.ts",
-  "find": "flag('a \"/\" after ++, -- or a postfix !, which may divide or open a regular expression');",
-  "replace": "void 0;",
+  "find": "if (c === \"/\" || (open === \"(\"",
+  "replace": "if (false || (open === \"(\"",
   "expect_red": [
-   "TST-176",
-   "TST-177"
+   "TST-176"
   ],
-  "why": "a slash after ++, -- or a postfix ! is guessed as division or a regular expression",
+  "why": "a \"/\" inside a ${...} of a template literal is not seen",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "|\\\\x[0-7][0-9a-fA-F]|",
+  "replace": "|",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a Rust character literal with a \\x escape is not read",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "else if (next === \"\\\\\") flag(\"a Rust character literal",
+  "replace": "else if (false) flag(\"a Rust character literal",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a Rust character literal the masks cannot read is taken as plain code",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "at(/(?:b|c)?r#*\"/y, i)",
+  "replace": "at(/b?r#*\"/y, i)",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a Rust C raw string is read as an ordinary string",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "at(/#+\"/y, i)",
+  "replace": "false",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a Swift raw string is read as an ordinary string",
   "by": "ledger-2026-12-28"
  }
 ]

@@ -1223,7 +1223,7 @@
   ]
  },
  "TST-176": {
-  "name": "ledger.test.ts > an a_tests title is confirmed only through live code: comments, strings and regex literals are blanked, and a helper is read from its nearest definition",
+  "name": "ledger.test.ts > an a_tests title is confirmed only through the test's own live code: comments and strings are blanked, a helper does not count, and a form the masks cannot read leaves the title unproven",
   "runner": "node",
   "promises": [
    "PRM-98"
