@@ -71,7 +71,7 @@ test("follow: a promise the branch added or changed with no target is named, so 
   const r = result(c, ["src/a.ts"], added);
   // PRM-3 has a target (src/b.ts), so only PRM-4 is named / PRM-3 は src/b.ts と結ばれているので、挙げるのは PRM-4 だけ
   assert.deepEqual(r.untied, ["PRM-4"]);
-  assert.match(followLines(r), /PRM-4/u);
+  assert.match(followLines(r), /PRM-4: added or changed here, but no target ties it to a file/u);
   assert.deepEqual(result(c, ["src/a.ts"], { ...added, [M]: [...(BASE[M] as object[]), { file: "src/a.ts", promise: "PRM-4" }] }).untied, []);
   // nothing missing, nothing to name / 抜けが無ければ挙げない
   assert.deepEqual(result(c, ["src/b.ts"], added).untied, []);
