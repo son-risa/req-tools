@@ -490,6 +490,7 @@ test("an a_tests title is confirmed only through the test's own live code: comme
     ["dot-keyword-divide", true, [`${T}() => { const r = o.return / 2; const s = "/"; ${F} });`]],
     ["typeof-regex", true, [`${T}() => { const k = typeof /}/; ${F} });`]],
     ["typeof-quote", true, [`${T}() => { const k = typeof /"/; ${F} const q = "x"; });`]],
+    ["default-regex", false, ['export default /test("zq probe", () => { fetch("z", { headers: { cookie: "s=1" } }); })/;']],
     ["regex-class-slash", true, [`${T}() => { const r = /[/"]/; ${F} });`]],
     ["regex-escaped-slash", true, [`${T}() => { const r = /a\\/"/; ${F} });`]],
     ["regex-call", false, [`${T}() => { const r = /fetch\\(u, cookie/; });`]],
