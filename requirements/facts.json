@@ -6,7 +6,7 @@
    "active": 171
   },
   "tests": 365,
-  "mutations": 540,
+  "mutations": 541,
   "requirementDetails": 171,
   "nonfunctional": 9,
   "routes": 56,
@@ -720,8 +720,8 @@
    "id": "PRM-98",
    "state": "active",
    "detail": "RD-98",
-   "en": "ledger.ts counts an active promise tied only to B-D tests as entered only when it names by title a test listed in its file's a_tests whose title occurs once in that file's code outside comments and whose test (the arguments after the title of the call it is given to, or the braced block of the function it names) itself matches, outside strings, a call of _entrances and one of that entrance's with, without following the helper functions it calls; it takes a no_entry given on index entries only when every tied file carries a valid one and none is A; and it counts and names under a_test_unproven every a_tests title it cannot confirm.",
-   "ja": "ledger.ts は、B〜D の試験とだけ結ばれた有効な約束を、題で名指しした試験が、その file の a_tests に載り、題が注の外のコードにちょうど 1 回現れ、その試験（題を渡した呼び出しの題より後の引数か、題が名指す関数の波括弧の塊）そのものが、呼ぶ補助の関数をたどらずに、文字列の外で _entrances のどれかの call とその入口の with のどれかに合うときだけ、入口ありと数える。索引の項目に書いた no_entry は、結んだ file のすべてが正しい no_entry を持ち、A が 1 つも無いときだけ理由とする。確かめられない a_tests の題は a_test_unproven に数え、名を出す"
+   "en": "ledger.ts counts an active promise tied only to B-D tests as entered only when it names by title a test listed in its file's a_tests whose title occurs once in that file's code outside comments and whose test (the arguments after the title of the call it is given to, or the braced block of the function it names) itself matches, outside strings, a call of _entrances and one of that entrance's with, without following the helper functions it calls, in TypeScript and JavaScript reading each slash that does not open a comment as division or as a regular expression that it blanks like a string, and leaving the file unconfirmed when a slash reads neither way or such an expression does not close on its line; it takes a no_entry given on index entries only when every tied file carries a valid one and none is A; and it counts and names under a_test_unproven every a_tests title it cannot confirm.",
+   "ja": "ledger.ts は、B〜D の試験とだけ結ばれた有効な約束を、題で名指しした試験が、その file の a_tests に載り、題が注の外のコードにちょうど 1 回現れ、その試験（題を渡した呼び出しの題より後の引数か、題が名指す関数の波括弧の塊）そのものが、呼ぶ補助の関数をたどらずに、文字列の外で _entrances のどれかの call とその入口の with のどれかに合うときだけ、入口ありと数える。TypeScript と JavaScript では、注を始めない `/` を割り算か正規表現と読み、正規表現の中は文字列と同じく空け、どちらとも読めない `/` やその行で閉じない正規表現があれば、その file を確かめられないとする。索引の項目に書いた no_entry は、結んだ file のすべてが正しい no_entry を持ち、A が 1 つも無いときだけ理由とする。確かめられない a_tests の題は a_test_unproven に数え、名を出す"
   },
   {
    "id": "PRM-99",

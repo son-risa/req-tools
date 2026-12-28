@@ -3307,14 +3307,25 @@
  {
   "promise": "PRM-98",
   "file": "ledger.ts",
-  "find": "if (!rust && !go && ch === \"/\") flag(",
-  "replace": "if (false && ch === \"/\") flag(",
+  "find": "} else if (how === \"odd\") flag(",
+  "replace": "} else if (false) flag(",
   "expect_red": [
    "TST-176",
    "TST-177"
   ],
-  "why": "a \"/\" outside a comment, which may divide or open a regular expression, is read as plain code",
+  "why": "a \"/\" outside a comment that reads neither as division nor as a regular expression is read as plain code",
   "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "bare += \"/\" + blank(text.slice(i + 1, close)) + \"/\";",
+  "replace": "bare += text.slice(i, close + 1);",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "the inside of a regular expression is not blanked, so an entrance call written inside one confirms the title",
+  "by": "ledger-2026-12-29"
  },
  {
   "promise": "PRM-98",
