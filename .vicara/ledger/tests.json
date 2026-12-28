@@ -1242,5 +1242,19 @@
   "promises": [
    "PRM-99"
   ]
+ },
+ "TST-180": {
+  "name": "links.test.ts > --holes ends with 1 when holesMax is missing or not a whole number at or above 0, or when the holes pass it, and with 0 at or below it",
+  "runner": "node",
+  "promises": [
+   "PRM-101"
+  ]
+ },
+ "TST-181": {
+  "name": "links.test.ts > the hole count adds rows without a promise, routes without a row or a promise, and nonfunctional rows without a check, but not manual-only ones",
+  "runner": "node",
+  "promises": [
+   "PRM-101"
+  ]
  }
 }

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { checkPlaces, deriveLinks, fileLines, loadLinks, main, renderLinks } from "../links.ts";
+import { checkPlaces, countHoles, deriveLinks, fileLines, loadLinks, main, renderLinks } from "../links.ts";
 import type { LinksConfig } from "../types.ts";
 
 const config: LinksConfig = {
@@ -271,10 +271,10 @@ test("a configured place field that the ledger never fills is reported by its pa
   assert.deepEqual(report.errors, ["設定の在処の欄 DMR[].at が台帳から 1 件も読めない"]);
 });
 
-const run = (over: Record<string, unknown>, ...args: string[]): number =>
+const runWith = (cfgBody: LinksConfig, over: Record<string, unknown>, ...args: string[]): number =>
   withTree(over, (root) => {
     const cfg = join(root, "links.json");
-    writeFileSync(cfg, JSON.stringify(config));
+    writeFileSync(cfg, JSON.stringify(cfgBody));
     const write = process.stdout.write;
     const werr = process.stderr.write;
     process.stdout.write = () => true;
@@ -286,6 +286,8 @@ const run = (over: Record<string, unknown>, ...args: string[]): number =>
       process.stderr.write = werr;
     }
   });
+
+const run = (over: Record<string, unknown>, ...args: string[]): number => runWith(config, over, ...args);
 
 test("the tool ends with 0 when there are holes, and with 1 when the data cannot be read or names an unknown row", () => {
   assert.equal(run({}, "--json"), 0);
@@ -327,4 +329,35 @@ test("the place check ends with 1 when a place is missing, when no place can be 
   );
   assert.equal(run(words, "--places"), 1);
   assert.equal(run({ "data/promises.json": promises([{ id: "R-9", from: ["A-9"] }]) }, "--places"), 1);
+});
+
+test("the hole count adds rows without a promise, routes without a row or a promise, and nonfunctional rows without a check, but not manual-only ones", () => {
+  const report = derive({
+    "data/rows.json": rows({
+      ROWS: [
+        { id: "A-1", children: [{ route: route("GET", "/a") }] },
+        { id: "A-2", children: [{ route: route("POST", "/b") }] },
+        { id: "A-3", children: [{ route: route("GET", "/c") }] },
+      ],
+    }),
+  });
+  const h = report.holes;
+  const rowHoles = h.rows.reduce((n, l) => n + l.without.length, 0);
+  assert.ok(rowHoles > 0);
+  assert.equal(h.routesWithoutRow.length, 1);
+  assert.equal(h.routesWithoutPromise.length, 1);
+  assert.equal(h.nfWithoutVerify.length, 1);
+  assert.equal(h.nfManualOnly.length, 1);
+  assert.equal(countHoles(report), rowHoles + 3);
+});
+
+test("--holes ends with 1 when holesMax is missing or not a whole number at or above 0, or when the holes pass it, and with 0 at or below it", () => {
+  const n = countHoles(derive());
+  assert.equal(runWith(config, {}, "--holes"), 1);
+  assert.equal(runWith({ ...config, holesMax: -1 }, {}, "--holes"), 1);
+  assert.equal(runWith({ ...config, holesMax: 1.5 }, {}, "--holes"), 1);
+  assert.equal(runWith({ ...config, holesMax: n - 1 }, {}, "--holes"), 1);
+  assert.equal(runWith({ ...config, holesMax: n }, {}, "--holes"), 0);
+  assert.equal(runWith({ ...config, holesMax: n + 1 }, {}, "--holes"), 0);
+  assert.equal(runWith({ ...config, holesMax: n }, { "data/nf.json": "{" }, "--holes"), 1);
 });

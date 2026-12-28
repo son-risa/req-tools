@@ -297,6 +297,8 @@ export type LinksConfig = {
   lists: LinkList[];
   routes: { file: string; line: string; list: string; field: string; parts: string[] };
   places: { extensions: string[]; names: string[] };
+  /** The most holes the system may have (links.ts --holes). Rows without a promise, routes without a row or a promise, and nonfunctional rows without a check are counted; nonfunctional rows with only manual checks are not */
+  holesMax?: number;
 };
 
 /** 試験の一覧の取り方。命令はシステムの木の根で、shell を通さずに走らせる。 */

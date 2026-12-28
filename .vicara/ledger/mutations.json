@@ -3780,5 +3780,49 @@
   ],
   "why": "a version at the top of marketplace.json looks like the plugin's and goes stale",
   "by": "plugin-2026-12-28"
+ },
+ {
+  "promise": "PRM-101",
+  "file": "links.ts",
+  "find": "if (n > max) {",
+  "replace": "if (n > max + 1) {",
+  "expect_red": [
+   "TST-180"
+  ],
+  "why": "one hole above the cap is let through",
+  "by": "holes-2026-12-28"
+ },
+ {
+  "promise": "PRM-101",
+  "file": "links.ts",
+  "find": "    h.routesWithoutRow.length +\n",
+  "replace": "",
+  "expect_red": [
+   "TST-181"
+  ],
+  "why": "routes without a row are not counted",
+  "by": "holes-2026-12-28"
+ },
+ {
+  "promise": "PRM-101",
+  "file": "links.ts",
+  "find": "    h.routesWithoutPromise.length +\n",
+  "replace": "",
+  "expect_red": [
+   "TST-181"
+  ],
+  "why": "routes whose rows have no promise are not counted",
+  "by": "holes-2026-12-28"
+ },
+ {
+  "promise": "PRM-101",
+  "file": "links.ts",
+  "find": "    h.nfWithoutVerify.length\n",
+  "replace": "    0\n",
+  "expect_red": [
+   "TST-181"
+  ],
+  "why": "nonfunctional rows without a check are not counted",
+  "by": "holes-2026-12-28"
  }
 ]

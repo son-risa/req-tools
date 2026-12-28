@@ -833,6 +833,14 @@
    ],
    "en": "The Claude Code plugin of this repo is the repo itself: .claude-plugin/marketplace.json lists exactly one plugin, req-tools, with the source \"./\", under the same name as plugin.json, so a skill can point to the rules and tools beside it; and neither file, nor the marketplace's entry, has a version, so Claude Code takes the commit as the version and a change on main reaches everyone who updates.",
    "ja": "この repo の Claude Code のプラグインは、repo そのものとする。.claude-plugin/marketplace.json に載せるのは plugin.json と同じ名の req-tools の 1 つだけで、source は \"./\" とし、作法が隣の決まりと道具を指せるようにする。どちらの file にも、marketplace の項目にも version を書かない。書かなければ Claude Code は commit を版とするので、main の変更は更新した人のすべてに届く"
+  },
+  {
+   "id": "RD-101",
+   "from": [
+    "A-004"
+   ],
+   "en": "links.ts --holes counts a system's holes (rows without a promise, routes without a row, routes whose rows have no promise, and nonfunctional rows without a check; nonfunctional rows with only manual checks are listed but not counted) and ends with 1 when links.json has no holesMax that is a whole number of 0 or more, or when the count is above holesMax; at or below it, it ends with 0 and says when the cap can be lowered, so a CI step turns red the moment a new hole appears while the existing ones are paid down.",
+   "ja": "links.ts --holes は、システムの穴（約束の無い行、行の無い経路、行に約束の無い経路、確かめ方の無い非機能。手の確かめだけの非機能は一覧に出すが数えない）を数える。links.json に 0 以上の整数の holesMax が無いとき、または数が holesMax を超えたときは 1 で終わる。以下なら 0 で終わり、上限を下げてよいときはそう言う。こうして、今ある穴を返していく間に新しい穴が出たら、CI の段がすぐ赤になる"
   }
  ]
 }
