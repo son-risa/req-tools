@@ -24,7 +24,7 @@ test("every skill is named after its folder and says when to use it, and each fi
     const text = readFileSync(join(ROOT, "skills", name, "SKILL.md"), "utf8");
     const head = /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1] ?? "";
     assert.match(head, new RegExp(`^name: ${name}$`, "m"));
-    assert.match(head, /^description: *(?:>-\n +)?\S/m, `${name} has no description`);
+    assert.match(head, /^description: *(?:>-\n +\S|"[^"]|[^\s">])/m, `${name} has no description`);
     let sections = 0;
     for (const m of text.matchAll(/\$\{CLAUDE_PLUGIN_ROOT\}\/([\w./-]*\w)`?((?:(?:[,:]| or)? section "[^"\n]+")*)/g)) {
       assert.ok(existsSync(join(ROOT, m[1])), `${name} points to ${m[1]}, which is not in the plugin`);

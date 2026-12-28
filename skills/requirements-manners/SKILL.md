@@ -73,7 +73,7 @@ Stumbles:
 
 ## 3. Non-functional requirements
 
-Follow `rules/nonfunctional.md` and sort the items of IPA's non-functional requirement grade (2018). **Make the sorting table first**; it is kept on the non-public side. Without it, the `ipa` field of each non-functional requirement stays empty. Each non-functional requirement has a way to check it (ci, test or manual).
+Follow `rules/nonfunctional.md` and sort the items of IPA's non-functional requirement grade (2018). **Make the sorting table first** and keep it in this repo, beside the system's settings (`${CLAUDE_PLUGIN_ROOT}/systems/rust-idp/nonfunctional/sort.md` is one). Without it, the `ipa` field of each non-functional requirement stays empty. Each non-functional requirement has a way to check it (ci, test or manual).
 
 Stumble: many end up "manual only". `links.ts` counts "none" and "manual only" apart, so look at the counts before deciding which to move into CI.
 
@@ -85,13 +85,13 @@ Stumble: many end up "manual only". `links.ts` counts "none" and "manual only" a
 4. After writing, run the system repository's check (overlapping ids, both languages present, `from` exists).
 
 Stumbles:
-- The canonical text of a requirement detail is the `ja` of the RD; the ledger does not hold the text. To catch text changed without going through the ledger, put `text_sha256` in from the start (rust-idp added it to 169 entries later; get the values with `drift.ts --hashes`).
+- The canonical text of a requirement detail is the `en` of the RD, and `ja` is its translation; the ledger does not hold the text. To catch text changed without going through the ledger, put `text_sha256` in from the start (rust-idp added it to 169 entries later; get the values with `drift.ts --hashes`).
 - A behaviour you wrote may not exist in the code (a gap). Decide per item: fix it, or close it with a reason. rust-idp closed 29 such items with reasons.
 - A behaviour that cannot be put under a test quickly (for example, behaviour inside a workflow's YAML) does not become a requirement detail; leave it as a gap with a reason and leave its number unused. In the trial, 4 of 23 had no guarding test: tests were added for 3, and the fourth was taken out this way.
 
 ## 5. Build the ledger
 
-Place the ledger files in the folder `placement.md` names. What each file holds is in `${CLAUDE_PLUGIN_ROOT}/ledger.md`; copy the shape of an entry from amate-apple's ledger. The files hold, in roles:
+Place the ledger files in the folder `placement.md` names. The fields of requirement details, tests and ways to break are in `${CLAUDE_PLUGIN_ROOT}/ledger.md`; `synced` and the unbound file are in `${CLAUDE_PLUGIN_ROOT}/README.md`, section "Fixing things not yet linked"; copy the shape of an entry from amate-apple's ledger. The files hold, in roles:
 
 | Role | Contents |
 |---|---|
@@ -105,7 +105,7 @@ Place the ledger files in the folder `placement.md` names. What each file holds 
 Steps:
 1. For each requirement detail, find the guarding test. If none, write the test (the test PR first, the ledger after).
 2. For each requirement detail, write at least one way to break it. `drift.ts` checks that `find` is in the file exactly once.
-3. With `run.sh --baseline`, check that applying each break turns the `expect_red` tests red.
+3. With the mutation runner (`run.sh --baseline`; see `${CLAUDE_PLUGIN_ROOT}/README.md`, section "Applying mutations"), check that applying each break turns the `expect_red` tests red.
 4. For each red, open the first failing assertion in the TAP output and see whether it is the assertion that checks the requirement detail's sentence.
 
 Make steps 3 and 4 a script rather than applying breaks by hand: apply each break to a copy, run the tests, and list whether the intended test went red and on which assertion line it first failed. In the trial this script went through all 22 breaks in one run.

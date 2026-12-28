@@ -3835,5 +3835,17 @@
   ],
   "why": "the skill names a section without the file it is in, so nothing checks that it exists",
   "by": "skill-2026-12-28"
+ },
+ {
+  "promise": "PRM-100",
+  "file": "skills/requirements-manners/SKILL.md",
+  "find": "  Steps for turning an existing system into requirements, requirement details (rules that a test can turn red) and documents:\n  what to decide first, the order of the inventory, the seven lists, non-functional requirements, requirement details, the ledger, documents, CI and weekly upkeep.\n  The rules on what to write live beside it in this plugin (rules/rules.md, rules/nonfunctional.md, placement.md); this skill holds only the order and the stumbles met so far.\n  Use before starting requirements work on a system, before handing a stage of it to another agent, before adding a system's ledger or CI, before changing the behaviour of a system that already has them, and before taking in code from an upstream.\n",
+  "replace": "",
+  "expect_red": [
+   "TST-179"
+  ],
+  "why": "the description is there with no text, so nothing says when to use the skill",
+  "wide": "the description is one block of four lines; with any of them left it is not empty",
+  "by": "skill-2026-12-28"
  }
 ]
