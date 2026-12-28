@@ -37,7 +37,10 @@
     "who": "運用者",
     "proof": "none",
     "does": "systems/<名>/links.json を書く",
-    "ops": [],
+    "ops": [
+     "A-004",
+     "A-005"
+    ],
     "screens": [],
     "settings": [
      "ST-009",
@@ -89,7 +92,10 @@
     "who": "運用者",
     "proof": "none",
     "does": "systems.yml に job を足す",
-    "ops": [],
+    "ops": [
+     "A-005",
+     "A-011"
+    ],
     "screens": [],
     "settings": [
      "ST-037",
@@ -119,7 +125,9 @@
     "who": "運用者",
     "proof": "none",
     "does": "systems/<名>/drift.json を書く",
-    "ops": [],
+    "ops": [
+     "A-001"
+    ],
     "screens": [],
     "settings": [
      "ST-001",
@@ -186,7 +194,9 @@
     "who": "運用者",
     "proof": "none",
     "does": "頁の config.json を書く",
-    "ops": [],
+    "ops": [
+     "A-006"
+    ],
     "screens": [],
     "settings": [
      "ST-017",
@@ -257,7 +267,9 @@
     "who": "運用者",
     "proof": "none",
     "does": "vicara が既定の道に無ければ VICARA_DIR を置く",
-    "ops": [],
+    "ops": [
+     "A-009"
+    ],
     "screens": [],
     "settings": [
      "ST-032",
@@ -301,7 +313,9 @@
     "who": "運用者",
     "proof": "none",
     "does": "システムの repo に .vicara/follow.json を書く",
-    "ops": [],
+    "ops": [
+     "A-021"
+    ],
     "screens": [],
     "settings": [
      "ST-047",

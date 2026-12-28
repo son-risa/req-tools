@@ -82,6 +82,16 @@
    "ja": "rust-idp の変異で cargo が build を置く場所だけで、変えても結果は変わらない"
   },
   {
+   "id": "T-00-1",
+   "en": "Hand work that installs the ground the tools run on; the tools have no behavior here. The node version is written per workflow (ST-039).",
+   "ja": "道具を動かす土台を入れる手作業で、道具の側に振る舞いが無い。node の版は workflow ごとに書く（ST-039）"
+  },
+  {
+   "id": "T-04-1",
+   "en": "Hand work that takes the outside tool (vicara) onto the machine; this repository has no behavior here. Calling it afterwards is tied at the run.sh step (T-04-3).",
+   "ja": "外部の道具（vicara）を手元に取り出す手作業で、この repo の振る舞いが無い。取り出した後の呼び出しは run.sh の段（T-04-3）で結ぶ"
+  },
+  {
    "id": "D-005",
    "en": "No longer made: since 2026-12-12 run.sh passes the tracked ledger itself, because run-mutation accepts cards with only a detail (vicara #408).",
    "ja": "もう作らない。2026-12-12 から run.sh は追跡下の台帳をそのまま渡す（run-mutation が detail だけの札を通す。vicara #408）"

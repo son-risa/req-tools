@@ -1733,7 +1733,8 @@
   "source": "code",
   "category": "follow.ts",
   "from": [
-   "A-021"
+   "A-021",
+   "ST-050"
   ],
   "check": "follow.test.ts > follow: with textNeedsCode, a promise whose words changed needs a file a target ties to it to change too",
   "break": "A pull request that changes what a promise says, and leaves the code tied to it as it was, passes CI, so the requirement and the behaviour part without a word",
