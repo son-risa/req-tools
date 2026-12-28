@@ -387,6 +387,16 @@ test("countLedger counts a promise as entered only through an a_tests title the 
     'test("twice", () => {}); // twice',
   ].join("\n");
   writeFileSync(join(base, "t", "server.test.ts"), server);
+  const helper = [
+    'test("calls a plain helper", () => { h(); });',
+    "const h = () => 1;",
+    'describe("later", () => { fetch("/y", { headers: { cookie: "s=1" } }); });',
+    'test("names an entrance in comments", () => {',
+    '  // fetch("/z", { headers: { cookie: "s=1" } })',
+    '  /* fetch(u, { cookie }) */ expect(1).toBe(1);',
+    "});",
+  ].join("\n");
+  writeFileSync(join(base, "t", "helper.test.ts"), helper);
   writeFileSync(join(base, "t", "unit.test.ts"), "");
   writeFileSync(join(base, "t", "page.test.ts"), "");
   const files: Record<string, unknown> = {
@@ -398,6 +408,8 @@ test("countLedger counts a promise as entered only through an a_tests title the 
       "PRM-5": { state: "active", en: "every file has a reason", ja: "お" },
       "PRM-6": { state: "active", en: "one file has no reason", ja: "か" },
       "PRM-7": { state: "active", en: "own reason wins", ja: "き", no_entry: ok },
+      "PRM-8": { state: "active", en: "helper without its own block", ja: "く" },
+      "PRM-9": { state: "active", en: "entrance only in comments", ja: "け" },
     },
     "tests.json": {
       "TST-1": { name: "posts a message", file: "t/server.test.ts", promises: ["PRM-1"] },
@@ -407,12 +419,15 @@ test("countLedger counts a promise as entered only through an a_tests title the 
       "TST-5": { name: "u", file: "t/unit.test.ts", promises: ["PRM-5", "PRM-6", "PRM-7"] },
       "TST-6": { name: "p", file: "t/page.test.ts", promises: ["PRM-5"] },
       "TST-7": { name: "s", file: "t/server.test.ts", promises: ["PRM-6"] },
+      "TST-8": { name: "calls a plain helper", file: "t/helper.test.ts", promises: ["PRM-8"] },
+      "TST-9": { name: "names an entrance in comments", file: "t/helper.test.ts", promises: ["PRM-9"] },
     },
     "test-index.json": {
       _entrances: [{ call: "\\bfetch\\(", with: ["cookie", "authorization"] }],
       "t/server.test.ts": { kind: "C", a_tests: ["posts a message", "bare fetch", "twice", "absent"] },
       "t/unit.test.ts": { kind: "D", no_entry: ok },
       "t/page.test.ts": { kind: "B", no_entry: ok },
+      "t/helper.test.ts": { kind: "C", a_tests: ["calls a plain helper", "names an entrance in comments"] },
     },
   };
   for (const [name, data] of Object.entries(files)) writeFileSync(join(dir, name), JSON.stringify(data));
@@ -422,9 +437,11 @@ test("countLedger counts a promise as entered only through an a_tests title the 
       "t/server.test.ts: bare fetch: calls an entrance without what _entrances requires with it",
       "t/server.test.ts: twice: title found 2 times",
       "t/server.test.ts: absent: title found 0 times",
+      "t/helper.test.ts: calls a plain helper: calls no entrance listed in _entrances",
+      "t/helper.test.ts: names an entrance in comments: calls no entrance listed in _entrances",
     ]);
-    assert.deepEqual(c.promisesWithoutEntry, ["PRM-2", "PRM-3", "PRM-4", "PRM-6"], "PRM-1 is entered; PRM-5 and PRM-7 give reasons");
-    assert.match(report(c), /^a_tests the machine could not confirm as entrance tests: 3 /m);
+    assert.deepEqual(c.promisesWithoutEntry, ["PRM-2", "PRM-3", "PRM-4", "PRM-6", "PRM-8", "PRM-9"], "PRM-1 is entered; PRM-5 and PRM-7 give reasons");
+    assert.match(report(c), /^a_tests the machine could not confirm as entrance tests: 5 /m);
     const idx = files["test-index.json"] as Record<string, Record<string, unknown>>;
     idx["t/page.test.ts"] = { kind: "A", requirements: [], no_requirement: "Not decided", a_tests: ["x"], no_entry: { en: "Because", ja: "x" } };
     delete idx._entrances;

@@ -3291,5 +3291,38 @@
   ],
   "why": "an a_tests title the machine cannot confirm counts as an entrance test",
   "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "open >= 0 && opensFunction(text.slice(end, open))",
+  "replace": "open >= 0",
+  "expect_red": [
+   "TST-175"
+  ],
+  "why": "a helper without a block of its own takes a later block, and an entrance there confirms the title",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "kept += text.slice(start, i);\n      start = i = nl;",
+  "replace": "i = nl;",
+  "expect_red": [
+   "TST-175"
+  ],
+  "why": "an entrance written only in a // comment confirms the title",
+  "by": "ledger-2026-12-28"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "kept += text.slice(start, i) + \" \";\n      start = end + 2;\n      i = end + 1;",
+  "replace": "i = end + 1;",
+  "expect_red": [
+   "TST-175"
+  ],
+  "why": "an entrance written only in a /* */ comment confirms the title",
+  "by": "ledger-2026-12-28"
  }
 ]

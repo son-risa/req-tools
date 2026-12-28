@@ -193,11 +193,13 @@ const occurrences = (text: string, needle: string): number => {
   return n;
 };
 
-/** The braced block that starts at the first "{" after `from`, skipping strings that close on their line, template literals and // comments; undefined when none closes. */
+/** The braced block that starts at the first "{" after `from`, skipping strings that close on their line, template literals, // comments and /* *\/ comments, with its comments left out; undefined when none closes. */
 const braceBody = (text: string, from: number): string | undefined => {
   const open = text.indexOf("{", from);
   if (open < 0) return undefined;
   let depth = 0;
+  let kept = "";
+  let start = open;
   for (let i = open; i < text.length; i++) {
     const ch = text[i];
     if (ch === '"' || ch === "'" || ch === "`") {
@@ -209,14 +211,29 @@ const braceBody = (text: string, from: number): string | undefined => {
     if (ch === "/" && text[i + 1] === "/") {
       const nl = text.indexOf("\n", i);
       if (nl < 0) return undefined;
-      i = nl;
+      kept += text.slice(start, i);
+      start = i = nl;
+      continue;
+    }
+    if (ch === "/" && text[i + 1] === "*") {
+      const end = text.indexOf("*/", i + 2);
+      if (end < 0) return undefined;
+      kept += text.slice(start, i) + " ";
+      start = end + 2;
+      i = end + 1;
       continue;
     }
     if (ch === "{") depth++;
-    else if (ch === "}" && --depth === 0) return text.slice(open, i + 1);
+    else if (ch === "}" && --depth === 0) return kept + text.slice(start, i + 1);
   }
   return undefined;
 };
+
+/** Whether the first "{" after a definition's name opens that function's own block; `gap` is the text between the name and that "{". */
+const opensFunction = (gap: string): boolean =>
+  /^\s*(?::[^;=]*)?=\s*(?:async\s+)?(?:\([^;=]*\)|[A-Za-z_$][\w$]*)\s*(?::[^;=]*)?=>\s*$/.test(gap) ||
+  /^\s*(?::[^;=]*)?=\s*(?:async\s+)?function\b\s*\*?\s*[\w$]*\s*\([^;=]*\)[^;=]*$/.test(gap) ||
+  /^\s*\*?\s*(?:<[^;={]*>)?\s*\([^;=]*\)[^;={]*$/.test(gap);
 
 const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** The body of a test and of the same file's functions it calls, directly or through each other. */
@@ -229,7 +246,9 @@ const testScope = (text: string, body: string): string => {
       if (seen.has(name)) continue;
       seen.add(name);
       const def = new RegExp(`(?:\\bfunction\\s*\\*?\\s*|\\b(?:const|let|var)\\s+|\\bfn\\s+|\\bfunc\\s+)${escape(name)}\\b`).exec(text);
-      const helper = def ? braceBody(text, def.index + def[0].length) : undefined;
+      const end = def ? def.index + def[0].length : -1;
+      const open = def ? text.indexOf("{", end) : -1;
+      const helper = open >= 0 && opensFunction(text.slice(end, open)) ? braceBody(text, open) : undefined;
       if (helper !== undefined) parts.push(helper);
     }
   }
