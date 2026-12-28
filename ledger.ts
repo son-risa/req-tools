@@ -193,9 +193,49 @@ const occurrences = (text: string, needle: string): number => {
   return n;
 };
 
-/** Two copies of `text` with the same length and lines: `code` with comments blanked, and `bare` with the insides of strings blanked as well; and `odd`, set when the text has a form these copies cannot be trusted for. `lang` is the file's extension. A quote that does not close is plain text; in Rust a "'" opens only a character literal, so a lifetime stays code, and a string may run over lines. The copies do not read regular expressions or JSX: outside Rust and Go, any "/" that does not open a comment, and any .jsx or .tsx file, sets `odd`. */
+/** How a "/" that does not open a comment reads in TypeScript or JavaScript, from `code` and `bare`, the copies of the text before it. "divide" after a name that is not a keyword (or that follows a "."), a number, a string, a "]", a "++" or "--", or a ")" whose "(" does not follow `if`, `while`, `for` or `with`; "regex" at the start, after a keyword such as `return` or `typeof`, or after one of ( , = : [ ! & | ? { ; + - * % < > ~ ^; "odd" after anything else, such as a "}" or a ")" of `if (...)`. */
+const slash = (code: string, bare: string): "divide" | "regex" | "odd" => {
+  const before = code.replace(/\s+$/, "");
+  if (before === "") return "regex";
+  const last = before[before.length - 1];
+  const word = /[\w$]+$/.exec(before)?.[0];
+  if (word !== undefined) {
+    if (/^\d/.test(word) || before.slice(0, -word.length).trimEnd().endsWith(".")) return "divide";
+    return /^(?:return|typeof|instanceof|in|of|new|delete|void|throw|case|do|else|yield|await)$/.test(word) ? "regex" : "divide";
+  }
+  if (last === '"' || last === "'" || last === "`" || last === "]") return "divide";
+  if (last === "+" || last === "-") return before[before.length - 2] === last ? "divide" : "regex";
+  if (last === ")") {
+    let depth = 0;
+    for (let j = before.length - 1; j >= 0; j--) {
+      if (bare[j] === ")") depth++;
+      else if (bare[j] === "(" && --depth === 0) return /\b(?:if|while|for|with)\s*$/.test(bare.slice(0, j)) ? "odd" : "divide";
+    }
+    return "odd";
+  }
+  return "(,=:[!&|?{;*%<>~^".includes(last) ? "regex" : "odd";
+};
+
+/** The index of the "/" that closes the regular expression opened by the "/" at `i`, or -1 when the line ends first. A "\\" escapes the next character, and a "/" inside [...] does not close. */
+const regexClose = (text: string, i: number): number => {
+  let inClass = false;
+  for (let j = i + 1; j < text.length; j++) {
+    const c = text[j];
+    if (c === "\n" || c === "\r") return -1;
+    if (c === "\\") {
+      j++;
+      if (text[j] === "\n" || text[j] === "\r") return -1;
+    } else if (c === "[") inClass = true;
+    else if (c === "]") inClass = false;
+    else if (c === "/" && !inClass) return j;
+  }
+  return -1;
+};
+
+/** Two copies of `text` with the same length and lines: `code` with comments blanked, and `bare` with the insides of strings blanked as well; and `odd`, set when the text has a form these copies cannot be trusted for. `lang` is the file's extension. A quote that does not close is plain text; in Rust a "'" opens only a character literal, so a lifetime stays code, and a string may run over lines. In TypeScript and JavaScript a "/" that does not open a comment is read by `slash`: a regular expression is kept in `code` and blanked like a string in `bare`, and a "/" whose reading is not plain, or a regular expression that does not close on its line, sets `odd`. The copies do not read JSX: any .jsx or .tsx file sets `odd`, and so does any "/" that does not open a comment in a language other than TypeScript, JavaScript, Rust and Go. */
 const masks = (text: string, lang: string): { code: string; bare: string; odd?: string } => {
   const rust = lang === "rs";
+  const ecma = /^[cm]?[jt]s$/.test(lang);
   const swift = lang === "swift";
   const go = lang === "go";
   const script = !rust && !swift && !go;
@@ -226,7 +266,19 @@ const masks = (text: string, lang: string): { code: string; bare: string; odd?: 
     }
     if (rust && at(/(?:b|c)?r#*"/y, i) && !/\w/.test(text[i - 1] ?? "")) flag("a Rust raw string");
     if (swift && (text.startsWith('"""', i) || at(/#+"/y, i))) flag("a Swift multi-line or raw string");
-    if (!rust && !go && ch === "/") flag('a "/" outside a comment, which may divide or open a regular expression');
+    if (!rust && !go && ch === "/") {
+      const how = ecma ? slash(code, bare) : "odd";
+      if (how === "regex") {
+        const close = regexClose(text, i);
+        if (close >= 0) {
+          code += text.slice(i, close + 1);
+          bare += "/" + blank(text.slice(i + 1, close)) + "/";
+          i = close + 1;
+          continue;
+        }
+        flag("a regular expression that does not close on its line");
+      } else if (how === "odd") flag('a "/" outside a comment, which may divide or open a regular expression');
+    }
     let end = -1;
     if (rust && ch === "'") {
       const m = /^'(?:\\u\{[0-9a-fA-F]{1,6}\}|\\x[0-7][0-9a-fA-F]|\\[nrt\\0'"]|[^\\'\n])'/u.exec(text.slice(i, i + 12));
