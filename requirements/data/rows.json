@@ -1782,6 +1782,15 @@
     "find": "- name: Check how long the results pull request has waited"
    },
    "at": ".github/workflows/mutation-watch.yml:18"
+  },
+  {
+   "entry": "job flow-watch.yml#watch（3 システムの workflow の止まりと放置の見張り）",
+   "why": "GitHub の API で workflow と走行を読み、issue を 1 つ保つだけで、req-tools の道具の操作を呼ばない",
+   "at_mark": {
+    "file": ".github/workflows/flow-watch.yml",
+    "find": "- name: List the stopped or unattended workflows"
+   },
+   "at": ".github/workflows/flow-watch.yml:29"
   }
  ]
 }

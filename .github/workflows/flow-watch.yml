@@ -1,0 +1,87 @@
+name: Flow watch
+# Watches the workflows of the systems whose improvement flow req-tools follows, so that a check nobody looks at does not stop the flow
+# without notice. For every workflow of each repository it reports a problem when:
+#   1. the workflow is not active (GitHub disables a schedule after 60 days without activity in a public repository);
+#   2. the workflow has a schedule and its last scheduled run is older than 2 days (8 days when the cron names a day of the week);
+#   3. its last completed run on main failed and has stayed so for a day or more (a red run nobody followed up).
+# A scheduled or hand-started run then writes the list into the issue "Flow watch (req-tools)" (opening, reopening or replacing its
+# body) and is red; with no problem it closes that issue. It only reads the other repositories.
+on:
+  schedule:
+    - cron: "0 1 * * *" # daily 10:00 JST, after the daily checks of the three systems
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: flow-watch
+  cancel-in-progress: false
+jobs:
+  watch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write # the one issue this workflow keeps
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPOS: son-risa/rust-idp son-risa/req-tools son-risa/amate-apple
+    steps:
+      - name: List the stopped or unattended workflows
+        run: |
+          set -euo pipefail
+          now=$(date -u +%s)
+          out="$RUNNER_TEMP/flow.md"
+          : > "$out"
+          for repo in $REPOS; do
+            gh api "repos/$repo/actions/workflows" --paginate --jq '.workflows[] | [.id, .path, .state] | @tsv' > "$RUNNER_TEMP/wf.tsv"
+            while IFS=$'\t' read -r id path state; do
+              case "$path" in .github/workflows/*) ;; *) continue ;; esac
+              if [ "$state" != active ]; then echo "- $repo \`$path\`: $state" >> "$out"; continue; fi
+              file=$(gh api "repos/$repo/contents/$path" --jq .content 2>/dev/null | base64 -d 2>/dev/null || true)
+              cron=$(printf '%s\n' "$file" | sed -n 's/^ *- cron: *"\([^"]*\)".*/\1/p' | head -1)
+              if [ -n "$cron" ]; then
+                dow=$(printf '%s' "$cron" | awk '{print $5}')
+                limit=2; [ "$dow" = "*" ] || limit=8
+                last=$(gh api "repos/$repo/actions/workflows/$id/runs?event=schedule&per_page=1" --jq '.workflow_runs[0].created_at // empty')
+                since=$(gh api "repos/$repo/actions/workflows/$id" --jq .created_at)
+                ref=${last:-$since}
+                days=$(( (now - $(date -u -d "$ref" +%s)) / 86400 ))
+                if [ "$days" -ge "$limit" ]; then echo "- $repo \`$path\`: no scheduled run for $days days (cron \`$cron\`)" >> "$out"; fi
+              fi
+              run=$(gh api "repos/$repo/actions/workflows/$id/runs?branch=main&status=completed&per_page=10" \
+                --jq '[.workflow_runs[] | select(.conclusion != "cancelled" and .conclusion != "skipped")][0] // empty | "\(.conclusion) \(.updated_at) \(.html_url)"')
+              [ -n "$run" ] || continue
+              read -r conclusion at url <<<"$run"
+              days=$(( (now - $(date -u -d "$at" +%s)) / 86400 ))
+              if [ "$conclusion" != success ] && [ "$days" -ge 1 ]; then echo "- $repo \`$path\`: the last run on main is $conclusion since $at ($days days): $url" >> "$out"; fi
+            done < "$RUNNER_TEMP/wf.tsv"
+          done
+          n=$(grep -c '^- ' "$out" || true)
+          { echo "<!-- flow-watch: $n -->"; echo "Problems: $n"; echo; cat "$out"; } > "$RUNNER_TEMP/flow-body.md"
+          tee -a "$GITHUB_STEP_SUMMARY" < "$RUNNER_TEMP/flow-body.md"
+          echo "n=$n" >> "$GITHUB_ENV"
+      - name: Keep the flow watch issue
+        env:
+          GH_REPO: ${{ github.repository }}
+          TITLE: Flow watch (req-tools)
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          # Only issues this workflow opened count: anyone can open an issue with the same title in a public repository.
+          found=$(gh issue list --state all --author 'github-actions[bot]' --limit 200 --json number,title,state,author \
+            --jq '[.[] | select(.title == env.TITLE and .author.login == "app/github-actions")] | sort_by(-.number) | .[0] // empty | "\(.number) \(.state)"')
+          num=${found%% *}
+          state=${found#* }
+          if [ "$n" = 0 ]; then
+            if [ -n "$found" ] && [ "$state" = OPEN ]; then gh issue close "$num" --comment "No problem left ($RUN_URL)"; fi
+            exit 0
+          fi
+          printf '\nRun: %s\n' "$RUN_URL" >> "$RUNNER_TEMP/flow-body.md"
+          if [ -z "$found" ]; then
+            gh issue create --title "$TITLE" --body-file "$RUNNER_TEMP/flow-body.md"
+          else
+            [ "$state" = OPEN ] || gh issue reopen "$num"
+            gh issue edit "$num" --body-file "$RUNNER_TEMP/flow-body.md"
+          fi
+          echo "$n problem(s): see the issue"
+          exit 1
