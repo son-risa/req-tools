@@ -1915,5 +1915,24 @@
    "subject": "Base main of the PR that adds this promise; the files and the test come in the same PR"
   },
   "text_sha256": "41a28b8ba9ac4378688981546512252d697daad83dc35589345850d34657e657"
+ },
+ "PRM-100": {
+  "detail": "RD-100",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "skills",
+  "from": [
+   "ST-051"
+  ],
+  "check": "plugin.test.ts > every skill is named after its folder and says when to use it, and each file and section it points to in the plugin is there",
+  "break": "A rule's heading or a tool is renamed, or a skill is written with a wrong path, so an agent following the skill looks for a section that is not there and makes up the rule",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "5df3b6c",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the skill and the test come in the same PR"
+  },
+  "text_sha256": "cdfc8fd3db5f54216edc6b3c3ffcf3fdde54ff6433ea419db057557480352c13"
  }
 }

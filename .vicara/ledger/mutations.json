@@ -3780,5 +3780,60 @@
   ],
   "why": "a version at the top of marketplace.json looks like the plugin's and goes stale",
   "by": "plugin-2026-12-28"
+ },
+ {
+  "promise": "PRM-100",
+  "file": "skills/requirements-manners/SKILL.md",
+  "find": "name: requirements-manners",
+  "replace": "name: requirement-manners",
+  "expect_red": [
+   "TST-179"
+  ],
+  "why": "the skill's name is not its folder's",
+  "by": "skill-2026-12-28"
+ },
+ {
+  "promise": "PRM-100",
+  "file": "skills/requirements-manners/SKILL.md",
+  "find": "description: >-",
+  "replace": "summary: >-",
+  "expect_red": [
+   "TST-179"
+  ],
+  "why": "the skill has no description, so nothing says when to use it",
+  "by": "skill-2026-12-28"
+ },
+ {
+  "promise": "PRM-100",
+  "file": "rules/rules.md",
+  "find": "## Building for CLI tools",
+  "replace": "## CLI tools",
+  "expect_red": [
+   "TST-179"
+  ],
+  "why": "a heading the skill names is renamed and the skill is left as it was",
+  "by": "skill-2026-12-28"
+ },
+ {
+  "promise": "PRM-100",
+  "file": "skills/requirements-manners/SKILL.md",
+  "find": "let `node ${CLAUDE_PLUGIN_ROOT}/places.ts` fill",
+  "replace": "let `node ${CLAUDE_PLUGIN_ROOT}/tools/places.ts` fill",
+  "expect_red": [
+   "TST-179"
+  ],
+  "why": "the skill points to a tool that is not at that path",
+  "by": "skill-2026-12-28"
+ },
+ {
+  "promise": "PRM-100",
+  "file": "skills/requirements-manners/SKILL.md",
+  "find": "steps 1 to 4 of `${CLAUDE_PLUGIN_ROOT}/README.md`, section",
+  "replace": "steps 1 to 4 of the README, section",
+  "expect_red": [
+   "TST-179"
+  ],
+  "why": "the skill names a section without the file it is in, so nothing checks that it exists",
+  "by": "skill-2026-12-28"
  }
 ]

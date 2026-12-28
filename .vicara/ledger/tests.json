@@ -1242,5 +1242,12 @@
   "promises": [
    "PRM-99"
   ]
+ },
+ "TST-179": {
+  "name": "plugin.test.ts > every skill is named after its folder and says when to use it, and each file and section it points to in the plugin is there",
+  "runner": "node",
+  "promises": [
+   "PRM-100"
+  ]
  }
 }
