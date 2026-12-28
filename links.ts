@@ -13,6 +13,7 @@ export type LinksInput = {
   nonfunctional: Array<{ id: string; links?: string[]; verify?: Array<{ how: string }> }>;
   routes: string[];
   settled: Array<{ id: string; reason: string }>;
+  upstream?: { source: string; routes: Array<{ method: string; path: string; promises: string[] }> };
 };
 
 export type ListCoverage = {
@@ -22,6 +23,8 @@ export type ListCoverage = {
   viaOps: number;
   viaNf: number;
   settled: number;
+  /** Only with config.upstream: rows of the route list covered by the other system's promises */
+  viaUpstream?: number;
   without: string[];
 };
 
@@ -37,6 +40,8 @@ export type LinksReport = {
     nfManualOnly: string[];
   };
   settled: Array<{ list: string; id: string; reason: string }>;
+  /** Only with config.upstream: what the other system's promises cover. These are not holes */
+  upstream?: { source: string; rows: string[]; routes: string[] };
 };
 
 export class DataError extends Error {}
@@ -192,8 +197,34 @@ export function loadLinks(root: string, config: LinksConfig): LinksInput {
           id: String(x.id),
           reason: String(x[config.settled!.reason] ?? ""),
         }));
-  return { lists, promises, nonfunctional, routes, settled };
+  const upstream = config.upstream === undefined ? undefined : readUpstream(join(root, config.upstream.file));
+  return { lists, promises, nonfunctional, routes, settled, ...(upstream ? { upstream } : {}) };
 }
+
+function readUpstream(file: string): NonNullable<LinksInput["upstream"]> {
+  const j = readJson(file);
+  const src = isObject(j) && isObject(j.source) ? j.source : undefined;
+  if (!isObject(j) || !src || typeof src.repo !== "string" || typeof src.commit !== "string" || !isObject(j.routes)) {
+    throw new DataError(`${file} が {source: {repo, commit}, routes: {...}} の形でない`);
+  }
+  const routes = Object.entries(j.routes).map(([key, v]) => {
+    const m = key.match(/^([A-Z]+) (\S+)$/);
+    const ps = isObject(v) ? v.promises : undefined;
+    if (!m || !Array.isArray(ps) || !ps.every((x) => typeof x === "string")) {
+      throw new DataError(`${file} の経路 ${key} が "<METHOD> <path>": {promises: [...]} の形でない`);
+    }
+    return { method: m[1]!, path: m[2]!, promises: ps as string[] };
+  });
+  if (!routes.length) throw new DataError(`${file} から経路が 1 つも読めない`);
+  return { source: `${src.repo}@${src.commit}`, routes };
+}
+
+/** A whole ":name" segment compares equal whatever its name; a segment with a second colon ("/:id:cancel") is compared as written */
+const shapeOf = (path: string): string =>
+  path
+    .split("/")
+    .map((s) => (/^:[^:]+$/.test(s) ? ":" : s))
+    .join("/");
 
 export function deriveLinks(input: LinksInput, config: LinksConfig): LinksReport {
   const { lists, promises, nonfunctional, routes } = input;
@@ -256,6 +287,31 @@ export function deriveLinks(input: LinksInput, config: LinksConfig): LinksReport
   const viaOps = (ops: string[]): boolean => ops.some((op) => promisesOf.has(op));
   const covered = (i: { id: string; ops: string[] }): boolean => direct(i.id) || viaOps(i.ops) || nfOf.has(i.id);
   const routeRows = rowsOfRoutes(lists, config);
+  const up = config.upstream;
+  const upHeld = new Set<string>();
+  if (up !== undefined && input.upstream !== undefined) {
+    const at = (name: string): number => {
+      const i = config.routes.parts.indexOf(name);
+      if (i < 0) throw new DataError(`upstream の ${name} が routes.parts に無い`);
+      return i;
+    };
+    const pi = at(up.path);
+    const mi = up.method === undefined ? undefined : at(up.method);
+    const held = new Set(
+      input.upstream.routes.filter((r) => r.promises.length).map((r) => (mi === undefined ? "" : r.method) + " " + shapeOf(r.path)),
+    );
+    for (const k of new Set([...routes, ...routeRows.keys()])) {
+      const parts = k.split(" ");
+      if (held.has((mi === undefined ? "" : parts[mi]) + " " + shapeOf(parts[pi] ?? ""))) upHeld.add(k);
+    }
+  }
+  const routesOfRow = new Map<string, string[]>();
+  for (const [k, ids] of routeRows) for (const id of ids) routesOfRow.set(id, [...(routesOfRow.get(id) ?? []), k]);
+  const viaUp = (id: string): boolean => {
+    const rs = routesOfRow.get(id);
+    return upHeld.size > 0 && rs !== undefined && rs.every((k) => upHeld.has(k));
+  };
+  const coveredAll = (i: { id: string; ops: string[] }): boolean => covered(i) || viaUp(i.id);
   return {
     promises: promises.length,
     routes: routes.length,
@@ -267,12 +323,13 @@ export function deriveLinks(input: LinksInput, config: LinksConfig): LinksReport
         direct: items.filter((i) => direct(i.id)).length,
         viaOps: items.filter((i) => !direct(i.id) && viaOps(i.ops)).length,
         viaNf: items.filter((i) => !direct(i.id) && !viaOps(i.ops) && nfOf.has(i.id)).length,
-        settled: items.filter((i) => !covered(i) && settledIds.has(i.id)).length,
-        without: items.filter((i) => !covered(i) && !settledIds.has(i.id)).map((i) => i.id),
+        ...(up === undefined ? {} : { viaUpstream: items.filter((i) => !covered(i) && viaUp(i.id)).length }),
+        settled: items.filter((i) => !coveredAll(i) && settledIds.has(i.id)).length,
+        without: items.filter((i) => !coveredAll(i) && !settledIds.has(i.id)).map((i) => i.id),
       })),
       routesWithoutRow: routes.filter((k) => !routeRows.has(k)),
       routesWithoutPromise: routes
-        .filter((k) => routeRows.has(k) && !routeRows.get(k)!.some(direct))
+        .filter((k) => routeRows.has(k) && !routeRows.get(k)!.some(direct) && !upHeld.has(k))
         .map((k) => ({ route: k, rows: routeRows.get(k)! })),
       nfWithoutVerify: nonfunctional.filter((n) => !settledIds.has(n.id) && !(n.verify ?? []).length).map((n) => n.id),
       nfManualOnly: nonfunctional
@@ -289,6 +346,15 @@ export function deriveLinks(input: LinksInput, config: LinksConfig): LinksReport
       id: x.id,
       reason: x.reason,
     })),
+    ...(input.upstream === undefined
+      ? {}
+      : {
+          upstream: {
+            source: input.upstream.source,
+            rows: rows.flatMap((l) => l.items.filter((i) => !covered(i) && viaUp(i.id)).map((i) => i.id)),
+            routes: routes.filter((k) => upHeld.has(k) && !(routeRows.get(k) ?? []).some(direct)),
+          },
+        }),
   };
 }
 
@@ -306,15 +372,17 @@ export function countHoles(r: LinksReport): number {
 export function renderLinks(r: LinksReport, config: LinksConfig): string {
   const { promise, nonfunctional } = config.words;
   const h = r.holes;
+  const up = r.upstream;
   const out = [
     "# 要件の結びの穴",
     "",
     `${promise} ${r.promises} 件の from から導いた。経路 ${r.routes}・${nonfunctional} ${r.nonfunctional}。`,
     "",
-    `| 7 覧 | 行 | ${promise}が直接指す | 結ぶ操作を通して | ${nonfunctional}を通して | 付けないと決めた | 無し（穴） |`,
-    "|---|---|---|---|---|---|---|",
+    `| 7 覧 | 行 | ${promise}が直接指す | 結ぶ操作を通して | ${nonfunctional}を通して |${up ? " 上流の約束を通して |" : ""} 付けないと決めた | 無し（穴） |`,
+    `|---|---|---|---|---|${up ? "---|" : ""}---|---|`,
     ...h.rows.map(
-      (l) => `| ${l.name} | ${l.total} | ${l.direct} | ${l.viaOps} | ${l.viaNf} | ${l.settled} | ${l.without.length} |`,
+      (l) =>
+        `| ${l.name} | ${l.total} | ${l.direct} | ${l.viaOps} | ${l.viaNf} |${up ? ` ${l.viaUpstream ?? 0} |` : ""} ${l.settled} | ${l.without.length} |`,
     ),
     "",
     "| 穴 | 件数 |",
@@ -323,6 +391,7 @@ export function renderLinks(r: LinksReport, config: LinksConfig): string {
     `| 行はあるが、その行に${promise}の無い経路 | ${h.routesWithoutPromise.length} / ${r.routes} |`,
     `| 確かめ方の無い${nonfunctional} | ${h.nfWithoutVerify.length} / ${r.nonfunctional} |`,
     `| 確かめ方が手だけの${nonfunctional} | ${h.nfManualOnly.length} / ${r.nonfunctional} |`,
+    ...(up ? [`| 上流（${up.source}）の約束だけが守る経路（穴に数えない） | ${up.routes.length} / ${r.routes} |`] : []),
     "",
   ];
   for (const l of h.rows) if (l.without.length) out.push(`- ${promise}の無い行（${l.name}）: ${l.without.join("・")}`);

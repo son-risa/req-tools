@@ -361,3 +361,59 @@ test("--holes ends with 1 when holesMax is missing or not a whole number at or a
   assert.equal(runWith({ ...config, holesMax: n + 1 }, {}, "--holes"), 0);
   assert.equal(runWith({ ...config, holesMax: n }, { "data/nf.json": "{" }, "--holes"), 1);
 });
+
+test("with upstream, routes and route-list rows held by the other system's promises are not holes and are listed on their own", () => {
+  const cfg: LinksConfig = { ...config, upstream: { file: "data/up.json", path: "path", method: "method" } };
+  const up = {
+    source: { repo: "o/up", commit: "abc" },
+    routes: {
+      "GET /c": { promises: ["PRM-1"] },
+      "PUT /d": { promises: [] },
+      "POST /x/:name": { promises: ["PRM-2"] },
+      "POST /d": { promises: ["PRM-3"] },
+    },
+  };
+  const report = derive(
+    {
+      "data/up.json": up,
+      "data/rows.json": rows({
+        ROWS: [
+          { id: "A-1", children: [{ route: route("GET", "/a") }] },
+          { id: "A-2", children: [{ route: route("POST", "/b") }] },
+          { id: "A-3", children: [{ route: route("GET", "/c") }, { route: route("POST", "/x/:id") }] },
+          { id: "A-4", children: [{ route: route("GET", "/c") }, { route: route("PUT", "/d") }] },
+        ],
+      }),
+    },
+    cfg,
+  );
+  assert.deepEqual(report.holes.routesWithoutPromise, [{ route: "base PUT /d", rows: ["A-4"] }]);
+  const ops = report.holes.rows.find((l) => l.name === "操作")!;
+  assert.equal(ops.viaUpstream, 1, "A-3 has every route held; A-4 has /d without a promise");
+  assert.deepEqual(ops.without, ["A-4"]);
+  assert.deepEqual(report.upstream, { source: "o/up@abc", rows: ["A-3"], routes: ["base GET /c"] }, "POST /d upstream does not hold PUT /d");
+  assert.match(renderLinks(report, cfg), /上流（o\/up@abc）の約束だけが守る経路（穴に数えない） \| 1 \/ 4/);
+});
+
+test("without method, any method of the path is held; without upstream the report has no upstream fields", () => {
+  const cfg: LinksConfig = { ...config, upstream: { file: "data/up.json", path: "path" } };
+  const up = { source: { repo: "o/up", commit: "abc" }, routes: { "DELETE /c": { promises: ["PRM-1"] } } };
+  const over = { "data/up.json": up, "data/rows.json": rows({ ROWS: [{ id: "A-1", children: [] }, { id: "A-2", children: [] }, { id: "A-3", children: [{ route: route("GET", "/c") }] }] }) };
+  assert.deepEqual(derive(over, cfg).upstream?.routes, ["base GET /c"]);
+  const colon = {
+    "data/up.json": { source: { repo: "o/up", commit: "abc" }, routes: { "POST /e/:id:cancel": { promises: ["PRM-1"] } } },
+    "data/rows.json": rows({ ROWS: [{ id: "A-1", children: [] }, { id: "A-2", children: [] }, { id: "A-3", children: [{ route: route("POST", "/e/:id:delete") }] }] }),
+  };
+  assert.deepEqual(derive(colon, cfg).upstream?.rows, [], "a segment with a second colon is compared as written");
+  const plain = derive(over);
+  assert.equal(plain.upstream, undefined);
+  assert.equal("viaUpstream" in plain.holes.rows[0]!, false);
+});
+
+test("an upstream file of the wrong shape, or a part that routes.parts lacks, is an error", () => {
+  const cfg: LinksConfig = { ...config, upstream: { file: "data/up.json", path: "path" } };
+  assert.throws(() => derive({ "data/up.json": { routes: {} } }, cfg), /source: \{repo, commit\}/);
+  assert.throws(() => derive({ "data/up.json": { source: { repo: "r", commit: "c" }, routes: { "/a": { promises: [] } } } }, cfg), /METHOD/);
+  const bad: LinksConfig = { ...config, upstream: { file: "data/up.json", path: "nope" } };
+  assert.throws(() => derive({ "data/up.json": { source: { repo: "r", commit: "c" }, routes: { "GET /a": { promises: ["P"] } } } }, bad), /routes\.parts/);
+});

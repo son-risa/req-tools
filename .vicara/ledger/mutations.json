@@ -123,8 +123,8 @@
  {
   "promise": "PRM-13",
   "file": "links.ts",
-  "find": "without: items.filter((i) => !covered(i) && !settledIds.has(i.id))",
-  "replace": "without: items.filter((i) => !covered(i))",
+  "find": "without: items.filter((i) => !coveredAll(i) && !settledIds.has(i.id))",
+  "replace": "without: items.filter((i) => !coveredAll(i))",
   "expect_red": [
    "TST-21"
   ],
@@ -3924,5 +3924,39 @@
   ],
   "why": "nonfunctional rows without a check are not counted",
   "by": "holes-2026-12-28"
+ },
+ {
+  "promise": "PRM-102",
+  "file": "links.ts",
+  "find": ".map((r) => (mi === undefined ? \"\" : r.method) + \" \"",
+  "replace": ".map((r) => \"\" + \" \"",
+  "expect_red": [
+   "TST-182"
+  ],
+  "why": "an upstream route of another method holds the local one",
+  "by": "upstream-2026-12-28"
+ },
+ {
+  "promise": "PRM-102",
+  "file": "links.ts",
+  "find": "(/^:[^:]+$/.test(s) ? \":\" : s)",
+  "replace": "(s.startsWith(\":\") ? \":\" : s)",
+  "expect_red": [
+   "TST-183"
+  ],
+  "why": "a segment with a second colon matches any other colon action",
+  "by": "upstream-2026-12-28"
+ },
+ {
+  "promise": "PRM-102",
+  "file": "links.ts",
+  "find": "))) upHeld.add(k);",
+  "replace": "))) void k;",
+  "expect_red": [
+   "TST-182",
+   "TST-183"
+  ],
+  "why": "routes the other system promises are left as holes",
+  "by": "upstream-2026-12-28"
  }
 ]

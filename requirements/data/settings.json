@@ -158,7 +158,7 @@
     "find": "const { promise, nonfunctional } = config.words;"
    },
    "parent": null,
-   "reader": "links.ts:307"
+   "reader": "links.ts:373"
   },
   {
    "id": "ST-010",
@@ -175,7 +175,7 @@
     "find": "for (const f of config.data.lists) Object.assign(lists, readJson(join(root, f)));"
    },
    "parent": null,
-   "reader": "links.ts:171"
+   "reader": "links.ts:176"
   },
   {
    "id": "ST-011",
@@ -192,7 +192,7 @@
     "find": "const promises = arrayAt<Json>(join(root, config.promises.file), config.promises.key)"
    },
    "parent": null,
-   "reader": "links.ts:173"
+   "reader": "links.ts:178"
   },
   {
    "id": "ST-012",
@@ -209,7 +209,7 @@
     "find": "join(root, config.nonfunctional.file),"
    },
    "parent": null,
-   "reader": "links.ts:178"
+   "reader": "links.ts:183"
   },
   {
    "id": "ST-013",
@@ -226,7 +226,7 @@
     "find": "config.settled === undefined"
    },
    "parent": null,
-   "reader": "links.ts:189"
+   "reader": "links.ts:194"
   },
   {
    "id": "ST-014",
@@ -243,7 +243,7 @@
     "find": "const rows = config.lists.map((list) => {"
    },
    "parent": null,
-   "reader": "links.ts:201"
+   "reader": "links.ts:232"
   },
   {
    "id": "ST-015",
@@ -260,7 +260,7 @@
     "find": "const list = config.lists.find((l) => l.name === config.routes.list);"
    },
    "parent": null,
-   "reader": "links.ts:146"
+   "reader": "links.ts:151"
   },
   {
    "id": "ST-016",
@@ -277,7 +277,7 @@
     "find": "config.places.extensions.map(escapeRe)"
    },
    "parent": null,
-   "reader": "links.ts:354"
+   "reader": "links.ts:423"
   },
   {
    "id": "ST-017",
