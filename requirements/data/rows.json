@@ -1664,7 +1664,7 @@
     "file": ".github/workflows/test.yml",
     "find": "- run: npm test"
    },
-   "at": ".github/workflows/test.yml:19"
+   "at": ".github/workflows/test.yml:21"
   },
   {
    "entry": "requirements/inventory.sh",
@@ -1745,7 +1745,7 @@
     "file": ".github/workflows/mutation.yml",
     "find": "- name: Break the code and expect red"
    },
-   "at": ".github/workflows/mutation.yml:41"
+   "at": ".github/workflows/mutation.yml:100"
   },
   {
    "entry": "job mutation.yml#merge（変異試験の結果のまとめ）",
@@ -1754,7 +1754,34 @@
     "file": ".github/workflows/mutation.yml",
     "find": "- name: Put the shards together"
    },
-   "at": ".github/workflows/mutation.yml:86"
+   "at": ".github/workflows/mutation.yml:148"
+  },
+  {
+   "entry": "job mutation.yml#decide（変異試験の判定）",
+   "why": "vicara の道具で走らせる的を選ぶだけで、req-tools の道具の操作を呼ばない",
+   "at_mark": {
+    "file": ".github/workflows/mutation.yml",
+    "find": "- name: Decide what to run"
+   },
+   "at": ".github/workflows/mutation.yml:49"
+  },
+  {
+   "entry": "job mutation.yml#propose（変異試験の結果の PR）",
+   "why": "結果の file を枝に写して PR を開くだけで、req-tools の道具の操作を呼ばない",
+   "at_mark": {
+    "file": ".github/workflows/mutation.yml",
+    "find": "- name: Open the results pull request"
+   },
+   "at": ".github/workflows/mutation.yml:180"
+  },
+  {
+   "entry": "job mutation-watch.yml#watch（結果の PR の待ちの見張り）",
+   "why": "PR の一覧を読んで待ちの日数を数えるだけで、req-tools の道具の操作を呼ばない",
+   "at_mark": {
+    "file": ".github/workflows/mutation-watch.yml",
+    "find": "- name: Check how long the results pull request has waited"
+   },
+   "at": ".github/workflows/mutation-watch.yml:18"
   }
  ]
 }

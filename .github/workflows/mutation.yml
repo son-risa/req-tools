@@ -1,24 +1,78 @@
-name: Mutation tests (full run)
-# Breaks the code at every target in .vicara/ledger/mutations.json, one at a time, and checks that the tests the target names turn red.
-# Started by hand. The last job puts the shards together into mutation_results.json (an artifact); a pull request then brings it into
-# .vicara/ledger/. The workflow cannot write to the repository. The run is red when a target survives or cannot be judged.
+name: Mutation tests
+# Breaks the code at targets in .vicara/ledger/mutations.json, one at a time, and checks that the tests the target names turn red.
+# After every push to main the decide job picks what to run with mutation-due.ts: every target (a full run) when 10% or more of them changed since the
+# last full run, when 7 days passed and one changed, or when there is no full run to compare with; else only the changed ones (a
+# partial run); else nothing. Started by hand, it is always a full run.
+# After a full run the merge job puts the shards together into mutation_results.json (an artifact). The propose job then opens a
+# pull request that copies it into .vicara/ledger/; only that job can write, and never to main. A partial run writes nothing.
+# The run is red when a target survives or cannot be judged.
+# Pushes queue: a newer push replaces one that waits, and a running one finishes.
+# mutation-watch.yml turns red when a results pull request waits 2 days or more.
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    # Merging a results pull request changes only this file; deciding again then would find nothing new.
+    paths-ignore:
+      - .vicara/ledger/mutation_results.json
 permissions:
   contents: read
 concurrency:
   group: mutation
   cancel-in-progress: false
 env:
-  # The commit of the public vicara repository that holds the mutation runner and mutation-results.ts.
-  VICARA: 017da160cfb0060e3146801ccd1cc6cdcf2685c8
+  # The commit of the public vicara repository that holds the mutation runner, mutation-results.ts and mutation-due.ts.
+  VICARA: c731e57d99a3079c8fd14e29c50802f25d6e6812
 jobs:
+  decide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      mode: ${{ steps.due.outputs.mode }}
+      count: ${{ steps.due.outputs.count }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          path: repo
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          repository: son-risa/vicara
+          ref: ${{ env.VICARA }}
+          path: vicara
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      # Exit code 2 means mutation-due.ts could not decide and wrote nothing: the run stops red.
+      - name: Decide what to run
+        id: due
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          # Without pipefail, tee would hide exit code 2 and the run would end green with nothing run.
+          set -o pipefail
+          mkdir out
+          if [ "$EVENT" = workflow_dispatch ]; then
+            node vicara/packages/core/bin/mutation-results.ts pick --repo repo --shard 1/1 --out "$PWD/out/keys.txt"
+            printf 'mode=full\ncount=%s\n' "$(wc -l < out/keys.txt)" >> "$GITHUB_OUTPUT"
+          else
+            node vicara/packages/core/bin/mutation-due.ts --repo repo --out "$PWD/out/keys.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: keys
+          path: out/keys.txt
   shard:
+    needs: decide
+    if: ${{ needs.decide.outputs.mode == 'full' || needs.decide.outputs.mode == 'partial' }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      max-parallel: 4
+      # All 8 at once: a public repo runs ubuntu jobs free, up to 20 at a time for the account.
+      max-parallel: 8
       matrix:
         shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
@@ -38,19 +92,27 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: keys
+          path: picked
+      # Shard n takes every 8th key of the decide job's list, starting at line n. A shard with no key does nothing.
       - name: Break the code and expect red
         env:
           SHARD: ${{ matrix.shard }}
+          MODE: ${{ needs.decide.outputs.mode }}
         run: |
           set -o pipefail
           mkdir out
-          node vicara/packages/core/bin/mutation-results.ts pick --repo repo --shard "$SHARD/8" --out "$PWD/out/keys.txt"
+          awk -v s="$SHARD" '(NR - s) % 8 == 0' picked/keys.txt > out/keys.txt
+          if [ ! -s out/keys.txt ]; then echo "shard $SHARD: no target" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           rc=0
           node vicara/packages/core/bin/run-mutation.ts --repo repo --only-keys "$PWD/out/keys.txt" --baseline -j 3 \
             --result-json "$PWD/out/result-$SHARD.json" 2>&1 | tee "out/run-$SHARD.txt" || rc=$?
           tail -3 "out/run-$SHARD.txt" >> "$GITHUB_STEP_SUMMARY"
-          # 1 means a target did not turn red. The last job reports it, so this shard fails only when it has no results.
           if [ "$rc" -gt 1 ] || [ ! -f "out/result-$SHARD.json" ]; then echo "no results (exit code $rc)"; exit 1; fi
+          # 1 means a target did not turn red. After a full run the merge job reports it; a partial run has no merge job.
+          if [ "$rc" -eq 1 ] && [ "$MODE" = partial ]; then echo "a target did not turn red"; exit 1; fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: ${{ !cancelled() }}
         with:
@@ -60,8 +122,8 @@ jobs:
             out/run-*.txt
           if-no-files-found: ignore
   merge:
-    needs: shard
-    if: ${{ !cancelled() }}
+    needs: [decide, shard]
+    if: ${{ !cancelled() && needs.decide.outputs.mode == 'full' && needs.shard.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -96,3 +158,44 @@ jobs:
           name: mutation-results
           path: mutation_results.json
           if-no-files-found: ignore
+  # Opens the results pull request. The only job here that can write: it copies one file to a new branch and never touches main.
+  # A pull request opened with the workflow's token starts no checks, so this job starts the checks main requires on the branch.
+  # It keeps one results pull request open: older ones it opened are closed, and their branches deleted.
+  propose:
+    needs: merge
+    # Also when a target survived (the merge job is red then): the pull request records it; a person decides before merging.
+    if: ${{ !cancelled() && needs.merge.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: mutation-results
+          path: results
+      - name: Open the results pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          MERGED: ${{ needs.merge.result }}
+        run: |
+          cp results/mutation_results.json .vicara/ledger/mutation_results.json
+          if git diff --quiet -- .vicara/ledger/mutation_results.json; then echo "no change to the results" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          branch="mutation-results/run-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add .vicara/ledger/mutation_results.json
+          git commit -q -m "Record the mutation run $GITHUB_RUN_ID"
+          git push -q origin "$branch"
+          if [ "$MERGED" = success ]; then verdict="Every target turned red."; else verdict="A target survived or could not be judged: read the run before merging."; fi
+          for n in $(gh pr list --state open --author "app/github-actions" --json number,headRefName --jq '.[] | select(.headRefName | startswith("mutation-results/run-")) | .number'); do
+            gh pr close "$n" --delete-branch --comment "Replaced by the results of run $GITHUB_RUN_ID."
+          done
+          gh pr create --base main --head "$branch" --title "Record the mutation run $GITHUB_RUN_ID" \
+            --body "Copies mutation_results.json from $RUN_URL into .vicara/ledger/. $verdict"
+          for wf in test.yml; do gh workflow run "$wf" --ref "$branch"; done
