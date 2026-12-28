@@ -3,11 +3,11 @@
  "repo": "son-risa/req-tools",
  "counts": {
   "promises": {
-   "active": 99
+   "active": 100
   },
-  "tests": 179,
-  "mutations": 346,
-  "requirementDetails": 99,
+  "tests": 180,
+  "mutations": 352,
+  "requirementDetails": 100,
   "nonfunctional": 9,
   "routes": 49,
   "lists": [
@@ -729,6 +729,13 @@
    "detail": "RD-99",
    "en": "The Claude Code plugin of this repo is the repo itself: .claude-plugin/marketplace.json lists exactly one plugin, req-tools, with the source \"./\", under the same name as plugin.json, so a skill can point to the rules and tools beside it; and neither file, nor the marketplace's entry, has a version, so Claude Code takes the commit as the version and a change on main reaches everyone who updates.",
    "ja": "この repo の Claude Code のプラグインは、repo そのものとする。.claude-plugin/marketplace.json に載せるのは plugin.json と同じ名の req-tools の 1 つだけで、source は \"./\" とし、作法が隣の決まりと道具を指せるようにする。どちらの file にも、marketplace の項目にも version を書かない。書かなければ Claude Code は commit を版とするので、main の変更は更新した人のすべてに届く"
+  },
+  {
+   "id": "PRM-100",
+   "state": "active",
+   "detail": "RD-100",
+   "en": "Every folder in skills/ holds a SKILL.md whose name is the folder's name and whose description is not empty; every file the skill points to as ${CLAUDE_PLUGIN_ROOT}/<file> is in the plugin; and every section it names in quotes is written right after the file it is in and is a heading of that file, so an agent that follows the skill does not reach a missing rule.",
+   "ja": "skills/ の中の folder には、どれも SKILL.md があり、その name は folder の名と同じで、description は空でない。作法が ${CLAUDE_PLUGIN_ROOT}/<file> と指す file はどれもプラグインの中に在る。引用符で名指す節は、それが在る file のすぐ後に書かれ、その file の見出しに在る。作法のとおりに進む AI が、無い決まりに行き着かないようにする"
   },
   {
    "id": "PRM-101",
