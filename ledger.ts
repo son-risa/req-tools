@@ -58,8 +58,10 @@ export type LedgerCount = {
   promisesWithoutEntry: string[];
   /** Active promises with no valid `no_entry` where no tied test file has a kind in the index (an excluded entry has none) and at least one tied file is unsorted under `_upstream`: not yet judged, and not capped by `--max`. */
   promisesPendingSort: string[];
-  /** Promises whose `no_entry` is not {en, ja} with `en` starting with one of NO_ENTRY_STARTS. */
+  /** Promises whose `no_entry` is not {en, ja} with `en` starting with one of NO_ENTRY_STARTS, and "<file>" for an index entry whose `no_entry` is not. */
   noEntryBadShape: string[];
+  /** "<file>: <name>: <why>" for each `a_tests` name the machine could not confirm as an entrance test. */
+  aTestsUnproven: string[];
 };
 
 /** Fields a requirement may carry beyond its family's own: `no_promise` is the reason an active requirement holds no active promise. */
@@ -73,9 +75,10 @@ export const MAX_NAMES = {
   unsorted: "indexUnsorted",
   a_without_requirement: "indexAWithoutRequirement",
   promise_without_entry: "promisesWithoutEntry",
+  a_test_unproven: "aTestsUnproven",
 } as const;
 
-type Extra = "testsMissing" | "mutationsMissing" | "mutationsWithoutPromise" | "requirements" | "requirementsWithoutPromise" | "indexEntries" | "indexFileMissing" | "indexBadRequirement" | "indexBadKind" | "indexExcluded" | "indexUnsorted" | "indexAWithoutRequirement" | "promisesWithoutEntry" | "promisesPendingSort" | "noEntryBadShape";
+type Extra = "testsMissing" | "mutationsMissing" | "mutationsWithoutPromise" | "requirements" | "requirementsWithoutPromise" | "indexEntries" | "indexFileMissing" | "indexBadRequirement" | "indexBadKind" | "indexExcluded" | "indexUnsorted" | "indexAWithoutRequirement" | "promisesWithoutEntry" | "promisesPendingSort" | "noEntryBadShape" | "aTestsUnproven";
 
 export class ReadError extends Error {}
 
@@ -167,6 +170,84 @@ const upstreamFiles = (root: string, paths: string[]): string[] => {
   }
   return [...found].sort();
 };
+/** The `_entrances` of a test-index.json: how a test calls an entrance, as {call, with?} regular expressions. Any other shape is a read error. */
+type Entrance = { call: RegExp; with: RegExp[] };
+const entrances = (data: unknown, file: string): Entrance[] => {
+  if (!isObject(data) || data._entrances === undefined) return [];
+  const bad = () => new ReadError(`${file}: _entrances is not a list of {"call": "<regex>", "with": ["<regex>", ...]}`);
+  if (!Array.isArray(data._entrances)) throw bad();
+  return data._entrances.map((e) => {
+    if (!isObject(e) || !isText(e.call) || (e.with !== undefined && (!Array.isArray(e.with) || e.with.length === 0 || !e.with.every(isText)))) throw bad();
+    try {
+      return { call: new RegExp(e.call), with: ((e.with ?? []) as string[]).map((w) => new RegExp(w)) };
+    } catch {
+      throw bad();
+    }
+  });
+};
+
+/** How often `needle` occurs in `text`, without overlap. */
+const occurrences = (text: string, needle: string): number => {
+  let n = 0;
+  for (let i = text.indexOf(needle); i >= 0; i = text.indexOf(needle, i + needle.length)) n++;
+  return n;
+};
+
+/** The braced block that starts at the first "{" after `from`, skipping strings that close on their line, template literals and // comments; undefined when none closes. */
+const braceBody = (text: string, from: number): string | undefined => {
+  const open = text.indexOf("{", from);
+  if (open < 0) return undefined;
+  let depth = 0;
+  for (let i = open; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '"' || ch === "'" || ch === "`") {
+      let j = i + 1;
+      while (j < text.length && text[j] !== ch && (ch === "`" || text[j] !== "\n")) j += text[j] === "\\" ? 2 : 1;
+      if (j < text.length && text[j] === ch) i = j;
+      continue;
+    }
+    if (ch === "/" && text[i + 1] === "/") {
+      const nl = text.indexOf("\n", i);
+      if (nl < 0) return undefined;
+      i = nl;
+      continue;
+    }
+    if (ch === "{") depth++;
+    else if (ch === "}" && --depth === 0) return text.slice(open, i + 1);
+  }
+  return undefined;
+};
+
+const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** The body of a test and of the same file's functions it calls, directly or through each other. */
+const testScope = (text: string, body: string): string => {
+  const seen = new Set<string>();
+  const parts = [body];
+  for (let k = 0; k < parts.length; k++) {
+    for (const m of parts[k].matchAll(/\b([A-Za-z_$][\w$]*)\s*\(/g)) {
+      const name = m[1];
+      if (seen.has(name)) continue;
+      seen.add(name);
+      const def = new RegExp(`(?:\\bfunction\\s*\\*?\\s*|\\b(?:const|let|var)\\s+|\\bfn\\s+|\\bfunc\\s+)${escape(name)}\\b`).exec(text);
+      const helper = def ? braceBody(text, def.index + def[0].length) : undefined;
+      if (helper !== undefined) parts.push(helper);
+    }
+  }
+  return parts.join("\n");
+};
+
+/** Why the machine cannot confirm `name` in `text` as an entrance test, or undefined when it can. */
+const unproven = (text: string, name: string, ways: Entrance[]): string | undefined => {
+  const n = occurrences(text, name);
+  if (n !== 1) return `title found ${n} times`;
+  const body = braceBody(text, text.indexOf(name) + name.length);
+  if (body === undefined) return "no braced body after the title";
+  const scope = testScope(text, body);
+  const way = ways.find((e) => e.call.test(scope) && (e.with.length === 0 || e.with.some((w) => w.test(scope))));
+  if (way) return undefined;
+  return ways.some((e) => e.call.test(scope)) ? "calls an entrance without what _entrances requires with it" : "calls no entrance listed in _entrances";
+};
+
 const ids = (x: unknown): string[] => (typeof x === "string" ? [x] : Array.isArray(x) ? x.filter((y): y is string => typeof y === "string") : []);
 
 /** Counts a ledger directory. The repository root, for test-index.json paths, is two levels up (<root>/.vicara/ledger) unless given. */
@@ -190,15 +271,52 @@ export function countLedger(dir: string, root = dirname(dirname(resolve(dir)))):
   const kindOf = new Map(sorted.map(([k, t]) => [norm(k), t.kind]));
   // A promise's tied test files: tests whose `promises` names it, and tests its `check` names by TST id.
   const testFiles = new Map<string, string[]>();
+  const testsOf = new Map<string, Json[]>();
   const testById = new Map(pairs("tests.json"));
   const tie = (prm: string, t: Json | undefined) => {
-    if (t && isText(t.file)) testFiles.set(prm, [...(testFiles.get(prm) ?? []), norm(t.file)]);
+    if (t && isText(t.file)) {
+      testFiles.set(prm, [...(testFiles.get(prm) ?? []), norm(t.file)]);
+      testsOf.set(prm, [...(testsOf.get(prm) ?? []), t]);
+    }
   };
   for (const t of testById.values()) for (const prm of ids(t.promises)) tie(prm, t);
   for (const [prm, p] of promiseEntries) for (const tst of ids(p.check)) if (/^TST-\d+$/.test(tst)) tie(prm, testById.get(tst));
+  // Compare real paths, so a symlink that points out of the repository is not inside it.
+  const realRoot = existsSync(root) ? realpathSync(root) : root;
+  const entryOf = new Map(sorted.map(([k, t]) => [norm(k), t]));
+  // A tests named in a B, C or D file: each must be confirmed by the machine before it counts as an entrance.
+  const ways = entrances(indexData, file("test-index.json"));
+  const aTestsUnproven: string[] = [];
+  const proven = new Set<string>();
+  for (const [k, t] of sorted) {
+    if (t.a_tests === undefined) continue;
+    if (!Array.isArray(t.a_tests) || !t.a_tests.every(isText)) {
+      aTestsUnproven.push(`${k}: (a_tests): not a list of test titles`);
+      continue;
+    }
+    if (t.kind === "A" || !knownKind(t.kind)) {
+      aTestsUnproven.push(`${k}: (a_tests): only a B, C or D file names A tests`);
+      continue;
+    }
+    const text = inside(k) ? readFileSync(join(root, k), "utf8") : undefined;
+    for (const name of t.a_tests as string[]) {
+      const why = text === undefined ? "file missing" : ways.length === 0 ? "no _entrances in test-index.json" : unproven(text, name, ways);
+      if (why === undefined) proven.add(`${norm(k)}\u0000${name}`);
+      else aTestsUnproven.push(`${k}: ${name}: ${why}`);
+    }
+  }
+  // A test the promise names by title, listed in its file's a_tests and confirmed: a tie to the whole file does not count.
+  const hasATest = (prm: string): boolean =>
+    (testsOf.get(prm) ?? []).some((t) => isText(t.name) && proven.has(`${norm(t.file as string)}\u0000${t.name}`));
   const needsEntry = (prm: string): boolean => {
     const kinds = (testFiles.get(prm) ?? []).map((f) => kindOf.get(f)).filter((k) => k !== undefined);
-    return kinds.length > 0 && kinds.every((k) => k === "B" || k === "C" || k === "D");
+    return kinds.length > 0 && kinds.every((k) => k === "B" || k === "C" || k === "D") && !hasATest(prm);
+  };
+  // A reason in the promise wins; else every tied file carries one in the index (none of them A).
+  const reasoned = (prm: string, p: Json): boolean => {
+    if (noEntryValid(p.no_entry)) return true;
+    const files = testFiles.get(prm) ?? [];
+    return files.length > 0 && files.every((f) => entryOf.get(f)?.kind !== "A" && noEntryValid(entryOf.get(f)?.no_entry));
   };
   const unsorted = upstreamFiles(root, upstreamPaths(indexData, file("test-index.json"))).filter((f) => !indexed.has(f));
   const unsortedSet = new Set(unsorted);
@@ -207,9 +325,7 @@ export function countLedger(dir: string, root = dirname(dirname(resolve(dir)))):
     const files = testFiles.get(prm) ?? [];
     return files.every((f) => kindOf.get(f) === undefined) && files.some((f) => unsortedSet.has(f));
   };
-  // Compare real paths, so a symlink that points out of the repository is not inside it.
-  const realRoot = existsSync(root) ? realpathSync(root) : root;
-  const inside = (key: string): boolean => {
+  function inside(key: string): boolean {
     if (isAbsolute(key)) return false;
     let real: string;
     try {
@@ -220,7 +336,7 @@ export function countLedger(dir: string, root = dirname(dirname(resolve(dir)))):
     const rel = relative(realRoot, real);
     const out = rel === ".." || rel.startsWith(`..${sep}`);
     return rel !== "" && !out && !isAbsolute(rel) && statSync(real, { throwIfNoEntry: false })?.isFile() === true;
-  };
+  }
   return {
     ...counted,
     testsMissing: tests.filter((t) => !has(t, "name") && !has(t, "file")).length,
@@ -241,14 +357,18 @@ export function countLedger(dir: string, root = dirname(dirname(resolve(dir)))):
     indexAWithoutRequirement: sorted
       .filter(([, t]) => t.kind === "A" && !ids(t.requirements).some((r) => live.has(r)) && !isText(t.no_requirement))
       .map(([k]) => k),
-    promisesWithoutEntry: promiseEntries.filter(([id, p]) => isActive(p) && needsEntry(id) && !noEntryValid(p.no_entry)).map(([id]) => id),
-    promisesPendingSort: promiseEntries.filter(([id, p]) => isActive(p) && pendingSort(id) && !noEntryValid(p.no_entry)).map(([id]) => id),
-    noEntryBadShape: promiseEntries.filter(([, p]) => p.no_entry !== undefined && !noEntryValid(p.no_entry)).map(([id]) => id),
+    promisesWithoutEntry: promiseEntries.filter(([id, p]) => isActive(p) && needsEntry(id) && !reasoned(id, p)).map(([id]) => id),
+    promisesPendingSort: promiseEntries.filter(([id, p]) => isActive(p) && pendingSort(id) && !reasoned(id, p)).map(([id]) => id),
+    noEntryBadShape: [
+      ...promiseEntries.filter(([, p]) => p.no_entry !== undefined && !noEntryValid(p.no_entry)).map(([id]) => id),
+      ...index.filter(([, t]) => t.no_entry !== undefined && !noEntryValid(t.no_entry)).map(([k]) => k),
+    ],
+    aTestsUnproven,
   };
 }
 
 export function report(counted: Omit<LedgerCount, Extra> & Partial<LedgerCount>): string {
-  const c = { testsMissing: 0, mutationsMissing: 0, mutationsWithoutPromise: 0, requirements: 0, requirementsWithoutPromise: [], indexEntries: 0, indexFileMissing: [], indexBadRequirement: [], indexBadKind: [], indexExcluded: 0, indexUnsorted: [], indexAWithoutRequirement: [], promisesWithoutEntry: [], promisesPendingSort: [], noEntryBadShape: [], ...counted };
+  const c = { testsMissing: 0, mutationsMissing: 0, mutationsWithoutPromise: 0, requirements: 0, requirementsWithoutPromise: [], indexEntries: 0, indexFileMissing: [], indexBadRequirement: [], indexBadKind: [], indexExcluded: 0, indexUnsorted: [], indexAWithoutRequirement: [], promisesWithoutEntry: [], promisesPendingSort: [], noEntryBadShape: [], aTestsUnproven: [], ...counted };
   const some = (xs: string[]) => `${xs.length}${xs.length ? ` (${xs.slice(0, 5).join(", ")})` : ""}`;
   const unknown = Object.entries(c.unknownFields).sort().map(([k, n]) => `${k} ${n}`).join(", ") || "none";
   return [
@@ -271,6 +391,7 @@ export function report(counted: Omit<LedgerCount, Extra> & Partial<LedgerCount>)
     `active promises tied only to B-D tests without no_entry: ${some(c.promisesWithoutEntry)}`,
     `active promises not yet judged: no tied test has a kind, one is unsorted under _upstream: ${some(c.promisesPendingSort)}`,
     `no_entry not {en, ja} with a known start: ${some(c.noEntryBadShape)}`,
+    `a_tests the machine could not confirm as entrance tests: ${some(c.aTestsUnproven)}`,
   ].join("\n");
 }
 

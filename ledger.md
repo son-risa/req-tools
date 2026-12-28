@@ -50,7 +50,10 @@ Two files may sit next to `promises.json`. Neither is required; a repo that has 
  "_upstream": ["tests/", "packages/*/test/**/*.test.ts"],
  "tests/oauth/token.test.ts": { "requirements": ["REQ-12"], "kind": "A" },
  "tests/oauth/new-flow.test.ts": { "kind": "A", "no_requirement": "Requirement not yet decided" },
+ "_entrances": [{ "call": "\\bfetch\\(", "with": ["cookie", "authorization"] }],
  "tests/db/pool.test.ts": { "kind": "B" },
+ "tests/server/routes.test.ts": { "kind": "C", "a_tests": ["posts a message"] },
+ "tests/cache/lru.test.ts": { "kind": "D", "no_entry": { "en": "Internal mechanism: no route reaches the cache", "ja": "内部の仕組み: 経路から届かない" } },
  "tests/tools/lint.test.ts": { "excluded": "Tests a developer tool, not the product" }
 }
 ```
@@ -68,7 +71,8 @@ The index is not a tie: a promise still ties its tests through `tests.json`. The
 
 1. **Every upstream file is sorted.** `_upstream` lists where the upstream tests live, as globs (with `*`, `?` or `[`) or as path prefixes (a file, or everything below a folder), from the repository root. Every file under them is an entry with a `kind`, or an entry `{"excluded": "<reason in English>"}`. A file that is neither is unsorted.
 2. **An `A` entry names its requirement.** It lists at least one live requirement in `requirements`, or gives a reason in `no_requirement` (English), for example that the requirement is not yet decided. `B`, `C` and `D` entries may leave `requirements` out.
-3. **A promise without an entrance test says why.** An active promise whose test files (the `file` of the tests tied to it in `tests.json`) are all indexed as `B`, `C` or `D` (at least one indexed, none `A`) carries `no_entry`: `{"en": "...", "ja": "..."}`, where `en` starts with one of `Internal mechanism`, `Beyond an async boundary` or `Could not trace`, followed by the details. New promises pick an `A` test.
+3. **A promise without an entrance test says why.** An active promise whose test files (the `file` of the tests tied to it in `tests.json`) are all indexed as `B`, `C` or `D` (at least one indexed, none `A`) carries `no_entry`: `{"en": "...", "ja": "..."}`, where `en` starts with one of `Internal mechanism`, `Beyond an async boundary` or `Could not trace`, followed by the details. New promises pick an `A` test. The reason may instead be given once on an index entry, as the same `no_entry`: it holds for a promise when every one of its test files is an entry with a valid `no_entry` and none is `A`. A reason in the promise wins over those in the entries.
+4. **An `A` test inside a `B`, `C` or `D` file is confirmed by the machine.** A `B`, `C` or `D` entry may list in `a_tests` the titles of the tests in it that go through an entrance. Each title must occur exactly once in the file, and the braced block after it, together with the blocks of functions of the same file that it calls (directly or through each other), must match the `call` of one of `_entrances` and, when that entrance has `with`, one of its `with`. `_entrances` lists, per repository, the regular expressions of how a test calls an entrance; `with` names what the call must carry, for example a token or a cookie for a request that skips signing. A promise counts as entered only through a test that it names by title (`name` in `tests.json`) and that is confirmed in its file's `a_tests`; a tie to the whole file does not count. The block is found by braces, skipping strings that close on their line, template literals and `//` comments, so a language without braced blocks cannot confirm a title.
 
 An excluded entry is not checked for `kind` or `requirements`. A reason that is empty is no reason.
 
@@ -87,9 +91,10 @@ When `requirements.json` is there, it counts live requirements that no active pr
 |---|---|
 | `unsorted` | files under `_upstream` that are neither an entry nor excluded (rule 1) |
 | `a_without_requirement` | `A` entries with no live requirement and no `no_requirement` (rule 2) |
-| `promise_without_entry` | active promises tied only to `B` to `D` tests, with no valid `no_entry` (rule 3) |
+| `promise_without_entry` | active promises tied only to `B` to `D` tests, with no confirmed `a_tests` title and no valid `no_entry` in the promise or in every tied entry (rules 3 and 4) |
+| `a_test_unproven` | `a_tests` titles the machine cannot confirm, and `a_tests` that are not a list of titles or sit in an entry that is not `B` to `D` (rule 4) |
 
-Apart from these, and without a `--max` name, it counts active promises not yet judged by rule 3: none of their test files has a kind in the index (an excluded entry has none), at least one is unsorted under `_upstream`, and they carry no valid `no_entry`. They move to `promise_without_entry` or drop out as the index sorts their files. It also counts promises in any state whose `no_entry` is not of the shape in rule 3. A `_upstream` that is not a list of paths inside the repository is a broken file.
+Apart from these, and without a `--max` name, it counts active promises not yet judged by rule 3: none of their test files has a kind in the index (an excluded entry has none), at least one is unsorted under `_upstream`, and they carry no valid `no_entry`. They move to `promise_without_entry` or drop out as the index sorts their files. It also counts promises in any state, and index entries, whose `no_entry` is not of the shape in rule 3. A `_upstream` that is not a list of paths inside the repository, and a `_entrances` that is not a list of `{"call": "<regex>", "with": ["<regex>", ...]}` (`with` optional, not empty), is a broken file.
 
 Without `--max` it ends with 0 whatever the gaps are, and with 2 when a file cannot be read or is not an object or a list of objects. Each repo may print it in CI: a gap does not fail the build, a broken file does.
 

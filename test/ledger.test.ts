@@ -367,3 +367,79 @@ test("main --max ends with 1 only when a capped count is over its max, and with 
     r.done();
   }
 });
+
+test("countLedger counts a promise as entered only through an a_tests title the machine confirms, and takes no_entry from every tied file", () => {
+  const ok = { en: "Internal mechanism: no route reaches it", ja: "内部の仕組み" };
+  const base = realpathSync(mkdtempSync(join(tmpdir(), "ledger-")));
+  const dir = join(base, ".vicara", "ledger");
+  mkdirSync(dir, { recursive: true });
+  mkdirSync(join(base, "t"));
+  const server = [
+    'const signIn = async () => { return fetch("/login", { headers: { cookie: "s=1" } }); };',
+    'test("posts a message", async () => {',
+    '  const r = await signIn(); // { not a block',
+    '  expect(r.status).toBe(200);',
+    "});",
+    'test("parses a header", () => {',
+    '  expect(parse("a")).toEqual({ a: "}" });',
+    "});",
+    'test("bare fetch", async () => { await fetch("/x"); });',
+    'test("twice", () => {}); // twice',
+  ].join("\n");
+  writeFileSync(join(base, "t", "server.test.ts"), server);
+  writeFileSync(join(base, "t", "unit.test.ts"), "");
+  writeFileSync(join(base, "t", "page.test.ts"), "");
+  const files: Record<string, unknown> = {
+    "promises.json": {
+      "PRM-1": { state: "active", en: "named A test", ja: "あ" },
+      "PRM-2": { state: "active", en: "named B test", ja: "い" },
+      "PRM-3": { state: "active", en: "whole file only", ja: "う" },
+      "PRM-4": { state: "active", en: "unproven title", ja: "え" },
+      "PRM-5": { state: "active", en: "every file has a reason", ja: "お" },
+      "PRM-6": { state: "active", en: "one file has no reason", ja: "か" },
+      "PRM-7": { state: "active", en: "own reason wins", ja: "き", no_entry: ok },
+    },
+    "tests.json": {
+      "TST-1": { name: "posts a message", file: "t/server.test.ts", promises: ["PRM-1"] },
+      "TST-2": { name: "parses a header", file: "t/server.test.ts", promises: ["PRM-2"] },
+      "TST-3": { file: "t/server.test.ts", promises: ["PRM-3"] },
+      "TST-4": { name: "bare fetch", file: "t/server.test.ts", promises: ["PRM-4"] },
+      "TST-5": { name: "u", file: "t/unit.test.ts", promises: ["PRM-5", "PRM-6", "PRM-7"] },
+      "TST-6": { name: "p", file: "t/page.test.ts", promises: ["PRM-5"] },
+      "TST-7": { name: "s", file: "t/server.test.ts", promises: ["PRM-6"] },
+    },
+    "test-index.json": {
+      _entrances: [{ call: "\\bfetch\\(", with: ["cookie", "authorization"] }],
+      "t/server.test.ts": { kind: "C", a_tests: ["posts a message", "bare fetch", "twice", "absent"] },
+      "t/unit.test.ts": { kind: "D", no_entry: ok },
+      "t/page.test.ts": { kind: "B", no_entry: ok },
+    },
+  };
+  for (const [name, data] of Object.entries(files)) writeFileSync(join(dir, name), JSON.stringify(data));
+  try {
+    const c = countLedger(dir);
+    assert.deepEqual(c.aTestsUnproven, [
+      "t/server.test.ts: bare fetch: calls an entrance without what _entrances requires with it",
+      "t/server.test.ts: twice: title found 2 times",
+      "t/server.test.ts: absent: title found 0 times",
+    ]);
+    assert.deepEqual(c.promisesWithoutEntry, ["PRM-2", "PRM-3", "PRM-4", "PRM-6"], "PRM-1 is entered; PRM-5 and PRM-7 give reasons");
+    assert.match(report(c), /^a_tests the machine could not confirm as entrance tests: 3 /m);
+    const idx = files["test-index.json"] as Record<string, Record<string, unknown>>;
+    idx["t/page.test.ts"] = { kind: "A", requirements: [], no_requirement: "Not decided", a_tests: ["x"], no_entry: { en: "Because", ja: "x" } };
+    delete idx._entrances;
+    writeFileSync(join(dir, "test-index.json"), JSON.stringify(idx));
+    const d = countLedger(dir);
+    assert.ok(d.aTestsUnproven.includes("t/page.test.ts: (a_tests): only a B, C or D file names A tests"));
+    assert.ok(d.aTestsUnproven.includes("t/server.test.ts: posts a message: no _entrances in test-index.json"));
+    assert.ok(d.noEntryBadShape.includes("t/page.test.ts"));
+    assert.ok(!d.promisesWithoutEntry.includes("PRM-5"), "a tied A file needs no reason");
+    assert.equal(main(["--ledger", dir, "--max", "a_test_unproven=0"]), 1);
+    for (const bad of ["fetch", [{ call: "(" }], [{ call: "x", with: [] }]]) {
+      writeFileSync(join(dir, "test-index.json"), JSON.stringify({ ...idx, _entrances: bad }));
+      assert.throws(() => countLedger(dir), /_entrances/);
+    }
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});

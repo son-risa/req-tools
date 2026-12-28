@@ -51,7 +51,10 @@
  "_upstream": ["tests/", "packages/*/test/**/*.test.ts"],
  "tests/oauth/token.test.ts": { "requirements": ["REQ-12"], "kind": "A" },
  "tests/oauth/new-flow.test.ts": { "kind": "A", "no_requirement": "Requirement not yet decided" },
+ "_entrances": [{ "call": "\\bfetch\\(", "with": ["cookie", "authorization"] }],
  "tests/db/pool.test.ts": { "kind": "B" },
+ "tests/server/routes.test.ts": { "kind": "C", "a_tests": ["posts a message"] },
+ "tests/cache/lru.test.ts": { "kind": "D", "no_entry": { "en": "Internal mechanism: no route reaches the cache", "ja": "内部の仕組み: 経路から届かない" } },
  "tests/tools/lint.test.ts": { "excluded": "Tests a developer tool, not the product" }
 }
 ```
@@ -69,7 +72,8 @@
 
 1. **上流の file はみな分ける。** `_upstream` は、上流の試験の在処を、glob（`*`・`?`・`[` を含む）か道の頭（1 つの file か、folder の下のすべて）で、repo の根から挙げる。その下の file はみな、`kind` を持つ項目か、`{"excluded": "<英語の理由>"}` の項目になる。どちらでもない file は「分けていない」。
 2. **`A` の項目は要件を名指す。** `requirements` に生きた要件を 1 つ以上挙げるか、`no_requirement`（英語）に理由を書く。例は、要件がまだ決まっていないこと。`B`・`C`・`D` の項目は `requirements` を省いてよい。
-3. **入口の試験の無い約束は理由を書く。** 有効な約束で、その試験の file（`tests.json` で結んだ試験の `file`）がみな `B`・`C`・`D` として索引にあるもの（1 つ以上が索引にあり、`A` は無い）は、`no_entry` を持つ。形は `{"en": "...", "ja": "..."}` で、`en` は `Internal mechanism`・`Beyond an async boundary`・`Could not trace` のどれかで始め、その後に詳しく書く。新しい約束は `A` の試験を選ぶ。
+3. **入口の試験の無い約束は理由を書く。** 有効な約束で、その試験の file（`tests.json` で結んだ試験の `file`）がみな `B`・`C`・`D` として索引にあるもの（1 つ以上が索引にあり、`A` は無い）は、`no_entry` を持つ。形は `{"en": "...", "ja": "..."}` で、`en` は `Internal mechanism`・`Beyond an async boundary`・`Could not trace` のどれかで始め、その後に詳しく書く。新しい約束は `A` の試験を選ぶ。理由は、索引の項目に同じ形の `no_entry` で 1 回書いてもよい。約束の試験の file がみな正しい `no_entry` を持つ項目で、`A` が 1 つも無いとき、その約束は理由ありとなる。約束に書いた理由は、項目の理由より先に効く。
+4. **`B`・`C`・`D` の file の中の `A` の試験は、機械で確かめる。** `B`・`C`・`D` の項目は、その file の中で入口を通る試験の題を `a_tests` に挙げてよい。題はそれぞれ file にちょうど 1 回現れ、その後の波括弧の塊と、そこから呼ぶ同じ file の関数の塊（直接か、互いを通して）が、`_entrances` のどれかの `call` に合い、その入口に `with` があれば `with` のどれかにも合わなければならない。`_entrances` は repo ごとに、試験が入口を呼ぶ形を正規表現で挙げる。`with` は呼ぶときに付けるべき物で、たとえば署名を飛ばす頼みの札や cookie である。約束が入口を持つと数えるのは、約束が題（`tests.json` の `name`）で名指した試験が、その file の `a_tests` で確かめられたときだけで、file 丸ごとの結びは数えない。塊は波括弧で探し、同じ行で閉じる文字列・テンプレート文字列・`//` の注は飛ばす。波括弧の塊を持たない言語では題を確かめられない。
 
 外した項目は `kind` も `requirements` も確かめない。空の理由は理由ではない。
 
@@ -96,9 +100,10 @@
 |---|---|
 | `unsorted` | `_upstream` の下で、項目でも外したものでもない file（決まり 1） |
 | `a_without_requirement` | 生きた要件も `no_requirement` も無い `A` の項目（決まり 2） |
-| `promise_without_entry` | `B`〜`D` の試験とだけ結ばれ、正しい `no_entry` の無い有効な約束（決まり 3） |
+| `promise_without_entry` | `B`〜`D` の試験とだけ結ばれ、確かめられた `a_tests` の題が無く、約束にも結んだ項目のすべてにも正しい `no_entry` の無い有効な約束（決まり 3・4） |
+| `a_test_unproven` | 機械が確かめられない `a_tests` の題、題の一覧でない `a_tests`、`B`〜`D` でない項目の `a_tests`（決まり 4） |
 
-ほかに、`--max` の名は持たずに、決まり 3 でまだ判じられない有効な約束を数える。その試験の file がどれも索引で kind を持たず（外した項目は kind を持たない）、1 つ以上が `_upstream` の下で仕分けられておらず、正しい `no_entry` も無いものである。索引がその file を仕分けるにつれ、`promise_without_entry` へ移るか数えから外れる。また、`no_entry` が決まり 3 の形でない約束を、状態によらず数える。`_upstream` が repo の中の道の一覧でなければ、壊れた file とする。
+ほかに、`--max` の名は持たずに、決まり 3 でまだ判じられない有効な約束を数える。その試験の file がどれも索引で kind を持たず（外した項目は kind を持たない）、1 つ以上が `_upstream` の下で仕分けられておらず、正しい `no_entry` も無いものである。索引がその file を仕分けるにつれ、`promise_without_entry` へ移るか数えから外れる。また、`no_entry` が決まり 3 の形でない約束（状態によらない）と索引の項目を数える。`_upstream` が repo の中の道の一覧でないとき、`_entrances` が `{"call": "<正規表現>", "with": ["<正規表現>", ...]}` の一覧でない（`with` は省けるが空にはできない）ときは、壊れた file とする。
 
 `--max` が無ければ、足りない所がいくつあっても 0 で終わる。file が読めないか、object か object の一覧でなければ 2 で終わる。各 repo は CI で出してよい。足りない所で build は落ちないが、壊れた file では落ちる。
 
