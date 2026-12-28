@@ -1896,5 +1896,24 @@
    "subject": "Base main of the PR that adds this promise; code and tests come in the same PR"
   },
   "text_sha256": "db08ff9d52268c13f9286b7d711456fb7fe347c8e5911e86fc26d4d7d3d95a6d"
+ },
+ "PRM-99": {
+  "detail": "RD-99",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": ".claude-plugin",
+  "from": [
+   "ST-051"
+  ],
+  "check": "plugin.test.ts > the marketplace lists one plugin, req-tools, whose source is the whole repo, and no file pins a version",
+  "break": "The plugin's source is narrowed to a folder, so a skill's pointers to rules/ and the tools lead nowhere once it is installed; or a version is written and forgotten, so later changes on main never reach the people who installed it",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "c5f2281",
+   "date": "2026-12-28",
+   "subject": "Base main of the PR that adds this promise; the files and the test come in the same PR"
+  },
+  "text_sha256": "41a28b8ba9ac4378688981546512252d697daad83dc35589345850d34657e657"
  }
 }
