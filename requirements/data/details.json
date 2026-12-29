@@ -1569,6 +1569,15 @@
    ],
    "en": "A no_entry, in a promise or in an index entry, whose en starts with Upstream behavior unchanged is valid only with an upstream object: commit is 7 to 40 lowercase hex, and files maps at least one path (not absolute, no .. part) to a 64-hex sha256. ledger.ts reads each named file under the repository root; when a file is missing or its sha256 differs, it names \"<promise or file>: <path>: missing|changed\" under upstream_changed (which --max upstream_changed can cap), and that no_entry no longer counts as a reason, so the promise is counted as without one.",
    "ja": "約束か索引の項目の no_entry で、en が Upstream behavior unchanged で始まるものは、upstream の object を持つときだけ正しい。commit は 7〜40 字の小文字の 16 進、files は 1 つ以上の道（絶対でなく .. を含まない）を 64 字の 16 進の sha256 に結ぶ。ledger.ts は名指された file を repo の根の下で読み、無いか sha256 が違えば「<約束か file>: <道>: missing|changed」を upstream_changed に挙げ（--max upstream_changed で上限を置ける）、その no_entry を理由に数えない。そのため約束は理由なしとして数えられる"
+  },
+  {
+   "id": "RD-191",
+   "from": [
+    "A-021",
+    "ST-060"
+   ],
+   "en": "With textNeedsPage in follow.json, a non-empty array of regular expressions for paths, drift.ts --pr reports under its number with the need page, and fails the run, a promise that is active on both sides of the branch, whose words changed in the same sense as for textNeedsCode (the rows with its detail number included), when some file in the head of the branch whose path fits one of the expressions writes its number (not inside a longer number, and not after a colon as another repo's <repo>:PRM-n), and the branch changed none of those files; one such file changing is enough, a No-Change line with page or all for that number excuses it, and a promise no such file names is not looked at. An expression that fits no file in the head, or a textNeedsPage that is not a non-empty array of regular expressions, is a wrong setting (exit 2). Without textNeedsPage, nothing changes.",
+   "ja": "follow.json の textNeedsPage（道の正規表現の、空でない配列）があれば、drift.ts --pr は、枝の両側で有効で、文が textNeedsCode と同じ意味で変わり（detail の番号の行も含む）、枝の先の木で道がどれかの正規表現に当たる file がその番号を書いていて（もっと長い番号の中や、ほかの repo の <repo>:PRM-n のようにコロンの後のものは数えない）、枝がそれらの file を 1 つも変えていない約束を、種類 page で番号で挙げて run を赤にする。その file のどれか 1 つが変われば足り、その番号の page か all の No-Change の行があれば通し、どの file も番号を書いていない約束は見ない。先の木のどの file にも当たらない正規表現や、正規表現の空でない配列でない textNeedsPage は設定の誤り（2 で終わる）。textNeedsPage が無ければ何も変わらない"
   }
  ]
 }

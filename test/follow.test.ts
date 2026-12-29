@@ -322,6 +322,8 @@ test("follow: with textNeedsPage, a promise whose words changed needs a page tha
     return v === undefined ? null : typeof v === "string" ? v : JSON.stringify(v);
   }, "", files);
   assert.deepEqual(names(both), ["PRM-1: code", "PRM-1: page"]);
+  // PRM-12 in docs/a.md is not PRM-1 / docs/a.md の PRM-12 は PRM-1 ではない
+  assert.deepEqual(both.missing.find((m) => m.needs[0] === "page")!.files, ["docs/b.md"]);
   assert.throws(() => checkFollowConfig({ mode: "fail", textNeedsPage: [], units: [{ code: "^src/", name: "s", needs: { promise: { by: "any" } } }] }, "f.json"), /textNeedsPage/u);
   assert.throws(() => checkFollowConfig({ mode: "fail", textNeedsPage: ["("], units: [{ code: "^src/", name: "s", needs: { promise: { by: "any" } } }] }, "f.json"), /textNeedsPage/u);
   assert.doesNotThrow(() => checkFollowConfig({ mode: "fail", textNeedsPage: ["\\.md$"], units: [{ code: "^src/", name: "s", needs: { promise: { by: "any" } } }] }, "f.json"));
@@ -548,6 +550,8 @@ test("drift.ts --pr: 1 when the code changed alone, 0 in list mode or with a rea
     git("init", "-q", "-b", "main");
     put("src/a.ts", "1");
     for (const f of [P, M]) put(f, JSON.stringify(BASE[f]));
+    put("pages/p.md", "PRM-2 says two");
+    put("pages.json", JSON.stringify({ ...JSON.parse(settings("list")), textNeedsPage: ["^pages/"] }));
     put(".vicara/follow.json", settings("fail"));
     put("list.json", settings("list"));
     put("idle.json", settings("fail", "^source/"));
@@ -581,6 +585,11 @@ test("drift.ts --pr: 1 when the code changed alone, 0 in list mode or with a rea
     const excused = pr();
     assert.equal(excused.code, 0);
     assert.match(excused.out, /^- No-Change src\/a\.ts promise: renamed a local variable$/mu);
+    // the pages in the head of the branch are read / 枝の先の頁を読む
+    put(P, JSON.stringify((promises({ "PRM-2": card("two, now longer", { module: "a" }) }) as Record<string, unknown>)[P])); git("commit", "-qam", "words");
+    const paged = pr("--config", "pages.json");
+    assert.equal(paged.code, 0);
+    assert.match(paged.out, /^✗ PRM-2: the promise changed, but no page that writes its number did \(pages\/p\.md\)/mu);
     put(M, "{}"); git("commit", "-qam", "a ledger of another form");
     assert.equal(pr().code, 2);
   } finally { rmSync(d, { recursive: true, force: true }); }

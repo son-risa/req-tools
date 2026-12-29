@@ -552,7 +552,8 @@
   "name": "follow.test.ts > drift.ts --pr: 1 when the code changed alone, 0 in list mode or with a reason, 2 when it cannot look",
   "runner": "node",
   "promises": [
-   "PRM-48"
+   "PRM-48",
+   "PRM-191"
   ]
  },
  "TST-80": {
@@ -2702,6 +2703,13 @@
   "runner": "node",
   "promises": [
    "PRM-190"
+  ]
+ },
+ "TST-386": {
+  "name": "follow.test.ts > follow: with textNeedsPage, a promise whose words changed needs a page that writes its number to change too",
+  "runner": "node",
+  "promises": [
+   "PRM-191"
   ]
  }
 }

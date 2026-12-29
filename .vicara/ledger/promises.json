@@ -3652,5 +3652,25 @@
    "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
   },
   "text_sha256": "d5141ba901c3315bd9a55b6e02a3bce16c82a6125aca2766d5a66a5f4c977313"
+ },
+ "PRM-191": {
+  "detail": "RD-191",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "follow.ts",
+  "from": [
+   "A-021",
+   "ST-060"
+  ],
+  "check": "follow.test.ts > follow: with textNeedsPage, a promise whose words changed needs a page that writes its number to change too",
+  "break": "A pull request changes what a promise says, a page that names the promise still says the old words, and CI passes, so the page explains behaviour the code no longer has",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "7dfdaee",
+   "date": "2026-12-30",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "e60e549780b31b0269733a8b95dd486bff1d3f79a759a0b39d6bdbeb156e0d4a"
  }
 }
