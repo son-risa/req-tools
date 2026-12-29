@@ -56,5 +56,5 @@
     "names": []
   },
   "upstream": { "file": "site/requirements/data/upstream-routes.json", "path": "path" },
-  "holesMax": 12
+  "holesMax": 10
 }
