@@ -2654,5 +2654,33 @@
   "promises": [
    "PRM-184"
   ]
+ },
+ "TST-379": {
+  "name": "tablefit.test.ts > fit counts the holes before and after a candidate table and names the rows and routes it closes",
+  "runner": "node",
+  "promises": [
+   "PRM-185"
+  ]
+ },
+ "TST-380": {
+  "name": "tablefit.test.ts > fit adds the candidate to the upstream routes the system already has, so a row needing both closes and routes held before stay held",
+  "runner": "node",
+  "promises": [
+   "PRM-186"
+  ]
+ },
+ "TST-381": {
+  "name": "tablefit.test.ts > a candidate route without promises, or with another method when the method is compared, closes nothing",
+  "runner": "node",
+  "promises": [
+   "PRM-187"
+  ]
+ },
+ "TST-382": {
+  "name": "tablefit.test.ts > main ends with 0 when the table closes a hole, 1 when it closes none, and 2 on a missing or unknown flag or a table that cannot be read",
+  "runner": "node",
+  "promises": [
+   "PRM-188"
+  ]
  }
 }

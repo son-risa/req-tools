@@ -3,18 +3,18 @@
  "repo": "son-risa/req-tools",
  "counts": {
   "promises": {
-   "active": 183
+   "active": 187
   },
-  "tests": 377,
-  "mutations": 553,
-  "requirementDetails": 183,
+  "tests": 381,
+  "mutations": 557,
+  "requirementDetails": 187,
   "nonfunctional": 9,
-  "routes": 62,
+  "routes": 64,
   "lists": [
    {
     "key": "ROWS[]",
     "name": "物×処理×権限",
-    "rows": 29
+    "rows": 30
    },
    {
     "key": "ST[]",
@@ -1324,6 +1324,34 @@
    "detail": "RD-184",
    "en": "tasktext.ts ends with 1 when any rule is broken and 0 when none is, and with 2 when --task or --rules is missing, a flag is unknown, a file cannot be read, or the rule table cannot be read.",
    "ja": "tasktext.ts は、破れた決めが 1 つでもあれば 1、無ければ 0 で終わる。--task か --rules が無い、知らない引数、読めない file、読めない決めの表のときは 2 で終わる"
+  },
+  {
+   "id": "PRM-185",
+   "state": "active",
+   "detail": "RD-185",
+   "en": "tablefit.ts counts the holes of a system as its links.json stands, then again with a candidate routes table added, and reports both counts, the rows of the seven lists that stop being holes, and the routes that stop being without a promise.",
+   "ja": "tablefit.ts は、links.json のままのシステムの穴を数え、候補の道の表を足してもう一度数える。2 つの数、穴でなくなる 7 覧の行、約束の無い道でなくなる道を出す"
+  },
+  {
+   "id": "PRM-186",
+   "state": "active",
+   "detail": "RD-186",
+   "en": "tablefit.ts adds the candidate to the upstream routes the system already has instead of replacing them, so a route the system held before stays held and a row needing routes from both tables closes.",
+   "ja": "tablefit.ts は、候補の表を、システムがすでに持つ上流の道に置き換えずに足す。前から守られていた道は守られたままで、両方の表の道が要る行は閉じる"
+  },
+  {
+   "id": "PRM-187",
+   "state": "active",
+   "detail": "RD-187",
+   "en": "tablefit.ts counts only candidate routes with at least one promise, and compares the method only when the config's upstream or --method names it; a route without promises or with another compared method closes nothing.",
+   "ja": "tablefit.ts は、約束が 1 つ以上ある候補の道だけを数える。method を比べるのは、設定の upstream か --method が名指すときだけ。約束の無い道や、比べる method が違う道は何も閉じない"
+  },
+  {
+   "id": "PRM-188",
+   "state": "active",
+   "detail": "RD-188",
+   "en": "tablefit.ts ends with 0 when the candidate closes at least one hole and 1 when it closes none, and with 2 when --config, --root or --table is missing, a flag is unknown, or the config or the table cannot be read.",
+   "ja": "tablefit.ts は、候補が 1 つ以上の穴を閉じれば 0、1 つも閉じなければ 1 で終わる。--config・--root・--table が無い、知らない引数、読めない設定か表のときは 2 で終わる"
   }
  ]
 }
