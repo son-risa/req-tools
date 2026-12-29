@@ -6192,8 +6192,8 @@
  {
   "promise": "PRM-189",
   "file": "follow.ts",
-  "find": "if (config.textNeedsCode || config.textNeedsTarget) {",
-  "replace": "if (config.textNeedsCode) {",
+  "find": "if (config.textNeedsCode || config.textNeedsTarget || config.textNeedsPage) {",
+  "replace": "if (config.textNeedsCode || config.textNeedsPage) {",
   "expect_red": [
    "TST-384"
   ],
