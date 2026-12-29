@@ -55,5 +55,5 @@
     "extensions": ["swift", "patch", "xcconfig", "plist", "xcstrings", "yml", "yaml", "json", "ts", "sh", "md"],
     "names": []
   },
-  "holesMax": 222
+  "holesMax": 219
 }
