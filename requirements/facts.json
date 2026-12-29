@@ -3,11 +3,11 @@
  "repo": "son-risa/req-tools",
  "counts": {
   "promises": {
-   "active": 187
+   "active": 188
   },
-  "tests": 382,
-  "mutations": 559,
-  "requirementDetails": 187,
+  "tests": 383,
+  "mutations": 567,
+  "requirementDetails": 188,
   "nonfunctional": 9,
   "routes": 64,
   "lists": [
@@ -19,7 +19,7 @@
    {
     "key": "ST[]",
     "name": "設定項目",
-    "rows": 58
+    "rows": 59
    },
    {
     "key": "XS[]",
@@ -1352,6 +1352,13 @@
    "detail": "RD-188",
    "en": "tablefit.ts ends with 0 when the candidate closes at least one hole and 1 when it closes none, and with 2 when --config, --root or --table is missing, a flag is unknown, or the config or the table cannot be read.",
    "ja": "tablefit.ts は、候補が 1 つ以上の穴を閉じれば 0、1 つも閉じなければ 1 で終わる。--config・--root・--table が無い、知らない引数、読めない設定か表のときは 2 で終わる"
+  },
+  {
+   "id": "PRM-189",
+   "state": "active",
+   "detail": "RD-189",
+   "en": "With textNeedsTarget set to true in follow.json, drift.ts --pr reports under its number, and fails the run, a promise that is active on both sides of the branch, whose words changed in the same sense as for textNeedsCode (the rows with its detail number included), that a target in mutations.json ties to it on some side, and whose targets in mutations.json are the same on both sides; a No-Change line with target or all for that number excuses it, and a promise that was added, retired or is tied by no target is not looked at this way. With textNeedsTarget off, nothing changes.",
+   "ja": "follow.json の textNeedsTarget が true なら、drift.ts --pr は、枝の両側で有効で、文が textNeedsCode と同じ意味で変わり（detail の番号の行も含む）、どちらかの側で mutations.json の的が結んでいて、その的が枝の両側で同じままの約束を、番号で挙げて run を赤にする。その番号の target か all の No-Change の行があれば通し、足した・引退した・的で結ばれていない約束はこの向きでは見ない。textNeedsTarget が無いか false なら何も変わらない"
   }
  ]
 }

@@ -2689,5 +2689,12 @@
   "promises": [
    "PRM-13"
   ]
+ },
+ "TST-384": {
+  "name": "follow.test.ts > follow: with textNeedsTarget, a promise whose words changed needs its targets to change too",
+  "runner": "node",
+  "promises": [
+   "PRM-189"
+  ]
  }
 }

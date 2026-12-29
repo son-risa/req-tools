@@ -30,7 +30,7 @@ export type FollowResult = { missing: Finding[]; excused: string[]; looked: numb
 const NEEDS = ["promise", "requirement", "page"] as const;
 // Within one line: a pattern that crosses the line break takes the next line (a trailer) for the reason
 // 1 行の中だけ。改行を越えると、次の行（末尾の署名）を理由と読む
-const NOTE = /^No-Change:[ \t]*(\S+?)(?:[ \t]+(promise|requirement|page|code|lang|all))?[ \t]*:[ \t]+(\S.{9,})$/gmu;
+const NOTE = /^No-Change:[ \t]*(\S+?)(?:[ \t]+(promise|requirement|page|code|lang|target|all))?[ \t]*:[ \t]+(\S.{9,})$/gmu;
 
 const isObject = (v: unknown): v is Json => !!v && typeof v === "object" && !Array.isArray(v);
 const isText = (v: unknown): v is string => typeof v === "string" && v !== "";
@@ -51,9 +51,10 @@ export function checkFollowConfig(x: unknown, file: string): FollowConfig {
     for (const k of Object.keys(o)) if (!k.startsWith("_") && !keys.includes(k)) bad.push(`${at}${k}（知らない欄）`);
   };
   const c = isObject(x) ? x : {};
-  known(c, ["mode", "ledger", "textNeedsCode", "units"], "");
+  known(c, ["mode", "ledger", "textNeedsCode", "textNeedsTarget", "units"], "");
   if (!["fail", "list"].includes(c.mode)) bad.push("mode（fail か list）");
   if (c.textNeedsCode !== undefined && typeof c.textNeedsCode !== "boolean") bad.push("textNeedsCode（true か false）");
+  if (c.textNeedsTarget !== undefined && typeof c.textNeedsTarget !== "boolean") bad.push("textNeedsTarget（true か false）");
   if (c.ledger !== undefined && !isText(c.ledger)) bad.push("ledger（空でない文字列）");
   if (!Array.isArray(c.units) || !c.units.length) bad.push("units（空でない配列）");
   else
@@ -267,24 +268,38 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
   // An added or retired promise is left to the check above; a promise no target ties is not looked at here.
   // 逆向き: 有効な約束の文が変わったのに、的で結ばれた file が 1 つも変わっていない。
   // 足した・引退した約束は上の確かめに任せる。的の無い約束はここでは見ない
-  if (config.textNeedsCode) {
+  if (config.textNeedsCode || config.textNeedsTarget) {
     const [base, head] = bothLedgers();
     const inLedger = new Set(movedIds());
     // A promise whose words live in a requirement detail row (its `detail`) keeps only an English hash in the ledger,
     // so a change to the row's ja alone leaves the ledger as it was: look at the rows too.
     // 文を要件詳細の行（detail）に置く約束は、台帳には英語の hash しか持たない。行の ja だけが変わっても台帳は変わらないので、行も見る
     const { moved: byRows, stale } = detailRowsMoved(dir, changed, read, base.promises, head.promises);
-    for (const id of [...new Set([...inLedger, ...byRows.keys()])].sort()) {
-      if (!says(base.promises[id]) || !says(head.promises[id])) continue;
+    const spoke = [...new Set([...inLedger, ...byRows.keys()])].sort().filter((id) => says(base.promises[id]) && says(head.promises[id]));
+    const where = (id: string) => (inLedger.has(id) ? {} : { rows: byRows.get(id)! });
+    for (const id of config.textNeedsCode ? spoke : []) {
       const files = [...new Set([base, head].flatMap((l) => l.targets.filter((t) => t.promise === id && isText(t.file)).map((t) => t.file as string)))];
       if (!files.length || files.some((f) => changed.includes(f))) continue;
       const note = notes.find((n) => n.name === id && (n.need === "code" || n.need === "all"));
       if (note) excused.push(`${id} code: ${note.reason}`);
-      else missing.push({ name: id, needs: ["code"], files, ...(inLedger.has(id) ? {} : { rows: byRows.get(id)! }) });
+      else missing.push({ name: id, needs: ["code"], files, ...where(id) });
+    }
+    // The words changed but the targets that check them stayed the same: a mutant written for the old words may no longer
+    // tell the new behaviour apart. The order of the targets in the file does not count.
+    // 文が変わったのに、それを確かめる的が同じまま: 前の文のために書いた変異は、新しい動きを見分けないかもしれない。file の中の的の順は数えない
+    if (config.textNeedsTarget) {
+      const mine = (l: Ledger, id: string) => [...new Set(l.targets.filter((t) => isObject(t) && t.promise === id).map((t) => canon([t])))].sort().join("\n");
+      for (const id of spoke) {
+        const before = mine(base, id);
+        if (!before || before !== mine(head, id)) continue;
+        const note = notes.find((n) => n.name === id && (n.need === "target" || n.need === "all"));
+        if (note) excused.push(`${id} target: ${note.reason}`);
+        else missing.push({ name: id, needs: ["target"], files: [`${dir}/mutations.json`], ...where(id) });
+      }
     }
     // The English is the source: a row whose en changed while its ja stayed has a stale translation /
     // 英語が元。en が変わり ja が同じままの行は、訳が古い
-    for (const [id, rows] of [...stale].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+    for (const [id, rows] of [...(config.textNeedsCode ? stale : [])].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
       const note = notes.find((n) => n.name === id && (n.need === "lang" || n.need === "all"));
       if (note) excused.push(`${id} lang: ${note.reason}`);
       else missing.push({ name: id, needs: ["lang"], files: rows, rows });
@@ -628,6 +643,9 @@ export function followLines(r: FollowResult): string {
     m.needs[0] === "lang"
       ? `✗ ${m.name}: the en of the row with its detail number changed but its ja did not (${m.files.join(", ")}) / detail の番号の行の en が変わったのに ja が同じまま（${m.files.join("・")}）。` +
         `Update the ja, or if the ja already says the same: No-Change: ${m.name} lang: <reason> / ja を直すか、ja がすでに同じ意味なら No-Change: ${m.name} lang: <理由>`
+      : m.needs[0] === "target"
+      ? `✗ ${m.name}: the promise changed${m.rows ? ` (the rows with its detail number in ${m.rows.join(", ")}; ja counts too)` : ""}, but its targets in ${m.files.join(", ")} did not; a target written for the old words may miss the new behaviour / 約束が変わったのに${m.rows ? `（${m.rows.join("・")} の detail の番号の行。ja も数える）` : ""}、${m.files.join("・")} のその約束の的が同じまま。前の文の的は、新しい動きを見逃すかもしれない。` +
+        `If the targets already tell the new behaviour apart: No-Change: ${m.name} target: <reason> / 的がすでに新しい動きを見分けるなら No-Change: ${m.name} target: <理由>`
       : m.needs[0] === "code"
       ? `✗ ${m.name}: the promise changed${m.rows ? ` (the rows with its detail number in ${m.rows.join(", ")}; ja counts too)` : ""}, but no file a target ties to it did / 約束が変わったのに${m.rows ? `（${m.rows.join("・")} の detail の番号の行。ja も数える）` : ""}、的で結ばれた file が 1 つも変わっていない（${m.files.join("・")}）。` +
         `If only the wording or a translation was fixed and the behaviour is the same: No-Change: ${m.name} code: <reason> / 文か訳を直しただけで動きが同じなら No-Change: ${m.name} code: <理由>`
@@ -642,7 +660,7 @@ export function followLines(r: FollowResult): string {
   if (r.missing.length) {
     out.push(
       "Change them in this pull request, or say why the behaviour is the same in a commit message / この PR で直すか、動きが同じ理由を commit 文に書く:",
-      "  No-Change: <name> [promise|requirement|page|code|lang|all]: <reason, 10 characters or more / 理由を 10 字以上>",
+      "  No-Change: <name> [promise|requirement|page|code|lang|target|all]: <reason, 10 characters or more / 理由を 10 字以上>",
     );
   }
   if (r.changes.length) {

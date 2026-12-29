@@ -3613,5 +3613,25 @@
    "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
   },
   "text_sha256": "fac2d1a9ca6c66a2c54f4e68aac81bf5c593b87e1f54d2eb729f3b22b3735541"
+ },
+ "PRM-189": {
+  "detail": "RD-189",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "follow.ts",
+  "from": [
+   "A-021",
+   "ST-059"
+  ],
+  "check": "follow.test.ts > follow: with textNeedsTarget, a promise whose words changed needs its targets to change too",
+  "break": "A pull request changes what a promise says and the code tied to it, keeps the old target, and CI passes, so no mutation checks the new behaviour",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "9af6049",
+   "date": "2026-12-30",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "1b291ca9266f5d972ae02c96e8661a6b0d21af05d89e31b1f000a7450764d70c"
  }
 }

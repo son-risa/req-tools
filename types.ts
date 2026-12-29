@@ -345,6 +345,8 @@ export type FollowConfig = {
   ledger?: string;
   /** true: 枝の両側で有効な約束の文（台帳の欄か、台帳の外の変わった JSON の file にある detail の番号の行の ja・en・text）が変わったのに、的（mutations.json）で結ばれた file が 1 つも変わっていなければ、その約束を抜けとする（名は約束の番号、No-Change の種類は code）。的の無い約束は見ない。既定は false */
   textNeedsCode?: boolean;
+  /** true: 枝の両側で有効な約束の文（textNeedsCode と同じ数え方）が変わったのに、その約束の的（mutations.json の promise がその番号の行。file の中の順は数えない）が両側で同じなら、その約束を抜けとする（名は約束の番号、No-Change の種類は target）。どちらの側にも的の無い約束は見ない。既定は false */
+  textNeedsTarget?: boolean;
   /** 変わった file を上から当て、最初に当てはまった 1 つだけを使う */
   units: FollowUnit[];
 };
