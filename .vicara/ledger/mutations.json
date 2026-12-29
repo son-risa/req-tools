@@ -6159,8 +6159,8 @@
  {
   "promise": "PRM-13",
   "file": "links.ts",
-  "find": "            !routeRows.get(k)!.every((id) => settledIds.has(rowKey(id))),\n",
-  "replace": "",
+  "find": "!routeRows.get(k)!.every((id) => settledIds.has(rowKey(id)))",
+  "replace": "true",
   "expect_red": [
    "TST-383"
   ],
