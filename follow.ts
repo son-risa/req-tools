@@ -51,10 +51,13 @@ export function checkFollowConfig(x: unknown, file: string): FollowConfig {
     for (const k of Object.keys(o)) if (!k.startsWith("_") && !keys.includes(k)) bad.push(`${at}${k}（知らない欄）`);
   };
   const c = isObject(x) ? x : {};
-  known(c, ["mode", "ledger", "textNeedsCode", "textNeedsTarget", "units"], "");
+  known(c, ["mode", "ledger", "textNeedsCode", "textNeedsTarget", "textNeedsPage", "units"], "");
   if (!["fail", "list"].includes(c.mode)) bad.push("mode（fail か list）");
   if (c.textNeedsCode !== undefined && typeof c.textNeedsCode !== "boolean") bad.push("textNeedsCode（true か false）");
   if (c.textNeedsTarget !== undefined && typeof c.textNeedsTarget !== "boolean") bad.push("textNeedsTarget（true か false）");
+  if (c.textNeedsPage !== undefined && (!Array.isArray(c.textNeedsPage) || !c.textNeedsPage.length || !c.textNeedsPage.every(isRegExp))) {
+    bad.push("textNeedsPage（正規表現の、空でない配列）");
+  }
   if (c.ledger !== undefined && !isText(c.ledger)) bad.push("ledger（空でない文字列）");
   if (!Array.isArray(c.units) || !c.units.length) bad.push("units（空でない配列）");
   else
@@ -104,7 +107,8 @@ const numbers = (text: string): string[] => text.match(/PRM-\d+/gu) ?? [];
 
 type Ledger = { promises: Json; targets: Json[] };
 
-export function follow(config: FollowConfig, changed: string[], read: ReadSide, messages: string): FollowResult {
+/** files: the paths in the head of the branch; only textNeedsPage reads them / 枝の先の file の道。textNeedsPage だけが読む */
+export function follow(config: FollowConfig, changed: string[], read: ReadSide, messages: string, files: string[] = []): FollowResult {
   const json = (side: Side, path: string): any => {
     const text = read(side, path);
     if (text === null) {
@@ -268,7 +272,7 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
   // An added or retired promise is left to the check above; a promise no target ties is not looked at here.
   // 逆向き: 有効な約束の文が変わったのに、的で結ばれた file が 1 つも変わっていない。
   // 足した・引退した約束は上の確かめに任せる。的の無い約束はここでは見ない
-  if (config.textNeedsCode || config.textNeedsTarget) {
+  if (config.textNeedsCode || config.textNeedsTarget || config.textNeedsPage) {
     const [base, head] = bothLedgers();
     const inLedger = new Set(movedIds());
     // A promise whose words live in a requirement detail row (its `detail`) keeps only an English hash in the ledger,
@@ -295,6 +299,25 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
         const note = notes.find((n) => n.name === id && (n.need === "target" || n.need === "all"));
         if (note) excused.push(`${id} target: ${note.reason}`);
         else missing.push({ name: id, needs: ["target"], files: [`${dir}/mutations.json`], ...where(id) });
+      }
+    }
+    // The words changed but no page that writes the number did: the page may still say the old words. One changed page
+    // is enough; a translation left behind is for the translation check. A page that does not write the number is not looked at.
+    // 文が変わったのに、その番号を書いた頁が 1 つも変わっていない: 頁は前の文のままかもしれない。変わった頁は 1 つでよい
+    // （訳の遅れは訳の確かめに任せる）。番号を書いていない頁は見ない
+    if (config.textNeedsPage) {
+      const res = config.textNeedsPage.map((p) => new RegExp(p, "u"));
+      const pages = files.filter((f) => res.some((re) => re.test(f))).sort();
+      const texts = new Map<string, string>();
+      const text = (f: string) => texts.get(f) ?? (texts.set(f, read("head", f) ?? ""), texts.get(f)!);
+      for (const id of spoke) {
+        // another repo's promise is written `<repo>:PRM-n` (ledger.md) / ほかの repo の約束は `<repo>:PRM-n` と書く
+        const named = new RegExp(`(?<![\\w:-])${id}(?!\\d)`, "u");
+        const at = pages.filter((f) => named.test(text(f)));
+        if (!at.length || at.some((f) => changed.includes(f))) continue;
+        const note = notes.find((n) => n.name === id && (n.need === "page" || n.need === "all"));
+        if (note) excused.push(`${id} page: ${note.reason}`);
+        else missing.push({ name: id, needs: ["page"], files: at, ...where(id) });
       }
     }
     // The English is the source: a row whose en changed while its ja stayed has a stale translation /
@@ -649,6 +672,9 @@ export function followLines(r: FollowResult): string {
       : m.needs[0] === "code"
       ? `✗ ${m.name}: the promise changed${m.rows ? ` (the rows with its detail number in ${m.rows.join(", ")}; ja counts too)` : ""}, but no file a target ties to it did / 約束が変わったのに${m.rows ? `（${m.rows.join("・")} の detail の番号の行。ja も数える）` : ""}、的で結ばれた file が 1 つも変わっていない（${m.files.join("・")}）。` +
         `If only the wording or a translation was fixed and the behaviour is the same: No-Change: ${m.name} code: <reason> / 文か訳を直しただけで動きが同じなら No-Change: ${m.name} code: <理由>`
+      : m.needs[0] === "page" && /^PRM-\d+$/u.test(m.name)
+      ? `✗ ${m.name}: the promise changed${m.rows ? ` (the rows with its detail number in ${m.rows.join(", ")}; ja counts too)` : ""}, but no page that writes its number did (${m.files.join(", ")}) / 約束が変わったのに${m.rows ? `（${m.rows.join("・")} の detail の番号の行。ja も数える）` : ""}、その番号を書いた頁が 1 つも変わっていない（${m.files.join("・")}）。` +
+        `If the pages already say the same: No-Change: ${m.name} page: <reason> / 頁がすでに同じことを言っているなら No-Change: ${m.name} page: <理由>`
       : `✗ ${m.name}: ${m.needs.join(", ")} did not change with the code / コードと一緒に変わっていない（${m.files.join("・")}）`);
   out.push(...r.excused.map((e) => `- No-Change ${e}`));
   if (r.untied.length) {
@@ -709,7 +735,11 @@ export function followMain(root: string, ref: string, configPath: string): numbe
   });
   if (idle.length) throw new DataError(`${configPath} の code（と ifFile）がどの file にも当たらない: ${idle.map((u) => [u.code, u.ifFile].filter(Boolean).join(" + ")).join("・")}`);
 
-  const r = follow(config, changed, read, messages);
+  // A page pattern that fits no file looks at nothing for ever / どの file にも当てはまらない頁の型は、ずっと何も見ない
+  const idlePages = (config.textNeedsPage ?? []).filter((p) => ![...tree.head].some((f) => new RegExp(p, "u").test(f)));
+  if (idlePages.length) throw new DataError(`${configPath} の textNeedsPage がどの file にも当たらない: ${idlePages.join("・")}`);
+
+  const r = follow(config, changed, read, messages, [...tree.head]);
   process.stdout.write(followLines(r));
   return r.missing.length && config.mode === "fail" ? 1 : 0;
 }
