@@ -104,8 +104,8 @@
     "A-004",
     "ST-013"
    ],
-   "en": "A row decided to have no detail is not a hole. links.ts lists it in a separate table with its list and reason.",
-   "ja": "要件詳細を付けないと決めた行は穴に数えず、links.ts は一覧の名と理由をつけて別の表に出す"
+   "en": "A row decided to have no detail is not a hole, and neither is a route whose rows were all decided so. links.ts lists the row in a separate table with its list and reason.",
+   "ja": "要件詳細を付けないと決めた行は穴に数えず、つながる行がすべてそう決めた行である経路も穴に数えない。links.ts はその行を一覧の名と理由をつけて別の表に出す"
   },
   {
    "id": "RD-14",

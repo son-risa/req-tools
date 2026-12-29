@@ -2682,5 +2682,12 @@
   "promises": [
    "PRM-188"
   ]
+ },
+ "TST-383": {
+  "name": "links.test.ts > a route whose rows were all decided to have no promise is not a hole, but one with an undecided row still is",
+  "runner": "node",
+  "promises": [
+   "PRM-13"
+  ]
  }
 }

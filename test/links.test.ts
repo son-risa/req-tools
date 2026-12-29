@@ -186,6 +186,24 @@ test("a configured field that the ledger never fills is an error", () => {
 const settledConfig: LinksConfig = { ...config, settled: { file: "data/settled.json", key: "S", reason: "ja" } };
 const settled = (...ids: string[]) => ({ S: ids.map((id) => ({ id, ja: `${id} の理由 | 縦棒`, en: "why" })) });
 
+test("a route whose rows were all decided to have no promise is not a hole, but one with an undecided row still is", () => {
+  const report = derive(
+    {
+      "data/rows.json": rows({
+        ROWS: [
+          { id: "A-1", children: [{ route: route("GET", "/a") }] },
+          { id: "A-2", children: [{ route: route("POST", "/b") }] },
+          { id: "A-3", children: [{ route: route("GET", "/c") }, { route: route("PUT", "/d") }] },
+          { id: "A-4", children: [{ route: route("PUT", "/d") }] },
+        ],
+      }),
+      "data/settled.json": settled("A-3"),
+    },
+    settledConfig,
+  );
+  assert.deepEqual(report.holes.routesWithoutPromise, [{ route: "base PUT /d", rows: ["A-3", "A-4"] }]);
+});
+
 test("rows and nonfunctional rows decided to have no promise are not holes and are listed with their list and reason", () => {
   const nfNoTable = nf().NF.map((n) => (n.id === "NF-1" ? { ...n, links: ["ST-3", "D-002", "R-1"] } : n));
   const over = { "data/settled.json": settled("A-3", "T-1-2", "D-003", "NF-2", "NF-3"), "data/nf.json": { NF: nfNoTable } };

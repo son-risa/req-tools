@@ -234,14 +234,14 @@
    "ST-013"
   ],
   "check": "links.test.ts > rows and nonfunctional rows decided to have no promise are not holes and are listed with their list and reason",
-  "break": "付けないと決めた行も穴に数える",
+  "break": "付けないと決めた行や、そう決めた行だけにつながる経路も穴に数える",
   "origin": {
    "repo": "son-risa/req-tools",
    "commit": "d858541",
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
-  "text_sha256": "de0b69835bff2eb4241a23c78b9df2dde5721b5c0dc699cb22ab80a41f38e98a"
+  "text_sha256": "ab5d5f35210fe5cfcb84e4ae31f5073966a36b483d6650a9f57aa10cc802de08"
  },
  "PRM-14": {
   "detail": "RD-14",

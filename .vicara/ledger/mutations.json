@@ -6155,5 +6155,27 @@
   ],
   "why": "a table that closes nothing ends with 0",
   "by": "tablefit-2026-12-29"
+ },
+ {
+  "promise": "PRM-13",
+  "file": "links.ts",
+  "find": "            !routeRows.get(k)!.every((id) => settledIds.has(rowKey(id))),\n",
+  "replace": "",
+  "expect_red": [
+   "TST-383"
+  ],
+  "why": "a route whose rows were all decided to have no promise is counted as a hole",
+  "by": "settled-routes-2026-12-29"
+ },
+ {
+  "promise": "PRM-13",
+  "file": "links.ts",
+  "find": "!routeRows.get(k)!.every((id) => settledIds.has(rowKey(id)))",
+  "replace": "!routeRows.get(k)!.some((id) => settledIds.has(rowKey(id)))",
+  "expect_red": [
+   "TST-383"
+  ],
+  "why": "a route with one decided row and one undecided row is not counted",
+  "by": "settled-routes-2026-12-29"
  }
 ]
