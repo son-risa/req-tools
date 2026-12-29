@@ -55,5 +55,6 @@
     "extensions": ["swift", "patch", "xcconfig", "plist", "xcstrings", "yml", "yaml", "json", "ts", "sh", "md"],
     "names": []
   },
-  "holesMax": 219
+  "upstream": { "file": "site/requirements/data/upstream-routes.json", "path": "path" },
+  "holesMax": 12
 }
