@@ -47,7 +47,7 @@ test("a tool started through a symlink does its work, as when started by its own
 
 const TOOLS = [
   "build.ts", "bundle.ts", "drift.ts", "facts.ts", "ledger.ts", "links.ts", "pages.ts", "placement-check.ts", "placement-table.ts", "places.ts",
-  "qa/generate.ts", "qa/questions-check.ts", "rules/build.ts", "source-check.ts", "verdicts.ts",
+  "qa/generate.ts", "qa/questions-check.ts", "rules/build.ts", "source-check.ts", "tasktext.ts", "verdicts.ts",
 ];
 
 test("every tool started through a symlink answers an unknown flag instead of ending with 0 in silence", () => {

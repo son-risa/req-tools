@@ -2020,6 +2020,75 @@
    "at": [
     "verdicts.ts:55"
    ]
+  },
+  {
+   "id": "A-029",
+   "obj": "読みの課題文（前の試しで学んだ決めの表と照らす）",
+   "type": "追加",
+   "verb": "確かめる",
+   "orig": "tasktext.ts",
+   "via": "直接",
+   "mid": "",
+   "status": "",
+   "at_mark": [
+    {
+     "file": "tasktext.ts",
+     "find": "export function check(task: string, rules: Rule[]): Result[] {"
+    }
+   ],
+   "cells": [
+    "可",
+    "可"
+   ],
+   "deny": "",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli tasktext.ts",
+     "route": {
+      "key": "cli tasktext.ts"
+     },
+     "at_mark": [
+      {
+       "file": "tasktext.ts",
+       "find": "console.log(values.json ? JSON.stringify(results, null, 1) : report(results));"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "tasktext.ts:94"
+     ]
+    },
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli tasktext.ts --json",
+     "route": {
+      "key": "cli tasktext.ts --json"
+     },
+     "at_mark": [
+      {
+       "file": "tasktext.ts",
+       "find": "console.log(values.json ? JSON.stringify(results, null, 1) : report(results));"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "tasktext.ts:94"
+     ]
+    }
+   ],
+   "note": "多くの読み手に渡す前に、読みの課題文を、決めの表（番号・must か must_not・型・理由・学んだ所）と照らす。must の型がどの行にも当たらないか、must_not の型が当たる行があれば破れとして出す。破れがあれば 1、引数か file が違うか表が読めないときは 2 で終わる。課題も答えも判じない",
+   "at": [
+    "tasktext.ts:43"
+   ]
   }
  ],
  "outside": [

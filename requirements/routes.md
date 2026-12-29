@@ -33,6 +33,8 @@ The entry points of the CLI tool, listed as "routes" for links.ts and drift.ts. 
 | `cli bundle.ts --json` |
 | `cli verdicts.ts` |
 | `cli verdicts.ts --json` |
+| `cli tasktext.ts` |
+| `cli tasktext.ts --json` |
 | `cli pages.ts` |
 | `cli placement-table.ts` |
 | `cli placement-table.ts --check` |
