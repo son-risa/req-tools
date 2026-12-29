@@ -3461,5 +3461,81 @@
    "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
   },
   "text_sha256": "9b43a3ed17d0ae6b3ccc1aa56a9beadb41139935c6de5200882e67356ac5f3d8"
+ },
+ "PRM-181": {
+  "detail": "RD-181",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "tasktext.ts",
+  "from": [
+   "A-029"
+  ],
+  "check": "tasktext.test.ts > parseRules skips blank and # lines, and refuses a line with another number of cells, an empty cell, an unknown rule, an id given twice or a bad pattern",
+  "break": "A table with the same rule id twice, or another bad line, is read as it stands, so one of the two rules is checked under the other's name",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "02aa52c",
+   "date": "2026-12-29",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "29a33dbeabbec2e2f517f5888a9e3ba556b76d0da8c20b961683313e941f2c0b"
+ },
+ "PRM-182": {
+  "detail": "RD-182",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "tasktext.ts",
+  "from": [
+   "A-029"
+  ],
+  "check": "tasktext.test.ts > check holds a must rule when its pattern matches a line, without case, and breaks a must_not rule when it matches, naming the lines",
+  "break": "A must_not rule whose pattern matches is taken as kept, so a placeholder left in the task reaches every reader",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "02aa52c",
+   "date": "2026-12-29",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "51f747d4845c554099db001b97e2dfb1f8e7e780fa05e7f810c337d384e738ec"
+ },
+ "PRM-183": {
+  "detail": "RD-183",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "tasktext.ts",
+  "from": [
+   "A-029"
+  ],
+  "check": "tasktext.test.ts > the rules for reading tasks in rules/ read, a task that says each of them passes, and one that leaves out the fake-product rule breaks only RT-5",
+  "break": "A rule in rules/reading-task.tsv stops matching the way tasks say it, so a task that keeps the rule is reported as missing it, or one that leaves it out passes",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "02aa52c",
+   "date": "2026-12-29",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "89957cc9c9405464fee6c15b1c32142404c590f067525e57a01fe6641f13c468"
+ },
+ "PRM-184": {
+  "detail": "RD-184",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "tasktext.ts",
+  "from": [
+   "A-029"
+  ],
+  "check": "tasktext.test.ts > main ends with 0 when every rule holds, 1 when one is broken, and 2 on a missing or unknown flag, an unreadable file or a bad table",
+  "break": "A task with a broken rule ends with 0, so a script that hands the task to the readers on 0 hands it out",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "02aa52c",
+   "date": "2026-12-29",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "b7dd5d9a328a3c0d16b652c609ab44deb136c4c07de4a3913f163b15d45798e3"
  }
 }

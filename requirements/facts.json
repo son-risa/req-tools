@@ -3,18 +3,18 @@
  "repo": "son-risa/req-tools",
  "counts": {
   "promises": {
-   "active": 179
+   "active": 183
   },
-  "tests": 373,
-  "mutations": 549,
-  "requirementDetails": 179,
+  "tests": 377,
+  "mutations": 553,
+  "requirementDetails": 183,
   "nonfunctional": 9,
-  "routes": 60,
+  "routes": 62,
   "lists": [
    {
     "key": "ROWS[]",
     "name": "物×処理×権限",
-    "rows": 28
+    "rows": 29
    },
    {
     "key": "ST[]",
@@ -1296,6 +1296,34 @@
    "detail": "RD-180",
    "en": "verdicts.ts ends with 1 when any row is a problem and 0 when none is, and with 2 when a flag is unknown, an --allow or --low names no column of the sheet, the sample share is outside [0, 1], or the sheet or the ledger's promises.json cannot be read.",
    "ja": "verdicts.ts は、取れない行が 1 つでもあれば 1、無ければ 0 で終わる。知らない引数、表の列を名指さない --allow か --low、[0, 1] の外の抜き取りの割合、読めない表、台帳の promises.json が無いときは 2 で終わる"
+  },
+  {
+   "id": "PRM-181",
+   "state": "active",
+   "detail": "RD-181",
+   "en": "tasktext.ts reads a rule table of five tab-separated cells a line (id, must or must_not, pattern, why, from), skips blank lines and lines starting with #, and refuses the table when a line has another number of cells, an empty id, pattern or why, a rule other than must or must_not, an id given twice, or a pattern that is not a regular expression.",
+   "ja": "tasktext.ts は、1 行にタブ区切りの 5 つの欄（番号・must か must_not・型・理由・学んだ所）を持つ決めの表を読み、空の行と # で始まる行を飛ばす。欄の数が違う行、空の番号・型・理由、must と must_not の外の決め、2 度出る番号、正規表現でない型があれば、表を読めないとする"
+  },
+  {
+   "id": "PRM-182",
+   "state": "active",
+   "detail": "RD-182",
+   "en": "tasktext.ts matches each pattern against each line of the task without case; a must rule holds when some line matches, a must_not rule holds when no line matches, and each result names the lines that matched.",
+   "ja": "tasktext.ts は、型を課題文の行ごとに、大文字と小文字を区別せず当てる。must の決めはどれかの行に当たれば守られ、must_not の決めはどの行にも当たらなければ守られる。結果には当たった行を記す"
+  },
+  {
+   "id": "PRM-183",
+   "state": "active",
+   "detail": "RD-183",
+   "en": "rules/reading-task.tsv holds the rules for reading tasks learned so far (RT-1 to RT-8): read only, one row per promise, evidence copied exactly, an answer for cannot tell, a test that replaces the whole product with a fake is no entrance, do not guess, count the rows, and no placeholder left in the text.",
+   "ja": "rules/reading-task.tsv は、これまでに学んだ読みの課題文の決め（RT-1〜RT-8）を持つ。読むだけ、約束ごとに 1 行、証拠はそのまま写す、分からないときの答え、本体を丸ごと偽物にした試験は入口でない、当て推量をしない、行を数える、穴埋めの印を残さない"
+  },
+  {
+   "id": "PRM-184",
+   "state": "active",
+   "detail": "RD-184",
+   "en": "tasktext.ts ends with 1 when any rule is broken and 0 when none is, and with 2 when --task or --rules is missing, a flag is unknown, a file cannot be read, or the rule table cannot be read.",
+   "ja": "tasktext.ts は、破れた決めが 1 つでもあれば 1、無ければ 0 で終わる。--task か --rules が無い、知らない引数、読めない file、読めない決めの表のときは 2 で終わる"
   }
  ]
 }

@@ -1,0 +1,10 @@
+# Rules for the text of a reading task: one cheap reader judges many promises from material embedded in the task.
+# Checked by tasktext.ts before the readers start. Columns: id, must or must_not, pattern (JavaScript, no case), why, from.
+RT-1	must	\bread only\b	A reader that may write or run things changes the tree it is judging and costs more per promise.	amate reading pilot 2026-12-29
+RT-2	must	\bone row per\b	Without it a reader merges or splits promises, and the rows no longer match the ledger one to one.	amate reading pilot 2026-12-29
+RT-3	must	\bcop(y|ied)\b.*\bexactly\b	Evidence copied exactly can be checked by machine against the material; a paraphrase cannot.	amate reading pilot 2026-12-29
+RT-4	must	\bcannot tell\b	A reader with no answer for "unsure" guesses, and a guess looks the same as a judgment.	amate reading pilot 2026-12-29
+RT-5	must	as unknown as|replaces? the whole (app|product)|whole .* (is|as) a fake	20 of 32 tests first judged as going through an entrance had replaced the whole product with a fake; the task had not said that this is no entrance.	amate reading pilot 2026-12-29
+RT-6	must	\bdo not guess\b	Without it a reader picks an id or answer that only shares a word with the promise.	amate reading pilot 2026-12-29
+RT-7	must	\bcount (your|the) rows\b	A reader that stops early or repeats rows is found only if it counts its own rows against the material.	amate reading pilot 2026-12-29
+RT-8	must_not	\bTODO\b|<fill[^>]*>|\{\{[^}]*\}\}	A placeholder left in the task is read as part of it by every reader.	tasktext.ts 2026-12-29

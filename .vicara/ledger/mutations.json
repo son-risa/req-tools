@@ -6067,5 +6067,49 @@
   ],
   "why": "a sheet with rows that cannot be taken ends with 0",
   "by": "verdicts-2026-12-29"
+ },
+ {
+  "promise": "PRM-181",
+  "file": "tasktext.ts",
+  "find": "if (seen.has(id)) throw",
+  "replace": "if (false) throw",
+  "expect_red": [
+   "TST-375"
+  ],
+  "why": "a rule id given twice is read as it stands",
+  "by": "tasktext-2026-12-29"
+ },
+ {
+  "promise": "PRM-182",
+  "file": "tasktext.ts",
+  "find": "const ok = r.rule === \"must\" ? at.length > 0 : at.length === 0;",
+  "replace": "const ok = at.length > 0;",
+  "expect_red": [
+   "TST-376"
+  ],
+  "why": "a must_not rule whose pattern matches is taken as kept",
+  "by": "tasktext-2026-12-29"
+ },
+ {
+  "promise": "PRM-183",
+  "file": "rules/reading-task.tsv",
+  "find": "\\bcannot tell\\b",
+  "replace": "\\bcannot say\\b",
+  "expect_red": [
+   "TST-377"
+  ],
+  "why": "RT-4 stops matching a task that says cannot tell",
+  "by": "tasktext-2026-12-29"
+ },
+ {
+  "promise": "PRM-184",
+  "file": "tasktext.ts",
+  "find": "return results.some((r) => !r.ok) ? 1 : 0;",
+  "replace": "return 0;",
+  "expect_red": [
+   "TST-378"
+  ],
+  "why": "a task with a broken rule ends with 0",
+  "by": "tasktext-2026-12-29"
  }
 ]

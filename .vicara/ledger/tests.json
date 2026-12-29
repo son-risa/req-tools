@@ -2626,5 +2626,33 @@
   "promises": [
    "PRM-180"
   ]
+ },
+ "TST-375": {
+  "name": "tasktext.test.ts > parseRules skips blank and # lines, and refuses a line with another number of cells, an empty cell, an unknown rule, an id given twice or a bad pattern",
+  "runner": "node",
+  "promises": [
+   "PRM-181"
+  ]
+ },
+ "TST-376": {
+  "name": "tasktext.test.ts > check holds a must rule when its pattern matches a line, without case, and breaks a must_not rule when it matches, naming the lines",
+  "runner": "node",
+  "promises": [
+   "PRM-182"
+  ]
+ },
+ "TST-377": {
+  "name": "tasktext.test.ts > the rules for reading tasks in rules/ read, a task that says each of them passes, and one that leaves out the fake-product rule breaks only RT-5",
+  "runner": "node",
+  "promises": [
+   "PRM-183"
+  ]
+ },
+ "TST-378": {
+  "name": "tasktext.test.ts > main ends with 0 when every rule holds, 1 when one is broken, and 2 on a missing or unknown flag, an unreadable file or a bad table",
+  "runner": "node",
+  "promises": [
+   "PRM-184"
+  ]
  }
 }
