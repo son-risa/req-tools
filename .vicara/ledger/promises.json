@@ -3309,5 +3309,81 @@
    "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
   },
   "text_sha256": "a0ed47ad21c81e5eb40d4b6644c090095ec73f1db713753ced2639a7a43a2297"
+ },
+ "PRM-173": {
+  "detail": "RD-173",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "bundle.ts",
+  "from": [
+   "A-027"
+  ],
+  "check": "bundle.test.ts > bundle puts each promise under its first key, largest bundle first, and counts the bundles that reach the share",
+  "break": "Bundles come out smallest first or a promise lands in two bundles, so the reader starts on the bundles that save least and the cover count is wrong",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "1cd1b78",
+   "date": "2026-12-29",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "c5a46248930974c0489ccd179f8081313400291e4bf7ba8724a827b8b9155c19"
+ },
+ "PRM-174": {
+  "detail": "RD-174",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "bundle.ts",
+  "from": [
+   "A-027"
+  ],
+  "check": "bundle.test.ts > tiedFiles follows `promises` of a test and `check` by TST id or by test name, using the name's class when there is no file",
+  "break": "A ledger that names tests by name (XCTest) ties no file to any promise, so every promise falls into one bundle and the bundle by test file says nothing",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "1cd1b78",
+   "date": "2026-12-29",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "2edd91f6d4b648ac9980495f00c8ea3af45953c2702935af643ccd1aab4a2842"
+ },
+ "PRM-175": {
+  "detail": "RD-175",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "bundle.ts",
+  "from": [
+   "A-027"
+  ],
+  "check": "bundle.test.ts > choose takes active promises lacking a field (empty counts as lacking), in ledger order, and skips notes and retired ones",
+  "break": "Retired promises or an empty origin are counted wrong, so the work to do looks larger or smaller than it is",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "1cd1b78",
+   "date": "2026-12-29",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "8319dfefb094e20739500308dbac7c731f5266e89fab9735b3eca0c292b17a2a"
+ },
+ "PRM-176": {
+  "detail": "RD-176",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "bundle.ts",
+  "from": [
+   "A-027"
+  ],
+  "check": "bundle.test.ts > main refuses a run with nothing to select, an unknown key or a share outside (0, 1], and reads a broken ledger as 2",
+  "break": "A typo in a flag or a broken ledger ends with 0 and an empty count, so a run that read nothing looks like a run with no work left",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "1cd1b78",
+   "date": "2026-12-29",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "c7185f3bb88ee5dc3bac9bdda5033c9250a5a5374b07847948b6bf8d97e724e2"
  }
 }
