@@ -3,11 +3,11 @@
  "repo": "son-risa/req-tools",
  "counts": {
   "promises": {
-   "active": 188
+   "active": 189
   },
-  "tests": 383,
-  "mutations": 567,
-  "requirementDetails": 188,
+  "tests": 384,
+  "mutations": 578,
+  "requirementDetails": 189,
   "nonfunctional": 9,
   "routes": 64,
   "lists": [
@@ -692,8 +692,8 @@
    "id": "PRM-94",
    "state": "active",
    "detail": "RD-94",
-   "en": "ledger.ts counts and names the active promises (state active or current) whose tied test files (the file of each test in tests.json that names the promise in promises, or that the promise names by TST id in check) are indexed at least once and only as B, C or D, and that carry no valid no_entry; a valid no_entry is an object with non-empty en and ja whose en starts with Internal mechanism, Beyond an async boundary or Could not trace. Apart, it counts promises in any state whose no_entry is not valid, and no_entry is a known field.",
-   "ja": "ledger.ts は、有効な約束（state が active か current）のうち、結ばれた試験の file（tests.json で promises にその約束を挙げる試験と、約束が check で TST の番号で挙げる試験の file）が索引に 1 つ以上あり、どれも B・C・D で、正しい no_entry を持たないものを数え、名を出す。正しい no_entry は、en と ja が空でない object で、en が Internal mechanism・Beyond an async boundary・Could not trace のどれかで始まる。別に、state を問わず no_entry が正しくない約束を数える。no_entry は知っている欄とする"
+   "en": "ledger.ts counts and names the active promises (state active or current) whose tied test files (the file of each test in tests.json that names the promise in promises, or that the promise names by TST id in check) are indexed at least once and only as B, C or D, and that carry no valid no_entry; a valid no_entry is an object with non-empty en and ja whose en starts with Internal mechanism, Beyond an async boundary, Could not trace or Upstream behavior unchanged, and one that starts with Upstream behavior unchanged also carries the upstream that RD-190 describes. Apart, it counts promises in any state whose no_entry is not valid, and no_entry is a known field.",
+   "ja": "ledger.ts は、有効な約束（state が active か current）のうち、結ばれた試験の file（tests.json で promises にその約束を挙げる試験と、約束が check で TST の番号で挙げる試験の file）が索引に 1 つ以上あり、どれも B・C・D で、正しい no_entry を持たないものを数え、名を出す。正しい no_entry は、en と ja が空でない object で、en が Internal mechanism・Beyond an async boundary・Could not trace・Upstream behavior unchanged のどれかで始まり、Upstream behavior unchanged で始まるものは RD-190 の upstream も持つ。別に、state を問わず no_entry が正しくない約束を数える。no_entry は知っている欄とする"
   },
   {
    "id": "PRM-95",
@@ -1359,6 +1359,13 @@
    "detail": "RD-189",
    "en": "With textNeedsTarget set to true in follow.json, drift.ts --pr reports under its number, and fails the run, a promise that is active on both sides of the branch, whose words changed in the same sense as for textNeedsCode (the rows with its detail number included), that a target in mutations.json ties to it on some side, and whose targets in mutations.json are the same on both sides; a No-Change line with target or all for that number excuses it, and a promise that was added, retired or is tied by no target is not looked at this way. With textNeedsTarget off, nothing changes.",
    "ja": "follow.json の textNeedsTarget が true なら、drift.ts --pr は、枝の両側で有効で、文が textNeedsCode と同じ意味で変わり（detail の番号の行も含む）、どちらかの側で mutations.json の的が結んでいて、その的が枝の両側で同じままの約束を、番号で挙げて run を赤にする。その番号の target か all の No-Change の行があれば通し、足した・引退した・的で結ばれていない約束はこの向きでは見ない。textNeedsTarget が無いか false なら何も変わらない"
+  },
+  {
+   "id": "PRM-190",
+   "state": "active",
+   "detail": "RD-190",
+   "en": "A no_entry, in a promise or in an index entry, whose en starts with Upstream behavior unchanged is valid only with an upstream object: commit is 7 to 40 lowercase hex, and files maps at least one path (not absolute, no .. part) to a 64-hex sha256. ledger.ts reads each named file under the repository root; when a file is missing or its sha256 differs, it names \"<promise or file>: <path>: missing|changed\" under upstream_changed (which --max upstream_changed can cap), and that no_entry no longer counts as a reason, so the promise is counted as without one.",
+   "ja": "約束か索引の項目の no_entry で、en が Upstream behavior unchanged で始まるものは、upstream の object を持つときだけ正しい。commit は 7〜40 字の小文字の 16 進、files は 1 つ以上の道（絶対でなく .. を含まない）を 64 字の 16 進の sha256 に結ぶ。ledger.ts は名指された file を repo の根の下で読み、無いか sha256 が違えば「<約束か file>: <道>: missing|changed」を upstream_changed に挙げ（--max upstream_changed で上限を置ける）、その no_entry を理由に数えない。そのため約束は理由なしとして数えられる"
   }
  ]
 }

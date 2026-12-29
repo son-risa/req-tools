@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { countLedger, countPromises, main, report } from "../ledger.ts";
 
@@ -293,6 +294,57 @@ test("countLedger counts active promises tied only to B-D tests that give no no_
     assert.match(report(c), /^no_entry not \{en, ja\} with a known start: 3 \(PRM-7, PRM-8, PRM-11\)$/m);
     assert.doesNotMatch(report(c), /^# code files/m);
   } finally {
+    r.done();
+  }
+});
+
+test("an Upstream behavior unchanged no_entry holds only while every file it names keeps its sha256, and --max upstream_changed caps the changed ones", () => {
+  const sha = (t: string) => createHash("sha256").update(t).digest("hex");
+  const why = (files: Record<string, string>, commit = "fb3086369") => ({ en: "Upstream behavior unchanged: the upstream file is not modified", ja: "上流の動きのまま", upstream: { commit, files } });
+  const r = repo(["t/b.test.ts", "t/c.test.ts"], {
+    "promises.json": {
+      "PRM-1": { state: "active", en: "unchanged", ja: "あ", no_entry: why({ "up/x.ts": sha("x1"), "up/y.ts": sha("y1") }) },
+      "PRM-2": { state: "active", en: "one of two files changed", ja: "い", no_entry: why({ "up/y.ts": sha("y1"), "up/x.ts": sha("x0") }) },
+      "PRM-3": { state: "active", en: "file gone", ja: "う", no_entry: why({ "up/gone.ts": sha("") }) },
+      "PRM-4": { state: "active", en: "no upstream", ja: "え", no_entry: { en: "Upstream behavior unchanged", ja: "上流" } },
+      "PRM-5": { state: "active", en: "short hash", ja: "お", no_entry: why({ "up/x.ts": "abc" }) },
+      "PRM-6": { state: "active", en: "reason in the index entry", ja: "か" },
+      "PRM-7": { state: "active", en: "path out of the repository", ja: "き", no_entry: why({ "../x.ts": sha("x1") }) },
+      "PRM-8": { state: "active", en: "commit not hex", ja: "く", no_entry: why({ "up/x.ts": sha("x1") }, "main") },
+      "PRM-9": { state: "active", en: "no files", ja: "け", no_entry: why({}) },
+    },
+    "tests.json": {
+      "TST-1": { file: "t/b.test.ts", promises: ["PRM-1", "PRM-2", "PRM-3", "PRM-4", "PRM-5", "PRM-7", "PRM-8", "PRM-9"] },
+      "TST-2": { file: "t/c.test.ts", promises: ["PRM-6"] },
+    },
+    "test-index.json": {
+      "t/b.test.ts": { kind: "B" },
+      "t/c.test.ts": { kind: "C", no_entry: why({ "up/y.ts": sha("y0") }) },
+    },
+  });
+  mkdirSync(join(r.base, "up"));
+  writeFileSync(join(r.base, "up/x.ts"), "x1");
+  writeFileSync(join(r.base, "up/y.ts"), "y1");
+  const log = console.log;
+  const err = console.error;
+  console.log = () => {};
+  console.error = () => {};
+  try {
+    const c = countLedger(r.dir);
+    assert.deepEqual(c.noEntryUpstreamChanged, ["PRM-2: up/x.ts: changed", "PRM-3: up/gone.ts: missing", "t/c.test.ts: up/y.ts: changed"]);
+    assert.deepEqual(c.noEntryBadShape, ["PRM-4", "PRM-5", "PRM-7", "PRM-8", "PRM-9"]);
+    assert.deepEqual(c.promisesWithoutEntry, ["PRM-2", "PRM-3", "PRM-4", "PRM-5", "PRM-6", "PRM-7", "PRM-8", "PRM-9"]);
+    assert.match(report(c), /^no_entry "Upstream behavior unchanged" whose upstream file changed: 3 \(PRM-2: up\/x.ts: changed, PRM-3: up\/gone.ts: missing, t\/c.test.ts: up\/y.ts: changed\)$/m);
+    assert.equal(main(["--ledger", r.dir, "--max", "upstream_changed=3"]), 0);
+    assert.equal(main(["--ledger", r.dir, "--max", "upstream_changed=2"]), 1);
+    writeFileSync(join(r.base, "up/x.ts"), "x0");
+    writeFileSync(join(r.base, "up/y.ts"), "y0");
+    const d = countLedger(r.dir);
+    assert.deepEqual(d.noEntryUpstreamChanged, ["PRM-1: up/x.ts: changed", "PRM-1: up/y.ts: changed", "PRM-2: up/y.ts: changed", "PRM-3: up/gone.ts: missing"]);
+    assert.ok(!d.promisesWithoutEntry.includes("PRM-6"), "the index entry's reason holds again");
+  } finally {
+    console.log = log;
+    console.error = err;
     r.done();
   }
 });
