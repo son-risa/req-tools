@@ -1,6 +1,7 @@
 {
  "mode": "fail",
  "textNeedsCode": true,
+ "textNeedsTarget": true,
  "units": [
   {
    "code": "^(?!(mutation/)?test/).+\\.ts$",

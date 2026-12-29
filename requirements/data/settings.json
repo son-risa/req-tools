@@ -840,7 +840,7 @@
     "find": "return r.missing.length && config.mode === \"fail\" ? 1 : 0;"
    },
    "parent": null,
-   "reader": "follow.ts:696"
+   "reader": "follow.ts:714"
   },
   {
    "id": "ST-048",
@@ -857,7 +857,7 @@
     "find": "const dir = config.ledger ?? \".vicara/ledger\";"
    },
    "parent": null,
-   "reader": "follow.ts:121"
+   "reader": "follow.ts:122"
   },
   {
    "id": "ST-049",
@@ -874,7 +874,7 @@
     "find": "const compiled: [FollowUnit, RegExp][] = config.units.map("
    },
    "parent": null,
-   "reader": "follow.ts:183"
+   "reader": "follow.ts:184"
   },
   {
    "id": "ST-050",
@@ -888,10 +888,10 @@
    "effect": "true: 枝の両側で有効な約束の文（台帳の欄か、台帳の外の detail の番号の行の ja・en・text）が変わったのに、的で結ばれた file が 1 つも変わっていなければ、その約束を抜けにする（No-Change の種類は code）",
    "reader_mark": {
     "file": "follow.ts",
-    "find": "if (config.textNeedsCode) {"
+    "find": "for (const id of config.textNeedsCode ? spoke : []) {"
    },
    "parent": null,
-   "reader": "follow.ts:270"
+   "reader": "follow.ts:280"
   },
   {
    "id": "ST-051",
@@ -1031,6 +1031,23 @@
     "X-07"
    ],
    "reader": "mutation/src/requires.ts:45"
+  },
+  {
+   "id": "ST-059",
+   "name": "follow.json:textNeedsTarget",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（システムの repo で設定 file を書く人）",
+   "entry": "無し（file を直して PR で入れる）",
+   "kind": "config",
+   "default": "false",
+   "effect": "true: 枝の両側で有効な約束の文（textNeedsCode と同じ意味）が変わったのに、その約束の的（mutations.json）が枝の両側で同じままなら、その約束を抜けにする（No-Change の種類は target）",
+   "reader_mark": {
+    "file": "follow.ts",
+    "find": "if (config.textNeedsTarget) {"
+   },
+   "parent": null,
+   "reader": "follow.ts:290"
   }
  ],
  "SCL": {

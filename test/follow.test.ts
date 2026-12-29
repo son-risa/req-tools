@@ -194,7 +194,7 @@ test("follow: with textNeedsCode, a promise whose words changed needs a file a t
   const moved = promises({ "PRM-1": card("one, now longer", { module: "a" }) });
   assert.deepEqual(run(c, [P], moved), ["PRM-1: code"]);
   assert.match(followLines(result(c, [P], moved)), /^✗ PRM-1: the promise changed, but no file a target ties to it did .*src\/a\.ts/mu);
-  assert.match(followLines(result(c, [P], moved)), /\[promise\|requirement\|page\|code\|lang\|all\]/u);
+  assert.match(followLines(result(c, [P], moved)), /\[promise\|requirement\|page\|code\|lang\|target\|all\]/u);
   // the tied file changed with it / 結ばれた file も変わった
   assert.deepEqual(run(c, [P, "src/a.ts"], moved), []);
   // off unless asked / 頼まなければ見ない
@@ -237,6 +237,49 @@ test("follow: with textNeedsCode, a promise whose words changed needs a file a t
   assert.deepEqual(run(c, [P], moved, `No-Change: PRM-1 page: ${why}`), ["PRM-1: code"]);
   assert.throws(() => checkFollowConfig({ mode: "fail", textNeedsCode: "yes", units: [{ code: "^src/", name: "s", needs: { promise: { by: "any" } } }] }, "f.json"), /textNeedsCode/u);
   assert.doesNotThrow(() => checkFollowConfig({ mode: "fail", textNeedsCode: false, units: [{ code: "^src/", name: "s", needs: { promise: { by: "any" } } }] }, "f.json"));
+});
+
+test("follow: with textNeedsTarget, a promise whose words changed needs its targets to change too", () => {
+  const c: FollowConfig = { ...config({ promise: { by: "targets" } }), textNeedsTarget: true };
+  const moved = promises({ "PRM-1": card("one, now longer", { module: "a" }) });
+  // the code followed, but the targets that check the promise stayed the same / コードは変わったが、約束を確かめる的は同じまま
+  assert.deepEqual(run(c, [P, "src/a.ts"], moved), ["PRM-1: target"]);
+  assert.deepEqual(result(c, [P, "src/a.ts"], moved).missing[0]!.files, [M]);
+  assert.match(followLines(result(c, [P, "src/a.ts"], moved)), /^✗ PRM-1: the promise changed, but its targets in .*mutations\.json did not/mu);
+  assert.match(followLines(result(c, [P, "src/a.ts"], moved)), /\[promise\|requirement\|page\|code\|lang\|target\|all\]/u);
+  // a target for the promise changed with it / 約束の的も変わった
+  const more = { ...moved, [M]: [...(BASE[M] as object[]), { file: "src/a.ts", promise: "PRM-1", note: "the longer case" }] };
+  assert.deepEqual(run(c, [P, M, "src/a.ts"], more), []);
+  // another promise's target changing is not enough / ほかの約束の的が変わっても足りない
+  const other = { ...moved, [M]: [...(BASE[M] as object[]), { file: "src/b.ts", promise: "PRM-3", note: "x" }] };
+  assert.deepEqual(run(c, [P, M, "src/a.ts"], other), ["PRM-1: target"]);
+  // only the order of the targets moved: they are the same / 的の順だけが変わった: 同じ
+  const two = [{ file: "src/a.ts", promise: "PRM-1", note: "1" }, { file: "src/a.ts", promise: "PRM-1", note: "2" }];
+  const twoBase = { [M]: two };
+  const turned = { ...moved, [M]: [...two].reverse() };
+  assert.deepEqual(run(c, [P, M, "src/a.ts"], turned, "", twoBase), ["PRM-1: target"]);
+  // off unless asked / 頼まなければ見ない
+  assert.deepEqual(run(config({ promise: { by: "targets" } }), [P, "src/a.ts"], moved), []);
+  // untied, added or retired: not this check / 的の無い・足した・引退した: ここでは見ない
+  assert.deepEqual(run(c, [P], promises({ "PRM-2": card("two, more") })), []);
+  assert.deepEqual(run(c, [P, M], { ...promises({ "PRM-4": card("four") }), [M]: [...(BASE[M] as object[]), { file: "src/d.ts", promise: "PRM-4" }] }), []);
+  assert.deepEqual(run(c, [P], promises({ "PRM-1": card("one", { module: "a", state: "retired" }) })), []);
+  // with both checks on, both are asked for / 両方を入れれば、両方を求める
+  assert.deepEqual(run({ ...c, textNeedsCode: true }, [P], moved), ["PRM-1: code", "PRM-1: target"]);
+  // the words in a detail row count too / detail の行の文も数える
+  const D = "data/details.json";
+  const detailed = promises({ "PRM-1": card("one", { module: "a", detail: "RD-1" }) });
+  const rowsBase = { ...detailed, [D]: { RD: [{ id: "RD-1", en: "one", ja: "いち" }] } };
+  const rowsHead = { ...detailed, [D]: { RD: [{ id: "RD-1", en: "one", ja: "いち、長く" }] } };
+  assert.deepEqual(run(c, [D], rowsHead, "", rowsBase), ["PRM-1: target"]);
+  assert.deepEqual(result(c, [D], rowsHead, "", rowsBase).missing[0]!.rows, [D]);
+  // a No-Change line with target or all excuses it; code does not / target か all の No-Change で通る。code では通らない
+  const why = "fixed a typo in the words only";
+  assert.deepEqual(run(c, [P, "src/a.ts"], moved, `No-Change: PRM-1 target: ${why}`), [`- PRM-1 target: ${why}`]);
+  assert.deepEqual(run(c, [P, "src/a.ts"], moved, `No-Change: PRM-1 all: ${why}`), [`- PRM-1 target: ${why}`]);
+  assert.deepEqual(run(c, [P, "src/a.ts"], moved, `No-Change: PRM-1 code: ${why}`), ["PRM-1: target"]);
+  assert.throws(() => checkFollowConfig({ mode: "fail", textNeedsTarget: "yes", units: [{ code: "^src/", name: "s", needs: { promise: { by: "any" } } }] }, "f.json"), /textNeedsTarget/u);
+  assert.doesNotThrow(() => checkFollowConfig({ mode: "fail", textNeedsTarget: false, units: [{ code: "^src/", name: "s", needs: { promise: { by: "any" } } }] }, "f.json"));
 });
 
 test("follow: with textNeedsCode, a row whose en changed while its ja stayed is a stale translation", () => {

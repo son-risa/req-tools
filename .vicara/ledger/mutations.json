@@ -2844,8 +2844,8 @@
  {
   "promise": "PRM-90",
   "file": "follow.ts",
-  "find": "if (config.textNeedsCode) {",
-  "replace": "if (false) {",
+  "find": "for (const id of config.textNeedsCode ? spoke : []) {",
+  "replace": "for (const id of [] as string[]) {",
   "expect_red": [
    "TST-167"
   ],
@@ -2855,8 +2855,8 @@
  {
   "promise": "PRM-90",
   "file": "follow.ts",
-  "find": "if (!says(base.promises[id]) || !says(head.promises[id])) continue;",
-  "replace": "if (!says(head.promises[id])) continue;",
+  "find": ".filter((id) => says(base.promises[id]) && says(head.promises[id]));",
+  "replace": ".filter((id) => says(head.promises[id]));",
   "expect_red": [
    "TST-167"
   ],
@@ -2899,8 +2899,8 @@
  {
   "promise": "PRM-90",
   "file": "follow.ts",
-  "find": "(promise|requirement|page|code|lang|all)",
-  "replace": "(promise|requirement|page|lang|all)",
+  "find": "(promise|requirement|page|code|lang|target|all)",
+  "replace": "(promise|requirement|page|lang|target|all)",
   "expect_red": [
    "TST-167"
   ],
@@ -3174,8 +3174,8 @@
  {
   "promise": "PRM-96",
   "file": "follow.ts",
-  "find": "code|lang|all))",
-  "replace": "code|all))",
+  "find": "code|lang|target|all))",
+  "replace": "code|target|all))",
   "expect_red": [
    "TST-173"
   ],
@@ -6177,5 +6177,93 @@
   ],
   "why": "a route with one decided row and one undecided row is not counted",
   "by": "settled-routes-2026-12-29"
+ },
+ {
+  "promise": "PRM-189",
+  "file": "follow.ts",
+  "find": "if (config.textNeedsTarget) {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-384"
+  ],
+  "why": "the check never runs, so changed words with the same targets pass",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-189",
+  "file": "follow.ts",
+  "find": "if (config.textNeedsCode || config.textNeedsTarget) {",
+  "replace": "if (config.textNeedsCode) {",
+  "expect_red": [
+   "TST-384"
+  ],
+  "why": "the check runs only when textNeedsCode is also on",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-189",
+  "file": "follow.ts",
+  "find": "if (!before || before !== mine(head, id)) continue;",
+  "replace": "if (!before) continue;",
+  "expect_red": [
+   "TST-384"
+  ],
+  "why": "a promise whose targets did change is still reported",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-189",
+  "file": "follow.ts",
+  "find": "if (!before || before !== mine(head, id)) continue;",
+  "replace": "if (before !== mine(head, id)) continue;",
+  "expect_red": [
+   "TST-384"
+  ],
+  "why": "a promise no target ties is reported though there is no target to change",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-189",
+  "file": "follow.ts",
+  "find": "canon([t])))].sort().join(",
+  "replace": "canon([t])))].join(",
+  "expect_red": [
+   "TST-384"
+  ],
+  "why": "moving the targets around in the file counts as changing them",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-189",
+  "file": "follow.ts",
+  "find": "(n.need === \"target\" || n.need === \"all\")",
+  "replace": "n.need === \"all\"",
+  "expect_red": [
+   "TST-384"
+  ],
+  "why": "a No-Change line for target does not excuse the promise",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-189",
+  "file": "follow.ts",
+  "find": "lang|target|all))",
+  "replace": "lang|all))",
+  "expect_red": [
+   "TST-384"
+  ],
+  "why": "a No-Change line for target is not read",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-189",
+  "file": "follow.ts",
+  "find": "if (c.textNeedsTarget !== undefined && typeof c.textNeedsTarget !== \"boolean\")",
+  "replace": "if (false)",
+  "expect_red": [
+   "TST-384"
+  ],
+  "why": "a textNeedsTarget that is not true or false is taken",
+  "by": "ledger-2026-12-30"
  }
 ]
