@@ -1,4 +1,4 @@
-<!-- source: routes.md@4675c008f528 -->
+<!-- source: routes.md@4ddcd4268c66 -->
 # 入口の一覧（経路）
 
 CLI の道具の入口を、links.ts と drift.ts の「経路」として並べる。元は `requirements/inventory.sh` の「1. 入口」。
@@ -30,6 +30,8 @@ CLI の道具の入口を、links.ts と drift.ts の「経路」として並べ
 | `cli facts.ts --check` |
 | `cli ledger.ts` |
 | `cli ledger.ts --json` |
+| `cli bundle.ts` |
+| `cli bundle.ts --json` |
 | `cli pages.ts` |
 | `cli placement-table.ts` |
 | `cli placement-table.ts --check` |

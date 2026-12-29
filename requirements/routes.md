@@ -29,6 +29,8 @@ The entry points of the CLI tool, listed as "routes" for links.ts and drift.ts. 
 | `cli facts.ts --check` |
 | `cli ledger.ts` |
 | `cli ledger.ts --json` |
+| `cli bundle.ts` |
+| `cli bundle.ts --json` |
 | `cli pages.ts` |
 | `cli placement-table.ts` |
 | `cli placement-table.ts --check` |

@@ -2570,5 +2570,33 @@
   "promises": [
    "PRM-125"
   ]
+ },
+ "TST-367": {
+  "name": "bundle.test.ts > bundle puts each promise under its first key, largest bundle first, and counts the bundles that reach the share",
+  "runner": "node",
+  "promises": [
+   "PRM-173"
+  ]
+ },
+ "TST-368": {
+  "name": "bundle.test.ts > tiedFiles follows `promises` of a test and `check` by TST id or by test name, using the name's class when there is no file",
+  "runner": "node",
+  "promises": [
+   "PRM-174"
+  ]
+ },
+ "TST-369": {
+  "name": "bundle.test.ts > choose takes active promises lacking a field (empty counts as lacking), in ledger order, and skips notes and retired ones",
+  "runner": "node",
+  "promises": [
+   "PRM-175"
+  ]
+ },
+ "TST-370": {
+  "name": "bundle.test.ts > main refuses a run with nothing to select, an unknown key or a share outside (0, 1], and reads a broken ledger as 2",
+  "runner": "node",
+  "promises": [
+   "PRM-176"
+  ]
  }
 }

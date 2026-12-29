@@ -1424,6 +1424,38 @@
    ],
    "en": "Stopping a run at its time limit or at an early red also stops descendants that moved to a process group of their own",
    "ja": "時間切れか早い打ち切りで止めるときは、自分の組へ移った子孫も止める"
+  },
+  {
+   "id": "RD-173",
+   "from": [
+    "A-027"
+   ],
+   "en": "bundle.ts puts each chosen promise into the bundle of its first value for the key it is asked to bundle by (a promise with none goes to \"(none)\"), keeps in each bundle the union of the tied test files, each once, lists the bundles largest first with ties ordered by key, and counts the largest bundles that together hold at least the asked share of the chosen promises.",
+   "ja": "bundle.ts は、選んだ約束を、束ねる鍵の最初の値の束に入れ（値の無い約束は「(none)」へ）、束ごとに結んだ試験の file の和を重ねずに持ち、束を大きい順（同じ大きさは鍵の順）に並べ、選んだ約束の求めた割合以上を合わせて持つまで、大きい束から何束要るかを数える"
+  },
+  {
+   "id": "RD-174",
+   "from": [
+    "A-027"
+   ],
+   "en": "bundle.ts ties a test to a promise when the test's promises name the promise or the promise's check names the test by TST id or by test name, and takes the test's file, or, when the test has none, its name up to the last slash.",
+   "ja": "bundle.ts は、試験の promises が約束を名指すとき、または約束の check が試験を TST の番号か試験の名で名指すとき、その試験を約束に結ぶ。試験の場所は file とし、file が無ければ名の最後の / より前とする"
+  },
+  {
+   "id": "RD-175",
+   "from": [
+    "A-027"
+   ],
+   "en": "bundle.ts chooses, in ledger order, the union of the promises in the ledger.ts lists asked with --select and the active or current promises that lack a field asked with --missing, where a field that is empty (an empty string, list or object) counts as lacking; notes and retired promises are not chosen by --missing.",
+   "ja": "bundle.ts は、--select で求めた ledger.ts の一覧の約束と、--missing で求めた欄を持たない有効（active か current）な約束の和を、台帳の順に選ぶ。空の欄（空の文字列・一覧・object）は持たないと数える。注の鍵と引退した約束は --missing では選ばない"
+  },
+  {
+   "id": "RD-176",
+   "from": [
+    "A-027"
+   ],
+   "en": "bundle.ts ends with 2 and does not count when nothing is asked to select, a --select name or --by key is unknown, the share is outside (0, 1], the top is not a whole number of 0 or more, or a ledger file cannot be read; otherwise it ends with 0, and with --json it prints the bundles as JSON.",
+   "ja": "bundle.ts は、選ぶ物を何も求めないとき、--select の名か --by の鍵を知らないとき、割合が (0, 1] の外のとき、top が 0 以上の整数でないとき、台帳の file が読めないときは、数えずに 2 で終わる。それ以外は 0 で終わり、--json では束を JSON で出す"
   }
  ]
 }

@@ -1882,6 +1882,75 @@
    "at": [
     "mutation/src/mutation-results.ts:50"
    ]
+  },
+  {
+   "id": "A-027",
+   "obj": "台帳のまだ手の要る約束の束（鍵ごとの数と、何束で覆えるか）",
+   "type": "追加",
+   "verb": "数える",
+   "orig": "bundle.ts",
+   "via": "直接",
+   "mid": "",
+   "status": "",
+   "at_mark": [
+    {
+     "file": "bundle.ts",
+     "find": "export function bundle(chosen: string[], promises: Map<string, Json>, files: Map<string, string[]>, key: Key, share = 0.8): Bundled {"
+    }
+   ],
+   "cells": [
+    "可",
+    "可"
+   ],
+   "deny": "",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli bundle.ts",
+     "route": {
+      "key": "cli bundle.ts"
+     },
+     "at_mark": [
+      {
+       "file": "bundle.ts",
+       "find": "console.log(values.json ? JSON.stringify(b, null, 1) : report(b, top));"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "bundle.ts:155"
+     ]
+    },
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli bundle.ts --json",
+     "route": {
+      "key": "cli bundle.ts --json"
+     },
+     "at_mark": [
+      {
+       "file": "bundle.ts",
+       "find": "console.log(values.json ? JSON.stringify(b, null, 1) : report(b, top));"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "bundle.ts:155"
+     ]
+    }
+   ],
+   "note": "ledger.ts の一覧（入口の無い約束・まだ仕分けていない約束）と、欄の無い有効な約束の和を選び、要件・spec・module・from・category・試験の file のどれかで束ね、大きい順に並べ、何束で既定 8 割を覆うかを出す。判断はせず、数えて並べるだけ。選ぶ物が無い・知らない鍵・覆う割合が (0, 1] の外のとき、読めない台帳のときは 2 で終わる",
+   "at": [
+    "bundle.ts:74"
+   ]
   }
  ],
  "outside": [

@@ -5979,5 +5979,49 @@
   ],
   "why": "a descendant in a group of its own goes on after the stop",
   "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-173",
+  "file": "bundle.ts",
+  "find": "b.promises.length - a.promises.length ||",
+  "replace": "a.promises.length - b.promises.length ||",
+  "expect_red": [
+   "TST-367"
+  ],
+  "why": "bundles come out smallest first",
+  "by": "bundle-2026-12-29"
+ },
+ {
+  "promise": "PRM-174",
+  "file": "bundle.ts",
+  "find": "  for (const [, t] of tests) if (typeof t.name === \"string\" && !byId.has(t.name)) byId.set(t.name, t);\n",
+  "replace": "",
+  "expect_red": [
+   "TST-368"
+  ],
+  "why": "a check that names a test by its name ties nothing",
+  "by": "bundle-2026-12-29"
+ },
+ {
+  "promise": "PRM-175",
+  "file": "bundle.ts",
+  "find": "if (isActive(p) && missing.some(",
+  "replace": "if (missing.some(",
+  "expect_red": [
+   "TST-369"
+  ],
+  "why": "a retired promise lacking the field is chosen",
+  "by": "bundle-2026-12-29"
+ },
+ {
+  "promise": "PRM-176",
+  "file": "bundle.ts",
+  "find": "!(share > 0 && share <= 1) || ",
+  "replace": "",
+  "expect_red": [
+   "TST-370"
+  ],
+  "why": "a share outside (0, 1] is taken and the run ends with 0",
+  "by": "bundle-2026-12-29"
  }
 ]
