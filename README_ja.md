@@ -1,4 +1,4 @@
-<!-- source: README.md@de0502612b88 -->
+<!-- source: README.md@719983423e95 -->
 # req-tools
 
 要件 7 覧と非機能要件リストの、決まりと道具。どのシステムにも使える汎用の部分と、公開のシステムの照らしの設定を置く。
@@ -25,6 +25,7 @@
 | `ledger.md`・`ledger.ts` | 全 repo が共にする台帳の形（小さな芯。残りは系統ごと）と、台帳がそれからどれだけ離れているかを数える道具（`node ledger.ts --ledger <.vicara/ledger> [--json] [--max <名>=<数>,...]`。足りない所で build が落ちるのは `--max` で上限を決めたときだけ。壊れた file ではいつも落ちる）。上流の試験の決まりも確かめる。上流の試験の file はみな kind で分けるか、理由を書いて外す。`A`（入口）の試験は要件か、無い理由を書く。入口の試験の無い約束は、その理由を書く。`B`〜`D` の試験に要件は要らない |
 | `bundle.ts` | 台帳のうち、まだ手の要る約束を束に分ける道具。読み手（人かモデル）は 1 束を 1 回で読み、共にするコードを約束ごとでなく 1 回だけ読む。`--select without_entry,pending_sort`（ledger.ts の一覧）と `--missing <欄>,...`（その欄の無い有効な約束。`origin` など）の和を選び、`--by requirement|spec|module|from|category|test_file` で束ねる（値が複数なら最初の値）。束を大きい順に出し、何束で `--cover`（既定 0.8）を覆うかを出す。`node bundle.ts --ledger <.vicara/ledger> [--select ...] [--missing ...] [--by ...] [--cover 0.8] [--top 20] [--json]`。数えて並べるだけで、判断はしない |
 | `verdicts.ts` | 読み手（安いモデルが多い）が台帳の約束ごとに埋めた答えの表を、台帳に入れる前に確かめる道具。表はタブ区切りで、約束と問いごとに 1 行。列は `--columns`（既定 `id,question,answer,target,why,confidence,tag`。最初の 3 列は約束の番号・問い・答え）。取れない行（台帳に無いか引退した約束、同じ問いへの 2 つ目の答え、`--allow <列>=<値>[,<頭>*]` の外の値、列の数の違う行）を出し、問いごとに答えを数え、`--low`（既定 `confidence=low`）の行を並べ、次の読み手に回す `--sample`（既定 0.05）を毎回同じに選ぶ。`node verdicts.ts --ledger <.vicara/ledger> --answers <sheet.tsv> [--columns ...] [--allow ...]... [--low ...] [--sample 0.05] [--json]`。取れない行があれば 1 で終わる。台帳には書かない |
+| `tablefit.ts` | 穴を 1 件ずつ読む前に、すでにある道の表で機械で閉じられるかを数える道具。表は、ほかのシステムの道と、それを守る約束で、`links.ts` が上流として読む形。`links.json` のままの穴と、表をシステムの上流の道に足した穴を数え、閉じる行と道を並べる。`node tablefit.ts --config <links.json> --root <木> --table <表.json> [--path <部分>] [--method <部分>] [--json]`。穴を閉じれば 0、1 つも閉じなければ 1、引数が違うか設定か表が読めないときは 2 で終わる。何も書かない |
 | `tasktext.ts` | 多くの読み手に渡す前に、読みの課題文を、前の試しで学んだ決めの表と照らす道具。表はタブ区切りで 1 行に 1 つの決め。列は番号・`must` か `must_not`・型（JavaScript の正規表現。行ごとに、大文字と小文字を区別せず当てる）・理由・学んだ所。これまでに学んだ決めは `rules/reading-task.tsv` に在る。`node tasktext.ts --task <task.md> --rules <rules.tsv> [--json]`。破れた決めがあれば 1、引数か file が違うか、表が読めないときは 2 で終わる。課題も答えも判じない |
 | `places.ts` | 7 覧の file の目印（`<欄>_mark` の `{file, find}`。find は file にちょうど 1 回）から、実装の在処（`<欄>` の file:行）を作る。在処を手で書かないため。`--check` は書かずに合うかだけを見て、合わなければ 1。`node places.ts --config <links.json> --root <システムの木> [--check]`（直すのは links.json の `data.lists` の file） |
 | `nf-sort.ts` | 規格（IPA 非機能要求グレード 2018）の項目の振り分けの表を照らし、読む表を作る。表の結びと NF の項番の両向きの一致も見る。`node nf-sort.ts <システムの木> --name <名> --table <表> [--data <道>] [--out <md>]` |

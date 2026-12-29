@@ -201,7 +201,7 @@ export function loadLinks(root: string, config: LinksConfig): LinksInput {
   return { lists, promises, nonfunctional, routes, settled, ...(upstream ? { upstream } : {}) };
 }
 
-function readUpstream(file: string): NonNullable<LinksInput["upstream"]> {
+export function readUpstream(file: string): NonNullable<LinksInput["upstream"]> {
   const j = readJson(file);
   const src = isObject(j) && isObject(j.source) ? j.source : undefined;
   if (!isObject(j) || !src || typeof src.repo !== "string" || typeof src.commit !== "string" || !isObject(j.routes)) {

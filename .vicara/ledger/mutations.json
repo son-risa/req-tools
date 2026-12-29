@@ -6111,5 +6111,49 @@
   ],
   "why": "a task with a broken rule ends with 0",
   "by": "tasktext-2026-12-29"
+ },
+ {
+  "promise": "PRM-185",
+  "file": "tablefit.ts",
+  "find": "rows: withoutRows(before).filter((id) => !stillRows.has(id)),",
+  "replace": "rows: withoutRows(before),",
+  "expect_red": [
+   "TST-379"
+  ],
+  "why": "rows still holes with the table are listed as closed",
+  "by": "tablefit-2026-12-29"
+ },
+ {
+  "promise": "PRM-186",
+  "file": "tablefit.ts",
+  "find": "routes: [...input.upstream.routes, ...candidate.routes] }",
+  "replace": "routes: candidate.routes }",
+  "expect_red": [
+   "TST-380"
+  ],
+  "why": "the candidate replaces the upstream routes the system already has",
+  "by": "tablefit-2026-12-29"
+ },
+ {
+  "promise": "PRM-187",
+  "file": "tablefit.ts",
+  "find": "{ file: \"(candidate)\", ...parts }",
+  "replace": "{ file: \"(candidate)\", path: parts.path }",
+  "expect_red": [
+   "TST-381"
+  ],
+  "why": "--method is dropped when the config has no upstream",
+  "by": "tablefit-2026-12-29"
+ },
+ {
+  "promise": "PRM-188",
+  "file": "tablefit.ts",
+  "find": "return f.before > f.after ? 0 : 1;",
+  "replace": "return 0;",
+  "expect_red": [
+   "TST-382"
+  ],
+  "why": "a table that closes nothing ends with 0",
+  "by": "tablefit-2026-12-29"
  }
 ]

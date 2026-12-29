@@ -3537,5 +3537,81 @@
    "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
   },
   "text_sha256": "b7dd5d9a328a3c0d16b652c609ab44deb136c4c07de4a3913f163b15d45798e3"
+ },
+ "PRM-185": {
+  "detail": "RD-185",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "tablefit.ts",
+  "from": [
+   "A-030"
+  ],
+  "check": "tablefit.test.ts > fit counts the holes before and after a candidate table and names the rows and routes it closes",
+  "break": "Rows still holes with the table are listed as closed, so someone copies a table that leaves those rows open and stops reading them",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "37ea494",
+   "date": "2026-12-29",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "95259b7d7e5980883e65e60bacd0f8be78571d3e1de469a6bd6237834514cbfe"
+ },
+ "PRM-186": {
+  "detail": "RD-186",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "tablefit.ts",
+  "from": [
+   "A-030"
+  ],
+  "check": "tablefit.test.ts > fit adds the candidate to the upstream routes the system already has, so a row needing both closes and routes held before stay held",
+  "break": "The candidate replaces the upstream routes the system already has, so the count after reopens holes the system had closed and the table looks worse than it is",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "37ea494",
+   "date": "2026-12-29",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "78346dde7f32b2db05e0770f44f192aa190e3189ddc5de27709b09f29c059d3c"
+ },
+ "PRM-187": {
+  "detail": "RD-187",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "tablefit.ts",
+  "from": [
+   "A-030"
+  ],
+  "check": "tablefit.test.ts > a candidate route without promises, or with another method when the method is compared, closes nothing",
+  "break": "--method is dropped when the config has no upstream, so a POST in the table is counted as holding a GET and the table closes rows it does not hold",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "37ea494",
+   "date": "2026-12-29",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "155441a09a6c7e9cd53f8eb91b40872a9274e7494bc0ca621ea2a16591338e79"
+ },
+ "PRM-188": {
+  "detail": "RD-188",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "tablefit.ts",
+  "from": [
+   "A-030"
+  ],
+  "check": "tablefit.test.ts > main ends with 0 when the table closes a hole, 1 when it closes none, and 2 on a missing or unknown flag or a table that cannot be read",
+  "break": "A table that closes nothing ends with 0, so a script that copies the table on 0 copies a useless one",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "37ea494",
+   "date": "2026-12-29",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "fac2d1a9ca6c66a2c54f4e68aac81bf5c593b87e1f54d2eb729f3b22b3735541"
  }
 }

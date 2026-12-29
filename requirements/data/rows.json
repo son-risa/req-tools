@@ -2089,6 +2089,75 @@
    "at": [
     "tasktext.ts:43"
    ]
+  },
+  {
+   "id": "A-030",
+   "obj": "道の表の候補（ほかのシステムの道と約束の表）",
+   "type": "追加",
+   "verb": "確かめる",
+   "orig": "tablefit.ts",
+   "via": "直接",
+   "mid": "",
+   "status": "",
+   "at_mark": [
+    {
+     "file": "tablefit.ts",
+     "find": "export function fit("
+    }
+   ],
+   "cells": [
+    "可",
+    "可"
+   ],
+   "deny": "",
+   "children": [
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli tablefit.ts",
+     "route": {
+      "key": "cli tablefit.ts"
+     },
+     "at_mark": [
+      {
+       "file": "tablefit.ts",
+       "find": "return f.before > f.after ? 0 : 1;"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "tablefit.ts:102"
+     ]
+    },
+    {
+     "kind": "運用の道具（CLI）",
+     "name": "cli tablefit.ts --json",
+     "route": {
+      "key": "cli tablefit.ts --json"
+     },
+     "at_mark": [
+      {
+       "file": "tablefit.ts",
+       "find": "return f.before > f.after ? 0 : 1;"
+      }
+     ],
+     "show": [],
+     "deny": "",
+     "showDeny": false,
+     "doubt": "",
+     "cond": "",
+     "at": [
+      "tablefit.ts:102"
+     ]
+    }
+   ],
+   "note": "穴を 1 件ずつ読む前に、すでにある道の表で機械で結べないかを数える。今の設定のままの穴と、候補の表を上流の道に足した穴を比べ、閉じる行と道を並べる。1 つ以上閉じれば 0、1 つも閉じなければ 1、引数の誤りか読めない設定・表のときは 2 で終わる。木の中には何も書かない",
+   "at": [
+    "tablefit.ts:29"
+   ]
   }
  ],
  "outside": [
