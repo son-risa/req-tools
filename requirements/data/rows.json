@@ -2279,6 +2279,24 @@
    "at": ".github/workflows/mutation.yml:180"
   },
   {
+   "entry": "job mutation-pr.yml#decide（PR の変異試験の判定）",
+   "why": "vicara の道具で PR が変えた的を選ぶだけで、req-tools の道具の操作を呼ばない",
+   "at_mark": {
+    "file": ".github/workflows/mutation-pr.yml",
+    "find": "- name: Decide what to run"
+   },
+   "at": ".github/workflows/mutation-pr.yml:41"
+  },
+  {
+   "entry": "job mutation-pr.yml#shard（PR の変異試験）",
+   "why": "vicara の道具で PR が変えた的を 1 本ずつ当てるだけで、req-tools の道具の操作を呼ばない",
+   "at_mark": {
+    "file": ".github/workflows/mutation-pr.yml",
+    "find": "- name: Break the code and expect red"
+   },
+   "at": ".github/workflows/mutation-pr.yml:84"
+  },
+  {
    "entry": "job mutation-watch.yml#watch（結果の PR の待ちの見張り）",
    "why": "PR の一覧を読んで待ちの日数を数えるだけで、req-tools の道具の操作を呼ばない",
    "at_mark": {
