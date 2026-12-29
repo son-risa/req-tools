@@ -315,8 +315,24 @@ test("follow: with textNeedsPage, a promise whose words changed needs a page tha
   assert.deepEqual(names(look([P], moved, `No-Change: PRM-2 page: ${why}`)), [`- PRM-2 page: ${why}`]);
   assert.deepEqual(names(look([P], moved, `No-Change: PRM-2 all: ${why}`)), [`- PRM-2 page: ${why}`]);
   assert.deepEqual(names(look([P], moved, `No-Change: PRM-2 code: ${why}`)), ["PRM-2: page"]);
+  // it counts the active promises some page names: PRM-1 and PRM-2, not another repo's / 頁が番号を書く有効な約束を数える。PRM-1 と PRM-2、ほかの repo の物は数えない
+  assert.equal(look([P], moved).pageIds, 2);
+  assert.doesNotMatch(followLines(look([P], moved)), /looked at nothing/u);
+  // no page writes the number of an active promise (PRM-3 is retired here): a green run that looked at nothing says so / 有効な約束の番号を書く頁が無い（PRM-3 はここで引退）：何も見ずに緑なら、そう言う
+  const retiring = promises({ "PRM-2": card("two, now longer"), "PRM-3": card("three", { module: "b", state: "retired" }) });
+  const bare = follow(c, [P], (side, path) => {
+    const v = { ...BASE, "docs/a.md": "PRM-3 is gone", ...(side === "head" ? retiring : {}) }[path];
+    return v === undefined ? null : typeof v === "string" ? v : JSON.stringify(v);
+  }, "", Object.keys(BASE));
+  assert.equal(bare.pageIds, 0);
+  assert.deepEqual(names(bare), []);
+  assert.match(followLines(bare), /^ {2}No page that fits textNeedsPage writes the number of an active promise, so the page check looked at nothing/mu);
   // off unless asked, and with the other checks it adds its own line / 頼まなければ見ない。ほかの確かめと一緒なら、自分の行を足す
   assert.deepEqual(run(config({ promise: { by: "targets" } }), [P], moved), []);
+  assert.equal(follow(config({ promise: { by: "targets" } }), [P], (side, path) => {
+    const v = { ...BASE, ...pages, ...(side === "head" ? moved : {}) }[path];
+    return v === undefined ? null : typeof v === "string" ? v : JSON.stringify(v);
+  }, "", files).pageIds, undefined);
   const both = follow({ ...c, textNeedsCode: true }, [P], (side, path) => {
     const v = { ...BASE, ...pages, ...(side === "head" ? promises({ "PRM-1": card("one, now longer", { module: "a" }) }) : {}) }[path];
     return v === undefined ? null : typeof v === "string" ? v : JSON.stringify(v);
