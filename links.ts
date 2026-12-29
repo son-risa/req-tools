@@ -329,7 +329,13 @@ export function deriveLinks(input: LinksInput, config: LinksConfig): LinksReport
       })),
       routesWithoutRow: routes.filter((k) => !routeRows.has(k)),
       routesWithoutPromise: routes
-        .filter((k) => routeRows.has(k) && !routeRows.get(k)!.some(direct) && !upHeld.has(k))
+        .filter(
+          (k) =>
+            routeRows.has(k) &&
+            !routeRows.get(k)!.some(direct) &&
+            !upHeld.has(k) &&
+            !routeRows.get(k)!.every((id) => settledIds.has(rowKey(id))),
+        )
         .map((k) => ({ route: k, rows: routeRows.get(k)! })),
       nfWithoutVerify: nonfunctional.filter((n) => !settledIds.has(n.id) && !(n.verify ?? []).length).map((n) => n.id),
       nfManualOnly: nonfunctional

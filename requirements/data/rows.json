@@ -341,7 +341,7 @@
      "doubt": "",
      "cond": "",
      "at": [
-      "links.ts:539"
+      "links.ts:545"
      ]
     },
     {
@@ -362,7 +362,7 @@
      "doubt": "",
      "cond": "",
      "at": [
-      "links.ts:539"
+      "links.ts:545"
      ]
     },
     {
@@ -473,7 +473,7 @@
      "doubt": "",
      "cond": "",
      "at": [
-      "links.ts:515"
+      "links.ts:521"
      ]
     },
     {
@@ -542,7 +542,7 @@
    ],
    "note": "設定に並べた在処の欄だけを読み、file が無いか行が file に収まらない在処を赤に出す",
    "at": [
-    "links.ts:432"
+    "links.ts:438"
    ]
   },
   {

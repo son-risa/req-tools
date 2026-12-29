@@ -158,7 +158,7 @@
     "find": "const { promise, nonfunctional } = config.words;"
    },
    "parent": null,
-   "reader": "links.ts:373"
+   "reader": "links.ts:379"
   },
   {
    "id": "ST-010",
@@ -277,7 +277,7 @@
     "find": "config.places.extensions.map(escapeRe)"
    },
    "parent": null,
-   "reader": "links.ts:423"
+   "reader": "links.ts:429"
   },
   {
    "id": "ST-017",
