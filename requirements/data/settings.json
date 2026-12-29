@@ -840,7 +840,7 @@
     "find": "return r.missing.length && config.mode === \"fail\" ? 1 : 0;"
    },
    "parent": null,
-   "reader": "follow.ts:744"
+   "reader": "follow.ts:753"
   },
   {
    "id": "ST-048",
@@ -857,7 +857,7 @@
     "find": "const dir = config.ledger ?? \".vicara/ledger\";"
    },
    "parent": null,
-   "reader": "follow.ts:126"
+   "reader": "follow.ts:128"
   },
   {
    "id": "ST-049",
@@ -874,7 +874,7 @@
     "find": "const compiled: [FollowUnit, RegExp][] = config.units.map("
    },
    "parent": null,
-   "reader": "follow.ts:188"
+   "reader": "follow.ts:190"
   },
   {
    "id": "ST-050",
@@ -891,7 +891,7 @@
     "find": "for (const id of config.textNeedsCode ? spoke : []) {"
    },
    "parent": null,
-   "reader": "follow.ts:284"
+   "reader": "follow.ts:287"
   },
   {
    "id": "ST-051",
@@ -1047,7 +1047,7 @@
     "find": "if (config.textNeedsTarget) {"
    },
    "parent": null,
-   "reader": "follow.ts:294"
+   "reader": "follow.ts:297"
   },
   {
    "id": "ST-060",
@@ -1064,7 +1064,7 @@
     "find": "if (config.textNeedsPage) {"
    },
    "parent": null,
-   "reader": "follow.ts:308"
+   "reader": "follow.ts:311"
   }
  ],
  "SCL": {

@@ -19,13 +19,15 @@ export type Finding = { name: string; files: string[]; needs: string[]; rows?: s
 /** untied: promises the branch added or changed that no target ties to a file; only when a promise did not follow by target
  *  unwritten: for each unit that did not follow by the named file, that file and the changed promises it does not name
  *  untied: 枝で足したか変えた約束のうち、どの file とも的で結ばれていないもの。的で見て約束の抜けがあるときだけ挙げる
- *  unwritten: 名指しの file で見て抜けた組ごとの、その file と、枝で変わったのにそこに番号の無い約束 */
+ *  unwritten: 名指しの file で見て抜けた組ごとの、その file と、枝で変わったのにそこに番号の無い約束
+ *  pageIds: with textNeedsPage, how many promises active in the head some page writes the number of; 0 means the page check had nothing to look at
+ *  pageIds: textNeedsPage があるとき、先で有効な約束のうち、番号をどれかの頁が書いている数。0 なら頁の確かめは何も見ていない */
 /** One field of a promise, or of its requirement detail row, that the branch changed; for the reviewer to read, never a failure
  *  約束か、その要件詳細の行の、枝で変わった欄 1 つ。査読する人が読むためで、抜けにはしない */
 /** `before` and `after` are the values as shown, cut when long; `many`: the id has more than one row on a side, so they list each row's value in the order written
  *  before・after は出す形の値（長ければ切る）。many: 片側に同じ番号の行が 2 つ以上あるとき、行ごとの値を書いた順に並べる */
 export type Change = { id: string; field: string; in?: string; of?: string[]; many?: true; before: string; after: string };
-export type FollowResult = { missing: Finding[]; excused: string[]; looked: number; untied: string[]; unwritten: { name: string; in: string; ids: string[] }[]; changes: Change[]; changesError?: string };
+export type FollowResult = { missing: Finding[]; excused: string[]; looked: number; untied: string[]; unwritten: { name: string; in: string; ids: string[] }[]; changes: Change[]; changesError?: string; pageIds?: number };
 
 const NEEDS = ["promise", "requirement", "page"] as const;
 // Within one line: a pattern that crosses the line break takes the next line (a trailer) for the reason
@@ -272,6 +274,7 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
   // An added or retired promise is left to the check above; a promise no target ties is not looked at here.
   // 逆向き: 有効な約束の文が変わったのに、的で結ばれた file が 1 つも変わっていない。
   // 足した・引退した約束は上の確かめに任せる。的の無い約束はここでは見ない
+  let pageIds: number | undefined;
   if (config.textNeedsCode || config.textNeedsTarget || config.textNeedsPage) {
     const [base, head] = bothLedgers();
     const inLedger = new Set(movedIds());
@@ -310,9 +313,12 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
       const pages = files.filter((f) => res.some((re) => re.test(f))).sort();
       const texts = new Map<string, string>();
       const text = (f: string) => texts.get(f) ?? (texts.set(f, read("head", f) ?? ""), texts.get(f)!);
+      // another repo's promise is written `<repo>:PRM-n` (ledger.md) / ほかの repo の約束は `<repo>:PRM-n` と書く
+      const writes = (id: string) => new RegExp(`(?<![\\w:-])${id}(?!\\d)`, "u");
+      // How many active promises some page names: 0 means a green run here looked at nothing / 番号を頁が書いている有効な約束の数。0 なら緑でも何も見ていない
+      pageIds = Object.keys(head.promises).filter((id) => says(head.promises[id]) && pages.some((f) => writes(id).test(text(f)))).length;
       for (const id of spoke) {
-        // another repo's promise is written `<repo>:PRM-n` (ledger.md) / ほかの repo の約束は `<repo>:PRM-n` と書く
-        const named = new RegExp(`(?<![\\w:-])${id}(?!\\d)`, "u");
+        const named = writes(id);
         const at = pages.filter((f) => named.test(text(f)));
         if (!at.length || at.some((f) => changed.includes(f))) continue;
         const note = notes.find((n) => n.name === id && (n.need === "page" || n.need === "all"));
@@ -341,9 +347,9 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
   const unwritten = lost.flatMap((g) => [...g.named].map((at) => ({ name: g.name, in: at, ids })));
   // The before → after lines only inform: if making them fails, say so and keep the result / 前 → 後の行は知らせるだけ。作れなくても結果は変えず、そう書く
   try {
-    return { missing, excused, looked, untied, unwritten, changes: changes(read, dir, changed, says) };
+    return { missing, excused, looked, untied, unwritten, changes: changes(read, dir, changed, says), ...(pageIds === undefined ? {} : { pageIds }) };
   } catch (e) {
-    return { missing, excused, looked, untied, unwritten, changes: [], changesError: e instanceof Error ? e.message : String(e) };
+    return { missing, excused, looked, untied, unwritten, changes: [], changesError: e instanceof Error ? e.message : String(e), ...(pageIds === undefined ? {} : { pageIds }) };
   }
 }
 
@@ -682,6 +688,9 @@ export function followLines(r: FollowResult): string {
   }
   for (const u of r.unwritten) {
     out.push(`  ${u.name}: only the promises whose numbers are written in ${u.in} count${u.ids.length ? `; ${u.ids.join(", ")} changed here but is not written there` : ""} / 数えるのは、${u.in} に番号の書いてある約束だけ${u.ids.length ? `。${u.ids.join("・")} はこの枝で変わったが、そこに番号が無い` : ""}`);
+  }
+  if (r.pageIds === 0) {
+    out.push("  No page that fits textNeedsPage writes the number of an active promise, so the page check looked at nothing / textNeedsPage に当たる頁に、有効な約束の番号が 1 つも無い。頁の確かめは何も見ていない");
   }
   if (r.missing.length) {
     out.push(

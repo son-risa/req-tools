@@ -6529,5 +6529,38 @@
   ],
   "why": "drift.ts --pr gives no pages, so the check finds nothing",
   "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-191",
+  "file": "follow.ts",
+  "find": "pageIds = Object.keys(head.promises).filter((id) => says(head.promises[id]) && pages.some((f) => writes(id).test(text(f)))).length;",
+  "replace": "pageIds = 1;",
+  "expect_red": [
+   "TST-386"
+  ],
+  "why": "the pages are never counted, so a run that looked at no page reads as one that did",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-191",
+  "file": "follow.ts",
+  "find": "filter((id) => says(head.promises[id]) && pages.some(",
+  "replace": "filter((id) => pages.some(",
+  "expect_red": [
+   "TST-386"
+  ],
+  "why": "a retired promise written in a page counts, so a page check that looked at nothing is not told",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-191",
+  "file": "follow.ts",
+  "find": "if (r.pageIds === 0) {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-386"
+  ],
+  "why": "a run whose page check looked at nothing is silent about it",
+  "by": "ledger-2026-12-30"
  }
 ]
