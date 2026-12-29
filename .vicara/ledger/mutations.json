@@ -6265,5 +6265,126 @@
   ],
   "why": "a textNeedsTarget that is not true or false is taken",
   "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-190",
+  "file": "ledger.ts",
+  "find": "stale.add(x as object);",
+  "replace": "",
+  "expect_red": [
+   "TST-385"
+  ],
+  "why": "a reason whose upstream file changed still excuses the promise",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-190",
+  "file": "ledger.ts",
+  "find": "=== want ? undefined : \"changed\"",
+  "replace": "!== \"\" ? undefined : \"changed\"",
+  "expect_red": [
+   "TST-385"
+  ],
+  "why": "a file whose sha256 changed is not reported",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-190",
+  "file": "ledger.ts",
+  "find": "!inside(f) ? \"missing\"",
+  "replace": "false ? \"missing\"",
+  "expect_red": [
+   "TST-385"
+  ],
+  "why": "a named file that is gone stops the count instead of being reported missing",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-190",
+  "file": "ledger.ts",
+  "find": "|| upstreamShape(x.upstream))",
+  "replace": "|| true)",
+  "expect_red": [
+   "TST-385"
+  ],
+  "why": "an Upstream behavior unchanged reason with no upstream is taken",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-190",
+  "file": "ledger.ts",
+  "find": "/^[0-9a-f]{64}$/.test(h)",
+  "replace": "true",
+  "expect_red": [
+   "TST-385"
+  ],
+  "why": "a hash that is not a sha256 is taken",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-190",
+  "file": "ledger.ts",
+  "find": "!f.split(/[\\\\/]/).includes(\"..\") && ",
+  "replace": "",
+  "expect_red": [
+   "TST-385"
+  ],
+  "why": "a path that climbs out with .. is taken",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-190",
+  "file": "ledger.ts",
+  "find": "/^[0-9a-f]{7,40}$/.test(u.commit)",
+  "replace": "true",
+  "expect_red": [
+   "TST-385"
+  ],
+  "why": "a commit that is a branch name is taken",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-190",
+  "file": "ledger.ts",
+  "find": "Object.keys(u.files).length > 0 &&",
+  "replace": "",
+  "expect_red": [
+   "TST-385"
+  ],
+  "why": "an upstream that names no file is taken, so it can never go stale",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-190",
+  "file": "ledger.ts",
+  "find": "upstream_changed: \"noEntryUpstreamChanged\",",
+  "replace": "",
+  "expect_red": [
+   "TST-385"
+  ],
+  "why": "--max upstream_changed is not a known cap",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-190",
+  "file": "ledger.ts",
+  "find": "if (reasonHolds(p.no_entry)) return true;",
+  "replace": "if (noEntryValid(p.no_entry)) return true;",
+  "expect_red": [
+   "TST-385"
+  ],
+  "why": "a stale reason in the promise still excuses it",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-190",
+  "file": "ledger.ts",
+  "find": "reasonHolds(entryOf.get(f)?.no_entry)",
+  "replace": "noEntryValid(entryOf.get(f)?.no_entry)",
+  "expect_red": [
+   "TST-385"
+  ],
+  "why": "a stale reason in the index still excuses the promise",
+  "by": "ledger-2026-12-30"
  }
 ]

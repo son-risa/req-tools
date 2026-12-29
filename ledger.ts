@@ -1,5 +1,6 @@
 // Counts how far a ledger (.vicara/ledger) is from the core in ledger.md. A gap fails only when --max caps it; a broken file ends with 2.
 import { readFileSync, existsSync, realpathSync, statSync, globSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { dirname, join, relative, resolve, isAbsolute, sep } from "node:path";
 import { parseArgs } from "node:util";
 import { isMain } from "./main.ts";
@@ -60,6 +61,8 @@ export type LedgerCount = {
   promisesPendingSort: string[];
   /** Promises whose `no_entry` is not {en, ja} with `en` starting with one of NO_ENTRY_STARTS, and "<file>" for an index entry whose `no_entry` is not. */
   noEntryBadShape: string[];
+  /** "<promise or file>: <path>: changed|missing" for each file an "Upstream behavior unchanged" `no_entry` names whose sha256 no longer matches: the reason no longer holds, and the promise counts as without one. */
+  noEntryUpstreamChanged: string[];
   /** "<file>: <name>: <why>" for each `a_tests` name the machine could not confirm as an entrance test. */
   aTestsUnproven: string[];
 };
@@ -69,16 +72,19 @@ export const REQUIREMENT_EXTENSIONS = ["no_promise"] as const;
 /** Kinds of a test in test-index.json: A goes through an entrance, B real DB but calls parts, C fake peer or child process, D unit. */
 export const TEST_KINDS = ["A", "B", "C", "D"] as const;
 /** How the English text of a promise's `no_entry` starts: why the promise has no entrance (A) test. */
-export const NO_ENTRY_STARTS = ["Internal mechanism", "Beyond an async boundary", "Could not trace"] as const;
+export const NO_ENTRY_STARTS = ["Internal mechanism", "Beyond an async boundary", "Could not trace", "Upstream behavior unchanged"] as const;
+/** The start of a `no_entry` that holds only while the upstream files it names are unchanged: it carries `upstream: {commit, files: {<path>: <sha256>}}`. */
+export const UPSTREAM_START = "Upstream behavior unchanged";
 /** Counts that `--max <name>=<n>` can cap, and the field each reads. */
 export const MAX_NAMES = {
   unsorted: "indexUnsorted",
   a_without_requirement: "indexAWithoutRequirement",
   promise_without_entry: "promisesWithoutEntry",
   a_test_unproven: "aTestsUnproven",
+  upstream_changed: "noEntryUpstreamChanged",
 } as const;
 
-type Extra = "testsMissing" | "mutationsMissing" | "mutationsWithoutPromise" | "requirements" | "requirementsWithoutPromise" | "indexEntries" | "indexFileMissing" | "indexBadRequirement" | "indexBadKind" | "indexExcluded" | "indexUnsorted" | "indexAWithoutRequirement" | "promisesWithoutEntry" | "promisesPendingSort" | "noEntryBadShape" | "aTestsUnproven";
+type Extra = "testsMissing" | "mutationsMissing" | "mutationsWithoutPromise" | "requirements" | "requirementsWithoutPromise" | "indexEntries" | "indexFileMissing" | "indexBadRequirement" | "indexBadKind" | "indexExcluded" | "indexUnsorted" | "indexAWithoutRequirement" | "promisesWithoutEntry" | "promisesPendingSort" | "noEntryBadShape" | "noEntryUpstreamChanged" | "aTestsUnproven";
 
 export class ReadError extends Error {}
 
@@ -141,8 +147,13 @@ export function countPromises(data: unknown, file = "promises.json"): Omit<Ledge
 
 const isActive = (x: Json): boolean => x.state === "active" || x.state === "current";
 const isText = (x: unknown): x is string => typeof x === "string" && x.trim() !== "";
+/** The `upstream` of an "Upstream behavior unchanged" reason: a commit (7 to 40 hex) and at least one file inside the repository with its sha256. */
+const upstreamShape = (u: unknown): u is { commit: string; files: Record<string, string> } =>
+  isObject(u) && typeof u.commit === "string" && /^[0-9a-f]{7,40}$/.test(u.commit) && isObject(u.files) && Object.keys(u.files).length > 0 &&
+  Object.entries(u.files).every(([f, h]) => isText(f) && !isAbsolute(f) && !f.split(/[\\/]/).includes("..") && typeof h === "string" && /^[0-9a-f]{64}$/.test(h));
 const noEntryValid = (x: unknown): boolean =>
-  isObject(x) && isText(x.en) && isText(x.ja) && NO_ENTRY_STARTS.some((s) => (x.en as string).startsWith(s));
+  isObject(x) && isText(x.en) && isText(x.ja) && NO_ENTRY_STARTS.some((s) => (x.en as string).startsWith(s)) &&
+  (!(x.en as string).startsWith(UPSTREAM_START) || upstreamShape(x.upstream));
 const isExcluded = (t: Json): boolean => isText(t.excluded);
 const knownKind = (k: unknown): boolean => TEST_KINDS.some((x) => x === k);
 /** A path as written in test-index.json, compared without "./" and with "/" only. */
@@ -492,6 +503,20 @@ export function countLedger(dir: string, root = dirname(dirname(resolve(dir)))):
   // Compare real paths, so a symlink that points out of the repository is not inside it.
   const realRoot = existsSync(root) ? realpathSync(root) : root;
   const entryOf = new Map(sorted.map(([k, t]) => [norm(k), t]));
+  // An "Upstream behavior unchanged" reason holds only while every file it names still has the sha256 it records.
+  const noEntryUpstreamChanged: string[] = [];
+  const stale = new WeakSet<object>();
+  for (const [owner, x] of [...promiseEntries.map(([id, p]) => [id, p.no_entry] as const), ...index.map(([k, t]) => [k, t.no_entry] as const)]) {
+    if (!noEntryValid(x) || !(x as Json).en || !((x as Json).en as string).startsWith(UPSTREAM_START)) continue;
+    const { files } = (x as Json).upstream as { files: Record<string, string> };
+    for (const [f, want] of Object.entries(files)) {
+      const why = !inside(f) ? "missing" : createHash("sha256").update(readFileSync(join(root, f))).digest("hex") === want ? undefined : "changed";
+      if (why === undefined) continue;
+      noEntryUpstreamChanged.push(`${owner}: ${f}: ${why}`);
+      stale.add(x as object);
+    }
+  }
+  const reasonHolds = (x: unknown): boolean => noEntryValid(x) && !stale.has(x as object);
   // A tests named in a B, C or D file: each must be confirmed by the machine before it counts as an entrance.
   const ways = entrances(indexData, file("test-index.json"));
   const aTestsUnproven: string[] = [];
@@ -522,9 +547,9 @@ export function countLedger(dir: string, root = dirname(dirname(resolve(dir)))):
   };
   // A reason in the promise wins; else every tied file carries one in the index (none of them A).
   const reasoned = (prm: string, p: Json): boolean => {
-    if (noEntryValid(p.no_entry)) return true;
+    if (reasonHolds(p.no_entry)) return true;
     const files = testFiles.get(prm) ?? [];
-    return files.length > 0 && files.every((f) => entryOf.get(f)?.kind !== "A" && noEntryValid(entryOf.get(f)?.no_entry));
+    return files.length > 0 && files.every((f) => entryOf.get(f)?.kind !== "A" && reasonHolds(entryOf.get(f)?.no_entry));
   };
   const unsorted = upstreamFiles(root, upstreamPaths(indexData, file("test-index.json"))).filter((f) => !indexed.has(f));
   const unsortedSet = new Set(unsorted);
@@ -571,12 +596,13 @@ export function countLedger(dir: string, root = dirname(dirname(resolve(dir)))):
       ...promiseEntries.filter(([, p]) => p.no_entry !== undefined && !noEntryValid(p.no_entry)).map(([id]) => id),
       ...index.filter(([, t]) => t.no_entry !== undefined && !noEntryValid(t.no_entry)).map(([k]) => k),
     ],
+    noEntryUpstreamChanged,
     aTestsUnproven,
   };
 }
 
 export function report(counted: Omit<LedgerCount, Extra> & Partial<LedgerCount>): string {
-  const c = { testsMissing: 0, mutationsMissing: 0, mutationsWithoutPromise: 0, requirements: 0, requirementsWithoutPromise: [], indexEntries: 0, indexFileMissing: [], indexBadRequirement: [], indexBadKind: [], indexExcluded: 0, indexUnsorted: [], indexAWithoutRequirement: [], promisesWithoutEntry: [], promisesPendingSort: [], noEntryBadShape: [], aTestsUnproven: [], ...counted };
+  const c = { testsMissing: 0, mutationsMissing: 0, mutationsWithoutPromise: 0, requirements: 0, requirementsWithoutPromise: [], indexEntries: 0, indexFileMissing: [], indexBadRequirement: [], indexBadKind: [], indexExcluded: 0, indexUnsorted: [], indexAWithoutRequirement: [], promisesWithoutEntry: [], promisesPendingSort: [], noEntryBadShape: [], noEntryUpstreamChanged: [], aTestsUnproven: [], ...counted };
   const some = (xs: string[]) => `${xs.length}${xs.length ? ` (${xs.slice(0, 5).join(", ")})` : ""}`;
   const unknown = Object.entries(c.unknownFields).sort().map(([k, n]) => `${k} ${n}`).join(", ") || "none";
   return [
@@ -599,6 +625,7 @@ export function report(counted: Omit<LedgerCount, Extra> & Partial<LedgerCount>)
     `active promises tied only to B-D tests without no_entry: ${some(c.promisesWithoutEntry)}`,
     `active promises not yet judged: no tied test has a kind, one is unsorted under _upstream: ${some(c.promisesPendingSort)}`,
     `no_entry not {en, ja} with a known start: ${some(c.noEntryBadShape)}`,
+    `no_entry "${UPSTREAM_START}" whose upstream file changed: ${some(c.noEntryUpstreamChanged)}`,
     `a_tests the machine could not confirm as entrance tests: ${some(c.aTestsUnproven)}`,
   ].join("\n");
 }
