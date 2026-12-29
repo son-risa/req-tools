@@ -1456,6 +1456,38 @@
    ],
    "en": "bundle.ts ends with 2 and does not count when nothing is asked to select, a --select name or --by key is unknown, the share is outside (0, 1], the top is not a whole number of 0 or more, or a ledger file cannot be read; otherwise it ends with 0, and with --json it prints the bundles as JSON.",
    "ja": "bundle.ts は、選ぶ物を何も求めないとき、--select の名か --by の鍵を知らないとき、割合が (0, 1] の外のとき、top が 0 以上の整数でないとき、台帳の file が読めないときは、数えずに 2 で終わる。それ以外は 0 で終わり、--json では束を JSON で出す"
+  },
+  {
+   "id": "RD-177",
+   "from": [
+    "A-028"
+   ],
+   "en": "verdicts.ts reads a sheet as tab-separated rows of the columns asked for, whose first three are the promise id, the question and the answer, skips blank lines and lines starting with #, and reports a row with another number of cells, or with an empty id, question or answer, as a problem instead of reading it.",
+   "ja": "verdicts.ts は、表を求めた列のタブ区切りの行として読む。最初の 3 列は約束の番号・問い・答えとする。空の行と # で始まる行は飛ばす。列の数の違う行と、番号・問い・答えのどれかが空の行は、読まずに取れない行として出す"
+  },
+  {
+   "id": "RD-178",
+   "from": [
+    "A-028"
+   ],
+   "en": "verdicts.ts reports as a problem a row whose promise is not in the ledger, a row whose promise is neither active nor current, a second row for the same promise and question, and a row whose value in a column named by --allow is neither one of the allowed values nor starts with an allowed prefix ending in *.",
+   "ja": "verdicts.ts は、台帳に無い約束の行、有効（active か current）でない約束の行、同じ約束と問いへの 2 つ目の行、--allow で名指した列の値が許した値のどれでもなく、* で終わる許した頭で始まりもしない行を、取れない行として出す"
+  },
+  {
+   "id": "RD-179",
+   "from": [
+    "A-028"
+   ],
+   "en": "verdicts.ts counts the answers per question, lists the rows whose --low column holds the --low value, and picks as the sample the first ceil(share × rows) rows ordered by the sha256 of the promise id and the question, so the same rows are picked whatever the order of the sheet.",
+   "ja": "verdicts.ts は、問いごとに答えを数え、--low の列が --low の値の行を並べ、約束の番号と問いの sha256 の順で最初の ceil(割合 × 行数) 行を抜き取りとして選ぶ。表の行の順が変わっても、同じ行を選ぶ"
+  },
+  {
+   "id": "RD-180",
+   "from": [
+    "A-028"
+   ],
+   "en": "verdicts.ts ends with 1 when any row is a problem and 0 when none is, and with 2 when a flag is unknown, an --allow or --low names no column of the sheet, the sample share is outside [0, 1], or the sheet or the ledger's promises.json cannot be read.",
+   "ja": "verdicts.ts は、取れない行が 1 つでもあれば 1、無ければ 0 で終わる。知らない引数、表の列を名指さない --allow か --low、[0, 1] の外の抜き取りの割合、読めない表、台帳の promises.json が無いときは 2 で終わる"
   }
  ]
 }

@@ -6023,5 +6023,49 @@
   ],
   "why": "a share outside (0, 1] is taken and the run ends with 0",
   "by": "bundle-2026-12-29"
+ },
+ {
+  "promise": "PRM-177",
+  "file": "verdicts.ts",
+  "find": "if (parts.length !== columns.length) return",
+  "replace": "if (parts.length < 0) return",
+  "expect_red": [
+   "TST-371"
+  ],
+  "why": "a row with too few cells is read instead of reported",
+  "by": "verdicts-2026-12-29"
+ },
+ {
+  "promise": "PRM-178",
+  "file": "verdicts.ts",
+  "find": "if (first !== undefined) problems.push",
+  "replace": "if (false) problems.push",
+  "expect_red": [
+   "TST-372"
+  ],
+  "why": "a second answer to the same question passes",
+  "by": "verdicts-2026-12-29"
+ },
+ {
+  "promise": "PRM-179",
+  "file": "verdicts.ts",
+  "find": ".slice(0, Math.ceil(share * rows.length))",
+  "replace": ".slice(0, Math.floor(share * rows.length))",
+  "expect_red": [
+   "TST-373"
+  ],
+  "why": "the sample rounds down and a small sheet gets no spot check",
+  "by": "verdicts-2026-12-29"
+ },
+ {
+  "promise": "PRM-180",
+  "file": "verdicts.ts",
+  "find": "return t.problems.length > 0 ? 1 : 0;",
+  "replace": "return 0;",
+  "expect_red": [
+   "TST-374"
+  ],
+  "why": "a sheet with rows that cannot be taken ends with 0",
+  "by": "verdicts-2026-12-29"
  }
 ]
