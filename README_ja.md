@@ -1,4 +1,4 @@
-<!-- source: README.md@dafc236b00b8 -->
+<!-- source: README.md@9e071ccd624d -->
 # req-tools
 
 要件 7 覧と非機能要件リストの、決まりと道具。どのシステムにも使える汎用の部分と、公開のシステムの照らしの設定を置く。
@@ -40,6 +40,7 @@
 | `systems/<名>/run.sh` | システムの木の `.vicara/ledger/` をそのまま `--ledger` で渡し、vicara の run-mutation で変異を当てる |
 | `.github/workflows/systems.yml` | 毎日、公開のシステムの main を取り出し、links.ts（amate-apple は drift.ts も）で照らす。req-tools 自身も places.ts・links.ts・drift.ts で照らす |
 | `.github/workflows/mutation.yml` | main への push のたびに `mutation-due.ts` が走らせる物を決める。最後の通しから `.vicara/ledger/mutations.json` の的の 10% 以上が変わったとき、7 日たって 1 本でも変わったとき、比べる通しが無いときは全部（通し）、それ以外は変わった的だけ、変わった的が無ければ何もしない。手で起こすと必ず通し。8 つに分けてコードを壊し、通しの後は結果を `mutation_results.json` にまとめ、`.vicara/ledger/` へ入れる PR を開く（main には書かない）。生き残りか判定できない的があれば、run は赤になる |
+| `.github/workflows/mutation-pr.yml` | main への PR のたびに、`mutation-due.ts --changed-only` が `.vicara/ledger/mutations.json` の的のうち、枝が main から分かれた後に変わったものを選び、それだけを 4 つに分けてコードを壊す。何も書かない。生き残りか判定できない的があれば、run は赤になる。的を変えない PR では何も走らない |
 | `.github/workflows/mutation-watch.yml` | 毎日。`mutation.yml` の結果の PR が 2 日以上待っていれば赤 |
 | `.github/workflows/flow-watch.yml` | 毎日。rust-idp・req-tools・amate-apple の workflow を読み、止められている、cron の物が 2 日（週 1 の物は 8 日）走っていない、main の最後の run が 1 日以上赤のまま、のどれかで赤。一覧は issue「Flow watch (req-tools)」1 つに保ち、0 件になれば閉じる |
 | `.github/workflows/placement.yml` | PR ごと・毎週月曜・手で、`placement-check.ts` を走らせる |
