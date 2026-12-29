@@ -1,0 +1,106 @@
+name: Mutation tests for a pull request
+# Runs only the mutation targets a pull request changed, so a change that makes a target's tests miss is caught before merge,
+# not on the next run on main. mutation-due.ts --changed-only lists the targets whose file, or a file of a test they name, changed
+# since the pull request left main, or that are new; it never widens to a full run, and it does not read the kept results.
+# Nothing is written: no results file and no pull request. The run is red when a listed target survives or cannot be judged.
+# A pull request that changes no target runs nothing and ends green.
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: mutation-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+env:
+  # The commit of the public vicara repository that holds the mutation runner and mutation-due.ts with --changed-only (0.65.211 or later).
+  VICARA: 948b5de730d7f1c5f6d5c507fbf04d455591032f
+jobs:
+  decide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      mode: ${{ steps.due.outputs.mode }}
+      count: ${{ steps.due.outputs.count }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          path: repo
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          repository: son-risa/vicara
+          ref: ${{ env.VICARA }}
+          path: vicara
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      # Exit code 2 means mutation-due.ts could not decide (for example it does not know the base) and wrote nothing: the run stops red.
+      - name: Decide what to run
+        id: due
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # Without pipefail, tee would hide exit code 2 and the run would end green with nothing run.
+          set -o pipefail
+          mkdir out
+          node vicara/packages/core/bin/mutation-due.ts --repo repo --changed-only --since "$BASE" --out "$PWD/out/keys.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: keys
+          path: out/keys.txt
+  shard:
+    needs: decide
+    if: ${{ needs.decide.outputs.mode == 'partial' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      # The two checkouts sit side by side, as in mutation.yml: a file added inside the target repository would be an uncommitted change.
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          path: repo
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          repository: son-risa/vicara
+          ref: ${{ env.VICARA }}
+          path: vicara
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: keys
+          path: picked
+      # Shard n takes every 4th key of the decide job's list, starting at line n. A shard with no key does nothing.
+      - name: Break the code and expect red
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -o pipefail
+          mkdir out
+          awk -v s="$SHARD" '(NR - s) % 4 == 0' picked/keys.txt > out/keys.txt
+          if [ ! -s out/keys.txt ]; then echo "shard $SHARD: no target" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          rc=0
+          node vicara/packages/core/bin/run-mutation.ts --repo repo --only-keys "$PWD/out/keys.txt" --baseline --slice -j 3 \
+            --result-json "$PWD/out/result-$SHARD.json" 2>&1 | tee "out/run-$SHARD.txt" || rc=$?
+          tail -3 "out/run-$SHARD.txt" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$rc" -gt 1 ] || [ ! -f "out/result-$SHARD.json" ]; then echo "no results (exit code $rc)"; exit 1; fi
+          # 1 means a target did not turn red.
+          if [ "$rc" -eq 1 ]; then echo "a target did not turn red"; exit 1; fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ !cancelled() }}
+        with:
+          name: shard-${{ matrix.shard }}
+          path: |
+            out/result-*.json
+            out/run-*.txt
+          if-no-files-found: ignore
