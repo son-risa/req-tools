@@ -29,7 +29,7 @@ export type Bundled = {
 
 const isObject = (x: unknown): x is Json => typeof x === "object" && x !== null && !Array.isArray(x);
 const ids = (x: unknown): string[] => (Array.isArray(x) ? x.filter((v): v is string => typeof v === "string" && v !== "") : typeof x === "string" && x !== "" ? [x] : []);
-const isActive = (p: Json) => p.state === "active" || p.state === "current";
+export const isActive = (p: Json) => p.state === "active" || p.state === "current";
 
 const readJson = (file: string): unknown => {
   try {
@@ -39,8 +39,8 @@ const readJson = (file: string): unknown => {
   }
 };
 
-/** Entries of a ledger file keyed by id; keys starting with "_" are notes. */
-const pairs = (dir: string, name: string): [string, Json][] => {
+/** Entries of a ledger file keyed by id; keys starting with "_" are notes. Shared with verdicts.ts. */
+export const pairs = (dir: string, name: string): [string, Json][] => {
   const file = join(dir, name);
   if (!existsSync(file)) return [];
   const data = readJson(file);

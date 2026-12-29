@@ -2598,5 +2598,33 @@
   "promises": [
    "PRM-176"
   ]
+ },
+ "TST-371": {
+  "name": "verdicts.test.ts > parse skips blank and # lines, and reports a row with another number of cells or an empty id, question or answer",
+  "runner": "node",
+  "promises": [
+   "PRM-177"
+  ]
+ },
+ "TST-372": {
+  "name": "verdicts.test.ts > check reports a promise not in the ledger, a retired promise, a second answer to one question and a value outside --allow",
+  "runner": "node",
+  "promises": [
+   "PRM-178"
+  ]
+ },
+ "TST-373": {
+  "name": "verdicts.test.ts > tally counts answers per question, lists rows marked low, and picks the same ceil(share × rows) sample whatever the row order",
+  "runner": "node",
+  "promises": [
+   "PRM-179"
+  ]
+ },
+ "TST-374": {
+  "name": "verdicts.test.ts > main ends with 1 when a row cannot be taken, 0 when every row can, and 2 on a bad flag, column or share or a missing ledger",
+  "runner": "node",
+  "promises": [
+   "PRM-180"
+  ]
  }
 }

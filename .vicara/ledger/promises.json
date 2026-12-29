@@ -3385,5 +3385,81 @@
    "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
   },
   "text_sha256": "c7185f3bb88ee5dc3bac9bdda5033c9250a5a5374b07847948b6bf8d97e724e2"
+ },
+ "PRM-177": {
+  "detail": "RD-177",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "verdicts.ts",
+  "from": [
+   "A-028"
+  ],
+  "check": "verdicts.test.ts > parse skips blank and # lines, and reports a row with another number of cells or an empty id, question or answer",
+  "break": "A row the reader cut short or shifted by one cell is read with the wrong answer, so a shifted sheet looks clean",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "ca937df",
+   "date": "2026-12-29",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "95aaf7ffdb3317b0c47577c4f9a2f51604ef7182d2752c5073b370ca6e5f308d"
+ },
+ "PRM-178": {
+  "detail": "RD-178",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "verdicts.ts",
+  "from": [
+   "A-028"
+  ],
+  "check": "verdicts.test.ts > check reports a promise not in the ledger, a retired promise, a second answer to one question and a value outside --allow",
+  "break": "An answer for a promise that does not exist, a retired one, two answers to one question or a made-up value passes and goes into the ledger",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "ca937df",
+   "date": "2026-12-29",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "4206c66ef034e3b1cfb0fb75a31863e3179843ace643b809d4e6dabd4fe9f9af"
+ },
+ "PRM-179": {
+  "detail": "RD-179",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "verdicts.ts",
+  "from": [
+   "A-028"
+  ],
+  "check": "verdicts.test.ts > tally counts answers per question, lists rows marked low, and picks the same ceil(share × rows) sample whatever the row order",
+  "break": "The second reader gets a smaller or a different sample on each run, so the spot check cannot be repeated or is skipped for a small sheet",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "ca937df",
+   "date": "2026-12-29",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "1164663a7aab64bf7be295365f4a91aa6f7fe2dc5215be282ea9b46a889214e7"
+ },
+ "PRM-180": {
+  "detail": "RD-180",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "verdicts.ts",
+  "from": [
+   "A-028"
+  ],
+  "check": "verdicts.test.ts > main ends with 1 when a row cannot be taken, 0 when every row can, and 2 on a bad flag, column or share or a missing ledger",
+  "break": "A sheet with rows that cannot be taken, or a run that read no ledger, ends with 0, so a script that takes the sheet on 0 takes it",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "ca937df",
+   "date": "2026-12-29",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "9b43a3ed17d0ae6b3ccc1aa56a9beadb41139935c6de5200882e67356ac5f3d8"
  }
 }
