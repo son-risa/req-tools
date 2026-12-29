@@ -840,7 +840,7 @@
     "find": "return r.missing.length && config.mode === \"fail\" ? 1 : 0;"
    },
    "parent": null,
-   "reader": "follow.ts:714"
+   "reader": "follow.ts:744"
   },
   {
    "id": "ST-048",
@@ -857,7 +857,7 @@
     "find": "const dir = config.ledger ?? \".vicara/ledger\";"
    },
    "parent": null,
-   "reader": "follow.ts:122"
+   "reader": "follow.ts:126"
   },
   {
    "id": "ST-049",
@@ -874,7 +874,7 @@
     "find": "const compiled: [FollowUnit, RegExp][] = config.units.map("
    },
    "parent": null,
-   "reader": "follow.ts:184"
+   "reader": "follow.ts:188"
   },
   {
    "id": "ST-050",
@@ -891,7 +891,7 @@
     "find": "for (const id of config.textNeedsCode ? spoke : []) {"
    },
    "parent": null,
-   "reader": "follow.ts:280"
+   "reader": "follow.ts:284"
   },
   {
    "id": "ST-051",
@@ -1047,7 +1047,24 @@
     "find": "if (config.textNeedsTarget) {"
    },
    "parent": null,
-   "reader": "follow.ts:290"
+   "reader": "follow.ts:294"
+  },
+  {
+   "id": "ST-060",
+   "name": "follow.json:textNeedsPage",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（システムの repo で設定 file を書く人）",
+   "entry": "無し（file を直して PR で入れる）",
+   "kind": "config",
+   "default": "無し（頁を見ない）",
+   "effect": "頁の道の正規表現の配列: 枝の両側で有効な約束の文（textNeedsCode と同じ意味）が変わったのに、その番号を書いた、型に当たる頁が 1 つも変わっていなければ、その約束を抜けにする（No-Change の種類は page）",
+   "reader_mark": {
+    "file": "follow.ts",
+    "find": "if (config.textNeedsPage) {"
+   },
+   "parent": null,
+   "reader": "follow.ts:308"
   }
  ],
  "SCL": {

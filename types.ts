@@ -347,6 +347,8 @@ export type FollowConfig = {
   textNeedsCode?: boolean;
   /** true: 枝の両側で有効な約束の文（textNeedsCode と同じ数え方）が変わったのに、その約束の的（mutations.json の promise がその番号の行。file の中の順は数えない）が両側で同じなら、その約束を抜けとする（名は約束の番号、No-Change の種類は target）。どちらの側にも的の無い約束は見ない。既定は false */
   textNeedsTarget?: boolean;
+  /** 頁の file の道の正規表現。枝の両側で有効な約束の文（textNeedsCode と同じ数え方）が変わったのに、その番号を書いた頁（枝の先で、どれかの型に当たる file）が 1 つも変わっていなければ、その約束を抜けとする（名は約束の番号、No-Change の種類は page）。番号を書いた頁の無い約束は見ない。どの file にも当たらない型は設定の間違い。無ければ見ない */
+  textNeedsPage?: string[];
   /** 変わった file を上から当て、最初に当てはまった 1 つだけを使う */
   units: FollowUnit[];
 };

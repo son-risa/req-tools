@@ -282,6 +282,53 @@ test("follow: with textNeedsTarget, a promise whose words changed needs its targ
   assert.doesNotThrow(() => checkFollowConfig({ mode: "fail", textNeedsTarget: false, units: [{ code: "^src/", name: "s", needs: { promise: { by: "any" } } }] }, "f.json"));
 });
 
+test("follow: with textNeedsPage, a promise whose words changed needs a page that writes its number to change too", () => {
+  const c: FollowConfig = { ...config({ promise: { by: "targets" } }), textNeedsPage: ["^docs/.+\\.md$"] };
+  const pages = { "docs/a.md": "see PRM-2 and PRM-12", "docs/a_ja.md": "PRM-2 を見る", "docs/b.md": "PRM-1 only", "notes.md": "PRM-2", "docs/c.md": "rust-idp:PRM-2" };
+  const files = Object.keys({ ...BASE, ...pages });
+  const look = (changed: string[], head: Record<string, unknown>, messages = "", base: Record<string, unknown> = {}) =>
+    follow(c, changed, (side, path) => {
+      const v = (side === "head" ? { ...BASE, ...pages, ...head } : { ...BASE, ...pages, ...base })[path];
+      return v === undefined || v === null ? null : typeof v === "string" ? v : JSON.stringify(v);
+    }, messages, files);
+  const names = (r: ReturnType<typeof follow>) => [...r.missing.map((m) => `${m.name}: ${m.needs.join(" ")}`), ...r.excused.map((e) => `- ${e}`)];
+  const moved = promises({ "PRM-2": card("two, now longer") });
+  // only the pages that fit the pattern and write the number, PRM-12 not counted as PRM-2's / 型に当たり番号を書いた頁だけ。PRM-12 は PRM-2 と数えない
+  assert.deepEqual(names(look([P], moved)), ["PRM-2: page"]);
+  assert.deepEqual(look([P], moved).missing[0]!.files, ["docs/a.md", "docs/a_ja.md"]);
+  assert.match(followLines(look([P], moved)), /^✗ PRM-2: the promise changed, but no page that writes its number did \(docs\/a\.md, docs\/a_ja\.md\)/mu);
+  // one of them changed is enough / 1 つ変われば足りる
+  assert.deepEqual(names(look([P, "docs/a_ja.md"], { ...moved, "docs/a_ja.md": "PRM-2 を見る、長く" })), []);
+  // a page outside the pattern does not count / 型の外の頁は数えない
+  assert.deepEqual(names(look([P, "notes.md"], moved)), ["PRM-2: page"]);
+  // a promise no page writes is not looked at; nor one only added or retired / 頁に番号の無い約束は見ない。足した・引退しただけの約束も
+  assert.deepEqual(names(look([P], promises({ "PRM-3": card("three, more", { module: "b" }) }))), []);
+  assert.deepEqual(names(look([P], promises({ "PRM-2": card("two", { state: "retired" }) }))), []);
+  // the words in a detail row count too / detail の行の文も数える
+  const D = "data/details.json";
+  const detailed = promises({ "PRM-2": card("two", { detail: "RD-2" }) });
+  const rowsBase = { ...detailed, [D]: { RD: [{ id: "RD-2", en: "two", ja: "に" }] } };
+  const rowsHead = { ...detailed, [D]: { RD: [{ id: "RD-2", en: "two", ja: "に、長く" }] } };
+  assert.deepEqual(names(look([D], rowsHead, "", rowsBase)), ["PRM-2: page"]);
+  // a No-Change line with page or all excuses it; code does not / page か all の No-Change で通る。code では通らない
+  const why = "the pages say nothing the change touched";
+  assert.deepEqual(names(look([P], moved, `No-Change: PRM-2 page: ${why}`)), [`- PRM-2 page: ${why}`]);
+  assert.deepEqual(names(look([P], moved, `No-Change: PRM-2 all: ${why}`)), [`- PRM-2 page: ${why}`]);
+  assert.deepEqual(names(look([P], moved, `No-Change: PRM-2 code: ${why}`)), ["PRM-2: page"]);
+  // off unless asked, and with the other checks it adds its own line / 頼まなければ見ない。ほかの確かめと一緒なら、自分の行を足す
+  assert.deepEqual(run(config({ promise: { by: "targets" } }), [P], moved), []);
+  const both = follow({ ...c, textNeedsCode: true }, [P], (side, path) => {
+    const v = { ...BASE, ...pages, ...(side === "head" ? promises({ "PRM-1": card("one, now longer", { module: "a" }) }) : {}) }[path];
+    return v === undefined ? null : typeof v === "string" ? v : JSON.stringify(v);
+  }, "", files);
+  assert.deepEqual(names(both), ["PRM-1: code", "PRM-1: page"]);
+  // PRM-12 in docs/a.md is not PRM-1 / docs/a.md の PRM-12 は PRM-1 ではない
+  assert.deepEqual(both.missing.find((m) => m.needs[0] === "page")!.files, ["docs/b.md"]);
+  assert.throws(() => checkFollowConfig({ mode: "fail", textNeedsPage: [], units: [{ code: "^src/", name: "s", needs: { promise: { by: "any" } } }] }, "f.json"), /textNeedsPage/u);
+  assert.throws(() => checkFollowConfig({ mode: "fail", textNeedsPage: ["("], units: [{ code: "^src/", name: "s", needs: { promise: { by: "any" } } }] }, "f.json"), /textNeedsPage/u);
+  assert.doesNotThrow(() => checkFollowConfig({ mode: "fail", textNeedsPage: ["\\.md$"], units: [{ code: "^src/", name: "s", needs: { promise: { by: "any" } } }] }, "f.json"));
+});
+
 test("follow: with textNeedsCode, a row whose en changed while its ja stayed is a stale translation", () => {
   const c: FollowConfig = { ...config({ promise: { by: "targets" } }), textNeedsCode: true };
   const R = "requirements/details.json";
@@ -503,10 +550,13 @@ test("drift.ts --pr: 1 when the code changed alone, 0 in list mode or with a rea
     git("init", "-q", "-b", "main");
     put("src/a.ts", "1");
     for (const f of [P, M]) put(f, JSON.stringify(BASE[f]));
+    put("pages/p.md", "PRM-2 says two");
+    put("pages.json", JSON.stringify({ ...JSON.parse(settings("list")), textNeedsPage: ["^pages/"] }));
     put(".vicara/follow.json", settings("fail"));
     put("list.json", settings("list"));
     put("idle.json", settings("fail", "^source/"));
     put("idle-page.json", settings("fail", "^src/", { ifFile: "doc/a.md" }));
+    put("idle-text.json", JSON.stringify({ ...JSON.parse(settings("fail")), textNeedsPage: ["^src/", "^docs/"] }));
     git("add", "."); git("commit", "-qm", "base"); git("checkout", "-qb", "work");
     assert.equal(pr().code, 0);
     put("src/a.ts", "2"); git("commit", "-qam", "change");
@@ -522,6 +572,11 @@ test("drift.ts --pr: 1 when the code changed alone, 0 in list mode or with a rea
     const idlePage = pr("--config", "idle-page.json");
     assert.equal(idlePage.code, 2);
     assert.match(idlePage.out, /doc\/a\.md/u);
+    // a page pattern that fits no file in the head / 先の木のどの file にも当たらない頁の型
+    const idleText = pr("--config", "idle-text.json");
+    assert.equal(idleText.code, 2);
+    assert.match(idleText.out, /textNeedsPage.*\^docs\//u);
+    assert.doesNotMatch(idleText.out, /\^src\//u);
     assert.equal(pr("--config", "gone.json").code, 2);
     assert.equal(pr("--root", join(d, "src")).code, 2);
     assert.equal(pr("--pr", "no-such-branch").code, 2);
@@ -530,6 +585,11 @@ test("drift.ts --pr: 1 when the code changed alone, 0 in list mode or with a rea
     const excused = pr();
     assert.equal(excused.code, 0);
     assert.match(excused.out, /^- No-Change src\/a\.ts promise: renamed a local variable$/mu);
+    // the pages in the head of the branch are read / 枝の先の頁を読む
+    put(P, JSON.stringify((promises({ "PRM-2": card("two, now longer", { module: "a" }) }) as Record<string, unknown>)[P])); git("commit", "-qam", "words");
+    const paged = pr("--config", "pages.json");
+    assert.equal(paged.code, 0);
+    assert.match(paged.out, /^✗ PRM-2: the promise changed, but no page that writes its number did \(pages\/p\.md\)/mu);
     put(M, "{}"); git("commit", "-qam", "a ledger of another form");
     assert.equal(pr().code, 2);
   } finally { rmSync(d, { recursive: true, force: true }); }
