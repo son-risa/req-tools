@@ -1,4 +1,4 @@
-<!-- source: placement.md@18939637065c -->
+<!-- source: placement.md@e580c9af5d9e -->
 # 要件・約束・文書の置き場と結び
 
 この文書は、システムの要件・約束・文書を、どの repo に、どの形で置くかの決まりです。要件化・約束化・ドキュメント化の手順と雛形はこの repo（req-tools）に置き、この決まりはそのすべてにかかります。置き場は 2026-12-10 の決め（台帳は各システムの repo に置いて公開する）に合わせた。
@@ -10,7 +10,7 @@
 <!-- gen:placement -->
 | 置くもの | 置き場 | 公開 |
 |---|---|---|
-| 変異試験の仕組み（器・点検） | vicara（son-risa/vicara。台帳は各システムの repo から読む）。req-tools の `mutation/` に写しが在り、repo ごとにそちらへ切り替え、vicara の側は最後に消す | 公開 |
+| 変異試験の仕組み（器・点検） | req-tools の `mutation/`（台帳は各システムの repo から読む）。vicara（son-risa/vicara）は 2026-12-30 に自分の入口を消した。一部の部品の写しは 2027-01-31 まで `packages/core/` に残る | 公開 |
 | 要件化・約束化・ドキュメント化の仕組み（手順・道具・雛形・何を書くか・システム間の関連の書き方） | req-tools の頭（`rules/`・`build.ts`・`links.ts`・`drift.ts`・`nf-sort.ts` など） | 公開 |
 | 要件化・約束化・変異試験の手順を AI に渡す作法（Claude Code の req-tools プラグイン） | req-tools の `skills/<名>/SKILL.md`。プラグインの設定は `.claude-plugin/`（maynae と vicara から順に移す） | 公開 |
 | 照らしの設定と、台帳とシステムの木の照らし（毎日の CI） | req-tools の `systems/<システム>/` と `.github/workflows/` | 公開 |
