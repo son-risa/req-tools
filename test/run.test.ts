@@ -31,12 +31,11 @@ test("run.sh passes the tracked ledger itself to run-mutation and does not write
       writeFileSync(join(ledger, "tests.json"), "{}");
       mkdirSync(join(wt, details, ".."), { recursive: true });
       writeFileSync(join(wt, details), JSON.stringify({ RD: [{ id: "RD-1", ja: "文の原本" }] }));
-      const vicara = join(dir, "vicara");
-      mkdirSync(join(vicara, "packages/core/bin"), { recursive: true });
-      writeFileSync(join(vicara, "packages/core/bin/run-mutation.ts"), fake);
+      const runner = join(dir, "run-mutation.ts");
+      writeFileSync(runner, fake);
       const seen = join(dir, "seen.json");
       execFileSync("bash", [`systems/${name}/run.sh`, wt, "--baseline"], {
-        env: { ...process.env, VICARA_DIR: vicara, SEEN: seen, CARGO_TARGET_DIR: join(dir, "target") },
+        env: { ...process.env, RUN_MUTATION: runner, SEEN: seen, CARGO_TARGET_DIR: join(dir, "target") },
       });
       assert.equal(JSON.parse(readFileSync(seen, "utf8")).dir, ".vicara/ledger", name);
       assert.equal(readFileSync(join(ledger, "promises.json"), "utf8"), cards, name);

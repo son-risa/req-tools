@@ -761,7 +761,7 @@
      "at_mark": [
       {
        "file": "systems/rust-idp/run.sh",
-       "find": "node \"$vicara/packages/core/bin/run-mutation.ts\""
+       "find": "node \"$run_mutation\""
       }
      ],
      "show": [],
@@ -782,7 +782,7 @@
      "at_mark": [
       {
        "file": "systems/amate-apple/run.sh",
-       "find": "node \"$vicara/packages/core/bin/run-mutation.ts\""
+       "find": "node \"$run_mutation\""
       }
      ],
      "show": [],
@@ -803,7 +803,7 @@
      "at_mark": [
       {
        "file": "systems/req-tools/run.sh",
-       "find": "node \"$vicara/packages/core/bin/run-mutation.ts\""
+       "find": "node \"$run_mutation\""
       }
      ],
      "show": [],

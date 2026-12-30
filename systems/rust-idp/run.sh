@@ -9,7 +9,7 @@ set -euo pipefail
 [ $# -ge 1 ] || { echo "使い方: $0 <rust-idp の作業木> [run-mutation の引数 …]" >&2; exit 2; }
 wt=$(cd "$1" && pwd); shift
 [ -f "$wt/.vicara/ledger/promises.json" ] || { echo "作業木に台帳が無い: $wt/.vicara/ledger" >&2; exit 2; }
-vicara=${VICARA_DIR:-$HOME/.claude/plugins/local/vicara}
+run_mutation=${RUN_MUTATION:-$(cd "$(dirname "$0")/../.." && pwd)/mutation/bin/run-mutation.ts}
 # run-mutation が作る作業木の写しごとに依存の crate を作り直さないよう、target は作業木の外で使い回す。
 export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-$(dirname "$wt")/$(basename "$wt")-cargo-target}
-node "$vicara/packages/core/bin/run-mutation.ts" --repo "$wt" --ledger .vicara/ledger "$@"
+node "$run_mutation" --repo "$wt" --ledger .vicara/ledger "$@"

@@ -9,6 +9,6 @@ set -euo pipefail
 [ $# -ge 1 ] || { echo "使い方: $0 <req-tools の木> [run-mutation の引数 …]" >&2; exit 2; }
 wt=$(cd "$1" && pwd); shift
 [ -f "$wt/.vicara/ledger/promises.json" ] || { echo "木に台帳が無い: $wt/.vicara/ledger" >&2; exit 2; }
-vicara=${VICARA_DIR:-$HOME/.claude/plugins/local/vicara}
+run_mutation=${RUN_MUTATION:-$(cd "$(dirname "$0")/../.." && pwd)/mutation/bin/run-mutation.ts}
 [ -z "${RATCHET_KEEP_RUNS:-}" ] || export MAYNAE_STATE_DIR="$RATCHET_KEEP_RUNS"
-node "$vicara/packages/core/bin/run-mutation.ts" --repo "$wt" --ledger .vicara/ledger "$@"
+node "$run_mutation" --repo "$wt" --ledger .vicara/ledger "$@"

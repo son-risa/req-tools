@@ -119,12 +119,12 @@
   {
    "id": "XO-007",
    "system": "X-04",
-   "system_name": "vicara の run-mutation",
+   "system_name": "この repo の run-mutation",
    "object": "変異の走行",
    "verb": "送る",
    "tool_mark": {
     "file": "systems/rust-idp/run.sh",
-    "find": "node \"$vicara/packages/core/bin/run-mutation.ts\""
+    "find": "node \"$run_mutation\""
    },
    "gate": "木に台帳が無ければ 2 で止める",
    "external_gate": "なし（手元の process）",

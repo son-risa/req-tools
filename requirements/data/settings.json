@@ -536,17 +536,17 @@
   },
   {
    "id": "ST-032",
-   "name": "VICARA_DIR",
+   "name": "RUN_MUTATION",
    "place": "環境",
    "scope": "配備全体",
    "who": "運用者（命令を打つ人）",
    "entry": "環境変数",
    "kind": "config",
-   "default": "~/.claude/plugins/local/vicara",
-   "effect": "run.sh が呼ぶ vicara の run-mutation の在りか",
+   "default": "この repo の mutation/bin/run-mutation.ts",
+   "effect": "run.sh が呼ぶ run-mutation の在りか",
    "reader_mark": {
     "file": "systems/rust-idp/run.sh",
-    "find": "vicara=${VICARA_DIR:-$HOME/.claude/plugins/local/vicara}"
+    "find": "run_mutation=${RUN_MUTATION:-"
    },
    "parent": null,
    "ext": [
@@ -1333,7 +1333,7 @@
  "SP": [
   {
    "names": [
-    "VICARA_DIR"
+    "RUN_MUTATION"
    ],
    "how": "systems/rust-idp/run.sh・systems/amate-apple/run.sh・systems/req-tools/run.sh の 3 つが同じ既定で読む"
   },

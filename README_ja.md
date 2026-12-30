@@ -1,4 +1,4 @@
-<!-- source: README.md@7ca66f0dea62 -->
+<!-- source: README.md@ff8de321e4ee -->
 # req-tools
 
 要件 7 覧と非機能要件リストの、決まりと道具。どのシステムにも使える汎用の部分と、公開のシステムの照らしの設定を置く。
@@ -37,7 +37,7 @@
 | `entries.ts` | 命令ではない。`npm test`（`test/entries.test.ts`）がこれで、`requirements/inventory.sh` の 1 節の入口（命令・台本の sh・workflow の job）がどれも `requirements/routes.md` に道を持つか、`requirements/data/rows.json` の `outside` に理由を持つかを確かめる。どちらも無い新しい道具・台本・job は名指しされ、CI が赤になる |
 | `systems/<名>/links.json` | links.ts のシステムごとの設定（いまは rust-idp・amate-apple と、req-tools 自身） |
 | `systems/<名>/drift.json` | drift.ts のシステムごとの設定。7 覧の file・要件詳細・経路は、`links` で指す links.json から読む |
-| `systems/<名>/run.sh` | システムの木の `.vicara/ledger/` をそのまま `--ledger` で渡し、vicara の run-mutation で変異を当てる |
+| `systems/<名>/run.sh` | システムの木の `.vicara/ledger/` をそのまま `--ledger` で渡し、この repo の run-mutation で変異を当てる |
 | `.github/workflows/systems.yml` | 毎日、公開のシステムの main を取り出し、links.ts（amate-apple は drift.ts も）で照らす。req-tools 自身も places.ts・links.ts・drift.ts で照らす |
 | `.github/workflows/mutation.yml` | main への push のたびに `mutation-due.ts` が走らせる物を決める。最後の通しから `.vicara/ledger/mutations.json` の的の 10% 以上が変わったとき、7 日たって 1 本でも変わったとき、比べる通しが無いときは全部（通し）、それ以外は変わった的だけ、変わった的が無ければ何もしない。手で起こすと必ず通し。8 つに分けてコードを壊し、通しの後は結果を `mutation_results.json` にまとめ、`.vicara/ledger/` へ入れる PR を開く（main には書かない）。生き残りか判定できない的があれば、run は赤になる |
 | `.github/workflows/mutation-pr.yml` | main への PR のたびに、`mutation-due.ts --changed-only` が `.vicara/ledger/mutations.json` の的のうち、枝が main から分かれた後に変わったものを選び、それだけを 4 つに分けてコードを壊す。何も書かない。生き残りか判定できない的があれば、run は赤になる。的を変えない PR では何も走らない |
@@ -155,7 +155,7 @@ systems/rust-idp/run.sh <rust-idp の作業木> [run-mutation の引数 …]
 systems/amate-apple/run.sh <amate-apple の木> [run-mutation の引数 …]
 ```
 
-vicara の道は `VICARA_DIR`（無ければ `~/.claude/plugins/local/vicara`）。台帳は木の `.vicara/ledger/` をそのまま run-mutation に `--ledger` で渡し、書き換えない。有効な約束は文（`text`）を持たず、run-mutation は `detail`（RD-n）だけの札を通す（vicara #408 から）。runners.json の `cmd` は、各システムの repo の `.vicara/` の script を指す。
+run.sh はこの repo の `mutation/bin/run-mutation.ts` を呼ぶ。別の写しを使うときだけ `RUN_MUTATION` を置く。台帳は木の `.vicara/ledger/` をそのまま run-mutation に `--ledger` で渡し、書き換えない。有効な約束は文（`text`）を持たず、run-mutation は `detail`（RD-n）だけの札を通す（vicara #408 から）。runners.json の `cmd` は、各システムの repo の `.vicara/` の script を指す。
 
 ## 変異試験の道具
 

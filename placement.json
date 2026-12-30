@@ -3,9 +3,9 @@
   "rows": [
     {
       "what": { "en": "The mutation testing machinery (harness and checks)", "ja": "変異試験の仕組み（器・点検）" },
-      "where": { "en": "vicara (son-risa/vicara; it reads the ledger from each system's repo). req-tools holds a copy in `mutation/`; the repos move to it one at a time, and vicara's copy goes last", "ja": "vicara（son-risa/vicara。台帳は各システムの repo から読む）。req-tools の `mutation/` に写しが在り、repo ごとにそちらへ切り替え、vicara の側は最後に消す" },
+      "where": { "en": "req-tools' `mutation/` (it reads the ledger from each system's repo). vicara (son-risa/vicara) removed its own entry points on 2026-12-30; it still keeps copies of some parts in `packages/core/` until 2027-01-31", "ja": "req-tools の `mutation/`（台帳は各システムの repo から読む）。vicara（son-risa/vicara）は 2026-12-30 に自分の入口を消した。一部の部品の写しは 2027-01-31 まで `packages/core/` に残る" },
       "public": { "en": "Public", "ja": "公開" },
-      "checks": [{ "repo": "son-risa/vicara", "visibility": "public", "paths": ["packages/core/bin/run-mutation.ts"] }]
+      "checks": [{ "repo": "son-risa/req-tools", "visibility": "public", "paths": ["mutation/bin/run-mutation.ts"] }]
     },
     {
       "what": { "en": "The machinery for turning systems into requirements, promises and documents (procedures, tools, templates, what to write, how to write links between systems)", "ja": "要件化・約束化・ドキュメント化の仕組み（手順・道具・雛形・何を書くか・システム間の関連の書き方）" },

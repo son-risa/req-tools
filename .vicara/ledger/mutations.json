@@ -233,8 +233,8 @@
  {
   "promise": "PRM-23",
   "file": "systems/req-tools/run.sh",
-  "find": "node \"$vicara/packages/core/bin/run-mutation.ts\"",
-  "replace": "echo >> \"$wt/.vicara/ledger/promises.json\"; node \"$vicara/packages/core/bin/run-mutation.ts\"",
+  "find": "node \"$run_mutation\"",
+  "replace": "echo >> \"$wt/.vicara/ledger/promises.json\"; node \"$run_mutation\"",
   "expect_red": [
    "TST-33"
   ],
