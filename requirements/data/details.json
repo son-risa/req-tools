@@ -1584,8 +1584,8 @@
    "from": [
     "A-024"
    ],
-   "en": "Every known-answer target of mutation/data/anchors.json is listed in mutation/data/anchors-ledger.json with its answer and a fingerprint of what decides the answer (the change, its checks, their runners and the fake files); a target that was removed, answers differently, has other content or is not listed is reported by name, and an empty list is reported",
-   "ja": "mutation/data/anchors.json の答えの決まった的は、どれも mutation/data/anchors-ledger.json に、答えと、答えを決める中身（変異・狙う検査・走らせ役・作り物の file）の指紋つきで載っている。外された的・答えの変わった的・中身の変わった的・載っていない的を名で知らせ、一覧が空でも知らせる"
+   "en": "Every known-answer target of mutation/data/anchors.json is listed in mutation/data/anchors-ledger.json with its answer and a fingerprint of what decides the answer (the change, its checks, their runners and the fake files); a target that was removed, answers differently, has other content, is not listed or has its name used twice is reported by name, and an empty list is reported",
+   "ja": "mutation/data/anchors.json の答えの決まった的は、どれも mutation/data/anchors-ledger.json に、答えと、答えを決める中身（変異・狙う検査・走らせ役・作り物の file）の指紋つきで載っている。外された的・答えの変わった的・中身の変わった的・載っていない的・同じ名が 2 度在る的を名で知らせ、一覧が空でも知らせる"
   }
  ]
 }

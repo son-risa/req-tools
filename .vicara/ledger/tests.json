@@ -2741,7 +2741,7 @@
   ]
  },
  "TST-394": {
-  "name": "mutation/anchors-ledger.test.ts > changing what decides a target's answer (its runner or its fake file) is reported for that target only",
+  "name": "mutation/anchors-ledger.test.ts > changing what decides a target's answer (its runner or its fake file) is reported for the targets that use it",
   "runner": "mutation",
   "promises": [
    "PRM-193"

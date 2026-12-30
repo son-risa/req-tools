@@ -10,7 +10,7 @@ const rows = (JSON.parse(readFileSync(join(import.meta.dirname, "..", "data", "a
 
 test("the known-answer targets agree with their ledger", () => {
   assert.deepEqual(againstLedger(rows, loadAnchors()), []);
-  assert.ok(rows.length >= 12, String(rows.length));
+  assert.ok(loadAnchors().anchors.length >= 12, String(loadAnchors().anchors.length));
 });
 
 test("removing a known-answer target, changing its answer or leaving it out of the ledger is reported, and so is an empty ledger", () => {
@@ -19,9 +19,11 @@ test("removing a known-answer target, changing its answer or leaving it out of t
   assert.deepEqual(againstLedger(rows, { ...set, anchors: set.anchors.map((a) => (a === second ? { ...a, want: "died" } : a)) }), [`${second.id}: answer ${second.want} -> died`]);
   assert.deepEqual(againstLedger(rows.slice(1), set), [`${first.id}: not in the ledger`]);
   assert.deepEqual(againstLedger([], set), ["the anchor ledger is empty"]);
+  assert.deepEqual(againstLedger(rows, { ...set, anchors: [...set.anchors, { ...second, id: first.id }] }), [`${first.id}: listed twice in the targets`]);
+  assert.deepEqual(againstLedger([...rows, rows[0]], set), [`${first.id}: listed twice in the ledger`]);
 });
 
-test("changing what decides a target's answer (its runner or its fake file) is reported for that target only", () => {
+test("changing what decides a target's answer (its runner or its fake file) is reported for the targets that use it", () => {
   const moved = structuredClone(loadAnchors());
   const at = moved.anchors.find((a) => a.id === "contract-must-red")!;
   assert.notDeepEqual(at.mutation.expect_red, ["TST-1"]);

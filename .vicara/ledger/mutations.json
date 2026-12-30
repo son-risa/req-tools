@@ -6872,5 +6872,27 @@
   ],
   "why": "a target that is not in the ledger can later be weakened unseen",
   "by": "anchor-ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-193",
+  "file": "mutation/src/anchors.ts",
+  "find": "ids.filter((x, i) => ids.indexOf(x) !== i)",
+  "replace": "ids.filter(() => false)",
+  "expect_red": [
+   "TST-393"
+  ],
+  "why": "a second target under a listed name is not compared, so it can say anything",
+  "by": "anchor-ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-193",
+  "file": "mutation/src/anchors.ts",
+  "find": "[\"ledger\", rows.map((r) => r.id)]",
+  "replace": "[\"ledger\", [] as string[]]",
+  "expect_red": [
+   "TST-393"
+  ],
+  "why": "a ledger row copied over another hides a target that was removed",
+  "by": "anchor-ledger-2026-12-30"
  }
 ]
