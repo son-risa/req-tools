@@ -3,7 +3,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cardProblems, changeProblems, weakened } from "../src/promises.ts";
-import { problems } from "../src/target.ts";
 
 const origin = { repo: "ratchet", commit: "4f7e540", date: "2026-10-08", subject: "x" };
 const card = (extra: Record<string, unknown> = {}) => ({ text: "秘密の file を読む命令は止める", state: "active", kind: "own", source: "failure", origin, ...extra });
@@ -128,11 +127,6 @@ test("弱める変わり方を挙げる（門が許しの語を求める相手�
   const b = ledger({ "PRM-1": card(), "PRM-2": card({ kind: "dual" }), "PRM-3": card() });
   const a = ledger({ "PRM-1": card({ state: "held" }), "PRM-2": card({ kind: "own" }), "PRM-4": card() });
   assert.deepEqual(weakened(b, a).sort(), ["PRM-1", "PRM-2", "PRM-3"]);
-});
-
-test("宣言の台帳: _schema 2 の約束はカードの決まりで見る（宣言の食い違いに出る）", () => {
-  const decl = { target: { name: "t" }, runners: {}, tests: {}, mutations: [], promises: ledger({ "PRM-1": card({ state: "ok" }) }) };
-  assert.ok(problems(decl as never).some((p) => p.includes("PRM-1")));
 });
 
 test("変わり方: _schema を消しても決まりは外れない（2 から下げること自体を名指し、前の版が 2 なら当て続ける）", () => {

@@ -166,3 +166,12 @@ test("台帳の置き場の名前（12-10 から .vicara/ledger）: 新しい名
   mkdirSync(join(o, LEDGER_DIR_DEFAULT));
   assert.equal(ledgerDirIn(o), LEDGER_DIR_DEFAULT, "古い名前だけなら古い名前");
 });
+
+const origin = { repo: "ratchet", commit: "4f7e540", date: "2026-10-08", subject: "x" };
+const card = (extra: Record<string, unknown> = {}) => ({ text: "秘密の file を読む命令は止める", state: "active", kind: "own", source: "failure", origin, ...extra });
+const ledger = (cards: Record<string, unknown>) => ({ _schema: 2, ...cards });
+
+test("宣言の台帳: _schema 2 の約束はカードの決まりで見る（宣言の食い違いに出る）", () => {
+  const decl = { target: { name: "t" }, runners: {}, tests: {}, mutations: [], promises: ledger({ "PRM-1": card({ state: "ok" }) }) };
+  assert.ok(problems(decl as never).some((p) => p.includes("PRM-1")));
+});
