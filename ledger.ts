@@ -463,8 +463,8 @@ const testSpan = (code: string, bare: string, at: number, length: number, lang: 
   return end < 0 ? undefined : [open, end + 1];
 };
 
-/** The top-level definitions of the function `name` in a file, as [index of the name, index after the closing "}" or the end of the expression body]: `function name` (or fn, func) at the start of a line, with export, async, pub and the like before it, and in TypeScript and JavaScript `const|let|var name = (...) => ...` or `= function ...` at the start of a line. A definition indented, inside another block, or in a form not listed is not found. An arrow with no braces reads to the first ";" or line break outside brackets. */
-const definitions = (code: string, bare: string, name: string, lang: string): [number, number][] => {
+/** The top-level definitions of the function `name` in a file, as [index of the name, index after the closing "}" or the end of the expression body]: `function name` (or fn, func) at the start of a line, with export, async, pub and the like before it, and in TypeScript and JavaScript `const|let|var name = (...) => ...` or `= function ...` at the start of a line. A definition indented, inside another block, or in a form not listed is not found. An arrow with no braces reads to the first ";" or line break outside brackets, so it may stop short of a body that goes on over lines; with `bracedOnly` such an arrow is not a definition at all. */
+const definitions = (code: string, bare: string, name: string, lang: string, bracedOnly = false): [number, number][] => {
   const out: [number, number][] = [];
   const id = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const fn = new RegExp(`^(?:(?:export|default|async|pub(?:\\([^)]*\\))?|public|private)\\s+)*(?:function\\*?|fn|func)\\s+${id}(?![\\w$])`, "gm");
@@ -497,6 +497,7 @@ const definitions = (code: string, bare: string, name: string, lang: string): [n
       }
       while (i < bare.length && /\s/.test(bare[i])) i++;
       if (bare[i] === "{") end = closing(bare, i) + 1;
+      else if (bracedOnly) continue;
       else {
         let depth = 0;
         let j = i;
@@ -516,11 +517,11 @@ const definitions = (code: string, bare: string, name: string, lang: string): [n
   return out;
 };
 
-/** The text a {"block", "sha256"} pin hashes, or undefined when the block is not found exactly once. `block` is the name of a function (a definition `definitions` reads) or a test title (a whole string that is the first argument of a call, as `testSpan` reads it, or a word after fn, func or function). The text is read from the original file, comments and strings as written: from the start of the line that holds the name (so `export async function` or `test(` before it is included, and indentation too) to the closing "}" of the function, or ")" of the test's call, inclusive; "\r\n" is read as "\n". Nothing after that character is hashed, and a name found twice (a definition and a test, or two tests) gives undefined. A file whose text the masks cannot read gives undefined. */
+/** The text a {"block", "sha256"} pin hashes, or undefined when the block is not found exactly once. `block` is the name of a function (a definition `definitions` reads, with a braced body: an arrow without braces is not a block) or a test title (a whole string that is the first argument of a call, as `testSpan` reads it, or a word after fn, func or function). The text is read from the original file, comments and strings as written: from the start of the line that holds the name (so `export async function` or `test(` before it is included, and indentation too) to the closing "}" of the function, or ")" of the test's call, inclusive; "\r\n" is read as "\n". Nothing after that character is hashed, and a name found twice (a definition and a test, or two tests) gives undefined. A file whose text the masks cannot read gives undefined. */
 const blockText = (text: string, block: string, lang: string): string | undefined => {
   const { code, bare, odd } = masks(text, lang);
   if (odd !== undefined) return undefined;
-  const found: [number, number][] = definitions(code, bare, block, lang);
+  const found: [number, number][] = definitions(code, bare, block, lang, true);
   for (let i = code.indexOf(block); i >= 0; i = code.indexOf(block, i + 1)) {
     const span = testSpan(code, bare, i, block.length, lang);
     if (span !== undefined && !found.some(([at]) => at === i)) found.push([i, span[1]]);
@@ -530,7 +531,7 @@ const blockText = (text: string, block: string, lang: string): string | undefine
   return text.slice(text.lastIndexOf("\n", at - 1) + 1, end).replace(/\r\n/g, "\n");
 };
 
-/** Why the machine cannot confirm `name` in `text` as an entrance test, or undefined when it can. Comments are blanked first, so a title or an entrance in a comment counts for nothing. Only the test's own text is searched: an entrance reached through a helper function counts for ONE hop only: when the test calls a function that is defined once, at the top level of the same file (see `definitions`), and the helper's own body holds the entrance call, the test is proven. The helper's body is read with the same masks (comments blanked, string insides blanked for the call, `with` read from the code) and is searched alone, so the test's own text cannot supply the `with` of a call in the helper or the other way round. A helper reached through another helper, one defined in another file, one that is a method ("o.h()") or defined more than once, does not count. The call is searched with the insides of strings blanked, so a string that only spells a call counts for nothing; what the call carries (`with`) may be inside a string, such as a header name. */
+/** Why the machine cannot confirm `name` in `text` as an entrance test, or undefined when it can. Comments are blanked first, so a title or an entrance in a comment counts for nothing. Only the test's own text is searched: an entrance reached through a helper function counts for ONE hop only: when the test calls a function that is defined once, at the top level of the same file (see `definitions`), and the helper's own body holds the entrance call, the test is proven. The helper's body is read with the same masks (comments blanked, string insides blanked for the call, `with` read from the code) and is searched alone, so the test's own text cannot supply the `with` of a call in the helper or the other way round. The machine does not know whether the call inside the helper runs (a closure in it that is never called still counts), as in the direct check. A helper reached through another helper, one defined in another file, one that is a method ("o.h()") or defined more than once, does not count. The call is searched with the insides of strings blanked, so a string that only spells a call counts for nothing; what the call carries (`with`) may be inside a string, such as a header name. */
 const unproven = (text: string, name: string, ways: Entrance[], lang: string): string | undefined => {
   const { code, bare, odd } = masks(text, lang);
   if (odd !== undefined) return `the file has ${odd}, which the machine cannot read`;

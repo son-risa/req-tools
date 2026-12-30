@@ -384,6 +384,19 @@ test("an Upstream behavior unchanged no_entry may pin one named function or test
     assert.deepEqual(countLedger(r.dir).noEntryUpstreamChanged, ["PRM-1: up/s.ts: changed", "PRM-3: up/s.ts: changed", "PRM-4: up/s.ts: missing", "PRM-8: up/s.ts: changed", "PRM-9: up/gone.ts: missing"]);
     writeFileSync(join(r.base, "up/s.ts"), src("one();").replace(/\n/g, "\r\n"));
     assert.ok(!countLedger(r.dir).noEntryUpstreamChanged.some((s: string) => s.startsWith("PRM-1:") || s.startsWith("PRM-2:")), "CRLF does not change a block's hash");
+    // An arrow without braces is not a block, whatever its second line says.
+    for (const body of ["const f = (x) => x\n  .map((y) => y + 1);", "const f = (x) => x ? 1\n  : 2;", "const f = (x) => x &&\n  y();"]) {
+      writeFileSync(join(r.base, "up/s.ts"), `${body}\n`);
+      const arrow = repo(["t/b.test.ts"], {
+        "promises.json": { "PRM-1": { state: "active", en: "arrow block", ja: "あ", no_entry: why({ "up/s.ts": { block: "f", sha256: sha(body.split("\n")[0]) } }) } },
+        "tests.json": { "TST-1": { file: "t/b.test.ts", promises: ["PRM-1"] } },
+        "test-index.json": { "t/b.test.ts": { kind: "B" } },
+      });
+      mkdirSync(join(arrow.base, "up"));
+      writeFileSync(join(arrow.base, "up/s.ts"), `${body}\n`);
+      assert.deepEqual(countLedger(arrow.dir).noEntryUpstreamChanged, ["PRM-1: up/s.ts: missing"], body);
+      arrow.done();
+    }
     writeFileSync(join(r.base, "up/s.ts"), src("function login() {}"));
     assert.ok(countLedger(r.dir).noEntryUpstreamChanged.includes("PRM-1: up/s.ts: missing"), "a name found twice is missing");
   } finally {
