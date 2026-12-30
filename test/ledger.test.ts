@@ -397,8 +397,104 @@ test("an Upstream behavior unchanged no_entry may pin one named function or test
       assert.deepEqual(countLedger(arrow.dir).noEntryUpstreamChanged, ["PRM-1: up/s.ts: missing"], body);
       arrow.done();
     }
+    // A braced arrow or function expression that an expression goes on from is not a block either; one indented in a describe callback is.
+    for (const [body, block] of [
+      ["const f = function () { return 1 }\n  || function () { return 2 };", undefined],
+      ["const f = (x) => { return x }\n  .call();", undefined],
+      ["const f = (x) => { return x } as F;", undefined],
+      ["const f = (x) => { return x }\nf();", "const f = (x) => { return x }"],
+      ['describe("d", () => {\n  const f = () => {\n    return 1;\n  };\n});', "  const f = () => {\n    return 1;\n  }"],
+    ] as [string, string | undefined][]) {
+      const brace = repo(["t/b.test.ts"], {
+        "promises.json": { "PRM-1": { state: "active", en: "braced block", ja: "あ", no_entry: why({ "up/s.ts": { block: "f", sha256: sha(block ?? body) } }) } },
+        "tests.json": { "TST-1": { file: "t/b.test.ts", promises: ["PRM-1"] } },
+        "test-index.json": { "t/b.test.ts": { kind: "B" } },
+      });
+      mkdirSync(join(brace.base, "up"));
+      writeFileSync(join(brace.base, "up/s.ts"), `${body}\n`);
+      assert.deepEqual(countLedger(brace.dir).noEntryUpstreamChanged, block === undefined ? ["PRM-1: up/s.ts: missing"] : [], body);
+      brace.done();
+    }
     writeFileSync(join(r.base, "up/s.ts"), src("function login() {}"));
     assert.ok(countLedger(r.dir).noEntryUpstreamChanged.includes("PRM-1: up/s.ts: missing"), "a name found twice is missing");
+  } finally {
+    r.done();
+  }
+});
+
+test("an Upstream behavior unchanged no_entry may name its files from upstream-files.json as a path or a path#block, and a promise whose mutation targets all sit in the table's upstream files needs no reason of its own", () => {
+  const sha = (t: string) => createHash("sha256").update(t).digest("hex");
+  const fnText = "function login(a) {\n  return a;\n}";
+  const src = `${fnText}\nother();\n`;
+  const ref = (...files: string[]) => ({ en: "Upstream behavior unchanged: the upstream file is not modified", ja: "上流の動きのまま", upstream: { files } });
+  const table = { _note: "pins", commit: "fb3086369", files: { "up/s.ts": { login: sha(fnText) }, "up/w.ts": sha("w1"), "up/v.ts": sha("v1") }, upstream: ["up/w.ts", "up/v.ts"] };
+  const r = repo(["t/b.test.ts", "t/c.test.ts"], {
+    "promises.json": {
+      "PRM-1": { state: "active", en: "whole file from the table", ja: "あ", no_entry: ref("up/w.ts") },
+      "PRM-2": { state: "active", en: "block from the table", ja: "い", no_entry: ref("up/s.ts#login") },
+      "PRM-3": { state: "active", en: "path the table lacks", ja: "う", no_entry: ref("up/none.ts") },
+      "PRM-4": { state: "active", en: "whole file where the table pins blocks", ja: "え", no_entry: ref("up/s.ts") },
+      "PRM-5": { state: "active", en: "block the table lacks", ja: "お", no_entry: ref("up/s.ts#logout") },
+      "PRM-6": { state: "active", en: "block where the table pins the whole file", ja: "か", no_entry: ref("up/w.ts#login") },
+      "PRM-7": { state: "active", en: "bad items", ja: "き", no_entry: ref("../x.ts") },
+      "PRM-8": { state: "active", en: "empty block name", ja: "く", no_entry: ref("up/s.ts#") },
+      "PRM-9": { state: "active", en: "no items", ja: "け", no_entry: ref() },
+      "PRM-10": { state: "active", en: "targets all in upstream files", ja: "こ" },
+      "PRM-11": { state: "active", en: "a target outside upstream files", ja: "さ" },
+      "PRM-12": { state: "active", en: "no targets", ja: "し" },
+      "PRM-13": { state: "active", en: "a target without a file", ja: "す" },
+      "PRM-14": { state: "active", en: "commit beside the list", ja: "せ", no_entry: { ...ref("up/w.ts"), upstream: { commit: "fb3086369", files: ["up/w.ts"] } } },
+    },
+    "tests.json": { "TST-1": { file: "t/b.test.ts", promises: Array.from({ length: 14 }, (_, i) => `PRM-${i + 1}`) } },
+    "test-index.json": { "t/b.test.ts": { kind: "B" }, "t/c.test.ts": { kind: "C", no_entry: ref("up/v.ts", "up/s.ts#login") } },
+    "mutations.json": [
+      { promise: "PRM-10", file: "up/w.ts", find: "a", replace: "b", expect_red: ["TST-1"] },
+      { promise: "PRM-10", file: "./up/v.ts", find: "a", replace: "b", expect_red: ["TST-1"] },
+      { promise: "PRM-11", file: "up/w.ts", find: "a", replace: "b", expect_red: ["TST-1"] },
+      { promise: "PRM-11", file: "up/s.ts", find: "a", replace: "b", expect_red: ["TST-1"] },
+      { promise: "PRM-13", file: "up/w.ts", find: "a", replace: "b", expect_red: ["TST-1"] },
+      { promise: "PRM-13", find: "a", replace: "b", expect_red: ["TST-1"] },
+    ],
+    "upstream-files.json": table,
+  });
+  mkdirSync(join(r.base, "up"));
+  writeFileSync(join(r.base, "up/s.ts"), src);
+  writeFileSync(join(r.base, "up/w.ts"), "w1");
+  writeFileSync(join(r.base, "up/v.ts"), "v1");
+  const write = (data: unknown) => writeFileSync(join(r.dir, "upstream-files.json"), JSON.stringify(data));
+  try {
+    const c = countLedger(r.dir);
+    const lacks = "not in upstream-files.json";
+    assert.deepEqual(c.noEntryUpstreamChanged, [`PRM-3: up/none.ts: ${lacks}`, `PRM-4: up/s.ts: ${lacks}`, `PRM-5: up/s.ts#logout: ${lacks}`, `PRM-6: up/w.ts#login: ${lacks}`]);
+    assert.deepEqual(c.noEntryBadShape, ["PRM-7", "PRM-8", "PRM-9", "PRM-14"]);
+    assert.deepEqual(c.promisesWithoutEntry, ["PRM-3", "PRM-4", "PRM-5", "PRM-6", "PRM-7", "PRM-8", "PRM-9", "PRM-11", "PRM-12", "PRM-13", "PRM-14"]);
+    // A change in a pinned file breaks the reasons that look it up, and an upstream file that changed takes back the reason of the promises whose targets sit in it.
+    writeFileSync(join(r.base, "up/v.ts"), "v2");
+    writeFileSync(join(r.base, "up/s.ts"), src.replace("return a", "return b"));
+    const d = countLedger(r.dir);
+    assert.deepEqual([...d.noEntryUpstreamChanged].sort(), ["PRM-2: up/s.ts#login: changed", `PRM-3: up/none.ts: ${lacks}`, `PRM-4: up/s.ts: ${lacks}`, `PRM-5: up/s.ts#logout: ${lacks}`, `PRM-6: up/w.ts#login: ${lacks}`, "t/c.test.ts: up/s.ts#login: changed", "t/c.test.ts: up/v.ts: changed", "upstream-files.json: up/v.ts: changed"]);
+    assert.ok(d.promisesWithoutEntry.includes("PRM-2") && d.promisesWithoutEntry.includes("PRM-10") && !d.promisesWithoutEntry.includes("PRM-1"));
+    rmSync(join(r.base, "up/w.ts"));
+    assert.ok(countLedger(r.dir).noEntryUpstreamChanged.includes("upstream-files.json: up/w.ts: missing"));
+    // A table of a wrong shape is a read error. The tables that change files have no upstream list, so only the files check can refuse them.
+    const pins = (files: unknown) => ({ commit: table.commit, files });
+    assert.doesNotThrow(() => (write(pins({ "up/a.ts": sha("x") })), countLedger(r.dir)));
+    for (const bad of [
+      [],
+      { ...table, commit: "main" },
+      pins({ "up/a#b.ts": sha("x") }),
+      pins({ "../a.ts": sha("x") }),
+      pins({ "up/a.ts": "abc" }),
+      pins({ "up/a.ts": {} }),
+      pins({ "up/a.ts": { login: "abc" } }),
+      { ...table, upstream: ["up/s.ts"] },
+      { ...table, upstream: ["up/none.ts"] },
+      { ...table, upstream: "up/w.ts" },
+      { ...table, extra: 1 },
+    ]) {
+      write(bad);
+      assert.throws(() => countLedger(r.dir), /upstream-files\.json/, JSON.stringify(bad));
+    }
   } finally {
     r.done();
   }
@@ -592,7 +688,11 @@ test("an a_tests title is confirmed only through the test's own live code: comme
     ["hop-comment-only", false, [`${T}() => { h(); });`, `function h() { // ${F}`, "}"]],
     ["hop-string-only", false, [`${T}() => { h(); });`, 'function h() { const s = "fetch(u, cookie"; }']],
     ["hop-with-missing", false, [`${T}() => { h(); });`, 'function h() { fetch("/z"); }']],
-    ["hop-indented", false, [`${T}() => { h(); });`, `  function h() { ${F} }`]],
+    // A helper indented at the start of its line counts too (one in a describe callback); one after other code on its line does not.
+    ["hop-indented", true, [`${T}() => { h(); });`, `  function h() { ${F} }`]],
+    ["hop-in-describe", true, ['describe("d", () => {', `  const h = async () => { ${F} };`, `  ${T}async () => { await h(); });`, "});"]],
+    ["hop-name-in-const", true, [`${T}() => { on(); });`, `  const on = () => { ${F} };`]],
+    ["hop-after-code", false, [`${T}() => { h(); });`, `x(); function h() { ${F} }`]],
     ["no-helper-no-entrance", false, [`${T}() => { expect(1).toBe(1); });`]],
     // A "/api/x" inside a template literal or beside one is plain text for `with`; a quote inside a ${...} is read, a backtick or "/" there is not.
     ["template-quote", true, [`${T}() => {`, '  const u = `/z${q ? "?a" : ""}`;', `  ${F}`, "});"]],
