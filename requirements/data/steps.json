@@ -266,7 +266,7 @@
     "stage": "配備の設定",
     "who": "運用者",
     "proof": "none",
-    "does": "vicara が既定の道に無ければ VICARA_DIR を置く",
+    "does": "別の run-mutation を使うときだけ RUN_MUTATION を置く",
     "ops": [
      "A-009"
     ],

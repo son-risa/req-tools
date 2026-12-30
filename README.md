@@ -36,7 +36,7 @@ Everything here is public, including the tables of known failures and open warni
 | `entries.ts` | Not a command. `npm test` (`test/entries.test.ts`) uses it to check that every entry point `requirements/inventory.sh` lists in section 1 (a command, an sh script, a workflow job) has a route in `requirements/routes.md` or a reason in the `outside` list of `requirements/data/rows.json`. A new tool, script or job without either turns CI red and is named |
 | `systems/<名>/links.json` | Per-system settings for links.ts (currently rust-idp, amate-apple and req-tools itself) |
 | `systems/<名>/drift.json` | Per-system settings for drift.ts. The seven lists' files, the requirement details and the routes are read from the links.json named in `links` |
-| `systems/<名>/run.sh` | Passes the system tree's `.vicara/ledger/` as is with `--ledger`, and applies mutations with vicara's run-mutation |
+| `systems/<名>/run.sh` | Passes the system tree's `.vicara/ledger/` as is with `--ledger`, and applies mutations with this repo's run-mutation |
 | `.github/workflows/systems.yml` | Every day, checks out main of the public systems and checks them with links.ts (and drift.ts for amate-apple); it also checks req-tools itself with places.ts, links.ts and drift.ts |
 | `.github/workflows/mutation.yml` | After every push to main, `mutation-due.ts` decides what to run: every target in `.vicara/ledger/mutations.json` (a full run) when 10% or more changed since the last full run, when 7 days passed and one changed, or when there is none to compare with; else only the changed targets; else nothing. Started by hand it is always a full run. It breaks the code in 8 shards; after a full run it puts the results into `mutation_results.json` and opens a pull request that brings it into `.vicara/ledger/` (it never writes to main). The run is red when a target survives or cannot be judged |
 | `.github/workflows/mutation-pr.yml` | On every pull request to main, `mutation-due.ts --changed-only` picks the targets in `.vicara/ledger/mutations.json` that changed since the branch left main, and those alone are broken in 4 shards. It writes nothing. The run is red when a target survives or cannot be judged; a pull request that changes no target runs none |
@@ -154,7 +154,7 @@ systems/rust-idp/run.sh <rust-idp の作業木> [run-mutation の引数 …]
 systems/amate-apple/run.sh <amate-apple の木> [run-mutation の引数 …]
 ```
 
-The path to vicara is `VICARA_DIR` (if unset, `~/.claude/plugins/local/vicara`). The ledger in the tree's `.vicara/ledger/` is passed as is to run-mutation with `--ledger`, and is not rewritten. Active promises hold no text (`text`), and run-mutation accepts cards with only `detail` (RD-n) (since vicara #408). `cmd` in runners.json points to the scripts in `.vicara/` of each system's repo.
+run.sh calls this repo's `mutation/bin/run-mutation.ts`; set `RUN_MUTATION` only to use another copy. The ledger in the tree's `.vicara/ledger/` is passed as is to run-mutation with `--ledger`, and is not rewritten. Active promises hold no text (`text`), and run-mutation accepts cards with only `detail` (RD-n) (since vicara #408). `cmd` in runners.json points to the scripts in `.vicara/` of each system's repo.
 
 ## The mutation test tools
 

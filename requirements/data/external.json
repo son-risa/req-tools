@@ -145,7 +145,7 @@
   },
   {
    "id": "X-04",
-   "name": "vicara の run-mutation（手元の plugin）",
+   "name": "この repo の run-mutation（mutation/bin、別の node の process）",
    "kind": "外部の相手",
    "dir": "出る",
    "uses": [
@@ -158,7 +158,7 @@
     "配備"
    ],
    "settings": [
-    "VICARA_DIR",
+    "RUN_MUTATION",
     "RATCHET_KEEP_RUNS"
    ],
    "parents": [
@@ -170,16 +170,16 @@
    },
    "exits": [
     {
-     "entry": "node $vicara/packages/core/bin/run-mutation.ts",
+     "entry": "node $run_mutation",
      "at_mark": {
       "file": "systems/amate-apple/run.sh",
-      "find": "node \"$vicara/packages/core/bin/run-mutation.ts\""
+      "find": "node \"$run_mutation\""
      },
      "at": "systems/amate-apple/run.sh:14"
     }
    ],
    "outside": [],
-   "note": "vicara は公開の repo。この repo は道と引数だけを持つ。この repo の workflow は、自分の `mutation/` を commit で固定して使う"
+   "note": "2026-12-30 から run.sh もこの repo の `mutation/` を呼ぶ（vicara の写しは消えた）。この repo の workflow は、自分の `mutation/` を commit で固定して使う"
   },
   {
    "id": "X-05",
