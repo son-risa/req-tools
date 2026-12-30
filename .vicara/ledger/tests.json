@@ -1723,7 +1723,7 @@
   ]
  },
  "TST-247": {
-  "name": "mutation/promises.test.ts > 宣言の台帳: _schema 2 の約束はカードの決まりで見る（宣言の食い違いに出る）",
+  "name": "mutation/target.test.ts > 宣言の台帳: _schema 2 の約束はカードの決まりで見る（宣言の食い違いに出る）",
   "runner": "mutation",
   "promises": [
    "PRM-131"
@@ -2745,6 +2745,27 @@
   "runner": "mutation",
   "promises": [
    "PRM-193"
+  ]
+ },
+ "TST-395": {
+  "name": "mutation/runner.test.ts > ownObjects: a copy that borrows objects through alternates takes them into its own pack, drops alternates, and still reads its history",
+  "runner": "mutation",
+  "promises": [
+   "PRM-148"
+  ]
+ },
+ "TST-396": {
+  "name": "mutation/runner.test.ts > ownObjects: a copy with no alternates is already its own, so it is true without running git",
+  "runner": "mutation",
+  "promises": [
+   "PRM-148"
+  ]
+ },
+ "TST-397": {
+  "name": "mutation/runner.test.ts > ownObjects: when git cannot pack, it is false and alternates stay (the history is not cut off)",
+  "runner": "mutation",
+  "promises": [
+   "PRM-148"
   ]
  }
 }

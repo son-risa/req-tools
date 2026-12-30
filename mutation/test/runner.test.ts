@@ -6,7 +6,7 @@ import { mkdtempSync, writeFileSync, readFileSync, rmSync, existsSync, readdirSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
-import { abortCurrent, applyMutation, baseline, baselineBlocks, copyRepo, descendants, dropCopy, loadLedger, runOne, runRunner, runnerEnv } from "../src/runner.ts";
+import { abortCurrent, applyMutation, baseline, baselineBlocks, copyRepo, descendants, dropCopy, loadLedger, ownObjects, runOne, runRunner, runnerEnv } from "../src/runner.ts";
 import { mutKey } from "../src/ledger.ts";
 import { problems } from "../src/target.ts";
 import { fromAmate } from "../src/amate-runners.ts";
@@ -1181,4 +1181,48 @@ test("amate の表: 行の slice は汎用と同じ形のまま通し、形の�
   assert.ok(decl({ ...sl, cmd: ["node", "x"] }).some((x) => x.includes("{{name}}")), "{{name}} の無い cmd を拾わない");
   assert.ok(decl({ cmd: sl.cmd }).length > 0, "run の無い slice を拾わない");
   assert.deepEqual(fromAmate([{ ...row, slice: sl, select: "x" }]).problems, [msg("amate.select_unreadable", { at: "core:x" })]);
+});
+
+// ownObjects: the start-of-run copy owns its objects (PRM-148)
+test("ownObjects: a copy that borrows objects through alternates takes them into its own pack, drops alternates, and still reads its history", () => {
+  const src = mkdtempSync(join(tmpdir(), "own-src-"));
+  const dst = join(mkdtempSync(join(tmpdir(), "own-dst-")), "copy");
+  try {
+    const g = (cwd: string, ...a: string[]) => spawnSync("git", ["-C", cwd, ...a], { encoding: "utf-8" });
+    g(src, "init", "-q"); g(src, "config", "user.email", "t@example.invalid"); g(src, "config", "user.name", "t");
+    writeFileSync(join(src, "a.txt"), "one\n");
+    g(src, "add", "-A"); g(src, "commit", "-qm", "one");
+    assert.equal(spawnSync("git", ["clone", "-q", "--shared", src, dst], { encoding: "utf-8" }).status, 0);
+    const alt = join(dst, ".git", "objects", "info", "alternates");
+    assert.ok(existsSync(alt), "the clone borrows objects (the premise of this test)");
+    assert.equal(ownObjects(dst), true);
+    assert.equal(existsSync(alt), false, "alternates are dropped once the objects are its own");
+    rmSync(src, { recursive: true, force: true });
+    assert.equal(g(dst, "log", "--format=%s").stdout.trim(), "one", "the history is readable after the original is gone");
+  } finally {
+    rmSync(src, { recursive: true, force: true });
+    rmSync(join(dst, ".."), { recursive: true, force: true });
+  }
+});
+
+test("ownObjects: a copy with no alternates is already its own, so it is true without running git", () => {
+  const d = mkdtempSync(join(tmpdir(), "own-none-"));
+  try {
+    assert.equal(ownObjects(d), true);
+  } finally {
+    rmSync(d, { recursive: true, force: true });
+  }
+});
+
+test("ownObjects: when git cannot pack, it is false and alternates stay (the history is not cut off)", () => {
+  const d = mkdtempSync(join(tmpdir(), "own-fail-"));
+  try {
+    mkdirSync(join(d, ".git", "objects", "info"), { recursive: true });
+    const alt = join(d, ".git", "objects", "info", "alternates");
+    writeFileSync(alt, "/nonexistent/objects\n");
+    assert.equal(ownObjects(d), false);
+    assert.equal(existsSync(alt), true, "alternates must stay when repack failed");
+  } finally {
+    rmSync(d, { recursive: true, force: true });
+  }
 });

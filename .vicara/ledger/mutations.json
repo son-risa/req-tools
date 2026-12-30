@@ -6894,5 +6894,72 @@
   ],
   "why": "a ledger row copied over another hides a target that was removed",
   "by": "anchor-ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-126",
+  "file": "mutation/src/contract-adapter.ts",
+  "find": "      checks.set(m[2].split(\"\\t\")[0].trim(), m[1] === \"✓\");",
+  "replace": "      checks.set(m[2].trim(), m[1] === \"✓\");",
+  "expect_red": [
+   "TST-193"
+  ],
+  "why": "the note after the tab goes into the check's name, so a check with a note no longer matches the name it is aimed by",
+  "by": "from-vicara-2026-12-30"
+ },
+ {
+  "promise": "PRM-103",
+  "file": "mutation/src/contract-adapter.ts",
+  "find": "  if (summary) out.push(JSON.stringify({ done: true, count: n }));",
+  "replace": "  out.push(JSON.stringify({ done: true, count: n }));",
+  "expect_red": [
+   "TST-197"
+  ],
+  "why": "a run with no summary line is still reported as finished, so the output of a test that died halfway is read as complete",
+  "by": "from-vicara-2026-12-30"
+ },
+ {
+  "promise": "PRM-126",
+  "file": "mutation/src/contract-adapter.ts",
+  "find": "    if (pf) summary = { count: Number(pf[1]) + Number(pf[2]), failed: Number(pf[2]) };",
+  "replace": "    //",
+  "expect_red": [
+   "TST-195"
+  ],
+  "why": "the counts in the \"N passed / M failed\" line are not read, so a run that did finish is read as died",
+  "by": "from-vicara-2026-12-30"
+ },
+ {
+  "promise": "PRM-116",
+  "file": "mutation/src/runner.ts",
+  "find": "function groupsChanged(): void { try { groupsListener?.",
+  "replace": "function groupsChanged(): void { return; try { groupsListener?.",
+  "expect_red": [
+   "TST-263"
+  ],
+  "why": "nobody is told the live groups changed, so the groups file is never written and runner groups outlive a KILL of the entry point",
+  "by": "from-vicara-2026-12-30"
+ },
+ {
+  "promise": "PRM-148",
+  "file": "mutation/src/runner.ts",
+  "find": "  if (!existsSync(alt)) return true;",
+  "replace": "  if (existsSync(alt)) return true;",
+  "expect_red": [
+   "TST-395",
+   "TST-396"
+  ],
+  "why": "a copy that borrows objects is read as owning them and left alone, and a copy with nothing to pack goes to git for nothing",
+  "by": "from-vicara-2026-12-30"
+ },
+ {
+  "promise": "PRM-148",
+  "file": "mutation/src/runner.ts",
+  "find": "  if (r.status !== 0) return false;\n  rmSync(alt, { force: true });",
+  "replace": "  rmSync(alt, { force: true });",
+  "expect_red": [
+   "TST-397"
+  ],
+  "why": "alternates are dropped even when packing failed, so the copy can no longer read its history",
+  "by": "from-vicara-2026-12-30"
  }
 ]
