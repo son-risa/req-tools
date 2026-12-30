@@ -13,8 +13,8 @@ concurrency:
   group: mutation-pr-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 env:
-  # The commit of the public vicara repository that holds the mutation runner and mutation-due.ts with --changed-only (0.65.211 or later).
-  VICARA: 948b5de730d7f1c5f6d5c507fbf04d455591032f
+  # The commit of the public req-tools repository that holds the mutation runner and mutation-due.ts with --changed-only.
+  REQ_TOOLS: 846c693d327383e24d5707c1c853c881a6473cb0
 jobs:
   decide:
     runs-on: ubuntu-latest
@@ -30,9 +30,9 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
-          repository: son-risa/vicara
-          ref: ${{ env.VICARA }}
-          path: vicara
+          repository: son-risa/req-tools
+          ref: ${{ env.REQ_TOOLS }}
+          path: req-tools
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -46,7 +46,7 @@ jobs:
           # Without pipefail, tee would hide exit code 2 and the run would end green with nothing run.
           set -o pipefail
           mkdir out
-          node vicara/packages/core/bin/mutation-due.ts --repo repo --changed-only --since "$BASE" --out "$PWD/out/keys.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+          node req-tools/mutation/bin/mutation-due.ts --repo repo --changed-only --since "$BASE" --out "$PWD/out/keys.txt" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: keys
@@ -69,9 +69,9 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
-          repository: son-risa/vicara
-          ref: ${{ env.VICARA }}
-          path: vicara
+          repository: son-risa/req-tools
+          ref: ${{ env.REQ_TOOLS }}
+          path: req-tools
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -90,7 +90,7 @@ jobs:
           awk -v s="$SHARD" '(NR - s) % 4 == 0' picked/keys.txt > out/keys.txt
           if [ ! -s out/keys.txt ]; then echo "shard $SHARD: no target" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           rc=0
-          node vicara/packages/core/bin/run-mutation.ts --repo repo --only-keys "$PWD/out/keys.txt" --baseline --slice -j 3 \
+          node req-tools/mutation/bin/run-mutation.ts --repo repo --only-keys "$PWD/out/keys.txt" --baseline --slice -j 3 \
             --result-json "$PWD/out/result-$SHARD.json" 2>&1 | tee "out/run-$SHARD.txt" || rc=$?
           tail -3 "out/run-$SHARD.txt" >> "$GITHUB_STEP_SUMMARY"
           if [ "$rc" -gt 1 ] || [ ! -f "out/result-$SHARD.json" ]; then echo "no results (exit code $rc)"; exit 1; fi
