@@ -5,8 +5,8 @@
   "promises": {
    "active": 190
   },
-  "tests": 385,
-  "mutations": 594,
+  "tests": 386,
+  "mutations": 596,
   "requirementDetails": 190,
   "nonfunctional": 9,
   "routes": 64,
@@ -720,8 +720,8 @@
    "id": "PRM-98",
    "state": "active",
    "detail": "RD-98",
-   "en": "ledger.ts counts an active promise tied only to B-D tests as entered only when it names by title a test listed in its file's a_tests whose title occurs once in that file's code outside comments and whose test (the arguments after the title of the call it is given to, or the braced block of the function it names) itself matches, outside strings, a call of _entrances and one of that entrance's with, without following the helper functions it calls, in TypeScript and JavaScript reading each slash that does not open a comment as division or as a regular expression that it blanks like a string, and leaving the file unconfirmed when a slash reads neither way or such an expression does not close on its line; it takes a no_entry given on index entries only when every tied file carries a valid one and none is A; and it counts and names under a_test_unproven every a_tests title it cannot confirm.",
-   "ja": "ledger.ts は、B〜D の試験とだけ結ばれた有効な約束を、題で名指しした試験が、その file の a_tests に載り、題が注の外のコードにちょうど 1 回現れ、その試験（題を渡した呼び出しの題より後の引数か、題が名指す関数の波括弧の塊）そのものが、呼ぶ補助の関数をたどらずに、文字列の外で _entrances のどれかの call とその入口の with のどれかに合うときだけ、入口ありと数える。TypeScript と JavaScript では、注を始めない `/` を割り算か正規表現と読み、正規表現の中は文字列と同じく空け、どちらとも読めない `/` やその行で閉じない正規表現があれば、その file を確かめられないとする。索引の項目に書いた no_entry は、結んだ file のすべてが正しい no_entry を持ち、A が 1 つも無いときだけ理由とする。確かめられない a_tests の題は a_test_unproven に数え、名を出す"
+   "en": "ledger.ts counts an active promise tied only to B-D tests as entered only when it names by title a test listed in its file's a_tests whose title occurs once in that file's code outside comments and whose test (the arguments after the title of the call it is given to, or the braced block of the function it names) itself matches, outside strings, a call of _entrances and one of that entrance's with, or calls a function defined once at the top level of the same file whose own body matches them (one hop only, without knowing whether that call runs), in TypeScript and JavaScript reading each slash that does not open a comment as division or as a regular expression that it blanks like a string, and leaving the file unconfirmed when a slash reads neither way or such an expression does not close on its line; it takes a no_entry given on index entries only when every tied file carries a valid one and none is A; and it counts and names under a_test_unproven every a_tests title it cannot confirm.",
+   "ja": "ledger.ts は、B〜D の試験とだけ結ばれた有効な約束を、題で名指しした試験が、その file の a_tests に載り、題が注の外のコードにちょうど 1 回現れ、その試験（題を渡した呼び出しの題より後の引数か、題が名指す関数の波括弧の塊）そのものが、文字列の外で _entrances のどれかの call とその入口の with のどれかに合うか、同じ file の最上位でちょうど 1 回定義された関数を呼び、その関数の本体がそれに合うとき（たどるのは 1 段だけで、その呼び出しが走るかは見ない）だけ、入口ありと数える。TypeScript と JavaScript では、注を始めない `/` を割り算か正規表現と読み、正規表現の中は文字列と同じく空け、どちらとも読めない `/` やその行で閉じない正規表現があれば、その file を確かめられないとする。索引の項目に書いた no_entry は、結んだ file のすべてが正しい no_entry を持ち、A が 1 つも無いときだけ理由とする。確かめられない a_tests の題は a_test_unproven に数え、名を出す"
   },
   {
    "id": "PRM-99",
@@ -1364,8 +1364,8 @@
    "id": "PRM-190",
    "state": "active",
    "detail": "RD-190",
-   "en": "A no_entry, in a promise or in an index entry, whose en starts with Upstream behavior unchanged is valid only with an upstream object: commit is 7 to 40 lowercase hex, and files maps at least one path (not absolute, no .. part) to a 64-hex sha256. ledger.ts reads each named file under the repository root; when a file is missing or its sha256 differs, it names \"<promise or file>: <path>: missing|changed\" under upstream_changed (which --max upstream_changed can cap), and that no_entry no longer counts as a reason, so the promise is counted as without one.",
-   "ja": "約束か索引の項目の no_entry で、en が Upstream behavior unchanged で始まるものは、upstream の object を持つときだけ正しい。commit は 7〜40 字の小文字の 16 進、files は 1 つ以上の道（絶対でなく .. を含まない）を 64 字の 16 進の sha256 に結ぶ。ledger.ts は名指された file を repo の根の下で読み、無いか sha256 が違えば「<約束か file>: <道>: missing|changed」を upstream_changed に挙げ（--max upstream_changed で上限を置ける）、その no_entry を理由に数えない。そのため約束は理由なしとして数えられる"
+   "en": "A no_entry, in a promise or in an index entry, whose en starts with Upstream behavior unchanged is valid only with an upstream object: commit is 7 to 40 lowercase hex, and files maps at least one path (not absolute, no .. part) either to a 64-hex sha256 of the whole file or to {\"block\": name, \"sha256\": hex}, the sha256 of the one function with a braced body or test call that name finds exactly once in that file. ledger.ts reads each named file under the repository root; when a file or block is missing or its sha256 differs, it names \"<promise or file>: <path>: missing|changed\" under upstream_changed (which --max upstream_changed can cap), and that no_entry no longer counts as a reason, so the promise is counted as without one.",
+   "ja": "約束か索引の項目の no_entry で、en が Upstream behavior unchanged で始まるものは、upstream の object を持つときだけ正しい。commit は 7〜40 字の小文字の 16 進、files は 1 つ以上の道（絶対でなく .. を含まない）を、file 全体の 64 字の 16 進の sha256 か、{\"block\": 名, \"sha256\": 16 進} に結ぶ。後者は、その名がその file でちょうど 1 つ見つける、波括弧の本体を持つ関数か試験の呼び出しの sha256。ledger.ts は名指された file を repo の根の下で読み、file か塊が無いか sha256 が違えば「<約束か file>: <道>: missing|changed」を upstream_changed に挙げ（--max upstream_changed で上限を置ける）、その no_entry を理由に数えない。そのため約束は理由なしとして数えられる"
   },
   {
    "id": "PRM-191",
