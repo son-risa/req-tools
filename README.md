@@ -166,7 +166,7 @@ node mutation/bin/mutation-due.ts --out <file> [--repo <repo>] [--since <commit>
 node mutation/bin/mutation-results.ts pick | merge | check …
 ```
 
-- `run-mutation.ts` takes a copy of the repo and breaks only the copy. It reads the ledger from the repo's `.vicara/ledger/` (or `--ledger`). Before the targets it runs targets with a known answer (`mutation/data/anchors.json`), and stops with exit code 3 when one answers wrongly. Exit code 0: every target turned red; 1: one did not, or could not be judged; 2: an argument or the ledger is wrong.
+- `run-mutation.ts` takes a copy of the repo and breaks only the copy. It reads the ledger from the repo's `.vicara/ledger/` (or `--ledger`). Before the targets it runs targets with a known answer (`mutation/data/anchors.json`), and stops with exit code 3 when one answers wrongly. `mutation/data/anchors-ledger.json` lists those targets with their answers and a fingerprint of their content; a test fails when one is removed or changed and the list is not (PRM-193). Exit code 0: every target turned red; 1: one did not, or could not be judged; 2: an argument or the ledger is wrong.
 - `--production` adds the settings for a real run (`--baseline`, `--slice`, `--early`, `-j 4`). The environment variables that change them are ST-052 to ST-058 in `requirements/data/settings.json`.
 - The head comment of each file in `mutation/bin/` lists its arguments.
 

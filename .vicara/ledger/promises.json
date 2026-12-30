@@ -3672,5 +3672,24 @@
    "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
   },
   "text_sha256": "d342a50b30afb20da8e36f28a3f23f7230b044e5c3a63cbad133192ccb158ab4"
+ },
+ "PRM-193": {
+  "detail": "RD-193",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/anchors-ledger.test.ts > removing a known-answer target, changing its answer or leaving it out of the ledger is reported, and so is an empty ledger",
+  "break": "A known-answer target is dropped or pointed at an easier check in passing, and a broken tool then passes the check that runs before every run",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "ce1c291",
+   "date": "2026-12-30",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "c2d10a61560c9bc5136ac3ee724a71ebeaaafcfa49480691a5b798f434f21632"
  }
 }

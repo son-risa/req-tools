@@ -1,0 +1,68 @@
+{
+ "_why": [
+  "Every known-answer target of mutation/data/anchors.json, with its answer and the fingerprint of its content (anchorPrint in mutation/src/anchors.ts). Targets may be added, and are then listed here too. Removing one, changing its answer or changing what decides the answer needs the same change to this file, so a reviewer sees it, and needs the owner's word. Checked by mutation/test/anchors-ledger.test.ts.",
+  "答えの決まった的（mutation/data/anchors.json）の全部と、その答え、中身の指紋（mutation/src/anchors.ts の anchorPrint）。足すのは自由で、足したらここにも載せる。外す・答えを変える・答えを決める中身を変えるときは、この file も同じ変更で直すことになり、査読の目に入る。それにはオーナーの一言が要る。検査は mutation/test/anchors-ledger.test.ts"
+ ],
+ "anchors": [
+  {
+   "id": "must-red",
+   "want": "red",
+   "print": "b7965aff151d8c21"
+  },
+  {
+   "id": "never-red",
+   "want": "not_red",
+   "print": "38b0ab17ac58b2a5"
+  },
+  {
+   "id": "unlanded",
+   "want": "unlanded",
+   "print": "dffe50d963788b39"
+  },
+  {
+   "id": "died",
+   "want": "died",
+   "print": "cae7450fd971ebbd"
+  },
+  {
+   "id": "unjudged",
+   "want": "unjudged",
+   "print": "f688a75f97eea869"
+  },
+  {
+   "id": "not-exact",
+   "want": "not_exact",
+   "print": "b8815e846c6a2872"
+  },
+  {
+   "id": "contract-must-red",
+   "want": "red",
+   "print": "73d767dad5da461c"
+  },
+  {
+   "id": "contract-never-red",
+   "want": "not_red",
+   "print": "d156c0a3bf88fd9d"
+  },
+  {
+   "id": "tap-must-red",
+   "want": "red",
+   "print": "306bb41c07fceae8"
+  },
+  {
+   "id": "tap-never-red",
+   "want": "not_red",
+   "print": "05fb65bf033668a9"
+  },
+  {
+   "id": "marks-must-red",
+   "want": "red",
+   "print": "5bbb17df5c79e94b"
+  },
+  {
+   "id": "marks-never-red",
+   "want": "not_red",
+   "print": "983a6263917dc9bd"
+  }
+ ]
+}
