@@ -6562,5 +6562,27 @@
   ],
   "why": "a run whose page check looked at nothing is silent about it",
   "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (proves(bare.slice(defs[0][0], defs[0][1]), code.slice(defs[0][0], defs[0][1]))) return undefined;",
+  "replace": "",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a test whose helper, defined once at the top level of the same file, holds the entrance call is still unproven",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-190",
+  "file": "ledger.ts",
+  "find": "sha(block) === pin.sha256 ? undefined : \"changed\"",
+  "replace": "block !== \"\" ? undefined : \"changed\"",
+  "expect_red": [
+   "TST-387"
+  ],
+  "why": "a block pin whose block text changed is not reported",
+  "by": "ledger-2026-12-30"
  }
 ]
