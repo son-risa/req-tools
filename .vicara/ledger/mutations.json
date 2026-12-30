@@ -6805,5 +6805,17 @@
   ],
   "why": "a reference upstream that names no file is taken, so it can never go stale",
   "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "  const pick = () => (out.length > 0 ? out : nested);",
+  "replace": "  const pick = () => [...out, ...nested];",
+  "expect_red": [
+   "TST-176",
+   "TST-387"
+  ],
+  "why": "an indented local of the same name inside another function counts as a second definition, so a top-level helper or block is no longer found once",
+  "by": "ledger-2026-12-30"
  }
 ]

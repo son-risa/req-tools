@@ -488,21 +488,24 @@ const testSpan = (code: string, bare: string, at: number, length: number, lang: 
   return end < 0 ? undefined : [open, end + 1];
 };
 
-/** The definitions of the function `name` in a file, as [index of the name, index after the closing "}" or the end of the expression body]: `function name` (or fn, func) at the start of a line after spaces or tabs only, with export, async, pub and the like before it, and in TypeScript and JavaScript `const|let|var name = (...) => ...` or `= function ...` at the start of a line after spaces or tabs only. So a definition indented inside another block (such as a describe callback) is found too; one after other code on its line, or in a form not listed, is not. An arrow with no braces reads to the first ";" or line break outside brackets, so it may stop short of a body that goes on over lines; with `bracedOnly` such an arrow is not a definition at all, and neither is a braced arrow or function expression whose closing brace an expression goes on from (the next character after spaces and line breaks is one of . | & ? : , + - * / % [ ( = < > or a backquote, or the word instanceof, in, as or satisfies), since its value is then not that function alone. */
+/** The definitions of the function `name` in a file, as [index of the name, index after the closing "}" or the end of the expression body]: `function name` (or fn, func) at the start of a line after spaces or tabs only, with export, async, pub and the like before it, and in TypeScript and JavaScript `const|let|var name = (...) => ...` or `= function ...` at the start of a line after spaces or tabs only. So a definition indented inside another block (such as a describe callback) is found too, but only when no definition of the name starts at the very start of a line: then only those count, so a local of the same name inside another function does not hide a top-level one; one after other code on its line, or in a form not listed, is not. An arrow with no braces reads to the first ";" or line break outside brackets, so it may stop short of a body that goes on over lines; with `bracedOnly` such an arrow is not a definition at all, and neither is a braced arrow or function expression whose closing brace an expression goes on from (the next character after spaces and line breaks is one of . | & ? : , + - * / % [ ( = < > or a backquote, or the word instanceof, in, as or satisfies), since its value is then not that function alone. */
 /** Whether an expression goes on after index `end` of `bare`: the next character after spaces and line breaks is an operator, a comma, a member access, a call or index, or a template, or the next word is instanceof, in, as or satisfies. */
 const goesOn = (bare: string, end: number): boolean => /^\s*(?:[.|&?:,+\-*/%[(=<>`]|(?:instanceof|in|as|satisfies)(?![\w$]))/.test(bare.slice(end));
 
 const definitions = (code: string, bare: string, name: string, lang: string, bracedOnly = false): [number, number][] => {
   const out: [number, number][] = [];
+  const nested: [number, number][] = [];
+  const put = (m: RegExpMatchArray, span: [number, number]) => (/^[ \t]/.test(m[0]) ? nested : out).push(span);
+  const pick = () => (out.length > 0 ? out : nested);
   const id = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const fn = new RegExp(`^[ \\t]*(?:(?:export|default|async|pub(?:\\([^)]*\\))?|public|private)\\s+)*(?:function\\*?|fn|func)\\s+${id}(?![\\w$])`, "gm");
   for (const m of bare.matchAll(fn)) {
     const at = m.index + m[0].length - name.length;
     const open = functionOpen(bare, at + name.length, lang);
     const end = open < 0 ? -1 : closing(bare, open);
-    if (end >= 0) out.push([at, end + 1]);
+    if (end >= 0) put(m, [at, end + 1]);
   }
-  if (lang === "rs" || lang === "swift" || lang === "go") return out;
+  if (lang === "rs" || lang === "swift" || lang === "go") return pick();
   const arrow = new RegExp(`^[ \\t]*(?:export\\s+)?(?:const|let|var)\\s+(${id})\\s*(?::[^=\\n]*)?=\\s*(?:async\\s+)?`, "gmd");
   for (const m of bare.matchAll(arrow)) {
     const at = m.indices![1][0];
@@ -543,9 +546,9 @@ const definitions = (code: string, bare: string, name: string, lang: string, bra
         end = bare.slice(i, j).trim() === "" ? -1 : j;
       }
     }
-    if (end > 0) out.push([at, end]);
+    if (end > 0) put(m, [at, end]);
   }
-  return out;
+  return pick();
 };
 
 /** The text a {"block", "sha256"} pin hashes, or undefined when the block is not found exactly once. `block` is the name of a function (a definition `definitions` reads, with a braced body: an arrow without braces is not a block) or a test title (a whole string that is the first argument of a call, as `testSpan` reads it, or a word after fn, func or function). The text is read from the original file, comments and strings as written: from the start of the line that holds the name (so `export async function` or `test(` before it is included, and indentation too) to the closing "}" of the function, or ")" of the test's call, inclusive; "\r\n" is read as "\n". Nothing after that character is hashed, and a name found twice (a definition and a test, or two tests) gives undefined. A file whose text the masks cannot read gives undefined. */

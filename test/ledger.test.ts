@@ -404,6 +404,8 @@ test("an Upstream behavior unchanged no_entry may pin one named function or test
       ["const f = (x) => { return x } as F;", undefined],
       ["const f = (x) => { return x }\nf();", "const f = (x) => { return x }"],
       ['describe("d", () => {\n  const f = () => {\n    return 1;\n  };\n});', "  const f = () => {\n    return 1;\n  }"],
+      // A local of the same name inside another function does not hide a top-level definition.
+      ["function f() { return 1 }\nfunction g() {\n  const f = () => { return 2 };\n}", "function f() { return 1 }"],
     ] as [string, string | undefined][]) {
       const brace = repo(["t/b.test.ts"], {
         "promises.json": { "PRM-1": { state: "active", en: "braced block", ja: "あ", no_entry: why({ "up/s.ts": { block: "f", sha256: sha(block ?? body) } }) } },
@@ -692,6 +694,7 @@ test("an a_tests title is confirmed only through the test's own live code: comme
     ["hop-indented", true, [`${T}() => { h(); });`, `  function h() { ${F} }`]],
     ["hop-in-describe", true, ['describe("d", () => {', `  const h = async () => { ${F} };`, `  ${T}async () => { await h(); });`, "});"]],
     ["hop-name-in-const", true, [`${T}() => { on(); });`, `  const on = () => { ${F} };`]],
+    ["hop-top-over-local", true, [`${T}() => { h(); });`, `function h() { ${F} }`, "function g() {", "  const h = () => { return 1; };", "}"]],
     ["hop-after-code", false, [`${T}() => { h(); });`, `x(); function h() { ${F} }`]],
     ["no-helper-no-entrance", false, [`${T}() => { expect(1).toBe(1); });`]],
     // A "/api/x" inside a template literal or beside one is plain text for `with`; a quote inside a ${...} is read, a backtick or "/" there is not.

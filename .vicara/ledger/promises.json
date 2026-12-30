@@ -1896,7 +1896,7 @@
    "date": "2026-12-28",
    "subject": "Base main of the PR that adds this promise; code and tests come in the same PR"
   },
-  "text_sha256": "530dc03b68291cb543cbfd1a348fc90ce4220c0044795cddf1fd49e14e66dca6"
+  "text_sha256": "994284bf8f13e013f7cf977a05cb277c8dd3d63c8b812368e77903438516138f"
  },
  "PRM-99": {
   "detail": "RD-99",
