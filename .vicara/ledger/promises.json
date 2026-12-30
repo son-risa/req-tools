@@ -3672,5 +3672,24 @@
    "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
   },
   "text_sha256": "d342a50b30afb20da8e36f28a3f23f7230b044e5c3a63cbad133192ccb158ab4"
+ },
+ "PRM-192": {
+  "detail": "RD-192",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "mutation",
+  "from": [
+   "A-024"
+  ],
+  "check": "mutation/run-mutation-snapshot.test.ts > 走行中に木の file を書き換えても、後の的はまだ走り始めの中身に当たり、赤になる",
+  "break": "A tool that reads the runner's stdout while it runs sees no line, or a line without the index, so it cannot tell which target finished or whether it went red",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "ce1c291",
+   "date": "2026-12-30",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "2b596792332f9e38b0c0787d74a62a42baa72872e65f20948d2b9c6176b6c29f"
  }
 }

@@ -1852,7 +1852,8 @@
   "runner": "mutation",
   "promises": [
    "PRM-106",
-   "PRM-147"
+   "PRM-147",
+   "PRM-192"
   ]
  },
  "TST-265": {

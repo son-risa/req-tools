@@ -6817,5 +6817,27 @@
   ],
   "why": "an indented local of the same name inside another function counts as a second definition, so a top-level helper or block is no longer found once",
   "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-192",
+  "file": "mutation/bin/run-mutation.ts",
+  "find": "    console.log(JSON.stringify({ index: i, file: m.file, expect_red: m.expect_red, ...r }));",
+  "replace": "    void r;",
+  "expect_red": [
+   "TST-264"
+  ],
+  "why": "no line is printed as a target finishes, so a tool reading stdout while the run goes sees nothing",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-192",
+  "file": "mutation/bin/run-mutation.ts",
+  "find": "JSON.stringify({ index: i, file: m.file, expect_red: m.expect_red, ...r })",
+  "replace": "JSON.stringify({ file: m.file, expect_red: m.expect_red, ...r })",
+  "expect_red": [
+   "TST-264"
+  ],
+  "why": "the line has no index, so a reader cannot tell which target finished",
+  "by": "ledger-2026-12-30"
  }
 ]

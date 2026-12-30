@@ -1578,6 +1578,14 @@
    ],
    "en": "With textNeedsPage in follow.json, a non-empty array of regular expressions for paths, drift.ts --pr reports under its number with the need page, and fails the run, a promise that is active on both sides of the branch, whose words changed in the same sense as for textNeedsCode (the rows with its detail number included), when some file in the head of the branch whose path fits one of the expressions writes its number (not inside a longer number, and not after a colon as another repo's <repo>:PRM-n), and the branch changed none of those files; one such file changing is enough, a No-Change line with page or all for that number excuses it, and a promise no such file names is not looked at. When no such file writes the number of any active promise, it prints a line saying that the page check looked at nothing, without failing the run. An expression that fits no file in the head, or a textNeedsPage that is not a non-empty array of regular expressions, is a wrong setting (exit 2). Without textNeedsPage, nothing changes.",
    "ja": "follow.json の textNeedsPage（道の正規表現の、空でない配列）があれば、drift.ts --pr は、枝の両側で有効で、文が textNeedsCode と同じ意味で変わり（detail の番号の行も含む）、枝の先の木で道がどれかの正規表現に当たる file がその番号を書いていて（もっと長い番号の中や、ほかの repo の <repo>:PRM-n のようにコロンの後のものは数えない）、枝がそれらの file を 1 つも変えていない約束を、種類 page で番号で挙げて run を赤にする。その file のどれか 1 つが変われば足り、その番号の page か all の No-Change の行があれば通し、どの file も番号を書いていない約束は見ない。当たる file が有効な約束の番号を 1 つも書いていなければ、頁の確かめは何も見ていないという行を、run を赤にせずに出す。先の木のどの file にも当たらない正規表現や、正規表現の空でない配列でない textNeedsPage は設定の誤り（2 で終わる）。textNeedsPage が無ければ何も変わらない"
+  },
+  {
+   "id": "RD-192",
+   "from": [
+    "A-024"
+   ],
+   "en": "The mutation runner prints one JSON line on stdout as each target finishes, holding the index of the target, its file, expect_red and the result",
+   "ja": "変異試験の走らせ役は、的が 1 つ終わるたびに、その的の index・file・expect_red と結果を入れた JSON を 1 行、標準出力に出す"
   }
  ]
 }
