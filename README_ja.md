@@ -1,4 +1,4 @@
-<!-- source: README.md@c939c146afbf -->
+<!-- source: README.md@1cf7b2882847 -->
 # req-tools
 
 要件 7 覧と非機能要件リストの、決まりと道具。どのシステムにも使える汎用の部分と、公開のシステムの照らしの設定を置く。
@@ -159,7 +159,7 @@ vicara の道は `VICARA_DIR`（無ければ `~/.claude/plugins/local/vicara`）
 
 ## 変異試験の道具
 
-`mutation/` には、変異を当てる道具が在る。vicara（`packages/core/`）で作った物を、試験・約束（番号 103〜172）・的と一緒に写した。`systems/` の台本と各 repo の workflow は、まだ vicara の側を呼ぶ。repo ごとにこちらへ切り替え、vicara の側は最後に消す。それまでは、片方を直したら、もう片方も直す。
+`mutation/` には、変異を当てる道具が在る。vicara（`packages/core/`）で作った物を、試験・約束（番号 103〜172）・的と一緒に写した。この repo の workflow は、こちらを commit で固定して取り出す。`systems/` の台本は、まだ vicara の側を呼ぶ。ほかの repo の workflow は repo ごとにこちらへ切り替え、vicara の側は最後に消す。それまでは、片方を直したら、もう片方も直す。
 
 ```
 node mutation/bin/run-mutation.ts --repo <repo> (--all | --changed <ref> | -k <text> | --only-keys <file>) [--baseline] [--slice] [--early] [-j <n>] [--result-json <file>]

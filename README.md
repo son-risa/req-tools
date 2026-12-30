@@ -158,7 +158,7 @@ The path to vicara is `VICARA_DIR` (if unset, `~/.claude/plugins/local/vicara`).
 
 ## The mutation test tools
 
-`mutation/` holds the tools that apply mutations. They were written in vicara (`packages/core/`) and copied here with their tests, their promises (numbered 103 to 172) and their targets. The scripts in `systems/` and the workflows of each repo still call vicara's copy; they move to this one repo at a time, and vicara's copy goes last. Until then, a change to one copy goes to the other too.
+`mutation/` holds the tools that apply mutations. They were written in vicara (`packages/core/`) and copied here with their tests, their promises (numbered 103 to 172) and their targets. This repo's workflows check out this copy at a fixed commit. The scripts in `systems/` still call vicara's copy; the workflows of the other repos move to this one repo at a time, and vicara's copy goes last. Until then, a change to one copy goes to the other too.
 
 ```
 node mutation/bin/run-mutation.ts --repo <repo> (--all | --changed <ref> | -k <text> | --only-keys <file>) [--baseline] [--slice] [--early] [-j <n>] [--result-json <file>]

@@ -2244,7 +2244,7 @@
   },
   {
    "entry": "job mutation.yml#shard（変異試験の通し）",
-   "why": "vicara の道具でこの repo の的を 1 本ずつ当てるだけで、req-tools の道具の操作を呼ばない",
+   "why": "取り出した版の `mutation/bin/` で、この repo の的を 1 本ずつ当てるだけ。その操作は、同じ名の cli の行に在る",
    "at_mark": {
     "file": ".github/workflows/mutation.yml",
     "find": "- name: Break the code and expect red"
@@ -2253,7 +2253,7 @@
   },
   {
    "entry": "job mutation.yml#merge（変異試験の結果のまとめ）",
-   "why": "vicara の道具で結果を 1 つにまとめるだけで、req-tools の道具の操作を呼ばない",
+   "why": "取り出した版の `mutation/bin/` で、結果を 1 つにまとめるだけ。その操作は、同じ名の cli の行に在る",
    "at_mark": {
     "file": ".github/workflows/mutation.yml",
     "find": "- name: Put the shards together"
@@ -2262,7 +2262,7 @@
   },
   {
    "entry": "job mutation.yml#decide（変異試験の判定）",
-   "why": "vicara の道具で走らせる的を選ぶだけで、req-tools の道具の操作を呼ばない",
+   "why": "取り出した版の `mutation/bin/` で、走らせる的を選ぶだけ。その操作は、同じ名の cli の行に在る",
    "at_mark": {
     "file": ".github/workflows/mutation.yml",
     "find": "- name: Decide what to run"
@@ -2280,7 +2280,7 @@
   },
   {
    "entry": "job mutation-pr.yml#decide（PR の変異試験の判定）",
-   "why": "vicara の道具で PR が変えた的を選ぶだけで、req-tools の道具の操作を呼ばない",
+   "why": "取り出した版の `mutation/bin/` で、PR が変えた的を選ぶだけ。その操作は、同じ名の cli の行に在る",
    "at_mark": {
     "file": ".github/workflows/mutation-pr.yml",
     "find": "- name: Decide what to run"
@@ -2289,7 +2289,7 @@
   },
   {
    "entry": "job mutation-pr.yml#shard（PR の変異試験）",
-   "why": "vicara の道具で PR が変えた的を 1 本ずつ当てるだけで、req-tools の道具の操作を呼ばない",
+   "why": "取り出した版の `mutation/bin/` で、PR が変えた的を 1 本ずつ当てるだけ。その操作は、同じ名の cli の行に在る",
    "at_mark": {
     "file": ".github/workflows/mutation-pr.yml",
     "find": "- name: Break the code and expect red"
