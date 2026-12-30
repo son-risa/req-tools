@@ -6817,5 +6817,60 @@
   ],
   "why": "an indented local of the same name inside another function counts as a second definition, so a top-level helper or block is no longer found once",
   "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-193",
+  "file": "mutation/src/anchors.ts",
+  "find": "if (!rows.length) return [\"the anchor ledger is empty\"];",
+  "replace": "if (!rows.length) return [];",
+  "expect_red": [
+   "TST-393"
+  ],
+  "why": "an empty ledger reads as agreement",
+  "by": "anchor-ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-193",
+  "file": "mutation/src/anchors.ts",
+  "find": "if (!a) out.push(`${r.id}: removed`);",
+  "replace": "if (!a) continue;",
+  "expect_red": [
+   "TST-393"
+  ],
+  "why": "a removed known-answer target is not reported",
+  "by": "anchor-ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-193",
+  "file": "mutation/src/anchors.ts",
+  "find": "else if (a.want !== r.want) out.push",
+  "replace": "else if (a.want !== a.want) out.push",
+  "expect_red": [
+   "TST-393"
+  ],
+  "why": "a changed answer is not reported as a changed answer",
+  "by": "anchor-ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-193",
+  "file": "mutation/src/anchors.ts",
+  "find": "else if (anchorPrint(set, r.id) !== r.print) out.push",
+  "replace": "else if (r.print !== r.print) out.push",
+  "expect_red": [
+   "TST-394"
+  ],
+  "why": "a target pointed at another check keeps its id and answer, and nobody is told",
+  "by": "anchor-ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-193",
+  "file": "mutation/src/anchors.ts",
+  "find": "if (!rows.some((r) => r.id === a.id)) out.push",
+  "replace": "if (false) out.push",
+  "expect_red": [
+   "TST-393"
+  ],
+  "why": "a target that is not in the ledger can later be weakened unseen",
+  "by": "anchor-ledger-2026-12-30"
  }
 ]

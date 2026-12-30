@@ -2725,5 +2725,26 @@
   "promises": [
    "PRM-190"
   ]
+ },
+ "TST-392": {
+  "name": "mutation/anchors-ledger.test.ts > the known-answer targets agree with their ledger",
+  "runner": "mutation",
+  "promises": [
+   "PRM-193"
+  ]
+ },
+ "TST-393": {
+  "name": "mutation/anchors-ledger.test.ts > removing a known-answer target, changing its answer or leaving it out of the ledger is reported, and so is an empty ledger",
+  "runner": "mutation",
+  "promises": [
+   "PRM-193"
+  ]
+ },
+ "TST-394": {
+  "name": "mutation/anchors-ledger.test.ts > changing what decides a target's answer (its runner or its fake file) is reported for that target only",
+  "runner": "mutation",
+  "promises": [
+   "PRM-193"
+  ]
  }
 }

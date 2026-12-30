@@ -47,6 +47,25 @@ export function anchorPrint(set: AnchorSet, id: string): string | null {
   return createHash("sha256").update(body, "utf8").digest("hex").slice(0, 16);
 }
 
+/** One row of the anchor ledger (`data/anchors-ledger.json`) ／ 錨の台帳の 1 行 */
+export interface AnchorRow { id: string; want: string; print: string }
+
+/** Where the anchor set differs from its ledger; empty when they agree. An anchor may be added, but then it is listed too, so removing one,
+ *  changing its answer or changing its content always shows as a change of the ledger
+ *  錨の組と台帳の違い。合えば空。足すのは自由だが台帳にも載せる。外す・答えを変える・中身を変えるのは、必ず台帳の変更として見える */
+export function againstLedger(rows: AnchorRow[], set: AnchorSet): string[] {
+  if (!rows.length) return ["the anchor ledger is empty"];
+  const out: string[] = [];
+  for (const r of rows) {
+    const a = set.anchors.find((x) => x.id === r.id);
+    if (!a) out.push(`${r.id}: removed`);
+    else if (a.want !== r.want) out.push(`${r.id}: answer ${r.want} -> ${a.want}`);
+    else if (anchorPrint(set, r.id) !== r.print) out.push(`${r.id}: content changed`);
+  }
+  for (const a of set.anchors) if (!rows.some((r) => r.id === a.id)) out.push(`${a.id}: not in the ledger`);
+  return out;
+}
+
 /** Read the anchor set (the default is the one shipped with the core) ／ 錨の組を読む（既定は芯と一緒に配るもの） */
 export function loadAnchors(path = ANCHORS_PATH): AnchorSet {
   return JSON.parse(readFileSync(path, "utf-8")) as AnchorSet;

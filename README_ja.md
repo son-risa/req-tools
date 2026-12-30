@@ -1,4 +1,4 @@
-<!-- source: README.md@1cf7b2882847 -->
+<!-- source: README.md@7ca66f0dea62 -->
 # req-tools
 
 要件 7 覧と非機能要件リストの、決まりと道具。どのシステムにも使える汎用の部分と、公開のシステムの照らしの設定を置く。
@@ -167,7 +167,7 @@ node mutation/bin/mutation-due.ts --out <file> [--repo <repo>] [--since <commit>
 node mutation/bin/mutation-results.ts pick | merge | check …
 ```
 
-- `run-mutation.ts` は repo の写しを取り、写しだけを壊す。台帳は repo の `.vicara/ledger/`（か `--ledger`）から読む。的の前に、答えの決まった的（`mutation/data/anchors.json`）を当て、1 本でも答えが違えば終了値 3 で止まる。終了値 0 は全部の的が赤、1 は赤くならないか判定できない的が在る、2 は引数か台帳の誤り
+- `run-mutation.ts` は repo の写しを取り、写しだけを壊す。台帳は repo の `.vicara/ledger/`（か `--ledger`）から読む。的の前に、答えの決まった的（`mutation/data/anchors.json`）を当て、1 本でも答えが違えば終了値 3 で止まる。`mutation/data/anchors-ledger.json` は、その的の答えと中身の指紋の一覧。的を外すか変えて一覧を直さなければ、試験が赤になる（PRM-193）。終了値 0 は全部の的が赤、1 は赤くならないか判定できない的が在る、2 は引数か台帳の誤り
 - `--production` は、本番の走行の設定（`--baseline`・`--slice`・`--early`・`-j 4`）を足す。それを変える環境変数は、`requirements/data/settings.json` の ST-052〜ST-058
 - 引数は、`mutation/bin/` の各 file の頭の註に在る
 
