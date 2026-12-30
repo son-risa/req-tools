@@ -2718,5 +2718,12 @@
   "promises": [
    "PRM-190"
   ]
+ },
+ "TST-388": {
+  "name": "ledger.test.ts > an Upstream behavior unchanged no_entry may name its files from upstream-files.json as a path or a path#block, and a promise whose mutation targets all sit in the table's upstream files needs no reason of its own",
+  "runner": "node",
+  "promises": [
+   "PRM-190"
+  ]
  }
 }

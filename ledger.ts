@@ -61,7 +61,7 @@ export type LedgerCount = {
   promisesPendingSort: string[];
   /** Promises whose `no_entry` is not {en, ja} with `en` starting with one of NO_ENTRY_STARTS, and "<file>" for an index entry whose `no_entry` is not. */
   noEntryBadShape: string[];
-  /** "<promise or file>: <path>: changed|missing" for each file an "Upstream behavior unchanged" `no_entry` names whose sha256 no longer matches: the reason no longer holds, and the promise counts as without one. */
+  /** "<promise or file>: <path>: changed|missing|not in upstream-files.json" for each file (or "<path>#<block>" item) an "Upstream behavior unchanged" `no_entry` names whose sha256 no longer matches or that the table does not pin: the reason no longer holds, and the promise counts as without one. Also "upstream-files.json: <path>: changed|missing" for each path in the table's `upstream` list whose whole-file sha256 no longer matches. */
   noEntryUpstreamChanged: string[];
   /** "<file>: <name>: <why>" for each `a_tests` name the machine could not confirm as an entrance test. */
   aTestsUnproven: string[];
@@ -152,13 +152,38 @@ type UpstreamPin = string | { block: string; sha256: string };
 const sha256Hex = (h: unknown): boolean => typeof h === "string" && /^[0-9a-f]{64}$/.test(h);
 const pinShape = (h: unknown): boolean =>
   sha256Hex(h) || (isObject(h) && Object.keys(h).length === 2 && isText(h.block) && sha256Hex(h.sha256));
-/** The `upstream` of an "Upstream behavior unchanged" reason: a commit (7 to 40 hex) and at least one file inside the repository with its pin: the sha256 of the whole file, or {block, sha256} for one named function or test. */
+const safePath = (f: unknown): f is string => isText(f) && !isAbsolute(f) && !f.split(/[\\/]/).includes("..");
+/** The `upstream` of an "Upstream behavior unchanged" reason, written in full: a commit (7 to 40 hex) and at least one file inside the repository with its pin: the sha256 of the whole file, or {block, sha256} for one named function or test. */
 const upstreamShape = (u: unknown): u is { commit: string; files: Record<string, UpstreamPin> } =>
   isObject(u) && typeof u.commit === "string" && /^[0-9a-f]{7,40}$/.test(u.commit) && isObject(u.files) && Object.keys(u.files).length > 0 &&
-  Object.entries(u.files).every(([f, h]) => isText(f) && !isAbsolute(f) && !f.split(/[\\/]/).includes("..") && pinShape(h));
+  Object.entries(u.files).every(([f, h]) => safePath(f) && pinShape(h));
+/** The `upstream` of an "Upstream behavior unchanged" reason that points into upstream-files.json: {files: ["<path>" | "<path>#<block>", ...]}, at least one item, each path inside the repository and each block name (after the first "#") not empty. */
+const upstreamRefShape = (u: unknown): u is { files: string[] } =>
+  isObject(u) && Object.keys(u).length === 1 && Array.isArray(u.files) && u.files.length > 0 &&
+  u.files.every((s) => typeof s === "string" && safePath(s.split("#")[0]) && (!s.includes("#") || s.slice(s.indexOf("#") + 1) !== ""));
 const noEntryValid = (x: unknown): boolean =>
   isObject(x) && isText(x.en) && isText(x.ja) && NO_ENTRY_STARTS.some((s) => (x.en as string).startsWith(s)) &&
-  (!(x.en as string).startsWith(UPSTREAM_START) || upstreamShape(x.upstream));
+  (!(x.en as string).startsWith(UPSTREAM_START) || upstreamShape(x.upstream) || upstreamRefShape(x.upstream));
+/** The name of the table of upstream pins in a ledger directory. */
+export const UPSTREAM_TABLE = "upstream-files.json";
+/** upstream-files.json: {commit, files: {<path>: <sha256 of the whole file> | {<block name>: <sha256 of that block>, ...}}, upstream?: [<path>, ...]}. A path is inside the repository and holds no "#". `upstream` lists the files checked to be the same as upstream, each pinned whole in `files`. Keys starting with "_" are notes. Any other shape is a read error. */
+type UpstreamTable = { commit: string; files: Record<string, string | Record<string, string>>; upstream?: string[] };
+const upstreamTable = (data: unknown, name: string): UpstreamTable => {
+  const bad = (why: string) => new ReadError(`${name}: ${why}`);
+  if (!isObject(data)) throw bad("not an object");
+  for (const k of Object.keys(data)) if (!["commit", "files", "upstream"].includes(k) && !k.startsWith("_")) throw bad(`unknown key ${k}`);
+  if (typeof data.commit !== "string" || !/^[0-9a-f]{7,40}$/.test(data.commit)) throw bad("commit is not 7 to 40 lowercase hex");
+  if (!isObject(data.files)) throw bad("files is not an object");
+  for (const [f, v] of Object.entries(data.files)) {
+    if (!safePath(f) || f.includes("#")) throw bad(`path ${f} is not inside the repository or holds #`);
+    const blocks = isObject(v) && Object.keys(v).length > 0 && Object.entries(v).every(([b, h]) => isText(b) && sha256Hex(h));
+    if (!sha256Hex(v) && !blocks) throw bad(`${f} is neither a sha256 nor a non-empty {<block>: <sha256>}`);
+  }
+  const files = data.files;
+  if (data.upstream !== undefined && (!Array.isArray(data.upstream) || !data.upstream.every((f) => typeof f === "string" && Object.hasOwn(files, f) && typeof files[f] === "string")))
+    throw bad("upstream is not a list of paths that files pins whole");
+  return data as UpstreamTable;
+};
 const isExcluded = (t: Json): boolean => isText(t.excluded);
 const knownKind = (k: unknown): boolean => TEST_KINDS.some((x) => x === k);
 /** A path as written in test-index.json, compared without "./" and with "/" only. */
@@ -463,26 +488,33 @@ const testSpan = (code: string, bare: string, at: number, length: number, lang: 
   return end < 0 ? undefined : [open, end + 1];
 };
 
-/** The top-level definitions of the function `name` in a file, as [index of the name, index after the closing "}" or the end of the expression body]: `function name` (or fn, func) at the start of a line, with export, async, pub and the like before it, and in TypeScript and JavaScript `const|let|var name = (...) => ...` or `= function ...` at the start of a line. A definition indented, inside another block, or in a form not listed is not found. An arrow with no braces reads to the first ";" or line break outside brackets, so it may stop short of a body that goes on over lines; with `bracedOnly` such an arrow is not a definition at all. */
+/** The definitions of the function `name` in a file, as [index of the name, index after the closing "}" or the end of the expression body]: `function name` (or fn, func) at the start of a line after spaces or tabs only, with export, async, pub and the like before it, and in TypeScript and JavaScript `const|let|var name = (...) => ...` or `= function ...` at the start of a line after spaces or tabs only. So a definition indented inside another block (such as a describe callback) is found too, but only when no definition of the name starts at the very start of a line: then only those count, so a local of the same name inside another function does not hide a top-level one; one after other code on its line, or in a form not listed, is not. An arrow with no braces reads to the first ";" or line break outside brackets, so it may stop short of a body that goes on over lines; with `bracedOnly` such an arrow is not a definition at all, and neither is a braced arrow or function expression whose closing brace an expression goes on from (the next character after spaces and line breaks is one of . | & ? : , + - * / % [ ( = < > or a backquote, or the word instanceof, in, as or satisfies), since its value is then not that function alone. */
+/** Whether an expression goes on after index `end` of `bare`: the next character after spaces and line breaks is an operator, a comma, a member access, a call or index, or a template, or the next word is instanceof, in, as or satisfies. */
+const goesOn = (bare: string, end: number): boolean => /^\s*(?:[.|&?:,+\-*/%[(=<>`]|(?:instanceof|in|as|satisfies)(?![\w$]))/.test(bare.slice(end));
+
 const definitions = (code: string, bare: string, name: string, lang: string, bracedOnly = false): [number, number][] => {
   const out: [number, number][] = [];
+  const nested: [number, number][] = [];
+  const put = (m: RegExpMatchArray, span: [number, number]) => (/^[ \t]/.test(m[0]) ? nested : out).push(span);
+  const pick = () => (out.length > 0 ? out : nested);
   const id = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const fn = new RegExp(`^(?:(?:export|default|async|pub(?:\\([^)]*\\))?|public|private)\\s+)*(?:function\\*?|fn|func)\\s+${id}(?![\\w$])`, "gm");
+  const fn = new RegExp(`^[ \\t]*(?:(?:export|default|async|pub(?:\\([^)]*\\))?|public|private)\\s+)*(?:function\\*?|fn|func)\\s+${id}(?![\\w$])`, "gm");
   for (const m of bare.matchAll(fn)) {
     const at = m.index + m[0].length - name.length;
     const open = functionOpen(bare, at + name.length, lang);
     const end = open < 0 ? -1 : closing(bare, open);
-    if (end >= 0) out.push([at, end + 1]);
+    if (end >= 0) put(m, [at, end + 1]);
   }
-  if (lang === "rs" || lang === "swift" || lang === "go") return out;
-  const arrow = new RegExp(`^(?:export\\s+)?(?:const|let|var)\\s+${id}\\s*(?::[^=\\n]*)?=\\s*(?:async\\s+)?`, "gm");
+  if (lang === "rs" || lang === "swift" || lang === "go") return pick();
+  const arrow = new RegExp(`^[ \\t]*(?:export\\s+)?(?:const|let|var)\\s+(${id})\\s*(?::[^=\\n]*)?=\\s*(?:async\\s+)?`, "gmd");
   for (const m of bare.matchAll(arrow)) {
-    const at = m.index + m[0].indexOf(name, m[0].search(/\s/));
+    const at = m.indices![1][0];
     let i = m.index + m[0].length;
     let end = -1;
     if (/^function\b/.test(bare.slice(i, i + 9))) {
       const open = functionOpen(bare, i + 8 + (/^\s*\*?\s*[\w$]*/.exec(bare.slice(i + 8))?.[0].length ?? 0), lang);
       end = open < 0 ? -1 : closing(bare, open) + 1;
+      if (bracedOnly && end > 0 && goesOn(bare, end)) continue;
     } else {
       if (bare[i] === "(") {
         const g = closing(bare, i);
@@ -496,8 +528,10 @@ const definitions = (code: string, bare: string, name: string, lang: string, bra
         i += m2[0].length;
       }
       while (i < bare.length && /\s/.test(bare[i])) i++;
-      if (bare[i] === "{") end = closing(bare, i) + 1;
-      else if (bracedOnly) continue;
+      if (bare[i] === "{") {
+        end = closing(bare, i) + 1;
+        if (bracedOnly && end > 0 && goesOn(bare, end)) continue;
+      } else if (bracedOnly) continue;
       else {
         let depth = 0;
         let j = i;
@@ -512,9 +546,9 @@ const definitions = (code: string, bare: string, name: string, lang: string, bra
         end = bare.slice(i, j).trim() === "" ? -1 : j;
       }
     }
-    if (end > 0) out.push([at, end]);
+    if (end > 0) put(m, [at, end]);
   }
-  return out;
+  return pick();
 };
 
 /** The text a {"block", "sha256"} pin hashes, or undefined when the block is not found exactly once. `block` is the name of a function (a definition `definitions` reads, with a braced body: an arrow without braces is not a block) or a test title (a whole string that is the first argument of a call, as `testSpan` reads it, or a word after fn, func or function). The text is read from the original file, comments and strings as written: from the start of the line that holds the name (so `export async function` or `test(` before it is included, and indentation too) to the closing "}" of the function, or ")" of the test's call, inclusive; "\r\n" is read as "\n". Nothing after that character is hashed, and a name found twice (a definition and a test, or two tests) gives undefined. A file whose text the masks cannot read gives undefined. */
@@ -531,7 +565,7 @@ const blockText = (text: string, block: string, lang: string): string | undefine
   return text.slice(text.lastIndexOf("\n", at - 1) + 1, end).replace(/\r\n/g, "\n");
 };
 
-/** Why the machine cannot confirm `name` in `text` as an entrance test, or undefined when it can. Comments are blanked first, so a title or an entrance in a comment counts for nothing. Only the test's own text is searched: an entrance reached through a helper function counts for ONE hop only: when the test calls a function that is defined once, at the top level of the same file (see `definitions`), and the helper's own body holds the entrance call, the test is proven. The helper's body is read with the same masks (comments blanked, string insides blanked for the call, `with` read from the code) and is searched alone, so the test's own text cannot supply the `with` of a call in the helper or the other way round. The machine does not know whether the call inside the helper runs (a closure in it that is never called still counts), as in the direct check. A helper reached through another helper, one defined in another file, one that is a method ("o.h()") or defined more than once, does not count. The call is searched with the insides of strings blanked, so a string that only spells a call counts for nothing; what the call carries (`with`) may be inside a string, such as a header name. */
+/** Why the machine cannot confirm `name` in `text` as an entrance test, or undefined when it can. Comments are blanked first, so a title or an entrance in a comment counts for nothing. Only the test's own text is searched: an entrance reached through a helper function counts for ONE hop only: when the test calls a function that is defined once in the same file, at the start of a line or indented (see `definitions`), outside the test itself, and the helper's own body holds the entrance call, the test is proven. The helper's body is read with the same masks (comments blanked, string insides blanked for the call, `with` read from the code) and is searched alone, so the test's own text cannot supply the `with` of a call in the helper or the other way round. The machine does not know whether the call inside the helper runs (a closure in it that is never called still counts), as in the direct check. A helper reached through another helper, one defined in another file, one that is a method ("o.h()") or defined more than once, does not count. The call is searched with the insides of strings blanked, so a string that only spells a call counts for nothing; what the call carries (`with`) may be inside a string, such as a header name. */
 const unproven = (text: string, name: string, ways: Entrance[], lang: string): string | undefined => {
   const { code, bare, odd } = masks(text, lang);
   if (odd !== undefined) return `the file has ${odd}, which the machine cannot read`;
@@ -588,27 +622,70 @@ export function countLedger(dir: string, root = dirname(dirname(resolve(dir)))):
   // Compare real paths, so a symlink that points out of the repository is not inside it.
   const realRoot = existsSync(root) ? realpathSync(root) : root;
   const entryOf = new Map(sorted.map(([k, t]) => [norm(k), t]));
-  // An "Upstream behavior unchanged" reason holds only while every file it names still has the sha256 it records (of the whole file, or of one named block when the pin is {block, sha256}).
+  // An "Upstream behavior unchanged" reason holds only while every file it names still has the sha256 it records (of the whole file, or of one named block when the pin is {block, sha256}), written in the reason or looked up in upstream-files.json.
+  const table = existsSync(file(UPSTREAM_TABLE)) ? upstreamTable(read(file(UPSTREAM_TABLE)), file(UPSTREAM_TABLE)) : undefined;
+  const hashes = new Map<string, string | undefined>();
+  const sha = (b: string | Buffer) => createHash("sha256").update(b).digest("hex");
+  // The sha256 of a file inside the repository, or of one block in it; undefined when the file is missing or the block is not found exactly once. Read once per path and block.
+  const hashOf = (f: string, block?: string): string | undefined => {
+    const key = `${f}\u0000${block ?? ""}`;
+    if (!hashes.has(key)) {
+      let h: string | undefined;
+      if (inside(f)) {
+        if (block === undefined) h = sha(readFileSync(join(root, f)));
+        else {
+          const text = blockText(readFileSync(join(root, f), "utf8"), block, /\.([^./]+)$/.exec(f)?.[1] ?? "");
+          h = text === undefined ? undefined : sha(text);
+        }
+      }
+      hashes.set(key, h);
+    }
+    return hashes.get(key);
+  };
+  const check = (f: string, pin: UpstreamPin): string | undefined => {
+    const h = typeof pin === "string" ? hashOf(f) : hashOf(f, pin.block);
+    return h === undefined ? "missing" : h === (typeof pin === "string" ? pin : pin.sha256) ? undefined : "changed";
+  };
+  // An item of {files: [...]}: "<path>" takes the whole-file sha256 the table pins, "<path>#<block>" the sha256 of that block; anything else is not in the table.
+  const lookUp = (item: string): UpstreamPin | undefined => {
+    const cut = item.indexOf("#");
+    const f = cut < 0 ? item : item.slice(0, cut);
+    const v = table !== undefined && Object.hasOwn(table.files, f) ? table.files[f] : undefined;
+    if (cut < 0) return typeof v === "string" ? v : undefined;
+    const block = item.slice(cut + 1);
+    return isObject(v) && Object.hasOwn(v, block) ? { block, sha256: v[block] } : undefined;
+  };
   const noEntryUpstreamChanged: string[] = [];
   const stale = new WeakSet<object>();
   for (const [owner, x] of [...promiseEntries.map(([id, p]) => [id, p.no_entry] as const), ...index.map(([k, t]) => [k, t.no_entry] as const)]) {
     if (!noEntryValid(x) || !(x as Json).en || !((x as Json).en as string).startsWith(UPSTREAM_START)) continue;
-    const { files } = (x as Json).upstream as { files: Record<string, UpstreamPin> };
-    for (const [f, pin] of Object.entries(files)) {
-      const sha = (b: string | Buffer) => createHash("sha256").update(b).digest("hex");
-      let why: string | undefined;
-      if (!inside(f)) why = "missing";
-      else if (typeof pin === "string") why = sha(readFileSync(join(root, f))) === pin ? undefined : "changed";
-      else {
-        // A block pin: "missing" when the block is not found exactly once (or the file cannot be read by the masks), "changed" when its text hashes differently.
-        const block = blockText(readFileSync(join(root, f), "utf8"), pin.block, /\.([^./]+)$/.exec(f)?.[1] ?? "");
-        why = block === undefined ? "missing" : sha(block) === pin.sha256 ? undefined : "changed";
-      }
+    const u = (x as Json).upstream;
+    const items: [string, string | undefined][] = upstreamRefShape(u)
+      ? u.files.map((item) => {
+          const pin = lookUp(item);
+          return [item, pin === undefined ? `not in ${UPSTREAM_TABLE}` : check(item.split("#")[0], pin)];
+        })
+      : Object.entries((u as { files: Record<string, UpstreamPin> }).files).map(([f, pin]) => [f, check(f, pin)]);
+    for (const [item, why] of items) {
       if (why === undefined) continue;
-      noEntryUpstreamChanged.push(`${owner}: ${f}: ${why}`);
+      noEntryUpstreamChanged.push(`${owner}: ${item}: ${why}`);
       stale.add(x as object);
     }
   }
+  // Files the table lists under `upstream` as the same as upstream: each holds while its whole-file sha256 matches.
+  const sameAsUpstream = new Set<string>();
+  for (const f of table?.upstream ?? []) {
+    const why = check(f, table!.files[f] as string);
+    if (why === undefined) sameAsUpstream.add(norm(f));
+    else noEntryUpstreamChanged.push(`${UPSTREAM_TABLE}: ${f}: ${why}`);
+  }
+  // A promise whose mutation targets all sit in files the table holds as the same as upstream needs no reason of its own: upstream behavior is unchanged there.
+  const targetFiles = new Map<string, string[]>();
+  for (const m of mutations) for (const prm of ids(m.promise)) targetFiles.set(prm, [...(targetFiles.get(prm) ?? []), isText(m.file) ? norm(m.file) : ""]);
+  const upstreamOnly = (prm: string): boolean => {
+    const files = targetFiles.get(prm) ?? [];
+    return files.length > 0 && files.every((f) => sameAsUpstream.has(f));
+  };
   const reasonHolds = (x: unknown): boolean => noEntryValid(x) && !stale.has(x as object);
   // A tests named in a B, C or D file: each must be confirmed by the machine before it counts as an entrance.
   const ways = entrances(indexData, file("test-index.json"));
@@ -638,9 +715,9 @@ export function countLedger(dir: string, root = dirname(dirname(resolve(dir)))):
     const kinds = (testFiles.get(prm) ?? []).map((f) => kindOf.get(f)).filter((k) => k !== undefined);
     return kinds.length > 0 && kinds.every((k) => k === "B" || k === "C" || k === "D") && !hasATest(prm);
   };
-  // A reason in the promise wins; else every tied file carries one in the index (none of them A).
+  // A reason in the promise wins, or every mutation target of the promise is in a file the same as upstream; else every tied file carries one in the index (none of them A).
   const reasoned = (prm: string, p: Json): boolean => {
-    if (reasonHolds(p.no_entry)) return true;
+    if (reasonHolds(p.no_entry) || upstreamOnly(prm)) return true;
     const files = testFiles.get(prm) ?? [];
     return files.length > 0 && files.every((f) => entryOf.get(f)?.kind !== "A" && reasonHolds(entryOf.get(f)?.no_entry));
   };

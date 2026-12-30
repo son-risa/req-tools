@@ -6280,8 +6280,8 @@
  {
   "promise": "PRM-190",
   "file": "ledger.ts",
-  "find": "=== pin ? undefined : \"changed\"",
-  "replace": "!== \"\" ? undefined : \"changed\"",
+  "find": "=== (typeof pin === \"string\" ? pin :",
+  "replace": "=== (typeof pin === \"string\" ? h :",
   "expect_red": [
    "TST-385"
   ],
@@ -6291,8 +6291,8 @@
  {
   "promise": "PRM-190",
   "file": "ledger.ts",
-  "find": "if (!inside(f)) why = \"missing\";",
-  "replace": "if (false) why = \"missing\";",
+  "find": "      if (inside(f)) {",
+  "replace": "      if (true) {",
   "expect_red": [
    "TST-385"
   ],
@@ -6302,8 +6302,8 @@
  {
   "promise": "PRM-190",
   "file": "ledger.ts",
-  "find": "|| upstreamShape(x.upstream))",
-  "replace": "|| true)",
+  "find": "|| upstreamShape(x.upstream) || upstreamRefShape(x.upstream));",
+  "replace": "|| true);",
   "expect_red": [
    "TST-385"
   ],
@@ -6324,8 +6324,8 @@
  {
   "promise": "PRM-190",
   "file": "ledger.ts",
-  "find": "!f.split(/[\\\\/]/).includes(\"..\") && ",
-  "replace": "",
+  "find": " && !f.split(/[\\\\/]/).includes(\"..\");",
+  "replace": ";",
   "expect_red": [
    "TST-385"
   ],
@@ -6368,8 +6368,8 @@
  {
   "promise": "PRM-190",
   "file": "ledger.ts",
-  "find": "if (reasonHolds(p.no_entry)) return true;",
-  "replace": "if (noEntryValid(p.no_entry)) return true;",
+  "find": "if (reasonHolds(p.no_entry) ||",
+  "replace": "if (noEntryValid(p.no_entry) ||",
   "expect_red": [
    "TST-385"
   ],
@@ -6577,12 +6577,245 @@
  {
   "promise": "PRM-190",
   "file": "ledger.ts",
-  "find": "sha(block) === pin.sha256 ? undefined : \"changed\"",
-  "replace": "block !== \"\" ? undefined : \"changed\"",
+  "find": "? pin : pin.sha256) ? undefined",
+  "replace": "? pin : h) ? undefined",
   "expect_red": [
    "TST-387"
   ],
   "why": "a block pin whose block text changed is not reported",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "^[ \\\\t]*(?:(?:export|default",
+  "replace": "^(?:(?:export|default",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a function declared after spaces or tabs, such as inside a describe callback, is not found as a helper",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "^[ \\\\t]*(?:export\\\\s+)?(?:const|let|var)",
+  "replace": "^(?:export\\\\s+)?(?:const|let|var)",
+  "expect_red": [
+   "TST-176",
+   "TST-387"
+  ],
+  "why": "an indented const or let function is not found as a helper or as a block",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-190",
+  "file": "ledger.ts",
+  "find": "end = open < 0 ? -1 : closing(bare, open) + 1;\n      if (bracedOnly && end > 0 && goesOn(bare, end)) continue;",
+  "replace": "end = open < 0 ? -1 : closing(bare, open) + 1;",
+  "expect_red": [
+   "TST-387"
+  ],
+  "why": "a function expression that an expression goes on from after its closing brace is pinned as a block",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-190",
+  "file": "ledger.ts",
+  "find": "end = closing(bare, i) + 1;\n        if (bracedOnly && end > 0 && goesOn(bare, end)) continue;",
+  "replace": "end = closing(bare, i) + 1;",
+  "expect_red": [
+   "TST-387"
+  ],
+  "why": "a braced arrow function that an expression goes on from after its closing brace is pinned as a block",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-190",
+  "file": "ledger.ts",
+  "find": "|(?:instanceof|in|as|satisfies)(?![\\w$])",
+  "replace": "",
+  "expect_red": [
+   "TST-387"
+  ],
+  "why": "a braced function followed by as or satisfies is pinned as a block",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-190",
+  "file": "ledger.ts",
+  "find": " || upstreamOnly(prm)) return true;",
+  "replace": ") return true;",
+  "expect_red": [
+   "TST-388"
+  ],
+  "why": "a promise whose mutation targets all sit in files the table holds as the same as upstream is still counted as without a reason",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-190",
+  "file": "ledger.ts",
+  "find": "files.every((f) => sameAsUpstream.has(f))",
+  "replace": "files.some((f) => sameAsUpstream.has(f))",
+  "expect_red": [
+   "TST-388"
+  ],
+  "why": "one mutation target in an upstream file excuses a promise whose other targets are its own code",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-190",
+  "file": "ledger.ts",
+  "find": "if (why === undefined) sameAsUpstream.add(norm(f));",
+  "replace": "if (true) sameAsUpstream.add(norm(f));",
+  "expect_red": [
+   "TST-388"
+  ],
+  "why": "a file listed as the same as upstream still excuses its promises after it changed",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-190",
+  "file": "ledger.ts",
+  "find": "else noEntryUpstreamChanged.push(`${UPSTREAM_TABLE}: ${f}: ${why}`);",
+  "replace": "",
+  "expect_red": [
+   "TST-388"
+  ],
+  "why": "a file listed as the same as upstream that changed is not reported",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-190",
+  "file": "ledger.ts",
+  "find": "return [item, pin === undefined ? `not in ${UPSTREAM_TABLE}` : check(",
+  "replace": "return [item, pin === undefined ? undefined : check(",
+  "expect_red": [
+   "TST-388"
+  ],
+  "why": "an item the table does not pin is taken as unchanged",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-190",
+  "file": "ledger.ts",
+  "find": "if (cut < 0) return typeof v === \"string\" ? v : undefined;",
+  "replace": "if (cut < 0) return v as string;",
+  "expect_red": [
+   "TST-388"
+  ],
+  "why": "a whole-file item of a file the table pins only by block is checked as if pinned whole",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-190",
+  "file": "ledger.ts",
+  "find": "isObject(v) && Object.hasOwn(v, block) ?",
+  "replace": "isObject(v) ?",
+  "expect_red": [
+   "TST-388"
+  ],
+  "why": "a block the table does not pin is reported as changed instead of as not in the table",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-190",
+  "file": "ledger.ts",
+  "find": "if (!sha256Hex(v) && !blocks) throw",
+  "replace": "if (false) throw",
+  "expect_red": [
+   "TST-388"
+  ],
+  "why": "a table value that is neither a sha256 nor a map of blocks is taken",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-190",
+  "file": "ledger.ts",
+  "find": "!k.startsWith(\"_\")) throw bad(`unknown key",
+  "replace": "false) throw bad(`unknown key",
+  "expect_red": [
+   "TST-388"
+  ],
+  "why": "an unknown key in the table is taken",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-190",
+  "file": "ledger.ts",
+  "find": "typeof data.commit !== \"string\" || !/^[0-9a-f]{7,40}$/.test(data.commit)",
+  "replace": "false",
+  "expect_red": [
+   "TST-388"
+  ],
+  "why": "a table commit that is not hex is taken",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-190",
+  "file": "ledger.ts",
+  "find": " || f.includes(\"#\")) throw",
+  "replace": ") throw",
+  "expect_red": [
+   "TST-388"
+  ],
+  "why": "a table path that holds # is taken",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-190",
+  "file": "ledger.ts",
+  "find": "Object.hasOwn(files, f) && typeof files[f] === \"string\"",
+  "replace": "true",
+  "expect_red": [
+   "TST-388"
+  ],
+  "why": "an upstream entry that the table does not pin whole is taken",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-190",
+  "file": "ledger.ts",
+  "find": "(!s.includes(\"#\") || s.slice(s.indexOf(\"#\") + 1) !== \"\")",
+  "replace": "true",
+  "expect_red": [
+   "TST-388"
+  ],
+  "why": "a files item with an empty block name after # is taken",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-190",
+  "file": "ledger.ts",
+  "find": "isObject(u) && Object.keys(u).length === 1 && Array.isArray(u.files)",
+  "replace": "isObject(u) && Array.isArray(u.files)",
+  "expect_red": [
+   "TST-388"
+  ],
+  "why": "a reference upstream with other keys beside files, such as a commit, is taken",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-190",
+  "file": "ledger.ts",
+  "find": "Array.isArray(u.files) && u.files.length > 0 &&",
+  "replace": "Array.isArray(u.files) &&",
+  "expect_red": [
+   "TST-388"
+  ],
+  "why": "a reference upstream that names no file is taken, so it can never go stale",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "  const pick = () => (out.length > 0 ? out : nested);",
+  "replace": "  const pick = () => [...out, ...nested];",
+  "expect_red": [
+   "TST-176",
+   "TST-387"
+  ],
+  "why": "an indented local of the same name inside another function counts as a second definition, so a top-level helper or block is no longer found once",
   "by": "ledger-2026-12-30"
  }
 ]
