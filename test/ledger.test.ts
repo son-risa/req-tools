@@ -349,6 +349,61 @@ test("an Upstream behavior unchanged no_entry holds only while every file it nam
   }
 });
 
+test("an Upstream behavior unchanged no_entry may pin one named function or test with {block, sha256}: only that block's text is hashed, from its line start to its closing brace or parenthesis", () => {
+  const sha = (t: string) => createHash("sha256").update(t).digest("hex");
+  const why = (files: Record<string, unknown>) => ({ en: "Upstream behavior unchanged: the upstream file is not modified", ja: "上流の動きのまま", upstream: { commit: "fb3086369", files } });
+  const fnText = "export async function login(a) {\n  return a; // keep\n}";
+  const testText = '  test("posts a message", () => {\n    run("}");\n  })';
+  const src = (other: string, fn = fnText) => ["// header", fn, other, testText + ";", "tail();"].join("\n") + "\n";
+  const r = repo(["t/b.test.ts"], {
+    "promises.json": {
+      "PRM-1": { state: "active", en: "function block, other code changes", ja: "あ", no_entry: why({ "up/s.ts": { block: "login", sha256: sha(fnText) } }) },
+      "PRM-2": { state: "active", en: "test block", ja: "い", no_entry: why({ "up/s.ts": { block: "posts a message", sha256: sha(testText) } }) },
+      "PRM-3": { state: "active", en: "function block changed", ja: "う", no_entry: why({ "up/s.ts": { block: "login", sha256: sha(fnText.replace("keep", "kept")) } }) },
+      "PRM-4": { state: "active", en: "name not found", ja: "え", no_entry: why({ "up/s.ts": { block: "nope", sha256: sha(fnText) } }) },
+      "PRM-5": { state: "active", en: "block with an extra key", ja: "お", no_entry: why({ "up/s.ts": { block: "login", sha256: sha(fnText), extra: 1 } }) },
+      "PRM-6": { state: "active", en: "block with a short hash", ja: "か", no_entry: why({ "up/s.ts": { block: "login", sha256: "abc" } }) },
+      "PRM-7": { state: "active", en: "block with an empty name", ja: "き", no_entry: why({ "up/s.ts": { block: " ", sha256: sha(fnText) } }) },
+      "PRM-8": { state: "active", en: "whole-file string form still works", ja: "く", no_entry: why({ "up/s.ts": sha(src("one();")) }) },
+      "PRM-9": { state: "active", en: "file gone", ja: "け", no_entry: why({ "up/gone.ts": { block: "login", sha256: sha(fnText) } }) },
+    },
+    "tests.json": { "TST-1": { file: "t/b.test.ts", promises: Array.from({ length: 9 }, (_, i) => `PRM-${i + 1}`) } },
+    "test-index.json": { "t/b.test.ts": { kind: "B" } },
+  });
+  mkdirSync(join(r.base, "up"));
+  writeFileSync(join(r.base, "up/s.ts"), src("one();"));
+  try {
+    const c = countLedger(r.dir);
+    assert.deepEqual(c.noEntryUpstreamChanged, ["PRM-3: up/s.ts: changed", "PRM-4: up/s.ts: missing", "PRM-9: up/gone.ts: missing"]);
+    assert.deepEqual(c.noEntryBadShape, ["PRM-5", "PRM-6", "PRM-7"]);
+    // A change outside the blocks leaves the block pins holding and breaks the whole-file pin.
+    writeFileSync(join(r.base, "up/s.ts"), src("two();"));
+    assert.deepEqual(countLedger(r.dir).noEntryUpstreamChanged, ["PRM-3: up/s.ts: changed", "PRM-4: up/s.ts: missing", "PRM-8: up/s.ts: changed", "PRM-9: up/gone.ts: missing"]);
+    // A change inside a block, a CRLF copy of the same text, and a second block of the same name.
+    writeFileSync(join(r.base, "up/s.ts"), src("one();", fnText.replace("a; // keep", "a + 1; // keep")));
+    assert.deepEqual(countLedger(r.dir).noEntryUpstreamChanged, ["PRM-1: up/s.ts: changed", "PRM-3: up/s.ts: changed", "PRM-4: up/s.ts: missing", "PRM-8: up/s.ts: changed", "PRM-9: up/gone.ts: missing"]);
+    writeFileSync(join(r.base, "up/s.ts"), src("one();").replace(/\n/g, "\r\n"));
+    assert.ok(!countLedger(r.dir).noEntryUpstreamChanged.some((s: string) => s.startsWith("PRM-1:") || s.startsWith("PRM-2:")), "CRLF does not change a block's hash");
+    // An arrow without braces is not a block, whatever its second line says.
+    for (const body of ["const f = (x) => x\n  .map((y) => y + 1);", "const f = (x) => x ? 1\n  : 2;", "const f = (x) => x &&\n  y();"]) {
+      writeFileSync(join(r.base, "up/s.ts"), `${body}\n`);
+      const arrow = repo(["t/b.test.ts"], {
+        "promises.json": { "PRM-1": { state: "active", en: "arrow block", ja: "あ", no_entry: why({ "up/s.ts": { block: "f", sha256: sha(body.split("\n")[0]) } }) } },
+        "tests.json": { "TST-1": { file: "t/b.test.ts", promises: ["PRM-1"] } },
+        "test-index.json": { "t/b.test.ts": { kind: "B" } },
+      });
+      mkdirSync(join(arrow.base, "up"));
+      writeFileSync(join(arrow.base, "up/s.ts"), `${body}\n`);
+      assert.deepEqual(countLedger(arrow.dir).noEntryUpstreamChanged, ["PRM-1: up/s.ts: missing"], body);
+      arrow.done();
+    }
+    writeFileSync(join(r.base, "up/s.ts"), src("function login() {}"));
+    assert.ok(countLedger(r.dir).noEntryUpstreamChanged.includes("PRM-1: up/s.ts: missing"), "a name found twice is missing");
+  } finally {
+    r.done();
+  }
+});
+
 test("countLedger counts active promises tied only to unsorted upstream tests apart, as not yet judged", () => {
   const ok = { en: "Could not trace the call", ja: "追えない" };
   const r = repo(["up/u1.test.ts", "up/u2.test.ts", "up/u3.test.ts", "up/b.test.ts", "up/a.test.ts", "up/x.test.ts", "t/own.test.ts"], {
@@ -441,7 +496,8 @@ test("countLedger counts a promise as entered only through an a_tests title the 
   writeFileSync(join(base, "t", "server.test.ts"), server);
   const helper = [
     'test("calls a plain helper", () => { h(); });',
-    'const h = () => fetch("/y", { headers: { cookie: "s=1" } });',
+    'const h = () => g();',
+    'const g = () => fetch("/y", { headers: { cookie: "s=1" } });',
     'describe("later", () => { fetch("/y", { headers: { cookie: "s=1" } }); });',
     'test("names an entrance in comments", () => {',
     '  // fetch("/z", { headers: { cookie: "s=1" } })',
@@ -513,7 +569,7 @@ test("countLedger counts a promise as entered only through an a_tests title the 
   }
 });
 
-test("an a_tests title is confirmed only through the test's own live code: comments are blanked, the call must be outside strings and the title, a helper does not count, and a form the masks cannot read leaves the title unproven", () => {
+test("an a_tests title is confirmed only through the test's own live code: comments are blanked, the call must be outside strings and the title, a helper counts for one hop only, and a form the masks cannot read leaves the title unproven", () => {
   const F = 'fetch("/z", { headers: { cookie: "s=1" } });';
   const T = 'test("zq probe", ';
   const ts: [string, boolean, string[]][] = [
@@ -523,12 +579,30 @@ test("an a_tests title is confirmed only through the test's own live code: comme
     ["arrow-comment", false, [`${T}() => /* { fetch(u, { cookie }) } */ expect(1).toBe(1));`]],
     ["braceless-test", false, [`${T}() => expect(1).toBe(1));`, `test("u", () => { ${F} });`]],
     ["title-prefix", false, [`test("zq probe extra", () => { ${F} });`]],
-    // A helper does not count, wherever it is defined and however it is called.
-    ["plain-function", false, [`${T}() => { h(); });`, `function h() { ${F} }`]],
-    ["def-before", false, [`const go = async (url = "/") => { await ${F} };`, `${T}async () => { await go(); });`]],
-    ["spread-call", false, [`${T}() => { f(...h()); });`, `function h() { ${F} }`]],
+    // A helper of the same file counts for one hop, wherever it is defined; anything further does not.
+    ["plain-function", true, [`${T}() => { h(); });`, `function h() { ${F} }`]],
+    ["def-before", true, [`const go = async (url = "/") => { await ${F} };`, `${T}async () => { await go(); });`]],
+    ["spread-call", true, [`${T}() => { f(...h()); });`, `function h() { ${F} }`]],
+    ["hop-expression-arrow", true, [`${T}() => { h(); });`, `const h = () => fetch("/z", { headers: { cookie: "s=1" } });`]],
+    ["hop-export-async", true, [`${T}() => { h(); });`, `export async function h() { ${F} }`]],
+    ["hop-no-entrance", false, [`${T}() => { h(); });`, "function h() { return 1; }"]],
+    ["hop-two-levels", false, [`${T}() => { h(); });`, "function h() { g(); }", `function g() { ${F} }`]],
+    ["hop-method", false, [`${T}() => { o.h(); });`, `function h() { ${F} }`]],
+    ["hop-defined-twice", false, [`${T}() => { h(); });`, `function h() { ${F} }`, "function h() { return 1; }"]],
+    ["hop-comment-only", false, [`${T}() => { h(); });`, `function h() { // ${F}`, "}"]],
+    ["hop-string-only", false, [`${T}() => { h(); });`, 'function h() { const s = "fetch(u, cookie"; }']],
+    ["hop-with-missing", false, [`${T}() => { h(); });`, 'function h() { fetch("/z"); }']],
+    ["hop-indented", false, [`${T}() => { h(); });`, `  function h() { ${F} }`]],
+    ["no-helper-no-entrance", false, [`${T}() => { expect(1).toBe(1); });`]],
+    // A "/api/x" inside a template literal or beside one is plain text for `with`; a quote inside a ${...} is read, a backtick or "/" there is not.
+    ["template-quote", true, [`${T}() => {`, '  const u = `/z${q ? "?a" : ""}`;', `  ${F}`, "});"]],
+    ["template-quote-brace", true, [`${T}() => {`, "  const u = `/z${q ? '}' : \"{\"}`;", `  ${F}`, "});"]],
+    ["template-quote-open", false, [`${T}() => {`, '  const u = `/z${q ? "?a}`;', `  ${F}`, "});"]],
+    ["template-backtick", false, [`${T}() => {`, '  const u = `/z${q ? `a` : ""}`;', `  ${F}`, "});"]],
+    ["with-template-base", true, [`${T}() => { fetch(\`\${base}/api/x\`, { headers: { cookie: "s=1" } }); });`]],
+    ["with-concat-base", true, [`${T}() => { fetch(\`\${base}\` + "/api/x", { headers: { cookie: "s=1" } }); });`]],
+    ["with-quote-in-template", true, [`${T}() => { fetch(\`\${q ? "a" : "b"}/api/x\`, { headers: { cookie: "s=1" } }); });`]],
     // Forms the masks cannot read leave every title of the file unproven; the plain forms beside them still read.
-    ["template-quote", false, [`${T}() => {`, '  const u = `/z${q ? "?a" : ""}`;', `  ${F}`, "});"]],
     ["template-plain", true, [`${T}() => {`, "  const u = `/z${q}`;", `  ${F}`, "});"]],
     ["template-slash", false, [`${T}() => {`, "  const u = `/z${s.split(/a/)}`;", `  ${F}`, "});"]],
     ["slash-in-string", true, [`${T}() => { const u = "https://x/y"; ${F} });`]],
@@ -571,7 +645,7 @@ test("an a_tests title is confirmed only through the test's own live code: comme
     ["rs-divide", "zq_probe", true, `#[test]\nfn zq_probe() {\n    let r = a / 2;\n    c.post("/token").header("cookie", "s");\n}\n`],
     ["rs-char-hex", "zq_probe", true, `#[test]\nfn zq_probe() {\n    let q = '\\x22';\n    c.post("/token").header("cookie", "s");\n}\n`],
     ["rs-char-odd", "zq_probe", false, `#[test]\nfn zq_probe() {\n    let q = '\\u{1234567}';\n    c.post("/token").header("cookie", "s");\n}\n`],
-    ["rs-helper", "zq_probe", false, `#[test]\nfn zq_probe() {\n    signin(&client);\n}\nfn signin(c: &Client) {\n    c.post("/token").header("cookie", "s");\n}\n`],
+    ["rs-helper", "zq_probe", true, `#[test]\nfn zq_probe() {\n    signin(&client);\n}\nfn signin(c: &Client) {\n    c.post("/token").header("cookie", "s");\n}\n`],
     ["rs-self-call", "zq_probe", false, `#[test]\nfn zq_probe() { Self::signin(&c); }\nfn signin(c: &C) { c.post("/token").header("cookie", "s"); }\n`],
     ["go-results", "TestZqProbe", true, "func TestZqProbe(t *testing.T) (int, error) {\n\thttp.Post(\"/token\", `cookie`)\n\treturn 0, nil\n}\n"],
     ["go-divide", "TestZqProbe", true, "func TestZqProbe(t *testing.T) {\n\tr := a / 2\n\thttp.Post(\"/token\", `cookie`)\n}\n"],
@@ -644,7 +718,7 @@ test("an a_tests title is confirmed only through the test's own live code: comme
     const reasons = countLedger(dir).aTestsUnproven;
     const unproven = reasons.map((s: string) => s.slice(0, s.indexOf(":")));
     for (const [f, , want] of all) assert.equal(!unproven.includes(f), want, f);
-    const odd = ["template-quote.test.ts", "template-slash.test.ts", "if-regex.test.ts", "brace-slash.test.ts", "regex-open.test.ts", "tsx-plain.tsx", "rs-char-odd.rs", "swift-interp-quote.swift", "swift-multiline.swift", "swift-raw.swift", "swift-regex.swift", "swift-divide.swift", "swift-nested-comment.swift", "rs-raw.rs", "rs-raw-hash.rs", "rs-raw-byte.rs", "rs-raw-c.rs", "rs-nested-comment.rs", "go-raw-backslash.go"];
+    const odd = ["template-quote-open.test.ts", "template-backtick.test.ts", "template-slash.test.ts", "if-regex.test.ts", "brace-slash.test.ts", "regex-open.test.ts", "tsx-plain.tsx", "rs-char-odd.rs", "swift-interp-quote.swift", "swift-multiline.swift", "swift-raw.swift", "swift-regex.swift", "swift-divide.swift", "swift-nested-comment.swift", "rs-raw.rs", "rs-raw-hash.rs", "rs-raw-byte.rs", "rs-raw-c.rs", "rs-nested-comment.rs", "go-raw-backslash.go"];
     for (const f of odd) assert.match(reasons.find((s: string) => s.startsWith(`t/${f}:`)) ?? "", /: the file has .*, which the machine cannot read$/, f);
     for (const s of reasons) if (/cannot read$/.test(s)) assert.ok(odd.some((f) => s.startsWith(`t/${f}:`)), `only the odd forms are unreadable: ${s}`);
   } finally {

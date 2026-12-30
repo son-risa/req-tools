@@ -147,10 +147,15 @@ export function countPromises(data: unknown, file = "promises.json"): Omit<Ledge
 
 const isActive = (x: Json): boolean => x.state === "active" || x.state === "current";
 const isText = (x: unknown): x is string => typeof x === "string" && x.trim() !== "";
-/** The `upstream` of an "Upstream behavior unchanged" reason: a commit (7 to 40 hex) and at least one file inside the repository with its sha256. */
-const upstreamShape = (u: unknown): u is { commit: string; files: Record<string, string> } =>
+/** What an upstream file is pinned to: the sha256 of the whole file (a hex string), or {"block": "<function or test name>", "sha256": "<hex>"}, the sha256 of only that block, as `blockText` defines it. */
+type UpstreamPin = string | { block: string; sha256: string };
+const sha256Hex = (h: unknown): boolean => typeof h === "string" && /^[0-9a-f]{64}$/.test(h);
+const pinShape = (h: unknown): boolean =>
+  sha256Hex(h) || (isObject(h) && Object.keys(h).length === 2 && isText(h.block) && sha256Hex(h.sha256));
+/** The `upstream` of an "Upstream behavior unchanged" reason: a commit (7 to 40 hex) and at least one file inside the repository with its pin: the sha256 of the whole file, or {block, sha256} for one named function or test. */
+const upstreamShape = (u: unknown): u is { commit: string; files: Record<string, UpstreamPin> } =>
   isObject(u) && typeof u.commit === "string" && /^[0-9a-f]{7,40}$/.test(u.commit) && isObject(u.files) && Object.keys(u.files).length > 0 &&
-  Object.entries(u.files).every(([f, h]) => isText(f) && !isAbsolute(f) && !f.split(/[\\/]/).includes("..") && typeof h === "string" && /^[0-9a-f]{64}$/.test(h));
+  Object.entries(u.files).every(([f, h]) => isText(f) && !isAbsolute(f) && !f.split(/[\\/]/).includes("..") && pinShape(h));
 const noEntryValid = (x: unknown): boolean =>
   isObject(x) && isText(x.en) && isText(x.ja) && NO_ENTRY_STARTS.some((s) => (x.en as string).startsWith(s)) &&
   (!(x.en as string).startsWith(UPSTREAM_START) || upstreamShape(x.upstream));
@@ -305,7 +310,13 @@ const masks = (text: string, lang: string): { code: string; bare: string; odd?: 
       for (let j = i + 1; j < text.length; j++) {
         const c = text[j];
         if (depth > 0) {
-          if (c === "/" || (open === "(" ? c === '"' : c === '"' || c === "'" || c === "`")) flag(open === "(" ? 'a "\\(...)" with a quote or "/" inside a Swift string' : 'a ${...} with a quote or "/" inside a template literal');
+          // Inside a ${...}, a "..." or '...' that closes on its line is skipped as a string, so a brace, "/" or quote inside it counts for nothing; a "`" or "/" there, or a quote that does not close, is still not read.
+          if (open === "{" && (c === '"' || c === "'")) {
+            let k = j + 1;
+            while (k < text.length && text[k] !== c && text[k] !== "\n") k += text[k] === "\\" ? 2 : 1;
+            if (text[k] === c) j = k;
+            else flag('a ${...} with a quote or "/" inside a template literal');
+          } else if (c === "/" || (open === "(" ? c === '"' : c === '"' || c === "'" || c === "`")) flag(open === "(" ? 'a "\\(...)" with a quote or "/" inside a Swift string' : 'a ${...} with a quote or "/" inside a template literal');
           else if (c === open) depth++;
           else if (c === (open === "(" ? ")" : "}")) depth--;
           continue;
@@ -452,7 +463,75 @@ const testSpan = (code: string, bare: string, at: number, length: number, lang: 
   return end < 0 ? undefined : [open, end + 1];
 };
 
-/** Why the machine cannot confirm `name` in `text` as an entrance test, or undefined when it can. Comments are blanked first, so a title or an entrance in a comment counts for nothing. Only the test's own text is searched: an entrance reached through a helper function does not count. The call is searched with the insides of strings blanked, so a string that only spells a call counts for nothing; what the call carries (`with`) may be inside a string, such as a header name. */
+/** The top-level definitions of the function `name` in a file, as [index of the name, index after the closing "}" or the end of the expression body]: `function name` (or fn, func) at the start of a line, with export, async, pub and the like before it, and in TypeScript and JavaScript `const|let|var name = (...) => ...` or `= function ...` at the start of a line. A definition indented, inside another block, or in a form not listed is not found. An arrow with no braces reads to the first ";" or line break outside brackets, so it may stop short of a body that goes on over lines; with `bracedOnly` such an arrow is not a definition at all. */
+const definitions = (code: string, bare: string, name: string, lang: string, bracedOnly = false): [number, number][] => {
+  const out: [number, number][] = [];
+  const id = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const fn = new RegExp(`^(?:(?:export|default|async|pub(?:\\([^)]*\\))?|public|private)\\s+)*(?:function\\*?|fn|func)\\s+${id}(?![\\w$])`, "gm");
+  for (const m of bare.matchAll(fn)) {
+    const at = m.index + m[0].length - name.length;
+    const open = functionOpen(bare, at + name.length, lang);
+    const end = open < 0 ? -1 : closing(bare, open);
+    if (end >= 0) out.push([at, end + 1]);
+  }
+  if (lang === "rs" || lang === "swift" || lang === "go") return out;
+  const arrow = new RegExp(`^(?:export\\s+)?(?:const|let|var)\\s+${id}\\s*(?::[^=\\n]*)?=\\s*(?:async\\s+)?`, "gm");
+  for (const m of bare.matchAll(arrow)) {
+    const at = m.index + m[0].indexOf(name, m[0].search(/\s/));
+    let i = m.index + m[0].length;
+    let end = -1;
+    if (/^function\b/.test(bare.slice(i, i + 9))) {
+      const open = functionOpen(bare, i + 8 + (/^\s*\*?\s*[\w$]*/.exec(bare.slice(i + 8))?.[0].length ?? 0), lang);
+      end = open < 0 ? -1 : closing(bare, open) + 1;
+    } else {
+      if (bare[i] === "(") {
+        const g = closing(bare, i);
+        if (g < 0) continue;
+        const arrowAt = bare.indexOf("=>", g);
+        if (arrowAt < 0 || arrowAt - g > 200 || bare.slice(g, arrowAt).includes(";")) continue;
+        i = arrowAt + 2;
+      } else {
+        const m2 = /^[\w$]+\s*=>/.exec(bare.slice(i));
+        if (!m2) continue;
+        i += m2[0].length;
+      }
+      while (i < bare.length && /\s/.test(bare[i])) i++;
+      if (bare[i] === "{") end = closing(bare, i) + 1;
+      else if (bracedOnly) continue;
+      else {
+        let depth = 0;
+        let j = i;
+        for (; j < bare.length; j++) {
+          const c = bare[j];
+          if (c === "(" || c === "[" || c === "{") depth++;
+          else if (c === ")" || c === "]" || c === "}") {
+            if (depth === 0) break;
+            depth--;
+          } else if ((c === ";" || c === "\n") && depth === 0) break;
+        }
+        end = bare.slice(i, j).trim() === "" ? -1 : j;
+      }
+    }
+    if (end > 0) out.push([at, end]);
+  }
+  return out;
+};
+
+/** The text a {"block", "sha256"} pin hashes, or undefined when the block is not found exactly once. `block` is the name of a function (a definition `definitions` reads, with a braced body: an arrow without braces is not a block) or a test title (a whole string that is the first argument of a call, as `testSpan` reads it, or a word after fn, func or function). The text is read from the original file, comments and strings as written: from the start of the line that holds the name (so `export async function` or `test(` before it is included, and indentation too) to the closing "}" of the function, or ")" of the test's call, inclusive; "\r\n" is read as "\n". Nothing after that character is hashed, and a name found twice (a definition and a test, or two tests) gives undefined. A file whose text the masks cannot read gives undefined. */
+const blockText = (text: string, block: string, lang: string): string | undefined => {
+  const { code, bare, odd } = masks(text, lang);
+  if (odd !== undefined) return undefined;
+  const found: [number, number][] = definitions(code, bare, block, lang, true);
+  for (let i = code.indexOf(block); i >= 0; i = code.indexOf(block, i + 1)) {
+    const span = testSpan(code, bare, i, block.length, lang);
+    if (span !== undefined && !found.some(([at]) => at === i)) found.push([i, span[1]]);
+  }
+  if (found.length !== 1) return undefined;
+  const [at, end] = found[0];
+  return text.slice(text.lastIndexOf("\n", at - 1) + 1, end).replace(/\r\n/g, "\n");
+};
+
+/** Why the machine cannot confirm `name` in `text` as an entrance test, or undefined when it can. Comments are blanked first, so a title or an entrance in a comment counts for nothing. Only the test's own text is searched: an entrance reached through a helper function counts for ONE hop only: when the test calls a function that is defined once, at the top level of the same file (see `definitions`), and the helper's own body holds the entrance call, the test is proven. The helper's body is read with the same masks (comments blanked, string insides blanked for the call, `with` read from the code) and is searched alone, so the test's own text cannot supply the `with` of a call in the helper or the other way round. The machine does not know whether the call inside the helper runs (a closure in it that is never called still counts), as in the direct check. A helper reached through another helper, one defined in another file, one that is a method ("o.h()") or defined more than once, does not count. The call is searched with the insides of strings blanked, so a string that only spells a call counts for nothing; what the call carries (`with`) may be inside a string, such as a header name. */
 const unproven = (text: string, name: string, ways: Entrance[], lang: string): string | undefined => {
   const { code, bare, odd } = masks(text, lang);
   if (odd !== undefined) return `the file has ${odd}, which the machine cannot read`;
@@ -462,8 +541,14 @@ const unproven = (text: string, name: string, ways: Entrance[], lang: string): s
   if (span === undefined) return "no call or braced body for the title";
   const scope = code.slice(span[0], span[1]);
   const calls = bare.slice(span[0], span[1]);
-  const way = ways.find((e) => e.call.test(calls) && (e.with.length === 0 || e.with.some((w) => w.test(scope))));
-  if (way) return undefined;
+  const proves = (bareText: string, codeText: string): boolean => ways.some((e) => e.call.test(bareText) && (e.with.length === 0 || e.with.some((w) => w.test(codeText))));
+  if (proves(calls, scope)) return undefined;
+  const called = new Set([...calls.matchAll(/(?<![\w$:])(?<!(?<!\.\.)\.)([A-Za-z_$][\w$]*)\s*\(/g)].map((m) => m[1]));
+  for (const helper of called) {
+    const defs = definitions(code, bare, helper, lang);
+    if (defs.length !== 1 || (defs[0][0] < span[1] && defs[0][1] > span[0])) continue;
+    if (proves(bare.slice(defs[0][0], defs[0][1]), code.slice(defs[0][0], defs[0][1]))) return undefined;
+  }
   return ways.some((e) => e.call.test(calls)) ? "calls an entrance without what _entrances requires with it" : "calls no entrance listed in _entrances";
 };
 
@@ -503,14 +588,22 @@ export function countLedger(dir: string, root = dirname(dirname(resolve(dir)))):
   // Compare real paths, so a symlink that points out of the repository is not inside it.
   const realRoot = existsSync(root) ? realpathSync(root) : root;
   const entryOf = new Map(sorted.map(([k, t]) => [norm(k), t]));
-  // An "Upstream behavior unchanged" reason holds only while every file it names still has the sha256 it records.
+  // An "Upstream behavior unchanged" reason holds only while every file it names still has the sha256 it records (of the whole file, or of one named block when the pin is {block, sha256}).
   const noEntryUpstreamChanged: string[] = [];
   const stale = new WeakSet<object>();
   for (const [owner, x] of [...promiseEntries.map(([id, p]) => [id, p.no_entry] as const), ...index.map(([k, t]) => [k, t.no_entry] as const)]) {
     if (!noEntryValid(x) || !(x as Json).en || !((x as Json).en as string).startsWith(UPSTREAM_START)) continue;
-    const { files } = (x as Json).upstream as { files: Record<string, string> };
-    for (const [f, want] of Object.entries(files)) {
-      const why = !inside(f) ? "missing" : createHash("sha256").update(readFileSync(join(root, f))).digest("hex") === want ? undefined : "changed";
+    const { files } = (x as Json).upstream as { files: Record<string, UpstreamPin> };
+    for (const [f, pin] of Object.entries(files)) {
+      const sha = (b: string | Buffer) => createHash("sha256").update(b).digest("hex");
+      let why: string | undefined;
+      if (!inside(f)) why = "missing";
+      else if (typeof pin === "string") why = sha(readFileSync(join(root, f))) === pin ? undefined : "changed";
+      else {
+        // A block pin: "missing" when the block is not found exactly once (or the file cannot be read by the masks), "changed" when its text hashes differently.
+        const block = blockText(readFileSync(join(root, f), "utf8"), pin.block, /\.([^./]+)$/.exec(f)?.[1] ?? "");
+        why = block === undefined ? "missing" : sha(block) === pin.sha256 ? undefined : "changed";
+      }
       if (why === undefined) continue;
       noEntryUpstreamChanged.push(`${owner}: ${f}: ${why}`);
       stale.add(x as object);

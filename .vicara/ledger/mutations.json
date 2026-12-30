@@ -3262,7 +3262,7 @@
  {
   "promise": "PRM-98",
   "file": "ledger.ts",
-  "find": "e.with.some((w) => w.test(scope))",
+  "find": "e.with.some((w) => w.test(codeText))",
   "replace": "true",
   "expect_red": [
    "TST-175"
@@ -3442,8 +3442,8 @@
  {
   "promise": "PRM-98",
   "file": "ledger.ts",
-  "find": "if (odd !== undefined) return",
-  "replace": "if (false) return",
+  "find": "if (odd !== undefined) return `the file has",
+  "replace": "if (false) return `the file has",
   "expect_red": [
    "TST-176",
    "TST-177"
@@ -6280,7 +6280,7 @@
  {
   "promise": "PRM-190",
   "file": "ledger.ts",
-  "find": "=== want ? undefined : \"changed\"",
+  "find": "=== pin ? undefined : \"changed\"",
   "replace": "!== \"\" ? undefined : \"changed\"",
   "expect_red": [
    "TST-385"
@@ -6291,8 +6291,8 @@
  {
   "promise": "PRM-190",
   "file": "ledger.ts",
-  "find": "!inside(f) ? \"missing\"",
-  "replace": "false ? \"missing\"",
+  "find": "if (!inside(f)) why = \"missing\";",
+  "replace": "if (false) why = \"missing\";",
   "expect_red": [
    "TST-385"
   ],
@@ -6561,6 +6561,28 @@
    "TST-386"
   ],
   "why": "a run whose page check looked at nothing is silent about it",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (proves(bare.slice(defs[0][0], defs[0][1]), code.slice(defs[0][0], defs[0][1]))) return undefined;",
+  "replace": "",
+  "expect_red": [
+   "TST-176"
+  ],
+  "why": "a test whose helper, defined once at the top level of the same file, holds the entrance call is still unproven",
+  "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-190",
+  "file": "ledger.ts",
+  "find": "sha(block) === pin.sha256 ? undefined : \"changed\"",
+  "replace": "block !== \"\" ? undefined : \"changed\"",
+  "expect_red": [
+   "TST-387"
+  ],
+  "why": "a block pin whose block text changed is not reported",
   "by": "ledger-2026-12-30"
  }
 ]
