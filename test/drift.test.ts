@@ -188,7 +188,7 @@ const one = (r: Run, kind: string, where: string, msg: string) => {
   assert.equal(r.code, 1);
 };
 
-test("(a) a find that is not exactly once in its file", () => {
+test("(a) renamed so the ledger loses it", () => {
   one(check({ system: { "src/a.rs": "fn f(x: u8) -> u8 { x + 2 }\n" } }), "的", "的 0（PRM-1）", "find が src/a.rs に 0 回（1 回でない）: x + 1");
 });
 
