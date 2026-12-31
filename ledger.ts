@@ -291,6 +291,43 @@ const masks = (text: string, lang: string): { code: string; bare: string; odd?: 
     re.lastIndex = i;
     return re.test(text);
   };
+  // Reads a template literal whose "`" is at text[s] and returns where its closing "`" is, or -1 when it cannot be read.
+  const template = (s: number, level: number): number => {
+    for (let j = s + 1; j < text.length; j++) {
+      const c = text[j];
+      if (c === "\\") j++;
+      else if (c === "`") return j;
+      else if (c === "$" && text[j + 1] === "{") {
+        const close = braced(j + 2, level + 1);
+        if (close < 0) return -1;
+        j = close;
+      }
+    }
+    return -1;
+  };
+  // Reads the inside of a ${...} from text[s] and returns where its closing "}" is, or -1 when it cannot be read:
+  // a "..." or '...' must close on its line, a nested template literal must close, and a "/" is not read.
+  // Nesting deeper than 32 levels is not read either, so a hostile file is marked rather than running out of stack.
+  function braced(s: number, level = 1): number {
+    if (level > 32) return -1;
+    let depth = 1;
+    for (let j = s; j < text.length; j++) {
+      const c = text[j];
+      if (c === '"' || c === "'") {
+        let k = j + 1;
+        while (k < text.length && text[k] !== c && text[k] !== "\n") k += text[k] === "\\" ? 2 : 1;
+        if (text[k] !== c) return -1;
+        j = k;
+      } else if (c === "`") {
+        const close = template(j, level);
+        if (close < 0) return -1;
+        j = close;
+      } else if (c === "/") return -1;
+      else if (c === "{") depth++;
+      else if (c === "}" && --depth === 0) return j;
+    }
+    return -1;
+  }
   if (lang === "jsx" || lang === "tsx") flag("JSX");
   for (let i = 0; i < text.length; ) {
     const ch = text[i];
@@ -335,7 +372,7 @@ const masks = (text: string, lang: string): { code: string; bare: string; odd?: 
       for (let j = i + 1; j < text.length; j++) {
         const c = text[j];
         if (depth > 0) {
-          // Inside a ${...}, a "..." or '...' that closes on its line is skipped as a string, so a brace, "/" or quote inside it counts for nothing; a "`" or "/" there, or a quote that does not close, is still not read.
+          // Inside a ${...}, a "..." or '...' that closes on its line is skipped as a string, so a brace, "/" or quote inside it counts for nothing; this reading is reached only when `braced` could not read the ${...} (a "/" there, a quote or nested template literal that does not close), so it marks the file.
           if (open === "{" && (c === '"' || c === "'")) {
             let k = j + 1;
             while (k < text.length && text[k] !== c && text[k] !== "\n") k += text[k] === "\\" ? 2 : 1;
@@ -357,6 +394,12 @@ const masks = (text: string, lang: string): { code: string; bare: string; odd?: 
           continue;
         }
         if (script && ch === "`" && c === "$" && text[j + 1] === "{") {
+          // A ${...} that reads to its end, template literals nested inside it included, is skipped whole; one that does not falls to the reading below, which marks it.
+          const close = braced(j + 2);
+          if (close >= 0) {
+            j = close;
+            continue;
+          }
           open = "{";
           depth = 1;
           j++;
