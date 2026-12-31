@@ -6961,5 +6961,16 @@
   ],
   "why": "alternates are dropped even when packing failed, so the copy can no longer read its history",
   "by": "from-vicara-2026-12-30"
+ },
+ {
+  "promise": "PRM-129",
+  "file": "mutation/bin/run-mutation.ts",
+  "find": "  if (args.includes(\"--no-anchors\")) {\n    console.error(msg(\"run.production_no_anchors\"));",
+  "replace": "  if (false && args.includes(\"--no-anchors\")) {\n    console.error(msg(\"run.production_no_anchors\"));",
+  "expect_red": [
+   "TST-398"
+  ],
+  "why": "a production run can skip the anchors, so a tool that always answers red is not caught (was vicara PRM-44)",
+  "by": "from-vicara-2026-12-31"
  }
 ]

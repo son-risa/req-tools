@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync, readFileSync, rmSync, existsSync, readdirSync, symlinkSync, mkdirSync, lstatSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { abortCurrent, applyMutation, baseline, baselineBlocks, copyRepo, descendants, dropCopy, loadLedger, ownObjects, runOne, runRunner, runnerEnv } from "../src/runner.ts";
 import { mutKey } from "../src/ledger.ts";
@@ -1189,9 +1189,11 @@ test("ownObjects: a copy that borrows objects through alternates takes them into
   const dst = join(mkdtempSync(join(tmpdir(), "own-dst-")), "copy");
   try {
     const g = (cwd: string, ...a: string[]) => spawnSync("git", ["-C", cwd, ...a], { encoding: "utf-8" });
-    g(src, "init", "-q"); g(src, "config", "user.email", "t@example.invalid"); g(src, "config", "user.name", "t");
+    // Each setup step must succeed, so a failing git here cannot pass for the behaviour under test.
+    const ok = (...a: string[]) => assert.equal(g(src, ...a).status, 0, a.join(" "));
+    ok("init", "-q"); ok("config", "user.email", "t@example.invalid"); ok("config", "user.name", "t");
     writeFileSync(join(src, "a.txt"), "one\n");
-    g(src, "add", "-A"); g(src, "commit", "-qm", "one");
+    ok("add", "-A"); ok("commit", "-qm", "one");
     assert.equal(spawnSync("git", ["clone", "-q", "--shared", src, dst], { encoding: "utf-8" }).status, 0);
     const alt = join(dst, ".git", "objects", "info", "alternates");
     assert.ok(existsSync(alt), "the clone borrows objects (the premise of this test)");
@@ -1207,22 +1209,31 @@ test("ownObjects: a copy that borrows objects through alternates takes them into
 
 test("ownObjects: a copy with no alternates is already its own, so it is true without running git", () => {
   const d = mkdtempSync(join(tmpdir(), "own-none-"));
+  const path = process.env.PATH;
   try {
+    // With no PATH, running git would fail and give false; true shows git was not run.
+    process.env.PATH = "";
     assert.equal(ownObjects(d), true);
   } finally {
+    process.env.PATH = path;
     rmSync(d, { recursive: true, force: true });
   }
 });
 
 test("ownObjects: when git cannot pack, it is false and alternates stay (the history is not cut off)", () => {
   const d = mkdtempSync(join(tmpdir(), "own-fail-"));
+  const ceiling = process.env.GIT_CEILING_DIRECTORIES;
   try {
+    // git must not walk up from this broken .git into a repository above it (and repack that one instead).
+    process.env.GIT_CEILING_DIRECTORIES = dirname(d);
     mkdirSync(join(d, ".git", "objects", "info"), { recursive: true });
     const alt = join(d, ".git", "objects", "info", "alternates");
     writeFileSync(alt, "/nonexistent/objects\n");
     assert.equal(ownObjects(d), false);
     assert.equal(existsSync(alt), true, "alternates must stay when repack failed");
   } finally {
+    if (ceiling === undefined) delete process.env.GIT_CEILING_DIRECTORIES;
+    else process.env.GIT_CEILING_DIRECTORIES = ceiling;
     rmSync(d, { recursive: true, force: true });
   }
 });

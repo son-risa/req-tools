@@ -2767,5 +2767,12 @@
   "promises": [
    "PRM-148"
   ]
+ },
+ "TST-398": {
+  "name": "mutation/run-mutation.test.ts > --production with --no-anchors is refused with rc=2 and the reason, and nothing runs",
+  "runner": "mutation",
+  "promises": [
+   "PRM-129"
+  ]
  }
 }
