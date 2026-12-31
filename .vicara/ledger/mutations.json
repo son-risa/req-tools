@@ -6500,8 +6500,8 @@
  {
   "promise": "PRM-191",
   "file": "follow.ts",
-  "find": "\"textNeedsTarget\", \"textNeedsPage\", \"units\"]",
-  "replace": "\"textNeedsTarget\", \"units\"]",
+  "find": "\"textNeedsTarget\", \"textNeedsPage\", \"targetsFindOnce\", \"units\"]",
+  "replace": "\"textNeedsTarget\", \"targetsFindOnce\", \"units\"]",
   "expect_red": [
    "TST-386"
   ],
