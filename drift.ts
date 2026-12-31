@@ -3,7 +3,7 @@ import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { parseArgs } from "node:util";
-import { followMain } from "./follow.ts";
+import { count, followMain } from "./follow.ts";
 import { DataError, readRoutes, rowsOfRoutes } from "./links.ts";
 import type { DriftConfig, LinksConfig } from "./types.ts";
 import { STATE_ALIASES } from "./ledger.ts";
@@ -66,14 +66,6 @@ export const py = (v: unknown): string => {
 
 const sameList = (a: unknown[], b: unknown[]): boolean =>
   a.length === b.length && a.every((x, i) => JSON.stringify(x) === JSON.stringify(b[i]));
-
-// python の str.count と同じく、重ならない出現を数える
-function count(text: string, find: string): number {
-  if (find === "") return [...text].length + 1;
-  let n = 0;
-  for (let i = text.indexOf(find); i !== -1; i = text.indexOf(find, i + find.length)) n++;
-  return n;
-}
 
 // python の読み方（universal newlines）に合わせる
 const readText = (path: string): string => {

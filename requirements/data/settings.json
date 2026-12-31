@@ -16,7 +16,7 @@
     "find": "for (const k of [\"name\", \"skipped\", \"howto\"])"
    },
    "parent": null,
-   "reader": "drift.ts:473"
+   "reader": "drift.ts:465"
   },
   {
    "id": "ST-002",
@@ -33,7 +33,7 @@
     "find": "const links = config.links === undefined ? null : (readJson(resolve(dirname(values.config), config.links)) as LinksConfig);"
    },
    "parent": null,
-   "reader": "drift.ts:572"
+   "reader": "drift.ts:564"
   },
   {
    "id": "ST-003",
@@ -53,7 +53,7 @@
    "ext": [
     "X-05"
    ],
-   "reader": "drift.ts:117"
+   "reader": "drift.ts:109"
   },
   {
    "id": "ST-004",
@@ -70,7 +70,7 @@
     "find": "で回っていない: ${t.name}`);"
    },
    "parent": null,
-   "reader": "drift.ts:194"
+   "reader": "drift.ts:186"
   },
   {
    "id": "ST-005",
@@ -87,7 +87,7 @@
     "find": "const skipFrom = [...links.promises.outside, ...config.ledgerOnly];"
    },
    "parent": null,
-   "reader": "drift.ts:242"
+   "reader": "drift.ts:234"
   },
   {
    "id": "ST-006",
@@ -107,7 +107,7 @@
    "ext": [
     "X-05"
    ],
-   "reader": "drift.ts:281"
+   "reader": "drift.ts:273"
   },
   {
    "id": "ST-007",
@@ -124,7 +124,7 @@
     "find": "直し方は ${config.howto}。"
    },
    "parent": null,
-   "reader": "drift.ts:394"
+   "reader": "drift.ts:386"
   },
   {
    "id": "ST-008",
@@ -141,7 +141,7 @@
     "find": "const routesCounted = (config.newRoutes?.show ?? \"all\") === \"all\";"
    },
    "parent": null,
-   "reader": "drift.ts:373"
+   "reader": "drift.ts:365"
   },
   {
    "id": "ST-009",
@@ -840,7 +840,7 @@
     "find": "return r.missing.length && config.mode === \"fail\" ? 1 : 0;"
    },
    "parent": null,
-   "reader": "follow.ts:753"
+   "reader": "follow.ts:776"
   },
   {
    "id": "ST-048",
@@ -857,7 +857,7 @@
     "find": "const dir = config.ledger ?? \".vicara/ledger\";"
    },
    "parent": null,
-   "reader": "follow.ts:128"
+   "reader": "follow.ts:137"
   },
   {
    "id": "ST-049",
@@ -874,7 +874,7 @@
     "find": "const compiled: [FollowUnit, RegExp][] = config.units.map("
    },
    "parent": null,
-   "reader": "follow.ts:190"
+   "reader": "follow.ts:199"
   },
   {
    "id": "ST-050",
@@ -891,7 +891,7 @@
     "find": "for (const id of config.textNeedsCode ? spoke : []) {"
    },
    "parent": null,
-   "reader": "follow.ts:287"
+   "reader": "follow.ts:307"
   },
   {
    "id": "ST-051",
@@ -1047,7 +1047,7 @@
     "find": "if (config.textNeedsTarget) {"
    },
    "parent": null,
-   "reader": "follow.ts:297"
+   "reader": "follow.ts:317"
   },
   {
    "id": "ST-060",
@@ -1064,7 +1064,24 @@
     "find": "if (config.textNeedsPage) {"
    },
    "parent": null,
-   "reader": "follow.ts:311"
+   "reader": "follow.ts:331"
+  },
+  {
+   "id": "ST-061",
+   "name": "follow.json:targetsFindOnce",
+   "place": "設定 file",
+   "scope": "配備全体",
+   "who": "運用者（システムの repo で設定 file を書く人）",
+   "entry": "無し（file を直して PR で入れる）",
+   "kind": "config",
+   "default": "false",
+   "effect": "true: 枝の先の mutations.json の的のうち、file を枝が変えたもの（mutations.json が変われば全部）の file が無いか find が 1 回でなければ、その約束を抜けにする（種類は find。No-Change では通らない）",
+   "reader_mark": {
+    "file": "follow.ts",
+    "find": "if (config.targetsFindOnce) {"
+   },
+   "parent": null,
+   "reader": "follow.ts:284"
   }
  ],
  "SCL": {

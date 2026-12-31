@@ -2,6 +2,7 @@
  "mode": "fail",
  "textNeedsCode": true,
  "textNeedsTarget": true,
+ "targetsFindOnce": true,
  "textNeedsPage": [
   "^(README|ledger|placement)(_ja)?\\.md$",
   "^requirements/[^/]+\\.md$",

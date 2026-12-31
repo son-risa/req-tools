@@ -282,6 +282,33 @@ test("follow: with textNeedsTarget, a promise whose words changed needs its targ
   assert.doesNotThrow(() => checkFollowConfig({ mode: "fail", textNeedsTarget: false, units: [{ code: "^src/", name: "s", needs: { promise: { by: "any" } } }] }, "f.json"));
 });
 
+test("follow: with targetsFindOnce, a target whose file is missing or whose find is not there exactly once is reported", () => {
+  const c: FollowConfig = { ...config({ promise: { by: "targets" } }), targetsFindOnce: true };
+  const T = (file: string, find: string, promise = "PRM-1") => ({ file, find, promise });
+  const withTargets = (...t: object[]) => ({ [M]: t });
+  const lib = "lib/x.ts";
+  const text = { [lib]: "alpha\nbeta\nbeta\n" };
+  // find there once: nothing / 1 回ある: 何も無い
+  assert.deepEqual(run(c, [lib], { ...text, ...withTargets(T(lib, "alpha")) }), []);
+  // twice, never, or the file is missing: reported under the promise / 2 回・0 回・file が無い: 約束の番号で挙げる
+  assert.deepEqual(run(c, [lib], { ...text, ...withTargets(T(lib, "beta")) }), ["PRM-1: find"]);
+  assert.deepEqual(run(c, [lib], { ...text, ...withTargets(T(lib, "gamma", "PRM-3")) }), ["PRM-3: find"]);
+  assert.deepEqual(run(c, [lib], withTargets(T(lib, "alpha"))), ["PRM-1: find"]);
+  assert.deepEqual(result(c, [lib], { ...text, ...withTargets(T(lib, "beta")) }).missing[0]!.files, [lib]);
+  assert.match(followLines(result(c, [lib], { ...text, ...withTargets(T(lib, "beta")) })), /^✗ PRM-1: .*exactly once.*lib\/x\.ts/mu);
+  // non-overlapping count, as drift.ts counts / 重ならない数え方（drift.ts と同じ）
+  assert.deepEqual(run(c, [lib], { [lib]: "aaa", ...withTargets(T(lib, "aa")) }), []);
+  // only targets whose file changed are read; all of them when mutations.json changed / 変わった file の的だけ読む。mutations.json が変われば全部
+  assert.deepEqual(run(c, ["docs/a.md"], { ...text, ...withTargets(T(lib, "beta")) }), []);
+  assert.deepEqual(run(c, [M], { ...text, ...withTargets(T(lib, "beta")) }), ["PRM-1: find"]);
+  // no No-Change line excuses it / No-Change では通らない
+  assert.deepEqual(run(c, [lib], { ...text, ...withTargets(T(lib, "beta")) }, "No-Change: PRM-1 all: the target is fine as it is"), ["PRM-1: find"]);
+  // off unless asked / 頼まなければ見ない
+  assert.deepEqual(run(config({ promise: { by: "targets" } }), [lib], { ...text, ...withTargets(T(lib, "beta")) }), []);
+  assert.throws(() => checkFollowConfig({ mode: "fail", targetsFindOnce: "yes", units: [{ code: "^src/", name: "s", needs: { promise: { by: "any" } } }] }, "f.json"), /targetsFindOnce/u);
+  assert.doesNotThrow(() => checkFollowConfig({ mode: "fail", targetsFindOnce: true, units: [{ code: "^src/", name: "s", needs: { promise: { by: "any" } } }] }, "f.json"));
+});
+
 test("follow: with textNeedsPage, a promise whose words changed needs a page that writes its number to change too", () => {
   const c: FollowConfig = { ...config({ promise: { by: "targets" } }), textNeedsPage: ["^docs/.+\\.md$"] };
   const pages = { "docs/a.md": "see PRM-2 and PRM-12", "docs/a_ja.md": "PRM-2 を見る", "docs/b.md": "PRM-1 only", "notes.md": "PRM-2", "docs/c.md": "rust-idp:PRM-2" };
