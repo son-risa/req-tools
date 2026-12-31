@@ -3,11 +3,11 @@
  "repo": "son-risa/req-tools",
  "counts": {
   "promises": {
-   "active": 192
+   "active": 193
   },
-  "tests": 397,
-  "mutations": 644,
-  "requirementDetails": 192,
+  "tests": 398,
+  "mutations": 654,
+  "requirementDetails": 193,
   "nonfunctional": 9,
   "routes": 64,
   "lists": [
@@ -19,7 +19,7 @@
    {
     "key": "ST[]",
     "name": "設定項目",
-    "rows": 61
+    "rows": 62
    },
    {
     "key": "XS[]",
@@ -1387,6 +1387,13 @@
    "detail": "RD-194",
    "en": "With targetsFindOnce set to true in follow.json, drift.ts --pr reads the mutation targets in the head side's mutations.json whose file the branch changed (all of them when mutations.json itself changed), and reports under the promise number of the target, with the need find, and fails the run, each one whose file is missing in the head or holds its find a number of times other than once (counted as drift.ts counts it); no No-Change line excuses it. With targetsFindOnce off, nothing changes.",
    "ja": "follow.json の targetsFindOnce が true なら、drift.ts --pr は、枝の先の mutations.json の的のうち、file を枝が変えたもの（mutations.json 自体が変わったときは全部）を読み、file が先に無いか、find がちょうど 1 回でない（drift.ts と同じ数え方）的を、その的の約束の番号で、種類 find で挙げて run を赤にする。No-Change の行では通らない。targetsFindOnce が無いか false なら何も変わらない"
+  },
+  {
+   "id": "PRM-195",
+   "state": "active",
+   "detail": "RD-195",
+   "en": "With testsStillRun set in follow.json (per runner: a regular expression for the test's name in tests.json, the file it is in, how a live declaration reads, and what marks a skipped one), drift.ts --pr reads, in the head side, each test of tests.json whose runner is set and whose file the branch changed, and reports under the test number (TST-...), with the need test, and fails the run, each one that is no longer declared in its file (or the file is gone) or whose declaration, or the line above it, carries a skip marker; no No-Change line excuses it. It reads the file's text only, so a test made by a macro, or skipped by a setting outside the file, is not seen. With testsStillRun off, nothing changes.",
+   "ja": "follow.json に testsStillRun（runner ごとに、tests.json の試験の名を読む正規表現・その試験の file・生きた宣言の書き方・飛ばす印）があれば、drift.ts --pr は、枝の先の tests.json の試験のうち、runner が設定にあり file を枝が変えたものを読み、その file にもう宣言が無い（file が無い場合を含む）か、宣言かその 1 行上に飛ばす印が付いた試験を、試験の番号（TST-…）で、種類 test で挙げて run を赤にする。No-Change の行では通らない。見るのは file の文だけなので、マクロが作る試験や、file の外の設定で飛ばす試験は見えない。testsStillRun が無ければ何も変わらない"
   }
  ]
 }

@@ -2795,5 +2795,12 @@
   "promises": [
    "PRM-194"
   ]
+ },
+ "TST-402": {
+  "name": "follow.test.ts > follow: with testsStillRun, a test of tests.json that is no longer declared in its changed file, or is skipped there, is reported",
+  "runner": "node",
+  "promises": [
+   "PRM-195"
+  ]
  }
 }

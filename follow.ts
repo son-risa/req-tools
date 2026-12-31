@@ -61,7 +61,7 @@ export function checkFollowConfig(x: unknown, file: string): FollowConfig {
     for (const k of Object.keys(o)) if (!k.startsWith("_") && !keys.includes(k)) bad.push(`${at}${k}（知らない欄）`);
   };
   const c = isObject(x) ? x : {};
-  known(c, ["mode", "ledger", "textNeedsCode", "textNeedsTarget", "textNeedsPage", "targetsFindOnce", "units"], "");
+  known(c, ["mode", "ledger", "textNeedsCode", "textNeedsTarget", "textNeedsPage", "targetsFindOnce", "testsStillRun", "units"], "");
   if (!["fail", "list"].includes(c.mode)) bad.push("mode（fail か list）");
   if (c.textNeedsCode !== undefined && typeof c.textNeedsCode !== "boolean") bad.push("textNeedsCode（true か false）");
   if (c.textNeedsTarget !== undefined && typeof c.textNeedsTarget !== "boolean") bad.push("textNeedsTarget（true か false）");
@@ -69,6 +69,14 @@ export function checkFollowConfig(x: unknown, file: string): FollowConfig {
     bad.push("textNeedsPage（正規表現の、空でない配列）");
   }
   if (c.targetsFindOnce !== undefined && typeof c.targetsFindOnce !== "boolean") bad.push("targetsFindOnce（true か false）");
+  if (c.testsStillRun !== undefined) {
+    const t = c.testsStillRun;
+    const ok = isObject(t) && Object.keys(t).length > 0 && Object.values(t).every((r) => {
+      if (!isObject(r) || Object.keys(r).some((k) => !["name", "file", "declared", "skip"].includes(k))) return false;
+      return isRegExp(r.name) && /\(\?<title>/u.test(r.name) && isText(r.file) && isRegExp(r.skip) && isText(r.declared) && r.declared.includes("{{title}}") && isRegExp(r.declared.replaceAll("{{title}}", "x"));
+    });
+    if (!ok) bad.push("testsStillRun（runner の名ごとに name（(?<title>…) の組を持つ正規表現）・file（文字列）・declared（{{title}} を含む正規表現）・skip（正規表現）を持つ、空でない object）");
+  }
   if (c.ledger !== undefined && !isText(c.ledger)) bad.push("ledger（空でない文字列）");
   if (!Array.isArray(c.units) || !c.units.length) bad.push("units（空でない配列）");
   else
@@ -288,6 +296,29 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
       if (!isObject(t) || !isText(t.file) || typeof t.find !== "string" || !(all || changed.includes(t.file))) continue;
       const text = read("head", t.file)?.replace(/\r\n?/gu, "\n");
       if (text === undefined || text === null || count(text, t.find) !== 1) missing.push({ name: String(t.promise), needs: ["find"], files: [t.file] });
+    }
+  }
+  // A test that tests.json binds must still be declared in its file, and not skipped there. Only the text of the file is read.
+  // tests.json が結んだ試験は、その file に宣言があり、飛ばされていないこと。見るのは file の文だけ
+  if (config.testsStillRun) {
+    const tests = json("head", `${dir}/tests.json`) ?? {};
+    const lit = (v: string) => v.replace(/[\\^$.*+?()[\]{}|]/gu, "\\$&");
+    for (const [id, t] of Object.entries<Json>(isObject(tests) ? tests : {})) {
+      const r = id.startsWith("TST-") && isObject(t) && typeof t.runner === "string" && Object.hasOwn(config.testsStillRun, t.runner) ? config.testsStillRun[t.runner]! : undefined;
+      const m = r && typeof t.name === "string" ? new RegExp(r.name, "u").exec(t.name) : null;
+      if (!r || !m) continue;
+      const file = fill(r.file, m);
+      if (!changed.includes(file)) continue;
+      const title = m.groups!.title!;
+      // The title as written in a string literal may carry escapes / 文字列の中では、題の " や \ が逃がしてあることがある
+      const re = new RegExp(r.declared.replaceAll("{{title}}", `(?:${lit(title)}|${lit(JSON.stringify(title).slice(1, -1))})`), "u");
+      const skip = new RegExp(r.skip, "u");
+      const lines = read("head", file)?.replace(/\r\n?/gu, "\n").split("\n") ?? [];
+      // The line above counts only when it is not itself a declaration: a marker there belongs to that test
+      // 1 行上は、それ自体が宣言でなければ数える（宣言の行の印は、その試験のもの）
+      const any = new RegExp(r.declared.replaceAll("{{title}}", ".*"), "u");
+      const live = lines.some((l, i) => re.test(l) && !skip.test(l) && !(i > 0 && !any.test(lines[i - 1]!) && skip.test(lines[i - 1]!)));
+      if (!live) missing.push({ name: id, needs: ["test"], files: [file] });
     }
   }
   // The other way: what an active promise says changed, but no file a target ties to it did.
@@ -692,6 +723,9 @@ export function followLines(r: FollowResult): string {
     m.needs[0] === "lang"
       ? `✗ ${m.name}: the en of the row with its detail number changed but its ja did not (${m.files.join(", ")}) / detail の番号の行の en が変わったのに ja が同じまま（${m.files.join("・")}）。` +
         `Update the ja, or if the ja already says the same: No-Change: ${m.name} lang: <reason> / ja を直すか、ja がすでに同じ意味なら No-Change: ${m.name} lang: <理由>`
+      : m.needs[0] === "test"
+      ? `✗ ${m.name}: its test is no longer declared in ${m.files.join(", ")}, or is skipped there, so it would stop running / 試験が ${m.files.join("・")} にもう宣言されていないか、飛ばす印が付いている。回らなくなる。` +
+        `Fix the test or tests.json; No-Change does not excuse it / 試験か tests.json を直す。No-Change では通らない`
       : m.needs[0] === "find"
       ? `✗ ${m.name}: a target's find is not in its file exactly once (${m.files.join(", ")}), or the file is missing / 的の find が ${m.files.join("・")} にちょうど 1 回でない（か file が無い）。` +
         `Fix the target; No-Change does not excuse it / 的を直す。No-Change では通らない`
