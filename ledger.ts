@@ -211,16 +211,18 @@ const upstreamFiles = (root: string, paths: string[]): string[] => {
   }
   return [...found].sort();
 };
-/** The `_entrances` of a test-index.json: how a test calls an entrance, as {call, with?} regular expressions. Any other shape is a read error. */
-type Entrance = { call: RegExp; with: RegExp[] };
+/** The `_entrances` of a test-index.json: how a test calls an entrance, as {call, with?, files?} regular expressions and paths. A row without `with` must name its `files`. Any other shape is a read error. */
+type Entrance = { call: RegExp; with: RegExp[]; files?: string[] };
 const entrances = (data: unknown, file: string): Entrance[] => {
   if (!isObject(data) || data._entrances === undefined) return [];
-  const bad = () => new ReadError(`${file}: _entrances is not a list of {"call": "<regex>", "with": ["<regex>", ...]}`);
+  const bad = () => new ReadError(`${file}: _entrances is not a list of {"call": "<regex>", "with": ["<regex>", ...], "files": ["<path>", ...]} with "with" or "files" in each`);
   if (!Array.isArray(data._entrances)) throw bad();
   return data._entrances.map((e) => {
-    if (!isObject(e) || !isText(e.call) || (e.with !== undefined && (!Array.isArray(e.with) || e.with.length === 0 || !e.with.every(isText)))) throw bad();
+    const list = (x: unknown) => x === undefined || (Array.isArray(x) && x.length > 0 && x.every(isText));
+    if (!isObject(e) || !isText(e.call) || !list(e.with) || !list(e.files) || (e.with === undefined && e.files === undefined)) throw bad();
     try {
-      return { call: new RegExp(e.call), with: ((e.with ?? []) as string[]).map((w) => new RegExp(w)) };
+      const files = e.files === undefined ? undefined : (e.files as string[]).map(norm);
+      return { call: new RegExp(e.call), with: ((e.with ?? []) as string[]).map((w) => new RegExp(w)), ...(files ? { files } : {}) };
     } catch {
       throw bad();
     }
@@ -748,6 +750,8 @@ export function countLedger(dir: string, root = dirname(dirname(resolve(dir)))):
   const reasonHolds = (x: unknown): boolean => noEntryValid(x) && !stale.has(x as object);
   // A tests named in a B, C or D file: each must be confirmed by the machine before it counts as an entrance.
   const ways = entrances(indexData, file("test-index.json"));
+  // A file an entrance row names must be a file inside the repository.
+  for (const f of ways.flatMap((e) => e.files ?? [])) if (!inside(f)) throw new ReadError(`${file("test-index.json")}: _entrances names ${f}, which is not a file in the repository`);
   const aTestsUnproven: string[] = [];
   const proven = new Set<string>();
   for (const [k, t] of sorted) {
@@ -761,8 +765,10 @@ export function countLedger(dir: string, root = dirname(dirname(resolve(dir)))):
       continue;
     }
     const text = inside(k) ? readFileSync(join(root, k), "utf8") : undefined;
+    // A row with `files` counts only in those files.
+    const here = ways.filter((e) => e.files === undefined || e.files.includes(norm(k)));
     for (const name of t.a_tests as string[]) {
-      const why = text === undefined ? "file missing" : ways.length === 0 ? "no _entrances in test-index.json" : unproven(text, name, ways, /\.([^./]+)$/.exec(k)?.[1] ?? "");
+      const why = text === undefined ? "file missing" : ways.length === 0 ? "no _entrances in test-index.json" : unproven(text, name, here, /\.([^./]+)$/.exec(k)?.[1] ?? "");
       if (why === undefined) proven.add(`${norm(k)}\u0000${name}`);
       else aTestsUnproven.push(`${k}: ${name}: ${why}`);
     }

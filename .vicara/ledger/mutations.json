@@ -6841,6 +6841,39 @@
   "by": "ledger-2026-12-31"
  },
  {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "ways.filter((e) => e.files === undefined || e.files.includes(norm(k)))",
+  "replace": "ways.filter((e) => e.files === undefined || true)",
+  "expect_red": [
+   "TST-400"
+  ],
+  "why": "an _entrances row with files confirms tests in every file, not only those it names",
+  "by": "ledger-2026-12-31"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": " || (e.with === undefined && e.files === undefined)) throw bad();",
+  "replace": ") throw bad();",
+  "expect_red": [
+   "TST-400"
+  ],
+  "why": "an _entrances row with neither with nor files is read and confirms any test that makes the call",
+  "by": "ledger-2026-12-31"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "if (!inside(f)) throw new ReadError",
+  "replace": "if (inside(f)) throw new ReadError",
+  "expect_red": [
+   "TST-400"
+  ],
+  "why": "an _entrances row that names a file not in the repository is no longer a read error",
+  "by": "ledger-2026-12-31"
+ },
+ {
   "promise": "PRM-193",
   "file": "mutation/src/anchors.ts",
   "find": "if (!rows.length) return [\"the anchor ledger is empty\"];",
