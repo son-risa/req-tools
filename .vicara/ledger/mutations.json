@@ -6500,8 +6500,8 @@
  {
   "promise": "PRM-191",
   "file": "follow.ts",
-  "find": "\"textNeedsTarget\", \"textNeedsPage\", \"targetsFindOnce\", \"units\"]",
-  "replace": "\"textNeedsTarget\", \"targetsFindOnce\", \"units\"]",
+  "find": "\"textNeedsTarget\", \"textNeedsPage\", \"targetsFindOnce\", \"testsStillRun\", \"units\"]",
+  "replace": "\"textNeedsTarget\", \"targetsFindOnce\", \"testsStillRun\", \"units\"]",
   "expect_red": [
    "TST-386"
   ],
@@ -7115,5 +7115,115 @@
   ],
   "why": "the broken target is printed with the wrong line",
   "by": "ledger-2026-12-31"
+ },
+ {
+  "promise": "PRM-195",
+  "file": "follow.ts",
+  "find": "if (config.testsStillRun) {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-402"
+  ],
+  "why": "the check never runs, so a renamed or skipped test passes the quick check",
+  "by": "ledger-2027-01-01"
+ },
+ {
+  "promise": "PRM-195",
+  "file": "follow.ts",
+  "find": "if (!changed.includes(file)) continue;",
+  "replace": "if (false) continue;",
+  "expect_red": [
+   "TST-402"
+  ],
+  "why": "tests whose file the branch did not change are read too",
+  "by": "ledger-2027-01-01"
+ },
+ {
+  "promise": "PRM-195",
+  "file": "follow.ts",
+  "find": "if (!live) missing.push",
+  "replace": "if (false) missing.push",
+  "expect_red": [
+   "TST-402"
+  ],
+  "why": "a test that is no longer declared is not reported",
+  "by": "ledger-2027-01-01"
+ },
+ {
+  "promise": "PRM-195",
+  "file": "follow.ts",
+  "find": "re.test(l) && !skip.test(l) &&",
+  "replace": "re.test(l) && true &&",
+  "expect_red": [
+   "TST-402"
+  ],
+  "why": "a skip marker on the declaration line is not seen",
+  "by": "ledger-2027-01-01"
+ },
+ {
+  "promise": "PRM-195",
+  "file": "follow.ts",
+  "find": "skip.test(lines[i - 1]!)))",
+  "replace": "false))",
+  "expect_red": [
+   "TST-402"
+  ],
+  "why": "a skip marker on the line above the declaration is not seen",
+  "by": "ledger-2027-01-01"
+ },
+ {
+  "promise": "PRM-195",
+  "file": "follow.ts",
+  "find": "!any.test(lines[i - 1]!)",
+  "replace": "true",
+  "expect_red": [
+   "TST-402"
+  ],
+  "why": "the skip marker of the declaration above is read as the marker of the live one below it",
+  "by": "ledger-2027-01-01"
+ },
+ {
+  "promise": "PRM-195",
+  "file": "follow.ts",
+  "find": "lit(JSON.stringify(title).slice(1, -1))",
+  "replace": "lit(title)",
+  "expect_red": [
+   "TST-402"
+  ],
+  "why": "a title written with escapes in the file is not found, so the test is reported as gone",
+  "by": "ledger-2027-01-01"
+ },
+ {
+  "promise": "PRM-195",
+  "file": "follow.ts",
+  "find": "json(\"head\", `${dir}/tests.json`)",
+  "replace": "json(\"base\", `${dir}/tests.json`)",
+  "expect_red": [
+   "TST-402"
+  ],
+  "why": "the base side's tests.json is read, so a test the branch removed from it is still reported",
+  "by": "ledger-2027-01-01"
+ },
+ {
+  "promise": "PRM-195",
+  "file": "follow.ts",
+  "find": "r.declared.includes(\"{{title}}\")",
+  "replace": "true",
+  "expect_red": [
+   "TST-402"
+  ],
+  "why": "a declared pattern with no place for the title is accepted",
+  "by": "ledger-2027-01-01"
+ },
+ {
+  "promise": "PRM-195",
+  "file": "follow.ts",
+  "find": "      : m.needs[0] === \"test\"\n",
+  "replace": "      : m.needs[0] === \"tset\"\n",
+  "expect_red": [
+   "TST-402"
+  ],
+  "why": "the missing test is printed with the wrong line",
+  "by": "ledger-2027-01-01"
  }
 ]

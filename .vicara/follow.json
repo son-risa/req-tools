@@ -3,6 +3,20 @@
  "textNeedsCode": true,
  "textNeedsTarget": true,
  "targetsFindOnce": true,
+ "testsStillRun": {
+  "node": {
+   "name": "^([a-z-]+\\.test\\.ts) > (?<title>.+)$",
+   "file": "test/$1",
+   "declared": "^test(?:\\.\\w+)?\\(\"{{title}}\"",
+   "skip": "\\.(skip|todo)\\(|\\b(skip|todo): *true"
+  },
+  "mutation": {
+   "name": "^mutation/([a-z-]+\\.test\\.ts) > (?<title>.+)$",
+   "file": "mutation/test/$1",
+   "declared": "^test(?:\\.\\w+)?\\(\"{{title}}\"",
+   "skip": "\\.(skip|todo)\\(|\\b(skip|todo): *true"
+  }
+ },
  "textNeedsPage": [
   "^(README|ledger|placement)(_ja)?\\.md$",
   "^requirements/[^/]+\\.md$",

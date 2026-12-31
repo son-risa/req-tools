@@ -3711,5 +3711,25 @@
    "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
   },
   "text_sha256": "f8c28726bad527c017e1a1164db3ac6f62fb76b24d27fba1ffa70ed030a93ed6"
+ },
+ "PRM-195": {
+  "detail": "RD-195",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "follow.ts",
+  "from": [
+   "A-021",
+   "ST-062"
+  ],
+  "check": "follow.test.ts > follow: with testsStillRun, a test of tests.json that is no longer declared in its changed file, or is skipped there, is reported",
+  "break": "A pull request renames or deletes a test that tests.json binds, or marks it skipped, and the quick check passes while only the full check would see it days later",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "dd8332c",
+   "date": "2027-01-01",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "8695512c9cd4a6ee6116ba3fb4a699754c8f8d4c33be5623714bcf363983b0f1"
  }
 }

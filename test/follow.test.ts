@@ -309,6 +309,55 @@ test("follow: with targetsFindOnce, a target whose file is missing or whose find
   assert.doesNotThrow(() => checkFollowConfig({ mode: "fail", targetsFindOnce: true, units: [{ code: "^src/", name: "s", needs: { promise: { by: "any" } } }] }, "f.json"));
 });
 
+test("follow: with testsStillRun, a test of tests.json that is no longer declared in its changed file, or is skipped there, is reported", () => {
+  const T = ".vicara/ledger/tests.json";
+  const node = { name: "^([^ /]+) > (?<title>.+)$", file: "test/$1", declared: "^test(?:\\.\\w+)?\\(\"{{title}}\"", skip: "\\.(skip|todo)\\(|\\b(skip|todo): *true|#\\[ignore\\]" };
+  const mutation = { name: "^mutation/([^ ]+) > (?<title>.+)$", file: "mutation/test/$1", declared: node.declared, skip: node.skip };
+  const c: FollowConfig = { ...config({ promise: { by: "targets" } }), testsStillRun: { node, mutation } };
+  const tests = { [T]: { _why: ["x"], "TST-1": { name: "a.test.ts > one", runner: "node", promises: ["PRM-1"] }, "TST-2": { name: "mutation/b.test.ts > two \"q\"", runner: "mutation", promises: ["PRM-1"] }, "TST-3": { name: "c.test.ts > other", runner: "rust", promises: ["PRM-1"] } } };
+  const a = "test/a.test.ts", b = "mutation/test/b.test.ts";
+  const live = { [a]: 'import x;\ntest("one", () => {\n});\n', [b]: 'test("two \\"q\\"", () => {});\n' };
+  // declared and not skipped: nothing / 宣言があり、飛ばしていない: 何も無い
+  assert.deepEqual(run(c, [a, b], { ...tests, ...live }), []);
+  // renamed, or the file is gone: reported under the test number / 名が変わった・file が無い: 試験の番号で挙げる
+  assert.deepEqual(run(c, [a], { ...tests, [a]: 'test("uno", () => {});\n' }), ["TST-1: test"]);
+  assert.deepEqual(run(c, [a], { ...tests, [a]: null }), ["TST-1: test"]);
+  assert.deepEqual(run(c, [b], { ...tests, [b]: 'test("deux", () => {});\n' }), ["TST-2: test"]);
+  // a comment is not a declaration / 注釈は宣言ではない
+  assert.deepEqual(run(c, [a], { ...tests, [a]: '// test("one", () => {});\n' }), ["TST-1: test"]);
+  // a skip marker on the declaration, or on the line above / 宣言か、その 1 行上の飛ばす印
+  assert.deepEqual(run(c, [a], { ...tests, [a]: 'test.skip("one", () => {});\n' }), ["TST-1: test"]);
+  assert.deepEqual(run(c, [a], { ...tests, [a]: 'test("one", { skip: true }, () => {});\n' }), ["TST-1: test"]);
+  assert.deepEqual(run(c, [a], { ...tests, [a]: 'test.todo("one");\n' }), ["TST-1: test"]);
+  assert.deepEqual(run(c, [a], { ...tests, [a]: '#[ignore]\ntest("one", () => {});\n' }), ["TST-1: test"]);
+  // a skip marker two lines up, or on a later line, is not read / 2 行上や後ろの行の印は読まない
+  assert.deepEqual(run(c, [a], { ...tests, [a]: '#[ignore]\n\ntest("one", () => {\n  // skip: true\n});\n' }), []);
+  // the same name declared twice: one live declaration is enough / 同じ名が 2 つ: 生きた宣言が 1 つあればよい
+  assert.deepEqual(run(c, [a], { ...tests, [a]: 'test.skip("one", () => {});\ntest("one", () => {});\n' }), []);
+  // only tests whose file the branch changed are read; a runner not set is left alone / 枝が変えた file の試験だけ。設定に無い runner は見ない
+  assert.deepEqual(run(c, ["docs/a.md"], { ...tests, [a]: 'test("uno", () => {});\n' }), []);
+  assert.deepEqual(run(c, ["c.test.ts", "test/c.test.ts"], { ...tests, "test/c.test.ts": "" }), []);
+  // the head side's tests.json counts: a test removed from it with its file is not reported / 先の tests.json で見る。台帳から外した試験は挙げない
+  assert.deepEqual(run(c, [a, T], { [T]: { "TST-3": tests[T]["TST-3"] }, [a]: "" }), []);
+  // the line says the test and the file, and no No-Change line excuses it / 行は試験と file を言い、No-Change では通らない
+  const r = result(c, [a], { ...tests, [a]: "" });
+  assert.deepEqual(r.missing[0]!.files, [a]);
+  assert.match(followLines(r), /^✗ TST-1: .*no longer declared.*test\/a\.test\.ts/mu);
+  assert.deepEqual(run(c, [a], { ...tests, [a]: "" }, "No-Change: TST-1 all: the test is fine as it is"), ["TST-1: test"]);
+  // off unless asked / 頼まなければ見ない
+  assert.deepEqual(run(config({ promise: { by: "targets" } }), [a], { ...tests, [a]: "" }), []);
+  // the settings are checked / 設定は確かめる
+  const bad = (t: unknown) => assert.throws(() => checkFollowConfig({ mode: "fail", testsStillRun: t, units: [{ code: "^src/", name: "s", needs: { promise: { by: "any" } } }] }, "f.json"), /testsStillRun/u);
+  bad(true);
+  bad({});
+  bad({ node: { ...node, declared: "^test\\(" } });
+  bad({ node: { ...node, name: "^(.+) > (.+)$" } });
+  bad({ node: { ...node, skip: "(" } });
+  bad({ node: { ...node, file: "" } });
+  bad({ node: { ...node, more: 1 } });
+  assert.doesNotThrow(() => checkFollowConfig({ mode: "fail", testsStillRun: { node, mutation }, units: [{ code: "^src/", name: "s", needs: { promise: { by: "any" } } }] }, "f.json"));
+});
+
 test("follow: with textNeedsPage, a promise whose words changed needs a page that writes its number to change too", () => {
   const c: FollowConfig = { ...config({ promise: { by: "targets" } }), textNeedsPage: ["^docs/.+\\.md$"] };
   const pages = { "docs/a.md": "see PRM-2 and PRM-12", "docs/a_ja.md": "PRM-2 を見る", "docs/b.md": "PRM-1 only", "notes.md": "PRM-2", "docs/c.md": "rust-idp:PRM-2" };

@@ -351,6 +351,8 @@ export type FollowConfig = {
   textNeedsPage?: string[];
   /** true: 枝の先の mutations.json の的のうち、file を枝が変えたもの（mutations.json が変われば全部）の file が無いか find が 1 回でなければ、その的の約束を抜けとする（種類は find。No-Change では通らない）。既定は false */
   targetsFindOnce?: boolean;
+  /** runner の名ごとの設定。あれば、枝の先の tests.json の試験のうち、file を枝が変えたものが、その file にもう宣言されていないか飛ばす印が付いていれば、その試験を抜けとする（名は試験の番号 TST-…、種類は test。No-Change では通らない）。name: tests.json の試験の名を読む正規表現（題の組 (?<title>…) を持つ）、file: 試験の file の道（name の組を $1… で使う）、declared: 生きた宣言の行の正規表現（{{title}} が題に替わる。題の " や \\ を逃がした形も当てる）、skip: 飛ばす印の正規表現（宣言の行かその 1 行上に当たれば飛ばしている）。file の文だけを読むので、マクロが作る試験や file の外の設定で飛ばす試験は見えない。無ければ見ない */
+  testsStillRun?: Record<string, { name: string; file: string; declared: string; skip: string }>;
   /** 変わった file を上から当て、最初に当てはまった 1 つだけを使う */
   units: FollowUnit[];
 };
