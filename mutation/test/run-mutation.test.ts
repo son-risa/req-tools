@@ -265,3 +265,17 @@ test("走行中の印は、木の道から作った名を持つ（2 つの木の
     assert.equal(readFileSync(count, "utf-8"), `mutation-run-generic-${key}.txt`);
   } finally { rmSync(repo, { recursive: true, force: true }); rmSync(state, { recursive: true, force: true }); rmSync(count, { force: true }); }
 });
+
+// A production run always checks the anchors first: --production with --no-anchors stops at once with rc=2, before any copy or run
+test("--production with --no-anchors is refused with rc=2 and the reason, and nothing runs", () => {
+  const { repo, count } = target();
+  try {
+    const r = spawnSync(process.execPath, [BIN, "--production", "--no-anchors", join(repo, "L")], { encoding: "utf-8" });
+    assert.equal(r.status, 2, r.stderr);
+    assert.ok(r.stderr.includes(msg("run.production_no_anchors")), r.stderr);
+    assert.equal(existsSync(count), false, "no runner ran");
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+    rmSync(join(count, ".."), { recursive: true, force: true });
+  }
+});
