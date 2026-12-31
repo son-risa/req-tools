@@ -3251,8 +3251,8 @@
  {
   "promise": "PRM-98",
   "file": "ledger.ts",
-  "find": "if (n !== 1) return",
-  "replace": "if (n < 1) return",
+  "find": "if (n !== 1 && built.length !== 1) return",
+  "replace": "if (n < 1 && built.length !== 1) return",
   "expect_red": [
    "TST-175"
   ],
