@@ -888,3 +888,38 @@ test("a file with a form the masks cannot read leaves every one of its a_tests t
     rmSync(base, { recursive: true, force: true });
   }
 });
+
+test("an _entrances row with files counts only in those files, a row needs with or files, and a file it names must exist", () => {
+  const base = realpathSync(mkdtempSync(join(tmpdir(), "ledger-")));
+  const dir = join(base, ".vicara", "ledger");
+  mkdirSync(dir, { recursive: true });
+  mkdirSync(join(base, "t"));
+  const open = 'test("opens the sign-in page", async () => { await page.goto("/signin"); });';
+  writeFileSync(join(base, "t", "public.test.ts"), open + "\n");
+  writeFileSync(join(base, "t", "other.test.ts"), open + "\n");
+  const files: Record<string, unknown> = {
+    "promises.json": { "PRM-1": { state: "active", en: "a", ja: "あ" }, "PRM-2": { state: "active", en: "b", ja: "い" } },
+    "tests.json": {
+      "TST-1": { name: "opens the sign-in page", file: "t/public.test.ts", promises: ["PRM-1"] },
+      "TST-2": { name: "opens the sign-in page", file: "t/other.test.ts", promises: ["PRM-2"] },
+    },
+    "test-index.json": {
+      _entrances: [{ call: "\\bpage\\.goto\\(", files: ["./t/public.test.ts"] }, { call: "\\bfetch\\(", with: ["cookie"] }],
+      "t/public.test.ts": { kind: "C", a_tests: ["opens the sign-in page"] },
+      "t/other.test.ts": { kind: "C", a_tests: ["opens the sign-in page"] },
+    },
+  };
+  for (const [name, data] of Object.entries(files)) writeFileSync(join(dir, name), JSON.stringify(data));
+  try {
+    const c = countLedger(dir);
+    assert.deepEqual(c.aTestsUnproven, ["t/other.test.ts: opens the sign-in page: calls no entrance listed in _entrances"]);
+    assert.deepEqual(c.promisesWithoutEntry, ["PRM-2"], "the row without with enters only the file it names");
+    const idx = files["test-index.json"] as Record<string, unknown>;
+    for (const bad of [[{ call: "\\bpage\\.goto\\(" }], [{ call: "x", files: [] }], [{ call: "x", files: ["t/missing.test.ts"] }], [{ call: "x", with: ["y"], files: ["../outside.ts"] }]]) {
+      writeFileSync(join(dir, "test-index.json"), JSON.stringify({ ...idx, _entrances: bad }));
+      assert.throws(() => countLedger(dir), /_entrances/);
+    }
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
