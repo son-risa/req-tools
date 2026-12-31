@@ -751,7 +751,7 @@ export function countLedger(dir: string, root = dirname(dirname(resolve(dir)))):
   // A tests named in a B, C or D file: each must be confirmed by the machine before it counts as an entrance.
   const ways = entrances(indexData, file("test-index.json"));
   // A file an entrance row names must be a file inside the repository.
-  for (const f of ways.flatMap((e) => e.files ?? [])) if (!inside(f)) throw new ReadError(`${file("test-index.json")}: _entrances names ${f}, which is not a file in the repository`);
+  for (const f of ways.flatMap((e) => e.files ?? [])) if (!inside(f)) throw new ReadError(`${file("test-index.json")}: _entrances names ${f}, which does not exist in the repository`);
   const aTestsUnproven: string[] = [];
   const proven = new Set<string>();
   for (const [k, t] of sorted) {
