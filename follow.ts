@@ -34,6 +34,14 @@ const NEEDS = ["promise", "requirement", "page"] as const;
 // 1 行の中だけ。改行を越えると、次の行（末尾の署名）を理由と読む
 const NOTE = /^No-Change:[ \t]*(\S+?)(?:[ \t]+(promise|requirement|page|code|lang|target|all))?[ \t]*:[ \t]+(\S.{9,})$/gmu;
 
+// python の str.count と同じく、重ならない出現を数える
+export function count(text: string, find: string): number {
+  if (find === "") return [...text].length + 1;
+  let n = 0;
+  for (let i = text.indexOf(find); i !== -1; i = text.indexOf(find, i + find.length)) n++;
+  return n;
+}
+
 const isObject = (v: unknown): v is Json => !!v && typeof v === "object" && !Array.isArray(v);
 const isText = (v: unknown): v is string => typeof v === "string" && v !== "";
 const isRegExp = (v: unknown): boolean => {
@@ -53,13 +61,14 @@ export function checkFollowConfig(x: unknown, file: string): FollowConfig {
     for (const k of Object.keys(o)) if (!k.startsWith("_") && !keys.includes(k)) bad.push(`${at}${k}（知らない欄）`);
   };
   const c = isObject(x) ? x : {};
-  known(c, ["mode", "ledger", "textNeedsCode", "textNeedsTarget", "textNeedsPage", "units"], "");
+  known(c, ["mode", "ledger", "textNeedsCode", "textNeedsTarget", "textNeedsPage", "targetsFindOnce", "units"], "");
   if (!["fail", "list"].includes(c.mode)) bad.push("mode（fail か list）");
   if (c.textNeedsCode !== undefined && typeof c.textNeedsCode !== "boolean") bad.push("textNeedsCode（true か false）");
   if (c.textNeedsTarget !== undefined && typeof c.textNeedsTarget !== "boolean") bad.push("textNeedsTarget（true か false）");
   if (c.textNeedsPage !== undefined && (!Array.isArray(c.textNeedsPage) || !c.textNeedsPage.length || !c.textNeedsPage.every(isRegExp))) {
     bad.push("textNeedsPage（正規表現の、空でない配列）");
   }
+  if (c.targetsFindOnce !== undefined && typeof c.targetsFindOnce !== "boolean") bad.push("targetsFindOnce（true か false）");
   if (c.ledger !== undefined && !isText(c.ledger)) bad.push("ledger（空でない文字列）");
   if (!Array.isArray(c.units) || !c.units.length) bad.push("units（空でない配列）");
   else
@@ -269,6 +278,17 @@ export function follow(config: FollowConfig, changed: string[], read: ReadSide, 
       else left.push(need);
     }
     if (left.length) missing.push({ name, needs: left, files: [...new Set(left.flatMap((n) => g.first.get(n)!))] });
+  }
+  // A target whose file is missing or whose find is not there exactly once is broken, and a broken target is always wrong.
+  // 的の file が無いか find が 1 回でないのは壊れた的。壊れた的はいつも誤りなので、No-Change では通さない
+  if (config.targetsFindOnce) {
+    const [, head] = bothLedgers();
+    const all = changed.includes(`${dir}/mutations.json`);
+    for (const t of head.targets) {
+      if (!isObject(t) || !isText(t.file) || typeof t.find !== "string" || !(all || changed.includes(t.file))) continue;
+      const text = read("head", t.file)?.replace(/\r\n?/gu, "\n");
+      if (text === undefined || text === null || count(text, t.find) !== 1) missing.push({ name: String(t.promise), needs: ["find"], files: [t.file] });
+    }
   }
   // The other way: what an active promise says changed, but no file a target ties to it did.
   // An added or retired promise is left to the check above; a promise no target ties is not looked at here.
@@ -672,6 +692,9 @@ export function followLines(r: FollowResult): string {
     m.needs[0] === "lang"
       ? `✗ ${m.name}: the en of the row with its detail number changed but its ja did not (${m.files.join(", ")}) / detail の番号の行の en が変わったのに ja が同じまま（${m.files.join("・")}）。` +
         `Update the ja, or if the ja already says the same: No-Change: ${m.name} lang: <reason> / ja を直すか、ja がすでに同じ意味なら No-Change: ${m.name} lang: <理由>`
+      : m.needs[0] === "find"
+      ? `✗ ${m.name}: a target's find is not in its file exactly once (${m.files.join(", ")}), or the file is missing / 的の find が ${m.files.join("・")} にちょうど 1 回でない（か file が無い）。` +
+        `Fix the target; No-Change does not excuse it / 的を直す。No-Change では通らない`
       : m.needs[0] === "target"
       ? `✗ ${m.name}: the promise changed${m.rows ? ` (the rows with its detail number in ${m.rows.join(", ")}; ja counts too)` : ""}, but its targets in ${m.files.join(", ")} did not; a target written for the old words may miss the new behaviour / 約束が変わったのに${m.rows ? `（${m.rows.join("・")} の detail の番号の行。ja も数える）` : ""}、${m.files.join("・")} のその約束の的が同じまま。前の文の的は、新しい動きを見逃すかもしれない。` +
         `If the targets already tell the new behaviour apart: No-Change: ${m.name} target: <reason> / 的がすでに新しい動きを見分けるなら No-Change: ${m.name} target: <理由>`

@@ -349,6 +349,8 @@ export type FollowConfig = {
   textNeedsTarget?: boolean;
   /** 頁の file の道の正規表現。枝の両側で有効な約束の文（textNeedsCode と同じ数え方）が変わったのに、その番号を書いた頁（枝の先で、どれかの型に当たる file）が 1 つも変わっていなければ、その約束を抜けとする（名は約束の番号、No-Change の種類は page）。番号を書いた頁の無い約束は見ない。どの file にも当たらない型は設定の間違い。無ければ見ない */
   textNeedsPage?: string[];
+  /** true: 枝の先の mutations.json の的のうち、file を枝が変えたもの（mutations.json が変われば全部）の file が無いか find が 1 回でなければ、その的の約束を抜けとする（種類は find。No-Change では通らない）。既定は false */
+  targetsFindOnce?: boolean;
   /** 変わった file を上から当て、最初に当てはまった 1 つだけを使う */
   units: FollowUnit[];
 };

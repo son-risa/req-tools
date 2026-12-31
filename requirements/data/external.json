@@ -217,7 +217,7 @@
       "file": "drift.ts",
       "find": "const r = spawnSync(cmd[0]!, cmd.slice(1)"
      },
-     "at": "drift.ts:101"
+     "at": "drift.ts:93"
     },
     {
      "entry": "git -C <木>",
@@ -225,7 +225,7 @@
       "file": "drift.ts",
       "find": "const git = (root: string, ...args: string[]) => spawnSync(\"git\""
      },
-     "at": "drift.ts:152"
+     "at": "drift.ts:144"
     },
     {
      "entry": "git -C <木>（follow.ts）",
@@ -233,7 +233,7 @@
       "file": "follow.ts",
       "find": "execFileSync(\"git\", [\"-C\", root, ...a]"
      },
-     "at": "follow.ts:716"
+     "at": "follow.ts:739"
     }
    ],
    "outside": [],
@@ -342,7 +342,7 @@
      "file": "drift.ts",
      "find": "const l = run(r.list, root);"
     },
-    "at": "drift.ts:119"
+    "at": "drift.ts:111"
    },
    {
     "entry": "runners.json の cmd・setup・slice、target.json の changed_cmd",

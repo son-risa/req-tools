@@ -3691,5 +3691,25 @@
    "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
   },
   "text_sha256": "c2d10a61560c9bc5136ac3ee724a71ebeaaafcfa49480691a5b798f434f21632"
+ },
+ "PRM-194": {
+  "detail": "RD-194",
+  "state": "active",
+  "kind": "own",
+  "source": "code",
+  "category": "follow.ts",
+  "from": [
+   "A-021",
+   "ST-061"
+  ],
+  "check": "follow.test.ts > follow: with targetsFindOnce, a target whose file is missing or whose find is not there exactly once is reported",
+  "break": "A pull request breaks or skips a mutation target (its find no longer occurs once in its file), and the quick check passes while only the full check would see it",
+  "origin": {
+   "repo": "son-risa/req-tools",
+   "commit": "12338c3",
+   "date": "2026-12-31",
+   "subject": "Base main of the PR that adds this promise; the code and the tests come in the same PR"
+  },
+  "text_sha256": "f8c28726bad527c017e1a1164db3ac6f62fb76b24d27fba1ffa70ed030a93ed6"
  }
 }

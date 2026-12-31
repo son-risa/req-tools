@@ -7027,5 +7027,93 @@
   ],
   "why": "a production run can skip the anchors, so a tool that always answers red is not caught (was vicara PRM-44)",
   "by": "from-vicara-2026-12-31"
+ },
+ {
+  "promise": "PRM-194",
+  "file": "follow.ts",
+  "find": "if (config.targetsFindOnce) {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-401"
+  ],
+  "why": "the check never runs, so a broken target passes the quick check",
+  "by": "ledger-2026-12-31"
+ },
+ {
+  "promise": "PRM-194",
+  "file": "follow.ts",
+  "find": "count(text, t.find) !== 1) missing.push",
+  "replace": "count(text, t.find) < 1) missing.push",
+  "expect_red": [
+   "TST-401"
+  ],
+  "why": "a find that occurs twice is no longer reported",
+  "by": "ledger-2026-12-31"
+ },
+ {
+  "promise": "PRM-194",
+  "file": "follow.ts",
+  "find": "const all = changed.includes(`${dir}/mutations.json`);",
+  "replace": "const all = false;",
+  "expect_red": [
+   "TST-401"
+  ],
+  "why": "a change to mutations.json itself no longer makes every target be read",
+  "by": "ledger-2026-12-31"
+ },
+ {
+  "promise": "PRM-194",
+  "file": "follow.ts",
+  "find": "!(all || changed.includes(t.file))) continue;",
+  "replace": "!(all || true)) continue;",
+  "expect_red": [
+   "TST-401"
+  ],
+  "why": "targets whose file the branch did not change are read too",
+  "by": "ledger-2026-12-31"
+ },
+ {
+  "promise": "PRM-194",
+  "file": "follow.ts",
+  "find": "needs: [\"find\"], files: [t.file] });",
+  "replace": "needs: [\"code\"], files: [t.file] });",
+  "expect_red": [
+   "TST-401"
+  ],
+  "why": "the broken target is reported as another need, so the line and the excuse do not fit",
+  "by": "ledger-2026-12-31"
+ },
+ {
+  "promise": "PRM-194",
+  "file": "follow.ts",
+  "find": "for (let i = text.indexOf(find); i !== -1; i = text.indexOf(find, i + find.length)) n++;",
+  "replace": "for (let i = text.indexOf(find); i !== -1; i = text.indexOf(find, i + 1)) n++;",
+  "expect_red": [
+   "TST-401"
+  ],
+  "why": "occurrences that overlap are counted, so the count differs from the full check",
+  "by": "ledger-2026-12-31"
+ },
+ {
+  "promise": "PRM-194",
+  "file": "follow.ts",
+  "find": "c.targetsFindOnce !== undefined && typeof c.targetsFindOnce !== \"boolean\"",
+  "replace": "false",
+  "expect_red": [
+   "TST-401"
+  ],
+  "why": "a targetsFindOnce that is not true or false is accepted",
+  "by": "ledger-2026-12-31"
+ },
+ {
+  "promise": "PRM-194",
+  "file": "follow.ts",
+  "find": "      : m.needs[0] === \"find\"\n",
+  "replace": "      : m.needs[0] === \"fine\"\n",
+  "expect_red": [
+   "TST-401"
+  ],
+  "why": "the broken target is printed with the wrong line",
+  "by": "ledger-2026-12-31"
  }
 ]
