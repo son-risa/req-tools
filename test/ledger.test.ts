@@ -705,6 +705,7 @@ test("an a_tests title is confirmed only through the test's own live code: comme
     ["template-nested-deep", true, [`${T}() => {`, '  const u = `!x ${JSON.stringify({ c: `t "$${k}" = a}`, d: [1] })}`;', `  ${F}`, "});"]],
     ["template-nested-open", false, [`${T}() => {`, "  const u = `/z${`${\"a}`}`;", `  ${F}`, "});"]],
     ["template-nested-slash", false, [`${T}() => {`, "  const u = `/z${q ? `${s.split(/a/)}` : 1}`;", `  ${F}`, "});"]],
+    ["template-nested-too-deep", false, [`${T}() => {`, `  const u = ${"`${".repeat(40)}x${"}`".repeat(40)};`, `  ${F}`, "});"]],
     ["template-nested-hides-call", false, [`${T}() => {`, '  const u = `${`fetch(u, { headers: { cookie: "s=1" } })`}`;', "});"]],
     ["with-template-base", true, [`${T}() => { fetch(\`\${base}/api/x\`, { headers: { cookie: "s=1" } }); });`]],
     ["with-concat-base", true, [`${T}() => { fetch(\`\${base}\` + "/api/x", { headers: { cookie: "s=1" } }); });`]],
@@ -825,7 +826,7 @@ test("an a_tests title is confirmed only through the test's own live code: comme
     const reasons = countLedger(dir).aTestsUnproven;
     const unproven = reasons.map((s: string) => s.slice(0, s.indexOf(":")));
     for (const [f, , want] of all) assert.equal(!unproven.includes(f), want, f);
-    const odd = ["template-quote-open.test.ts", "template-nested-open.test.ts", "template-nested-slash.test.ts", "template-slash.test.ts", "if-regex.test.ts", "brace-slash.test.ts", "regex-open.test.ts", "tsx-plain.tsx", "rs-char-odd.rs", "swift-interp-quote.swift", "swift-multiline.swift", "swift-raw.swift", "swift-regex.swift", "swift-divide.swift", "swift-nested-comment.swift", "rs-raw.rs", "rs-raw-hash.rs", "rs-raw-byte.rs", "rs-raw-c.rs", "rs-nested-comment.rs", "go-raw-backslash.go"];
+    const odd = ["template-quote-open.test.ts", "template-nested-open.test.ts", "template-nested-slash.test.ts", "template-nested-too-deep.test.ts", "template-slash.test.ts", "if-regex.test.ts", "brace-slash.test.ts", "regex-open.test.ts", "tsx-plain.tsx", "rs-char-odd.rs", "swift-interp-quote.swift", "swift-multiline.swift", "swift-raw.swift", "swift-regex.swift", "swift-divide.swift", "swift-nested-comment.swift", "rs-raw.rs", "rs-raw-hash.rs", "rs-raw-byte.rs", "rs-raw-c.rs", "rs-nested-comment.rs", "go-raw-backslash.go"];
     for (const f of odd) assert.match(reasons.find((s: string) => s.startsWith(`t/${f}:`)) ?? "", /: the file has .*, which the machine cannot read$/, f);
     for (const s of reasons) if (/cannot read$/.test(s)) assert.ok(odd.some((f) => s.startsWith(`t/${f}:`)), `only the odd forms are unreadable: ${s}`);
   } finally {

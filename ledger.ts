@@ -292,13 +292,13 @@ const masks = (text: string, lang: string): { code: string; bare: string; odd?: 
     return re.test(text);
   };
   // Reads a template literal whose "`" is at text[s] and returns where its closing "`" is, or -1 when it cannot be read.
-  const template = (s: number): number => {
+  const template = (s: number, level: number): number => {
     for (let j = s + 1; j < text.length; j++) {
       const c = text[j];
       if (c === "\\") j++;
       else if (c === "`") return j;
       else if (c === "$" && text[j + 1] === "{") {
-        const close = braced(j + 2);
+        const close = braced(j + 2, level + 1);
         if (close < 0) return -1;
         j = close;
       }
@@ -307,7 +307,9 @@ const masks = (text: string, lang: string): { code: string; bare: string; odd?: 
   };
   // Reads the inside of a ${...} from text[s] and returns where its closing "}" is, or -1 when it cannot be read:
   // a "..." or '...' must close on its line, a nested template literal must close, and a "/" is not read.
-  function braced(s: number): number {
+  // Nesting deeper than 32 levels is not read either, so a hostile file is marked rather than running out of stack.
+  function braced(s: number, level = 1): number {
+    if (level > 32) return -1;
     let depth = 1;
     for (let j = s; j < text.length; j++) {
       const c = text[j];
@@ -317,7 +319,7 @@ const masks = (text: string, lang: string): { code: string; bare: string; odd?: 
         if (text[k] !== c) return -1;
         j = k;
       } else if (c === "`") {
-        const close = template(j);
+        const close = template(j, level);
         if (close < 0) return -1;
         j = close;
       } else if (c === "/") return -1;
