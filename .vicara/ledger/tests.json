@@ -2774,5 +2774,12 @@
   "promises": [
    "PRM-129"
   ]
+ },
+ "TST-399": {
+  "name": "ledger.test.ts > an a_tests title built at run time is confirmed through the one template literal whose ${...} it fills, and not when two templates or a bare ${...} could build it",
+  "runner": "node",
+  "promises": [
+   "PRM-98"
+  ]
  }
 }

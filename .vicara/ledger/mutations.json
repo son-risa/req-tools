@@ -3251,8 +3251,8 @@
  {
   "promise": "PRM-98",
   "file": "ledger.ts",
-  "find": "if (n !== 1) return",
-  "replace": "if (n < 1) return",
+  "find": "if (n !== 1 && built.length !== 1) return",
+  "replace": "if (n < 1 && built.length !== 1) return",
   "expect_red": [
    "TST-175"
   ],
@@ -4189,6 +4189,17 @@
   ],
   "why": "the mark and the copies stay after SIGTERM",
   "by": "mutation-tools-2026-12-28"
+ },
+ {
+  "promise": "PRM-120",
+  "file": "mutation/bin/run-mutation.ts",
+  "find": "process.on(\"exit\", () => { abortCurrent(); unmark(); });",
+  "replace": "process.on(\"exit\", () => { unmark(); });",
+  "expect_red": [
+   "TST-263"
+  ],
+  "why": "the copies stay after SIGTERM when the exit handler no longer stops the runner groups (moved from vicara PRM-60)",
+  "by": "mutation-tools-2026-12-31"
  },
  {
   "promise": "PRM-121",
@@ -6817,6 +6828,17 @@
   ],
   "why": "an indented local of the same name inside another function counts as a second definition, so a top-level helper or block is no longer found once",
   "by": "ledger-2026-12-30"
+ },
+ {
+  "promise": "PRM-98",
+  "file": "ledger.ts",
+  "find": "  if (n !== 1 && built.length !== 1) return",
+  "replace": "  if (n !== 1) return",
+  "expect_red": [
+   "TST-399"
+  ],
+  "why": "an a_tests title built at run time by one template literal is reported as found 0 times again",
+  "by": "ledger-2026-12-31"
  },
  {
   "promise": "PRM-193",

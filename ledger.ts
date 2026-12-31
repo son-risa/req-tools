@@ -608,13 +608,29 @@ const blockText = (text: string, block: string, lang: string): string | undefine
   return text.slice(text.lastIndexOf("\n", at - 1) + 1, end).replace(/\r\n/g, "\n");
 };
 
+/** The template literals in `code` whose title, built at run time, can be `name`: each `${...}` without a brace inside stands for one or more characters, the rest must match `name` as written, and at least one character outside the `${...}` must not be blank. Returns where each one's text starts (after its backtick) and its length. Used only when `name` is not in the file as written, so a ledger can name a test by the title it prints, such as "works (true)" for test(`works (${on})`, ...). */
+const builtTitles = (code: string, name: string): Array<[number, number]> => {
+  const out: Array<[number, number]> = [];
+  for (const m of code.matchAll(/`((?:[^`\\]|\\.)*)`/g)) {
+    const body = m[1];
+    if (!body.includes("${")) continue;
+    const parts = body.split(/\$\{[^{}]*\}/);
+    if (parts.length < 2 || parts.join("").includes("${") || !parts.join("").trim()) continue;
+    const pattern = new RegExp(`^${parts.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[^]+?")}$`);
+    if (pattern.test(name)) out.push([m.index + 1, body.length]);
+  }
+  return out;
+};
+
 /** Why the machine cannot confirm `name` in `text` as an entrance test, or undefined when it can. Comments are blanked first, so a title or an entrance in a comment counts for nothing. Only the test's own text is searched: an entrance reached through a helper function counts for ONE hop only: when the test calls a function that is defined once in the same file, at the start of a line or indented (see `definitions`), outside the test itself, and the helper's own body holds the entrance call, the test is proven. The helper's body is read with the same masks (comments blanked, string insides blanked for the call, `with` read from the code) and is searched alone, so the test's own text cannot supply the `with` of a call in the helper or the other way round. The machine does not know whether the call inside the helper runs (a closure in it that is never called still counts), as in the direct check. A helper reached through another helper, one defined in another file, one that is a method ("o.h()") or defined more than once, does not count. The call is searched with the insides of strings blanked, so a string that only spells a call counts for nothing; what the call carries (`with`) may be inside a string, such as a header name. */
 const unproven = (text: string, name: string, ways: Entrance[], lang: string): string | undefined => {
   const { code, bare, odd } = masks(text, lang);
   if (odd !== undefined) return `the file has ${odd}, which the machine cannot read`;
   const n = occurrences(code, name);
-  if (n !== 1) return `title found ${n} times`;
-  const span = testSpan(code, bare, code.indexOf(name), name.length, lang);
+  const built = n === 0 ? builtTitles(code, name) : [];
+  if (n !== 1 && built.length !== 1) return `title found ${built.length > 1 ? built.length : n} times`;
+  const [at, length] = n === 1 ? [code.indexOf(name), name.length] : built[0];
+  const span = testSpan(code, bare, at, length, lang);
   if (span === undefined) return "no call or braced body for the title";
   const scope = code.slice(span[0], span[1]);
   const calls = bare.slice(span[0], span[1]);
