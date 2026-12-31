@@ -834,6 +834,40 @@ test("an a_tests title is confirmed only through the test's own live code: comme
   }
 });
 
+test("an a_tests title built at run time is confirmed through the one template literal whose ${...} it fills, and not when two templates or a bare ${...} could build it", () => {
+  const base = realpathSync(mkdtempSync(join(tmpdir(), "ledger-")));
+  const dir = join(base, ".vicara", "ledger");
+  mkdirSync(dir, { recursive: true });
+  mkdirSync(join(base, "t"));
+  writeFileSync(join(base, "t", "built.test.ts"), [
+    "for (const on of [true, false]) {",
+    '  test(`continues only when enabled (${on})`, async () => { await fetch("/x", { headers: { cookie: "s=1" } }); });',
+    "}",
+    'test(`twin ${1} a`, async () => { await fetch("/x", { headers: { cookie: "s=1" } }); });',
+    'test(`twin 1 ${"a"}`, async () => { await fetch("/x", { headers: { cookie: "s=1" } }); });',
+    'test(`${name}`, async () => { await fetch("/x", { headers: { cookie: "s=1" } }); });',
+    'test(`plain (${on})`, () => {});',
+  ].join("\n"));
+  const titles = ["continues only when enabled (true)", "continues only when enabled (false)", "twin 1 a", "anything", "plain (true)"];
+  writeFileSync(join(dir, "promises.json"), JSON.stringify({ "PRM-1": { state: "active", en: "a", ja: "あ" } }));
+  writeFileSync(join(dir, "tests.json"), JSON.stringify({ "TST-1": { name: titles[0], file: "t/built.test.ts", promises: ["PRM-1"] } }));
+  writeFileSync(join(dir, "test-index.json"), JSON.stringify({
+    _entrances: [{ call: "\\bfetch\\(", with: ["cookie"] }],
+    "t/built.test.ts": { kind: "C", a_tests: titles },
+  }));
+  try {
+    const c = countLedger(dir);
+    assert.deepEqual(c.aTestsUnproven, [
+      "t/built.test.ts: twin 1 a: title found 2 times",
+      "t/built.test.ts: anything: title found 0 times",
+      "t/built.test.ts: plain (true): calls no entrance listed in _entrances",
+    ]);
+    assert.deepEqual(c.promisesWithoutEntry, [], "the title the test prints enters PRM-1");
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
 test("a file with a form the masks cannot read leaves every one of its a_tests titles unproven, with the reason", () => {
   const base = realpathSync(mkdtempSync(join(tmpdir(), "ledger-")));
   const dir = join(base, ".vicara", "ledger");
