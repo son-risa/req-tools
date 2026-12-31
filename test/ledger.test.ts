@@ -697,11 +697,15 @@ test("an a_tests title is confirmed only through the test's own live code: comme
     ["hop-top-over-local", true, [`${T}() => { h(); });`, `function h() { ${F} }`, "function g() {", "  const h = () => { return 1; };", "}"]],
     ["hop-after-code", false, [`${T}() => { h(); });`, `x(); function h() { ${F} }`]],
     ["no-helper-no-entrance", false, [`${T}() => { expect(1).toBe(1); });`]],
-    // A "/api/x" inside a template literal or beside one is plain text for `with`; a quote inside a ${...} is read, a backtick or "/" there is not.
+    // A "/api/x" inside a template literal or beside one is plain text for `with`; a quote or a nested template literal inside a ${...} is read, a "/" there is not.
     ["template-quote", true, [`${T}() => {`, '  const u = `/z${q ? "?a" : ""}`;', `  ${F}`, "});"]],
     ["template-quote-brace", true, [`${T}() => {`, "  const u = `/z${q ? '}' : \"{\"}`;", `  ${F}`, "});"]],
     ["template-quote-open", false, [`${T}() => {`, '  const u = `/z${q ? "?a}`;', `  ${F}`, "});"]],
-    ["template-backtick", false, [`${T}() => {`, '  const u = `/z${q ? `a` : ""}`;', `  ${F}`, "});"]],
+    ["template-backtick", true, [`${T}() => {`, '  const u = `/z${q ? `a` : ""}`;', `  ${F}`, "});"]],
+    ["template-nested-deep", true, [`${T}() => {`, '  const u = `!x ${JSON.stringify({ c: `t "$${k}" = a}`, d: [1] })}`;', `  ${F}`, "});"]],
+    ["template-nested-open", false, [`${T}() => {`, "  const u = `/z${`${\"a}`}`;", `  ${F}`, "});"]],
+    ["template-nested-slash", false, [`${T}() => {`, "  const u = `/z${q ? `${s.split(/a/)}` : 1}`;", `  ${F}`, "});"]],
+    ["template-nested-hides-call", false, [`${T}() => {`, '  const u = `${`fetch(u, { headers: { cookie: "s=1" } })`}`;', "});"]],
     ["with-template-base", true, [`${T}() => { fetch(\`\${base}/api/x\`, { headers: { cookie: "s=1" } }); });`]],
     ["with-concat-base", true, [`${T}() => { fetch(\`\${base}\` + "/api/x", { headers: { cookie: "s=1" } }); });`]],
     ["with-quote-in-template", true, [`${T}() => { fetch(\`\${q ? "a" : "b"}/api/x\`, { headers: { cookie: "s=1" } }); });`]],
@@ -821,7 +825,7 @@ test("an a_tests title is confirmed only through the test's own live code: comme
     const reasons = countLedger(dir).aTestsUnproven;
     const unproven = reasons.map((s: string) => s.slice(0, s.indexOf(":")));
     for (const [f, , want] of all) assert.equal(!unproven.includes(f), want, f);
-    const odd = ["template-quote-open.test.ts", "template-backtick.test.ts", "template-slash.test.ts", "if-regex.test.ts", "brace-slash.test.ts", "regex-open.test.ts", "tsx-plain.tsx", "rs-char-odd.rs", "swift-interp-quote.swift", "swift-multiline.swift", "swift-raw.swift", "swift-regex.swift", "swift-divide.swift", "swift-nested-comment.swift", "rs-raw.rs", "rs-raw-hash.rs", "rs-raw-byte.rs", "rs-raw-c.rs", "rs-nested-comment.rs", "go-raw-backslash.go"];
+    const odd = ["template-quote-open.test.ts", "template-nested-open.test.ts", "template-nested-slash.test.ts", "template-slash.test.ts", "if-regex.test.ts", "brace-slash.test.ts", "regex-open.test.ts", "tsx-plain.tsx", "rs-char-odd.rs", "swift-interp-quote.swift", "swift-multiline.swift", "swift-raw.swift", "swift-regex.swift", "swift-divide.swift", "swift-nested-comment.swift", "rs-raw.rs", "rs-raw-hash.rs", "rs-raw-byte.rs", "rs-raw-c.rs", "rs-nested-comment.rs", "go-raw-backslash.go"];
     for (const f of odd) assert.match(reasons.find((s: string) => s.startsWith(`t/${f}:`)) ?? "", /: the file has .*, which the machine cannot read$/, f);
     for (const s of reasons) if (/cannot read$/.test(s)) assert.ok(odd.some((f) => s.startsWith(`t/${f}:`)), `only the odd forms are unreadable: ${s}`);
   } finally {
