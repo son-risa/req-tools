@@ -83,8 +83,8 @@
    "id": "PRM-6",
    "state": "active",
    "detail": "RD-6",
-   "en": "When a promise holds text_sha256 and it differs from the hash of the ja of its detail, drift.ts reports a drift. Spaces and newlines at both ends do not count. A promise without text_sha256 is only counted.",
-   "ja": "約束が text_sha256 を持ち、要件詳細の ja の hash と違うとき、drift.ts は食い違いに出す。前後の空白と改行の違いは数えない。text_sha256 を持たない約束は数だけ出す"
+   "en": "When a promise holds text_sha256 and it matches the hash of none of the detail fields listed in textLang of drift.json (ja when textLang is absent), drift.ts reports a drift. Spaces and newlines at both ends do not count. A promise without text_sha256 is only counted.",
+   "ja": "約束が text_sha256 を持ち、drift.json の textLang に並べた要件詳細の欄（textLang が無ければ ja）のどの hash とも違うとき、drift.ts は食い違いに出す。前後の空白と改行の違いは数えない。text_sha256 を持たない約束は数だけ出す"
   },
   {
    "id": "PRM-7",
@@ -111,8 +111,8 @@
    "id": "PRM-10",
    "state": "active",
    "detail": "RD-10",
-   "en": "drift.ts --hashes prints text_sha256 for every active promise from the ja of its detail, without running any list command.",
-   "ja": "drift.ts --hashes は、有効な約束ごとに要件詳細の ja から text_sha256 を出し、試験の一覧の命令を走らせない"
+   "en": "drift.ts --hashes prints text_sha256 for every active promise from the first detail field listed in textLang of drift.json (ja when textLang is absent), without running any list command.",
+   "ja": "drift.ts --hashes は、有効な約束ごとに、drift.json の textLang の先頭の要件詳細の欄（textLang が無ければ ja）から text_sha256 を出し、試験の一覧の命令を走らせない"
   },
   {
    "id": "PRM-12",
