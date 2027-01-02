@@ -118,7 +118,7 @@
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
-  "text_sha256": "f15d3fda0dba1c4a8197d4bdb181d782c7a7caca150afe439688a3d250cee75c"
+  "text_sha256": "0e25081d44996b9b8687d77b7b3c9ce30380bcd92368115443b6798f19fd48cd"
  },
  "PRM-7": {
   "detail": "RD-7",
@@ -199,7 +199,7 @@
    "date": "2026-12-11",
    "subject": "req-tools 自身の要件 7 覧・非機能・要件詳細を置く"
   },
-  "text_sha256": "8370ba2afeab958eddac513ddf3337f8cc96afdcb188ec87d5dff0fa433d5287"
+  "text_sha256": "46c035488b58db5400714d506956b79aafecaf534bb41697f690110ad0ac89f9"
  },
  "PRM-12": {
   "detail": "RD-12",
